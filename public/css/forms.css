@@ -1,0 +1,230 @@
+/* =========================================
+   1. AUTH & CARD CONTAINERS
+   ========================================= */
+.auth-card {
+    background: var(--UC-BG-CARD);
+    border: 1px solid var(--UC-BORDER) !important;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* The Glow Effect */
+.auth-card::before {
+    content: "";
+    position: absolute;
+    top: -50px;
+    right: -50px;
+    width: 100px;
+    height: 100px;
+    background: var(--UC-PRIMARY);
+    filter: blur(80px);
+    opacity: 0.15;
+    pointer-events: none;
+}
+
+/* =========================================
+   2. INPUT FIELDS & LABELS
+   ========================================= */
+.form-label {
+    letter-spacing: 1.2px;
+    color: var(--UC-TEXT-MAIN);
+    font-weight: 600;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+}
+
+.form-control,
+.form-select {
+    background-color: var(--UC-BG-BODY);
+    color: var(--UC-TEXT-MAIN);
+    border: 1px solid var(--UC-BORDER);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.form-control::placeholder {
+    color: var(--UC-TEXT-MUTED);
+    opacity: 0.6;
+    font-size: 0.85rem;
+    letter-spacing: 0.5px;
+}
+
+.form-control:focus,
+.form-select:focus {
+    background-color: var(--UC-BG-BODY) !important;
+    border-color: var(--UC-PRIMARY) !important;
+    box-shadow: 0 0 0 4px rgba(241, 158, 59, 0.15) !important;
+    color: var(--UC-TEXT-MAIN);
+}
+
+/* Title-style Input (for Category Name) */
+.form-control-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    text-align: center;
+    border: none;
+    border-bottom: 2px solid var(--UC-BORDER);
+    border-radius: 0;
+    background: transparent;
+    padding: 0.5rem 0;
+}
+
+.form-control-title:focus {
+    box-shadow: none !important;
+    border-color: var(--UC-PRIMARY) !important;
+}
+
+/* =========================================
+   3. MERGED INPUT GROUPS (Search Bar)
+   ========================================= */
+.input-group-merged {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    background-color: var(--UC-BG-BODY);
+    border: 1px solid var(--UC-BORDER);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    padding: 0;
+}
+
+/* The Glow Effect on Focus */
+.input-group-merged:focus-within {
+    border-color: var(--UC-PRIMARY);
+    box-shadow: 0 0 0 4px rgba(241, 158, 59, 0.15);
+    z-index: 5;
+}
+
+/* The Input Field - Text Only */
+.input-group-merged .form-control {
+    border: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    height: 48px; /* Consistent Height */
+    color: var(--UC-TEXT-MAIN);
+    padding-left: 20px;
+    padding-right: 20px;
+    font-weight: 500;
+    font-size: 1rem;
+}
+
+/* =========================================
+   4. VALIDATION STATES
+   ========================================= */
+.was-validated .form-control:valid,
+.was-validated .form-select:valid {
+    border-color: var(--UC-PRIMARY) !important;
+    background-image: none !important;
+}
+
+.was-validated .form-control:invalid,
+.was-validated .form-select:invalid {
+    border-color: #dc3545 !important;
+    background-image: none !important;
+}
+
+.invalid-feedback {
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+/* =========================================
+   5. GRID BUTTONS (Icon Picker)
+   ========================================= */
+.icon-option-btn {
+    background-color: var(--UC-BG-BODY);
+    border: 1px solid var(--UC-BORDER);
+    color: var(--UC-TEXT-MAIN);
+    border-radius: 12px;
+    height: 100px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.icon-option-btn:hover {
+    border-color: var(--UC-PRIMARY) !important;
+    background-color: rgba(241, 158, 59, 0.05);
+    transform: translateY(-3px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    color: var(--UC-PRIMARY);
+}
+
+/* =========================================
+   6. SIDE-LAYOUT ICON PICKER (Avatar)
+   ========================================= */
+.avatar-picker-btn {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    border: 4px solid var(--UC-BG-BODY);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    background-color: var(--UC-PRIMARY);
+    color: #fff;
+    font-size: 3.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    position: relative;
+    padding: 0;
+    cursor: pointer;
+}
+
+.avatar-picker-btn:hover {
+    transform: scale(1.05);
+}
+
+.avatar-edit-badge {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 36px;
+    height: 36px;
+    background-color: var(--UC-BG-BODY);
+    border: 1px solid var(--UC-BORDER);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--UC-TEXT-MUTED);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    font-size: 1rem;
+    transform: translate(-5px, -5px);
+    z-index: 2;
+}
+
+/* =========================================
+   7. DARK MODE FIXES
+   ========================================= */
+[data-bs-theme="dark"] .input-group-merged {
+    background-color: var(--UC-BG-BODY);
+    border-color: var(--UC-BORDER);
+}
+
+/* Explicit text color fix for the search input in Dark Mode */
+[data-bs-theme="dark"] .input-group-merged .form-control {
+    color: var(--UC-TEXT-MAIN);
+}
+
+[data-bs-theme="dark"] .input-group-merged .form-control::placeholder {
+    color: rgba(255, 255, 255, 0.4);
+}
+
+/* Ensure Avatar badge matches dark theme */
+[data-bs-theme="dark"] .avatar-edit-badge {
+    background-color: #2b3035; /* Darker bg for the badge */
+    border-color: #495057;
+    color: #adb5bd;
+}
+
+/* Ensure Grid Buttons don't have bright white borders */
+[data-bs-theme="dark"] .icon-option-btn {
+    border-color: var(--UC-BORDER);
+    background-color: #212529;
+}

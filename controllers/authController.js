@@ -1,0 +1,159 @@
+import User from '../models/User.js';
+import bcrypt from 'bcryptjs';
+
+/**
+ * GET: Show Register Page
+ * Renders the registration form
+ */
+export const getRegister = (req, res) => {
+    // If user is already logged in, send them to dashboard
+    if (req.session.userId) {
+        return res.redirect('/dashboard');
+    }
+
+    // Pass 'formData' if it exists (for repopulating fields on error)
+    const formData = req.flash('formData')[0] || {};
+
+    res.render('auth/register', {
+        title: 'Join Campus',
+        formData
+    });
+};
+
+/**
+ * GET: Show Login Page
+ * Renders the login form
+ */
+export const getLogin = (req, res) => {
+    // If user is already logged in, send them to dashboard
+    if (req.session.userId) {
+        return res.redirect('/dashboard');
+    }
+
+    res.render('auth/login', {
+        title: 'Login'
+    });
+};
+
+/**
+ * POST: Register User
+ * Handles creation of new student accounts
+ */
+export const registerUser = async (req, res) => {
+    try {
+        const {
+            firstName, middleName, lastName,
+            username, email, password, confirmPassword,
+            dateOfBirth, phoneNumber, address
+        } = req.body;
+
+        // 1. Password Confirmation Check
+        if (password !== confirmPassword) {
+            req.flash('error_msg', 'Passwords do not match.');
+            req.flash('formData', req.body);
+            return res.redirect('/register');
+        }
+
+        // 2. Check if User/Email already exists
+        const userExists = await User.findOne({ $or: [{ email }, { username }] });
+        if (userExists) {
+            req.flash('error_msg', 'Email or Username already registered.');
+            req.flash('formData', req.body);
+            return res.redirect('/register');
+        }
+
+        // 3. Hash Password
+        const salt = await bcrypt.genSalt(10);
+        const hashedPassword = await bcrypt.hash(password, salt);
+
+        // 4. Create User (Default role is student per BR-001)
+        const newUser = new User({
+            firstName,
+            middleName,
+            lastName,
+            username,
+            email,
+            password: hashedPassword,
+            dateOfBirth,
+            phoneNumber,
+            address,
+            role: 'student'
+        });
+
+        await newUser.save();
+
+        req.flash('success_msg', 'Account created! You can now login.');
+        res.redirect('/login');
+
+    } catch (error) {
+        console.error('Registration Error:', error);
+        req.flash('formData', req.body);
+
+        if (error.name === 'ValidationError') {
+            const messages = Object.values(error.errors).map(val => val.message);
+            req.flash('error_msg', messages[0]);
+        } else {
+            req.flash('error_msg', 'An error occurred during registration.');
+        }
+
+        res.redirect('/register');
+    }
+};
+
+/**
+ * POST: Login User
+ * Validates credentials and establishes session
+ */
+export const loginUser = async (req, res) => {
+    try {
+        const { email, password } = req.body;
+
+        // Find user by email
+        const user = await User.findOne({ email });
+        if (!user) {
+            req.flash('error_msg', 'Invalid email or password.');
+            return res.redirect('/login');
+        }
+
+        // Compare Hashed Passwords
+        const isMatch = await bcrypt.compare(password, user.password);
+        if (!isMatch) {
+            req.flash('error_msg', 'Invalid email or password.');
+            return res.redirect('/login');
+        }
+
+        // Establish Session Data
+        req.session.userId = user._id;
+        req.session.userName = user.firstName + ' ' + user.lastName;
+        req.session.userRole = user.role;
+
+        // Update Last Login Metadata
+        user.lastLogin = Date.now();
+        await user.save();
+
+        req.flash('success_msg', 'Welcome back!');
+
+        // Redirect to the dashboard route
+        res.redirect('/dashboard');
+
+    } catch (err) {
+        console.error('Login Error:', err);
+        req.flash('error_msg', 'An error occurred during login.');
+        res.redirect('/login');
+    }
+};
+
+/**
+ * GET: Logout User
+ * Destroys session and clears cookies
+ */
+export const logoutUser = (req, res) => {
+    req.session.destroy((err) => {
+        if (err) {
+            console.error('Logout Error:', err);
+            return res.redirect('/dashboard');
+        }
+        res.clearCookie('connect.sid');
+        res.redirect('/');
+    });
+};

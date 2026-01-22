@@ -1,0 +1,123 @@
+<div id="create-listing-app" class="row justify-content-center">
+    <div class="col-lg-8">
+        
+        <div class="text-center mb-5">
+            <h1 class="fw-bold">Sell an Item</h1>
+            <p class="text-muted">Turn your unused items into cash. Safe and campus-verified.</p>
+        </div>
+
+        <div class="ux-card p-4 p-md-5">
+            <form action="/listings/create" method="POST" @submit="validateForm">
+                
+                <div class="mb-4">
+                    <label class="form-label fw-bold small text-uppercase text-muted">Step 1: Choose Category</label>
+                    <div class="row g-3">
+                        <div class="col-4" v-for="cat in categories" :key="cat.id">
+                            <input type="radio" name="category" :id="cat.id" :value="cat.id" class="btn-check" v-model="form.category" required>
+                            <label :for="cat.id" class="btn btn-outline-light w-100 py-3 d-flex flex-column align-items-center gap-2 h-100">
+                                <i :class="cat.icon" class="fs-4 text-secondary"></i>
+                                <span class="small fw-bold text-dark">{{ cat.name }}</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-bold small text-uppercase text-muted">Step 2: Item Details</label>
+                    <div class="mb-3">
+                        <input type="text" name="title" class="form-control form-control-lg fw-bold" placeholder="What are you selling? (e.g. Calculus 101)" v-model="form.title" required>
+                    </div>
+                    <div>
+                        <textarea name="description" class="form-control" rows="4" placeholder="Describe the condition, edition, or any defects..." v-model="form.description" required></textarea>
+                    </div>
+                </div>
+
+                <div class="mb-5">
+                    <label class="form-label fw-bold small text-uppercase text-muted">Step 3: Pricing</label>
+                    <div class="row g-3 align-items-center">
+                        <div class="col-md-5">
+                            <label class="small text-muted mb-1">Retail Price (New)</label>
+                            <div class="input-group">
+                                <span class="input-group-text border-0 bg-light">$</span>
+                                <input type="number" name="retailPrice" class="form-control bg-light border-0" v-model.number="form.retail" placeholder="0.00" required>
+                            </div>
+                        </div>
+                        <div class="col-md-5">
+                            <label class="small text-muted mb-1">Your Asking Price</label>
+                            <div class="input-group">
+                                <span class="input-group-text border-0 fw-bold text-uc-main">$</span>
+                                <input type="number" name="askingPrice" class="form-control fw-bold border-0" v-model.number="form.asking" placeholder="0.00" required>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-2 text-center" v-if="savingsPercentage > 0">
+                            <span class="badge bg-success rounded-pill px-3 py-2">
+                                {{ savingsPercentage }}% OFF
+                            </span>
+                        </div>
+                    </div>
+                    <div class="form-text mt-2" v-if="savingsPercentage > 0">
+                        Great deal! Students love discounts over 30%.
+                    </div>
+                </div>
+
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-uc-main btn-lg rounded-pill fw-bold" :disabled="!isValid">
+                        <i class="bi bi-arrow-right-circle me-2"></i> Create Draft Listing
+                    </button>
+                    <p class="text-center text-muted x-small mt-2">
+                        Your item will be saved as a <strong>Draft</strong> until you upload images. 
+                    </p>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    const { createApp } = Vue;
+
+    createApp({
+        data() {
+            return {
+                // Initial form state
+                form: {
+                    category: '',
+                    title: '',
+                    description: '',
+                    retail: null,
+                    asking: null
+                },
+                // Categories match your requirements (Textbooks, Tech, Dorm) 
+                categories: [
+                    { id: 'textbooks', name: 'Textbook', icon: 'bi bi-book' },
+                    { id: 'electronics', name: 'Electronics', icon: 'bi bi-laptop' },
+                    { id: 'dorm', name: 'Dorm Gear', icon: 'bi bi-lamp' }
+                ]
+            }
+        },
+        computed: {
+            // BR-002: (Retail - Asking) / Retail * 100 [cite: 58, 82]
+            savingsPercentage() {
+                if (!this.form.retail || !this.form.asking) return 0;
+                if (this.form.retail <= 0) return 0;
+                
+                const savings = ((this.form.retail - this.form.asking) / this.form.retail) * 100;
+                return Math.round(savings);
+            },
+            isValid() {
+                return this.form.category && this.form.title && this.form.asking;
+            }
+        },
+        methods: {
+            validateForm(e) {
+                // Vue handles the UI logic, but we let the form submit naturally to Express
+                if (!this.isValid) {
+                    e.preventDefault();
+                    alert('Please fill in all required fields.');
+                }
+            }
+        }
+    }).mount('#create-listing-app');
+</script>

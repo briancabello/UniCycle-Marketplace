@@ -1,0 +1,159 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 fw-bold">
+            <i class="bi bi-grid-fill me-2" style="color: var(--UC-PRIMARY);"></i>Marketplace Categories
+        </h1>
+        <p class="text-muted mb-0">
+            <%= (user && user.role === 'admin') ? 'Manage system taxonomy and approvals.' : 'Browse items by category.' %>
+        </p>
+    </div>
+    
+    <a href="/categories/create" class="btn btn-uc-main rounded-pill shadow-sm fw-bold px-4">
+        <i class="bi <%= (user && user.role === 'admin') ? 'bi-plus-lg' : 'bi-lightbulb' %> me-2"></i>
+        <%= (user && user.role === 'admin') ? 'Add Category' : 'Suggest New' %>
+    </a>
+</div>
+
+<% if (!user || user.role !== 'admin') { %>
+    
+    <% if (categories.length === 0) { %>
+        <div class="text-center py-5">
+            <div class="mb-3"><i class="bi bi-box-seam display-1 text-muted opacity-25"></i></div>
+            <h4 class="text-muted">No categories available yet.</h4>
+        </div>
+    <% } %>
+
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+        <% categories.forEach(cat => { %>
+            <% 
+                // Identity Check
+                let isCreator = false;
+                if (user && user._id && cat.createdBy) {
+                    const currentUserId = user._id.toString();
+                    const creatorId = (cat.createdBy.id || cat.createdBy._id || '').toString();
+                    if (currentUserId === creatorId) isCreator = true;
+                }
+            %>
+
+            <% if (cat.status === 'Active' || isCreator) { %>
+                <div class="col">
+                    <a href="/categories/<%= cat._id %>" class="text-decoration-none">
+                        <div class="card h-100 border-0 shadow-sm category-card hover-lift">
+                            <div class="card-body p-4 d-flex align-items-center">
+                                <div class="icon-box me-3">
+                                    <i class="<%= cat.icon || 'bi bi-tag' %>"></i>
+                                </div>
+                                
+                                <div class="flex-grow-1">
+                                    <h5 class="fw-bold mb-1 text-dark"><%= cat.name %></h5>
+                                    
+                                    <div class="d-flex align-items-center flex-wrap gap-2">
+                                        <span class="badge-pill badge-soft-success">
+                                            <%= cat.listingCount || 0 %> Listings
+                                        </span>
+                                        
+                                        <% if (cat.status === 'Proposed') { %>
+                                            <span class="badge-pill badge-soft-warning">Under Review</span>
+                                        <% } %>
+                                    </div>
+                                </div>
+
+                                <div class="arrow-icon opacity-25">
+                                    <i class="bi bi-chevron-right fs-4"></i>
+                                </div>
+                            </div>
+                            
+                            <div class="card-footer bg-transparent border-top-0 pt-0 text-muted small">
+                                <%= cat.description ? cat.description.substring(0, 50) + (cat.description.length > 50 ? '...' : '') : 'Explore items...' %>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            <% } %>
+        <% }) %>
+    </div>
+
+<% } else { %>
+
+    <div class="card border-0 shadow-sm overflow-hidden ux-card p-0">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0 table-hover">
+                <thead class="bg-light border-bottom">
+                    <tr>
+                        <th class="ps-4 text-uppercase small text-muted fw-bold">Name</th>
+                        <th class="text-uppercase small text-muted fw-bold">Status</th>
+                        <th class="text-uppercase small text-muted fw-bold">Review</th>
+                        <th class="text-uppercase small text-muted fw-bold">Created By</th>
+                        <th class="text-end pe-4 text-uppercase small text-muted fw-bold">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% if (categories.length === 0) { %>
+                        <tr><td colspan="5" class="text-center py-5 text-muted">No categories found.</td></tr>
+                    <% } %>
+
+                    <% categories.forEach(cat => { %>
+                        <tr onclick="window.location='/categories/<%= cat._id %>'" style="cursor: pointer;">
+                            <td class="ps-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="icon-box me-3" style="width: 40px; height: 40px; font-size: 1.1rem;">
+                                        <i class="<%= cat.icon || 'bi bi-tag' %>"></i>
+                                    </div>
+                                    <div>
+                                        <div class="fw-bold text-dark"><%= cat.name %></div>
+                                        <small class="text-muted" style="font-size: 0.75rem;">
+                                            <%= formatDate(cat.createdAt) %>
+                                        </small>
+                                    </div>
+                                </div>
+                            </td>
+
+                            <td>
+                                <% if(cat.status === 'Active') { %>
+                                    <span class="badge-pill badge-soft-success">Active</span>
+                                <% } else if(cat.status === 'Proposed') { %>
+                                    <span class="badge-pill badge-soft-warning">Proposed</span>
+                                <% } else { %>
+                                    <span class="badge bg-secondary rounded-pill">Hidden</span>
+                                <% } %>
+                            </td>
+
+                            <td>
+                                <% if (cat.reviewStatus === 'Update Requested') { %>
+                                    <span class="badge-pill badge-soft-info">Update Request</span>
+                                <% } else if (cat.reviewStatus === 'New Proposal') { %>
+                                    <span class="badge-pill badge-soft-warning">New</span>
+                                <% } else { %>
+                                    <span class="text-muted small">-</span>
+                                <% } %>
+                            </td>
+
+                            <td class="small text-muted">
+                                <% if (cat.createdBy) { %>
+                                    <div class="d-flex align-items-center">
+                                        <i class="bi bi-person-circle me-2"></i>
+                                        <span><%= cat.createdBy.fullName || (cat.createdBy.firstName ? cat.createdBy.firstName : 'Unknown') %></span>
+                                    </div>
+                                <% } else { %>
+                                    <span class="fst-italic">System</span>
+                                <% } %>
+                            </td>
+
+                            <td class="text-end pe-4" onclick="event.stopPropagation();">
+                                <a href="/categories/edit/<%= cat._id %>" class="btn btn-sm btn-outline-primary me-1 rounded-pill">
+                                    Edit
+                                </a>
+                                <form action="/categories/delete/<%= cat._id %>" method="POST" class="d-inline" 
+                                      onsubmit="return confirm('Permanently delete this category?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-circle">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+<% } %>

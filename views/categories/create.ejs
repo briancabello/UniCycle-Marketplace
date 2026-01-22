@@ -1,0 +1,36 @@
+<div class="container py-4" style="max-width: 800px;">
+    
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-1">
+                <i class="bi <%= user.role === 'admin' ? 'bi-plus-circle' : 'bi-lightbulb' %> me-2 text-warning"></i>
+                <%= user.role === 'admin' ? 'Add Category' : 'Suggest New Category' %>
+            </h1>
+            <p class="text-muted mb-0">
+                <%= user.role === 'admin' ? 'Create a new taxonomy for items.' : 'Help us expand the marketplace structure.' %>
+            </p>
+        </div>
+        <a href="/categories" class="btn btn-outline-secondary rounded-pill px-3">
+            <i class="bi bi-x-lg"></i>
+        </a>
+    </div>
+
+    <div class="ux-card shadow-sm">
+        <form id="categoryForm" action="/categories/create" method="POST" class="needs-validation" novalidate>
+            
+            <%- include('_form', { category: category || {} }) %>
+
+            <hr class="my-4 border-secondary-subtle opacity-25">
+
+            <div class="d-flex justify-content-end gap-2">
+                <a href="/categories" class="btn btn-uc-subtle rounded-pill px-4">Cancel</a>
+                
+                <button type="submit" class="btn btn-uc-main rounded-pill px-4 shadow-sm">
+                    <i class="bi bi-plus-lg me-2"></i>
+                    <%= user.role === 'admin' ? 'Create Category' : 'Submit Suggestion' %>
+                </button>
+            </div>
+            
+        </form>
+    </div>
+</div>

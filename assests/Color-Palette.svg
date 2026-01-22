@@ -1,0 +1,37 @@
+<svg width="660" height="230" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="0" width="660" height="230" fill="#f8fafc" />
+                <g>
+                    <rect x="10" y="10" width="120" height="100" fill="#F19E3B" rx="8" />
+                    <text x="70" y="60" font-family="Inter, sans-serif" font-size="14" font-weight="600" fill="#1e293b" text-anchor="middle">#F19E3B</text>
+                    <text x="70" y="80" font-family="monospace" font-size="12" fill="#1e293b" text-anchor="middle" opacity="0.8">Color 1</text>
+                </g>
+            
+                <g>
+                    <rect x="140" y="10" width="120" height="100" fill="#6EB93B" rx="8" />
+                    <text x="200" y="60" font-family="Inter, sans-serif" font-size="14" font-weight="600" fill="#1e293b" text-anchor="middle">#6EB93B</text>
+                    <text x="200" y="80" font-family="monospace" font-size="12" fill="#1e293b" text-anchor="middle" opacity="0.8">Color 2</text>
+                </g>
+            
+                <g>
+                    <rect x="270" y="10" width="120" height="100" fill="#00BDAF" rx="8" />
+                    <text x="330" y="60" font-family="Inter, sans-serif" font-size="14" font-weight="600" fill="#1e293b" text-anchor="middle">#00BDAF</text>
+                    <text x="330" y="80" font-family="monospace" font-size="12" fill="#1e293b" text-anchor="middle" opacity="0.8">Color 3</text>
+                </g>
+            
+                <g>
+                    <rect x="400" y="10" width="120" height="100" fill="#00B7FF" rx="8" />
+                    <text x="460" y="60" font-family="Inter, sans-serif" font-size="14" font-weight="600" fill="#1e293b" text-anchor="middle">#00B7FF</text>
+                    <text x="460" y="80" font-family="monospace" font-size="12" fill="#1e293b" text-anchor="middle" opacity="0.8">Color 4</text>
+                </g>
+            
+                <g>
+                    <rect x="530" y="10" width="120" height="100" fill="#C88DFF" rx="8" />
+                    <text x="590" y="60" font-family="Inter, sans-serif" font-size="14" font-weight="600" fill="#1e293b" text-anchor="middle">#C88DFF</text>
+                    <text x="590" y="80" font-family="monospace" font-size="12" fill="#1e293b" text-anchor="middle" opacity="0.8">Color 5</text>
+                </g>
+            
+                <g>
+                    <rect x="10" y="120" width="120" height="100" fill="#FF739D" rx="8" />
+                    <text x="70" y="170" font-family="Inter, sans-serif" font-size="14" font-weight="600" fill="#1e293b" text-anchor="middle">#FF739D</text>
+                    <text x="70" y="190" font-family="monospace" font-size="12" fill="#1e293b" text-anchor="middle" opacity="0.8">Color 6</text>
+                </g>
+            </svg>

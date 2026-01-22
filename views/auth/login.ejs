@@ -1,0 +1,82 @@
+<section class="auth-container d-flex align-items-center py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-12" style="max-width: 450px;">
+                <div class="auth-card rounded-4 shadow p-4 p-md-5">
+
+                    <div class="text-center mb-3">
+                        <div class="mb-3">
+                            <i class="bi bi-bicycle fs-1" style="color: var(--COLOR-1);"></i>
+                        </div>
+                        <h2 class="fw-bold h3 mb-1">Welcome Back</h2>
+                        <p class="text-muted small">
+                            Login to access your campus marketplace.
+                        </p>
+                    </div>
+
+                    <% if(success_msg && success_msg.length > 0) { %>
+                        <div class="alert alert-custom-success alert-dismissible fade show border-0 shadow-sm mb-4 py-2 px-3" role="alert">
+                            <i class="bi bi-check-circle-fill me-2 small"></i>
+                            <span class="small fw-medium"><%= success_msg %></span>
+                            <button type="button" class="btn-close btn-close-xs" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    <% } %>
+
+                    <% if(error_msg && error_msg.length > 0) { %>
+                        <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm mb-4 small" role="alert">
+                            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                            <%= error_msg %>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    <% } %>
+
+                    <form action="/login" method="POST" class="needs-validation" id="loginForm" novalidate>
+                        
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-uppercase opacity-75">Email Address</label>
+                            <input type="email" name="email" class="form-control" 
+                                placeholder="e.g., student@university.edu" required>
+                            <div class="invalid-feedback">Please enter your registered email.</div>
+                        </div>
+
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between">
+                                <label class="form-label small fw-bold text-uppercase opacity-75">Password</label>
+                                <a href="/forgot-password" class="x-small text-decoration-none fw-bold" style="color: var(--COLOR-1);">Forgot?</a>
+                            </div>
+                            <input type="password" name="password" class="form-control" 
+                                placeholder="••••••••" required>
+                            <div class="invalid-feedback">Password is required.</div>
+                        </div>
+
+                        <button type="submit" class="btn btn-uc-main btn-static btn-lg w-100 rounded-pill shadow-sm py-2 fs-6 mb-3">
+                            Login
+                        </button>
+                    </form>
+
+                    <div class="text-center pt-3 border-top border-secondary border-opacity-10">
+                        <p class="small text-muted mb-0">
+                            Don't have an account? 
+                            <a href="/register" class="text-decoration-none fw-bold" style="color: var(--COLOR-1);">Register</a>
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+    (() => {
+        'use strict'
+        const form = document.getElementById('loginForm');
+        form.addEventListener('submit', event => {
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            form.classList.add('was-validated');
+        }, false);
+    })();
+</script>

@@ -1,0 +1,33 @@
+.custom-footer {
+    background: transparent !important;
+    padding: 100px 0 40px;
+    position: relative;
+    border: none !important;
+}
+
+.custom-footer::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 15%;
+    right: 15%;
+    height: 1px;
+    background: linear-gradient(
+        to right,
+        var(--COLOR-1),
+        var(--COLOR-2),
+        var(--COLOR-3),
+        var(--COLOR-4),
+        var(--COLOR-5),
+        var(--COLOR-6)
+    );
+    opacity: 0.4;
+}
+
+.footer-copy {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    font-weight: 800;
+    color: var(--UC-TEXT-MUTED); /* Updated Variable */
+}

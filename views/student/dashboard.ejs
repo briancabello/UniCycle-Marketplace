@@ -1,0 +1,49 @@
+<div class="row mb-4 align-items-center">
+    <div class="col">
+        <h2 class="fw-bold mb-0">My Dashboard</h2>
+        <p class="text-muted small">Manage your active listings and potential earnings.</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <% if (listings.length > 0) { %>
+        <% listings.forEach(item => { %>
+            <div class="col-md-4">
+                <div class="ux-card h-100 p-0 overflow-hidden">
+                    <div class="position-relative">
+                        <img src="<%= item.images[0] ? item.images[0].path : '/img/placeholder.jpg' %>" class="w-100" style="height: 180px; object-fit: cover;">
+                        
+                        <span class="badge position-absolute top-0 end-0 m-3 rounded-pill <%= item.status === 'Active' ? 'bg-success' : 'bg-warning text-dark' %>">
+                            <%= item.status %>
+                        </span>
+                    </div>
+                    <div class="p-3">
+                        <h6 class="fw-bold text-truncate"><%= item.title %></h6>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="fw-bold text-uc-main">$<%= item.price.asking %></span>
+                                <span class="text-muted x-small text-decoration-line-through ms-1">$<%= item.price.retail %></span>
+                            </div>
+                            
+                            <% let discount = Math.round(((item.price.retail - item.price.asking) / item.price.retail) * 100); %>
+                            
+                            <span class="badge bg-info-subtle text-info rounded-pill x-small">
+                                <%= discount %>% Off Retail
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        <% }) %>
+    <% } else { %>
+        <div class="col-12 text-center py-5">
+            <div class="ux-card py-5 border-dashed">
+                <div class="mb-3">
+                    <i class="bi bi-bicycle text-muted fs-1 opacity-50"></i>
+                </div>
+                <p class="text-muted mb-4">You haven't posted any items yet.</p>
+                <a href="/listings/create" class="btn btn-uc-main rounded-pill px-4">Post First Item</a>
+            </div>
+        </div>
+    <% } %>
+</div>

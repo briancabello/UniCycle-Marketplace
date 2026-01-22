@@ -1,0 +1,137 @@
+    <div class="col-12 d-flex flex-column align-items-center mb-4">
+        <label class="form-label fw-bold small text-uppercase text-muted mb-3">Category Icon</label>
+        
+        <input type="hidden" id="iconInput" name="icon" value="<%= category.icon || 'bi bi-tag' %>">
+
+        <button type="button" 
+                class="avatar-picker-btn" 
+                data-bs-toggle="modal" 
+                data-bs-target="#iconPickerModal">
+            
+            <div id="triggerIconDisplay">
+                <i class="<%= category.icon || 'bi bi-tag' %>"></i>
+            </div>
+
+            <div class="avatar-edit-badge">
+                <i class="bi bi-pencil-fill"></i>
+            </div>
+        </button>
+    </div>
+
+<div class="row g-4">
+    <div class="col-12">
+        <label for="name" class="form-label fw-bold small text-uppercase text-muted">Category Name</label>
+        <input 
+            type="text" 
+            class="form-control" 
+            id="name" 
+            name="name" 
+            placeholder="e.g. Textbooks"
+            value="<%= category.name %>" 
+            required
+        >
+        <div class="invalid-feedback">
+            Please provide a unique category name.
+        </div>
+    </div>
+
+    <div class="col-12">
+        <label for="description" class="form-label fw-bold small text-uppercase text-muted">Description</label>
+        <textarea 
+            class="form-control" 
+            id="description" 
+            name="description" 
+            rows="4" 
+            placeholder="Briefly describe what belongs in this category..."
+            required
+        ><%= category.description %></textarea>
+        <div class="invalid-feedback">
+            A brief description is required.
+        </div>
+    </div>
+
+    <% if (user && user.role === 'admin') { %>
+        <div class="col-12">
+            <div class="p-3 rounded border border-dashed" style="background-color: var(--UC-SURFACE);">
+                <label for="status" class="form-label fw-bold small text-uppercase text-muted mb-2">
+                    <i class="bi bi-shield-lock-fill me-1" style="color: var(--UC-PRIMARY);"></i> Admin Control: Visibility
+                </label>
+                <div class="d-flex gap-3">
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="status" id="statusActive" value="Active" <%= category.status === 'Active' ? 'checked' : '' %>>
+                        <label class="form-check-label text-success" for="statusActive">Active</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="status" id="statusProposed" value="Proposed" <%= category.status === 'Proposed' ? 'checked' : '' %>>
+                        <label class="form-check-label text-warning" for="statusProposed">Proposed</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="status" id="statusHidden" value="Hidden" <%= category.status === 'Hidden' ? 'checked' : '' %>>
+                        <label class="form-check-label text-muted" for="statusHidden">Hidden</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    <% } %>
+
+</div> 
+
+<div class="modal fade" 
+     id="iconPickerModal" 
+     tabindex="-1" 
+     aria-hidden="true" 
+     data-bs-backdrop="static" 
+     data-bs-keyboard="false">
+    
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content shadow-lg">
+            
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">Select Category Icon</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            
+            <div class="modal-body p-4">
+                
+                <div class="sticky-top pb-3" style="top: -1.5rem; margin-top: -1rem; z-index: 10; padding-top: 1rem;">
+                    
+                    <div class="input-group-merged">
+                        <input 
+                            type="text" 
+                            id="iconSearch" 
+                            class="form-control" 
+                            placeholder="Filter icons (e.g. book, tech, dorm)..."
+                        >
+                    </div>
+                </div>
+
+                <div class="row row-cols-3 row-cols-sm-4 row-cols-md-5 g-3" id="iconGrid"></div>
+                
+                <div id="noIconsFound" class="text-center py-5 d-none">
+                    <i class="bi bi-emoji-frown display-4 text-muted opacity-50"></i>
+                    <p class="text-muted mt-2">No icons found.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    window.UNICYCLE_ICONS = <%- JSON.stringify(icons) %>;
+</script>
+
+<script>
+    (() => {
+        'use strict'
+        const form = document.getElementById('categoryForm');
+        if(form) {
+            form.addEventListener('submit', event => {
+                if (!form.checkValidity()) {
+                    event.preventDefault()
+                    event.stopPropagation()
+                }
+                form.classList.add('was-validated')
+            }, false)
+        }
+    })()
+</script>

@@ -1,0 +1,44 @@
+:root {
+    /* === BASE PALETTE (ColorPro) === */
+    --COLOR-1: #f19e3b; /* Orange (Primary) */
+    --COLOR-2: #6eb93b; /* Green (Success) */
+    --COLOR-3: #00bdaf; /* Teal */
+    --COLOR-4: #00b7ff; /* Blue (Accent) */
+    --COLOR-5: #c88dff; /* Purple */
+    --COLOR-6: #ff739d; /* Pink (Vibrancy) */
+
+    /* === SEMANTIC MAPPINGS === */
+    --UC-PRIMARY: var(--COLOR-1);
+    --UC-ACCENT: var(--COLOR-4);
+
+    /* === LIGHT MODE DEFAULTS === */
+    --UC-BG-BODY: #ffffff;
+    --UC-BG-CARD: #ffffff;
+    --UC-TEXT-MAIN: #212529;
+    --UC-TEXT-MUTED: #6c757d;
+    --UC-BORDER: rgba(0, 0, 0, 0.08);
+    --UC-SURFACE: rgba(0, 0, 0, 0.02);
+    --UC-SHADOW: 0 4px 12px rgba(0, 0, 0, 0.05);
+
+    /* Glassmorphism for Navbar */
+    --UC-GLASS-BG: rgba(255, 255, 255, 0.85);
+}
+
+/* === DARK MODE OVERRIDES === */
+[data-bs-theme="dark"] {
+    --UC-BG-BODY: #121212;
+    --UC-BG-CARD: #1a1a1a;
+    --UC-TEXT-MAIN: #e9ecef;
+    --UC-TEXT-MUTED: rgba(255, 255, 255, 0.6);
+    --UC-BORDER: rgba(255, 255, 255, 0.1);
+    --UC-SURFACE: rgba(255, 255, 255, 0.03);
+    --UC-SHADOW: 0 4px 12px rgba(0, 0, 0, 0.3);
+
+    /* Glassmorphism for Navbar */
+    --UC-GLASS-BG: rgba(18, 18, 18, 0.85);
+
+    /* Bootstrap Overrides */
+    --bs-body-bg: var(--UC-BG-BODY);
+    --bs-body-color: var(--UC-TEXT-MAIN);
+    --bs-card-bg: var(--UC-BG-CARD);
+}

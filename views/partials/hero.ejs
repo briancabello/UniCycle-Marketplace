@@ -1,0 +1,23 @@
+<section class="hero-section text-center">
+    <div class="container position-relative">
+        <h1 class="display-1 text-gradient-uc mb-4">
+            <% hero.titleArray.forEach(word => { %>
+                <span class="hero-title-word"><%= word %></span>
+            <% }) %>
+        </h1>
+        
+        <p class="hero-subtitle mb-5">
+            <%= hero.subtitle %>
+        </p>
+        
+        <div class="hero-btn-group">
+            <a href="<%= hero.primaryBtn.link %>" class="btn btn-uc-main btn-lg px-5 rounded-pill shadow">
+                <i class="bi bi-search me-2"></i> <%= hero.primaryBtn.text %>
+            </a>
+            
+            <a href="<%= hero.secondaryBtn.link %>" class="btn btn-uc-outline btn-lg px-5 rounded-pill">
+                <%= hero.secondaryBtn.text %>
+            </a>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,105 @@
+<div class="container py-4">
+    
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <a href="/categories" class="btn btn-light rounded-pill px-3 fw-bold text-muted">
+            <i class="bi bi-arrow-left me-1"></i> Back to List
+        </a>
+        
+        <a href="/categories/edit/<%= category._id %>" class="btn btn-uc-main rounded-pill px-4 shadow-sm">
+            <i class="bi bi-pencil me-2"></i>
+            <%= user.role === 'admin' ? 'Edit Category' : 'Suggest Edit' %>
+        </a>
+    </div>
+
+    <div class="row g-4">
+        
+        <div class="col-lg-4">
+            <div class="ux-card text-center h-100">
+                <div class="mb-4 d-flex justify-content-center">
+                    <div class="rounded-circle d-flex align-items-center justify-content-center" 
+                         style="width: 120px; height: 120px; background-color: rgba(241, 158, 59, 0.1); color: var(--UC-PRIMARY);">
+                        <i class="<%= category.icon || 'bi bi-tag' %> display-3"></i>
+                    </div>
+                </div>
+                
+                <h1 class="fw-bold mb-2"><%= category.name %></h1>
+                
+                <% if (category.status !== 'Active') { %>
+                    <div class="mb-3">
+                        <span class="badge-pill badge-soft-warning">
+                            <%= category.status %>
+                        </span>
+                    </div>
+                <% } %>
+
+                <p class="text-muted mb-4">
+                    <%= category.description || 'No description available for this category.' %>
+                </p>
+
+                <div class="border-top pt-3 text-start">
+                    <div class="d-flex justify-content-between align-items-center text-muted small mb-2">
+                        <span>Created By:</span>
+                        <span class="fw-bold text-dark">
+                            <% if (category.createdBy && category.createdBy.firstName) { %>
+                                <%= category.createdBy.firstName %> <%= category.createdBy.lastName %>
+                            <% } else { %>
+                                System
+                            <% } %>
+                        </span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center text-muted small">
+                        <span>Created On:</span>
+                        <span><%= formatDate(category.createdAt) %></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <h2 class="h5 fw-bold mb-0">Recent Listings</h2>
+                <% if (listings.length > 0) { %>
+                    <a href="/listings?category=<%= category._id %>" class="text-decoration-none small fw-bold" style="color: var(--UC-PRIMARY);">
+                        View All <i class="bi bi-arrow-right"></i>
+                    </a>
+                <% } %>
+            </div>
+
+            <% if (listings.length === 0) { %>
+                <div class="ux-card text-center py-5">
+                    <i class="bi bi-inbox display-4 text-muted opacity-25 mb-3"></i>
+                    <h5 class="fw-bold text-muted">No items yet</h5>
+                    <p class="text-muted small mb-3">Be the first to list something in <%= category.name %>!</p>
+                    <a href="/listings/create" class="btn btn-sm btn-outline-secondary rounded-pill">
+                        Sell Item
+                    </a>
+                </div>
+            <% } else { %>
+                
+                <div class="row row-cols-1 row-cols-md-2 g-3">
+                    <% listings.forEach(item => { %>
+                        <div class="col">
+                            <div class="ux-card p-3 h-100 hover-lift">
+                                <div class="d-flex align-items-center">
+                                    <div class="rounded bg-light me-3 d-flex align-items-center justify-content-center text-muted" style="width: 60px; height: 60px;">
+                                        <i class="bi bi-image"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="fw-bold mb-1 text-dark"><%= item.title %></h6>
+                                        <div class="text-success fw-bold small">
+                                            $<%= item.price ? item.price.asking : '0' %>
+                                        </div>
+                                        <small class="text-muted x-small">
+                                            <%= formatDate(item.createdAt) %>
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    <% }) %>
+                </div>
+
+            <% } %>
+        </div>
+    </div>
+</div>
