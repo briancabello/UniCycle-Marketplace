@@ -2,16 +2,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const gridContainer = document.getElementById('iconGrid');
 
-    // 1. SAFETY CHECK:
-    // If we are on a page without the picker, stop here.
-    // (This 'return' is now valid because it is inside a function)
+    // 1. SAFETY CHECK: If no icon picker, stop
     if (!gridContainer || !window.UNICYCLE_ICONS) return;
 
     // 2. DOM ELEMENTS
     const searchInput = document.getElementById('iconSearch');
     const hiddenInput = document.getElementById('iconInput');
     const triggerDisplay = document.getElementById('triggerIconDisplay');
-    const triggerName = document.getElementById('triggerIconName');
     const noIconsMsg = document.getElementById('noIconsFound');
     const pickerModalEl = document.getElementById('iconPickerModal');
 

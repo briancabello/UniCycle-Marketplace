@@ -73,6 +73,45 @@ const listingSchema = new mongoose.Schema({
         maxlength: 500
     },
 
+    // --- PENDING UPDATES ("Shadow State") for Active listings ---
+    pendingTitle: {
+        type: String,
+        trim: true,
+        maxlength: [100, 'Title cannot exceed 100 characters']
+    },
+    pendingDescription: {
+        type: String,
+        maxlength: [2000, 'Description cannot exceed 2000 characters']
+    },
+    pendingCategory: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Category'
+    },
+    pendingPrice: {
+        retail: { type: Number, min: 0 },
+        asking: { type: Number, min: 0 }
+    },
+    pendingCondition: {
+        type: String,
+        enum: ['New', 'Like New', 'Good', 'Fair', 'Poor']
+    },
+    pendingMeetupLocation: {
+        type: String,
+        maxlength: 200
+    },
+    pendingStatus: {
+        type: String,
+        enum: ['None', 'Pending Review', 'Rejected'],
+        default: 'None'
+    },
+    pendingImages: [
+        {
+            path: { type: String },
+            filename: { type: String },
+            uploadedAt: { type: Date, default: Date.now }
+        }
+    ],
+
     // Listing metadata
     condition: {
         type: String,
@@ -114,6 +153,11 @@ listingSchema.virtual('primaryImage').get(function () {
         return this.images[0].path;
     }
     return '/img/placeholder.jpg';
+});
+
+// Virtual to check if listing has pending changes
+listingSchema.virtual('hasPendingChanges').get(function () {
+    return this.pendingStatus === 'Pending Review';
 });
 
 // Index for search optimization

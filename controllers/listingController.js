@@ -329,8 +329,21 @@ export const postUploadImages = async (req, res) => {
             return res.redirect('/dashboard');
         }
 
+        // Handle "submit only" case (when max images reached but still Draft)
+        if (req.body.submitOnly === 'true') {
+            if (listing.status === 'Draft' && listing.images && listing.images.length > 0) {
+                listing.status = 'Pending';
+                await listing.save();
+                req.flash('success_msg', 'Listing submitted for review!');
+            } else {
+                req.flash('error_msg', 'Please upload at least one image.');
+            }
+            return res.redirect('/listings/my-listings');
+        }
+
+        // Check if files were uploaded
         if (!req.files || req.files.length === 0) {
-            req.flash('error_msg', 'Please select at least one image.');
+            req.flash('error_msg', 'Please select at least one image to upload.');
             return res.redirect(`/listings/upload/${req.params.id}`);
         }
 
@@ -350,12 +363,15 @@ export const postUploadImages = async (req, res) => {
         }
 
         await listing.save();
-        req.flash('success_msg', 'Images uploaded! Your listing is now pending review.');
-        res.redirect('/dashboard');
+
+        console.log(`✅ Uploaded ${newImages.length} images for listing ${listing._id}. Status: ${listing.status}`);
+
+        req.flash('success_msg', `${newImages.length} image(s) uploaded! Your listing is now pending review.`);
+        res.redirect('/listings/my-listings');
 
     } catch (error) {
         console.error('🔴 Upload Error:', error);
-        req.flash('error_msg', 'Error uploading images.');
+        req.flash('error_msg', 'Error uploading images. Please try again.');
         res.redirect(`/listings/upload/${req.params.id}`);
     }
 };

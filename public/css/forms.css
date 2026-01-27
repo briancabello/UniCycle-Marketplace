@@ -227,6 +227,29 @@
     color: #adb5bd;
 }
 
+/* =========================================
+   8. CATEGORY SELECTION BUTTONS
+   ========================================= */
+.category-select-btn {
+    transition: all 0.2s ease;
+    border: 2px solid var(--UC-BORDER) !important;
+}
+
+.category-select-btn:hover {
+    border-color: var(--UC-PRIMARY) !important;
+    background-color: rgba(241, 158, 59, 0.05) !important;
+}
+
+.btn-check:checked + .category-select-btn {
+    border-color: var(--UC-PRIMARY) !important;
+    background-color: rgba(241, 158, 59, 0.15) !important;
+    color: var(--UC-TEXT-MAIN) !important;
+}
+
+.btn-check:checked + .category-select-btn i {
+    transform: scale(1.1);
+}
+
 [data-bs-theme="dark"] .icon-option-btn {
     border-color: var(--UC-BORDER);
     background-color: #212529;

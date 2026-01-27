@@ -62,16 +62,18 @@
 
                     <% if (userRole === 'admin') { %>
                         <li class="nav-item">
-                            <a class="nav-link fw-bold d-flex align-items-center text-warning <%= title === 'Pending Approvals' ? 'active' : '' %>" href="/admin/approvals">
-                                <i class="bi bi-shield-check fs-5"></i>
+                            <a class="nav-link fw-bold d-flex align-items-center text-warning <%= title === 'Pending Approvals' ? 'active' : '' %>" href="/admin/approvals" title="Pending Approvals">
+                                <i class="bi bi-clipboard-check fs-5 me-1"></i>
+                                <span class="d-none d-xl-inline">Approvals</span>
                             </a>
                         </li>
                     <% } %>
 
                     <% if (userRole === 'student') { %>
                         <li class="nav-item">
-                            <a class="nav-link fw-bold d-flex align-items-center nav-link-sell" href="/listings/create">
-                                <i class="bi bi-plus-circle fs-5 me-1"></i> Sell
+                            <a class="nav-link fw-bold d-flex align-items-center nav-link-sell" href="/listings/create" title="Sell an Item">
+                                <i class="bi bi-tag-fill fs-5 me-1"></i>
+                                <span>Sell Item</span>
                             </a>
                         </li>
                     <% } %>

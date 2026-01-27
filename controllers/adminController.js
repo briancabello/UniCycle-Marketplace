@@ -14,10 +14,16 @@ const getUser = (req) => req.session.userId ? {
 // --- 1. ADMIN APPROVALS PAGE ---
 export const getApprovals = async (req, res) => {
     try {
-        // Pending listings
-        const pendingListings = await Listing.find({ status: 'Pending' })
+        // Pending listings (new submissions OR listings with pending modifications)
+        const pendingListings = await Listing.find({
+            $or: [
+                { status: 'Pending' },
+                { pendingStatus: 'Pending Review' }
+            ]
+        })
             .populate('owner', 'firstName lastName email')
             .populate('category', 'name icon')
+            .populate('pendingCategory', 'name icon')
             .sort({ createdAt: 1 })
             .lean();
 
@@ -40,7 +46,7 @@ export const getApprovals = async (req, res) => {
         });
 
     } catch (error) {
-        console.error('Admin Approvals Error:', error);
+        console.error('🔴 Admin Approvals Error:', error);
         req.flash('error_msg', 'Error loading approvals.');
         res.redirect('/dashboard');
     }
@@ -56,22 +62,59 @@ export const approveListing = async (req, res) => {
             return res.redirect('/admin/approvals');
         }
 
-        // Update listing status
-        listing.status = 'Active';
+        // Case 1: Approve pending modification to an Active listing
+        if (listing.pendingStatus === 'Pending Review' && listing.status === 'Active') {
+            // Apply pending changes
+            if (listing.pendingTitle) listing.title = listing.pendingTitle;
+            if (listing.pendingDescription) listing.description = listing.pendingDescription;
+            if (listing.pendingCategory) listing.category = listing.pendingCategory;
+            if (listing.pendingPrice && listing.pendingPrice.asking) {
+                listing.price = listing.pendingPrice;
+            }
+            if (listing.pendingCondition) listing.condition = listing.pendingCondition;
+            if (listing.pendingMeetupLocation) listing.meetupLocation = listing.pendingMeetupLocation;
+
+            // Handle pending images (add to existing)
+            if (listing.pendingImages && listing.pendingImages.length > 0) {
+                listing.pendingImages.forEach(img => {
+                    listing.images.push({
+                        path: img.path,
+                        filename: img.filename,
+                        isApproved: true,
+                        uploadedAt: img.uploadedAt
+                    });
+                });
+            }
+
+            // Clear pending state
+            listing.pendingTitle = undefined;
+            listing.pendingDescription = undefined;
+            listing.pendingCategory = undefined;
+            listing.pendingPrice = undefined;
+            listing.pendingCondition = undefined;
+            listing.pendingMeetupLocation = undefined;
+            listing.pendingImages = [];
+            listing.pendingStatus = 'None';
+
+            req.flash('success_msg', 'Listing modification approved.');
+        }
+        // Case 2: Approve new listing submission
+        else {
+            listing.status = 'Active';
+            listing.images.forEach(img => {
+                img.isApproved = true;
+            });
+            req.flash('success_msg', 'Listing approved and is now active.');
+        }
+
         listing.moderatedBy = req.session.userId;
         listing.moderatedAt = new Date();
-
-        // Approve all images
-        listing.images.forEach(img => {
-            img.isApproved = true;
-        });
-
         await listing.save();
-        req.flash('success_msg', 'Listing approved and is now active.');
+
         res.redirect('/admin/approvals');
 
     } catch (error) {
-        console.error('Approve Listing Error:', error);
+        console.error('🔴 Approve Listing Error:', error);
         req.flash('error_msg', 'Error approving listing.');
         res.redirect('/admin/approvals');
     }
@@ -88,17 +131,34 @@ export const rejectListing = async (req, res) => {
             return res.redirect('/admin/approvals');
         }
 
-        listing.status = 'Rejected';
+        // Case 1: Reject pending modification (listing remains Active)
+        if (listing.pendingStatus === 'Pending Review' && listing.status === 'Active') {
+            listing.pendingTitle = undefined;
+            listing.pendingDescription = undefined;
+            listing.pendingCategory = undefined;
+            listing.pendingPrice = undefined;
+            listing.pendingCondition = undefined;
+            listing.pendingMeetupLocation = undefined;
+            listing.pendingImages = [];
+            listing.pendingStatus = 'Rejected';
+
+            req.flash('success_msg', 'Listing modification rejected. Original listing unchanged.');
+        }
+        // Case 2: Reject new submission
+        else {
+            listing.status = 'Rejected';
+            listing.rejectionReason = reason || 'Did not meet community guidelines.';
+            req.flash('success_msg', 'Listing rejected.');
+        }
+
         listing.moderatedBy = req.session.userId;
         listing.moderatedAt = new Date();
-        listing.rejectionReason = reason || 'Did not meet community guidelines.';
-
         await listing.save();
-        req.flash('success_msg', 'Listing rejected.');
+
         res.redirect('/admin/approvals');
 
     } catch (error) {
-        console.error('Reject Listing Error:', error);
+        console.error('🔴 Reject Listing Error:', error);
         req.flash('error_msg', 'Error rejecting listing.');
         res.redirect('/admin/approvals');
     }
@@ -139,7 +199,7 @@ export const approveCategory = async (req, res) => {
         res.redirect('/admin/approvals');
 
     } catch (error) {
-        console.error('Approve Category Error:', error);
+        console.error('🔴 Approve Category Error:', error);
         req.flash('error_msg', 'Error approving category.');
         res.redirect('/admin/approvals');
     }
@@ -172,7 +232,7 @@ export const rejectCategory = async (req, res) => {
         res.redirect('/admin/approvals');
 
     } catch (error) {
-        console.error('Reject Category Error:', error);
+        console.error('🔴 Reject Category Error:', error);
         req.flash('error_msg', 'Error rejecting category.');
         res.redirect('/admin/approvals');
     }
@@ -218,7 +278,7 @@ export const getUsers = async (req, res) => {
         });
 
     } catch (error) {
-        console.error('Admin Users Error:', error);
+        console.error('🔴 Admin Users Error:', error);
         req.flash('error_msg', 'Error loading users.');
         res.redirect('/dashboard');
     }
@@ -248,7 +308,7 @@ export const updateUserRole = async (req, res) => {
         res.redirect('/admin/users');
 
     } catch (error) {
-        console.error('Update Role Error:', error);
+        console.error('🔴 Update Role Error:', error);
         req.flash('error_msg', 'Error updating user role.');
         res.redirect('/admin/users');
     }
@@ -299,7 +359,7 @@ export const getStats = async (req, res) => {
         });
 
     } catch (error) {
-        console.error('Admin Stats Error:', error);
+        console.error('🔴 Admin Stats Error:', error);
         req.flash('error_msg', 'Error loading statistics.');
         res.redirect('/dashboard');
     }

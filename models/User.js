@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import bcrypt from "bcryptjs";
 
 const userSchema = new mongoose.Schema({
     firstName: {
@@ -123,6 +124,25 @@ const userSchema = new mongoose.Schema({
         type: Date
     }
 }, { timestamps: true });
+
+// --- PASSWORD HASHING ---
+userSchema.pre('save', async function (next) {
+    // Only hash if password was modified
+    if (!this.isModified('password')) return next();
+
+    try {
+        const salt = await bcrypt.genSalt(10);
+        this.password = await bcrypt.hash(this.password, salt);
+        next();
+    } catch (error) {
+        next(error);
+    }
+});
+
+// --- PASSWORD COMPARISON METHOD ---
+userSchema.methods.comparePassword = async function (candidatePassword) {
+    return bcrypt.compare(candidatePassword, this.password);
+};
 
 // Virtual for full name
 userSchema.virtual('fullName').get(function () {

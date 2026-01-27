@@ -1,20 +1,31 @@
 import multer from 'multer';
 import path from 'path';
+import fs from 'fs';
 import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+// Ensure upload directory exists
+const uploadDir = path.join(__dirname, '../public/uploads/listings');
+if (!fs.existsSync(uploadDir)) {
+    fs.mkdirSync(uploadDir, { recursive: true });
+    console.log('📁 Created upload directory:', uploadDir);
+}
+
 // --- STORAGE CONFIGURATION ---
 const storage = multer.diskStorage({
     destination: (req, file, cb) => {
-        cb(null, path.join(__dirname, '../public/uploads/listings'));
+        cb(null, uploadDir);
     },
     filename: (req, file, cb) => {
         // Generate unique filename: userId-timestamp-originalname
         const uniqueSuffix = `${req.session.userId}-${Date.now()}`;
-        const ext = path.extname(file.originalname);
-        const safeName = file.originalname.replace(/[^a-zA-Z0-9]/g, '_').slice(0, 20);
+        const ext = path.extname(file.originalname).toLowerCase();
+        const safeName = file.originalname
+            .replace(/\.[^/.]+$/, '') // Remove extension
+            .replace(/[^a-zA-Z0-9]/g, '_') // Replace special chars
+            .slice(0, 20); // Limit length
         cb(null, `${uniqueSuffix}-${safeName}${ext}`);
     }
 });

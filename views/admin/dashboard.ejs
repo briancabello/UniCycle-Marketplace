@@ -52,6 +52,7 @@
 
         <% if (queue.length > 0) { %>
             <% queue.forEach(item => { %>
+                <% const isEditRequest = item.pendingStatus === 'Pending Review' && item.status === 'Active'; %>
                 <div class="ux-card mb-3">
                     <div class="d-flex align-items-center gap-3">
                         <img src="<%= item.images && item.images[0] ? item.images[0].path : '/img/placeholder.jpg' %>" 
@@ -60,7 +61,14 @@
                              alt="<%= item.title %>">
                         
                         <div class="flex-grow-1">
-                            <h6 class="fw-bold mb-1"><%= item.title %></h6>
+                            <div class="d-flex align-items-center gap-2 mb-1">
+                                <h6 class="fw-bold mb-0"><%= item.pendingTitle || item.title %></h6>
+                                <% if (isEditRequest) { %>
+                                    <span class="badge bg-info">Edit</span>
+                                <% } else { %>
+                                    <span class="badge bg-warning text-dark">New</span>
+                                <% } %>
+                            </div>
                             <p class="text-muted small mb-1">
                                 <i class="bi bi-person me-1"></i>
                                 <%= item.owner ? item.owner.firstName + ' ' + item.owner.lastName : 'Unknown' %>
@@ -69,7 +77,9 @@
                                 <%= item.category ? item.category.name : 'No Category' %>
                             </p>
                             <div class="d-flex align-items-center gap-2">
-                                <span class="fw-bold" style="color: var(--UC-PRIMARY);">$<%= item.price.asking %></span>
+                                <span class="fw-bold" style="color: var(--UC-PRIMARY);">
+                                    $<%= item.pendingPrice && item.pendingPrice.asking ? item.pendingPrice.asking : item.price.asking %>
+                                </span>
                                 <span class="text-muted small">(<%= item.images ? item.images.length : 0 %> images)</span>
                             </div>
                         </div>
@@ -99,7 +109,7 @@
                         <div class="modal-content">
                             <form action="/admin/reject/<%= item._id %>" method="POST">
                                 <div class="modal-header">
-                                    <h5 class="modal-title">Reject Listing</h5>
+                                    <h5 class="modal-title">Reject <%= isEditRequest ? 'Modification' : 'Listing' %></h5>
                                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                                 </div>
                                 <div class="modal-body">
@@ -109,7 +119,7 @@
                                 </div>
                                 <div class="modal-footer">
                                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                                    <button type="submit" class="btn btn-danger">Reject Listing</button>
+                                    <button type="submit" class="btn btn-danger">Reject</button>
                                 </div>
                             </form>
                         </div>

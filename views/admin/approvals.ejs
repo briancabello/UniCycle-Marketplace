@@ -32,62 +32,164 @@
         <% if (pendingListings.length > 0) { %>
             <div class="row g-4">
                 <% pendingListings.forEach(item => { %>
-                    <div class="col-lg-6">
-                        <div class="ux-card h-100">
-                            <div class="row g-0">
-                                <div class="col-4">
-                                    <img src="<%= item.images && item.images[0] ? item.images[0].path : '/img/placeholder.jpg' %>" 
-                                         class="w-100 h-100 rounded-start" 
-                                         style="object-fit: cover; min-height: 200px;"
-                                         alt="<%= item.title %>">
+                    <% const isNewSubmission = item.status === 'Pending'; %>
+                    <% const isEditRequest = item.pendingStatus === 'Pending Review' && item.status === 'Active'; %>
+                    
+                    <div class="col-12">
+                        <div class="ux-card">
+                            <!-- Header -->
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <div>
+                                    <% if (isNewSubmission) { %>
+                                        <span class="badge bg-warning text-dark mb-2">New Listing Submission</span>
+                                    <% } else if (isEditRequest) { %>
+                                        <span class="badge bg-info mb-2">Modification Request</span>
+                                    <% } %>
+                                    <div class="small text-muted">
+                                        <i class="bi bi-person me-1"></i>
+                                        <%= item.owner ? item.owner.firstName + ' ' + item.owner.lastName : 'Unknown' %>
+                                        <span class="mx-2">•</span>
+                                        <i class="bi bi-envelope me-1"></i>
+                                        <%= item.owner ? item.owner.email : '' %>
+                                    </div>
                                 </div>
-                                <div class="col-8">
-                                    <div class="p-3">
-                                        <h5 class="fw-bold mb-2"><%= item.title %></h5>
-                                        
-                                        <p class="text-muted small mb-2">
-                                            <i class="bi bi-tag me-1"></i>
-                                            <%= item.category ? item.category.name : 'Uncategorized' %>
-                                        </p>
-                                        
-                                        <p class="small mb-3" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
-                                            <%= item.description %>
-                                        </p>
-                                        
-                                        <div class="d-flex justify-content-between align-items-center mb-3">
-                                            <span class="fs-5 fw-bold" style="color: var(--UC-PRIMARY);">
-                                                $<%= item.price.asking %>
-                                            </span>
-                                            <span class="badge bg-secondary">
-                                                <%= item.images ? item.images.length : 0 %> images
-                                            </span>
+                                <div class="d-flex gap-2">
+                                    <a href="/listings/<%= item._id %>" class="btn btn-sm btn-outline-secondary" target="_blank">
+                                        <i class="bi bi-eye me-1"></i>Preview
+                                    </a>
+                                    <form action="/admin/approve/<%= item._id %>" method="POST" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-success">
+                                            <i class="bi bi-check-lg me-1"></i>Approve
+                                        </button>
+                                    </form>
+                                    <button type="button" class="btn btn-sm btn-danger" 
+                                            data-bs-toggle="modal" 
+                                            data-bs-target="#rejectModal<%= item._id %>">
+                                        <i class="bi bi-x-lg me-1"></i>Reject
+                                    </button>
+                                </div>
+                            </div>
+
+                            <% if (isEditRequest) { %>
+                                <!-- Comparison View for Edit Requests -->
+                                <div class="row g-3">
+                                    <!-- Current (Unchanged) -->
+                                    <div class="col-md-6">
+                                        <div class="p-3 rounded border h-100" style="background-color: var(--UC-SURFACE);">
+                                            <div class="small text-muted fw-bold mb-3">
+                                                <i class="bi bi-clock-history me-1"></i>CURRENT VERSION
+                                            </div>
+                                            <div class="d-flex gap-3">
+                                                <img src="<%= item.images && item.images[0] ? item.images[0].path : '/img/placeholder.jpg' %>" 
+                                                     class="rounded" 
+                                                     style="width: 100px; height: 100px; object-fit: cover;"
+                                                     alt="Current">
+                                                <div class="flex-grow-1">
+                                                    <h6 class="fw-bold mb-1"><%= item.title %></h6>
+                                                    <p class="small text-muted mb-1">
+                                                        <i class="bi bi-tag me-1"></i><%= item.category ? item.category.name : 'No category' %>
+                                                    </p>
+                                                    <p class="small text-muted mb-1"><%= item.condition %> • <%= item.meetupLocation %></p>
+                                                    <span class="fw-bold" style="color: var(--UC-PRIMARY);">$<%= item.price.asking %></span>
+                                                    <span class="text-muted small ms-2">Retail: $<%= item.price.retail %></span>
+                                                </div>
+                                            </div>
+                                            <p class="small text-muted mt-2 mb-0" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+                                                <%= item.description %>
+                                            </p>
                                         </div>
-                                        
-                                        <div class="border-top pt-3">
-                                            <small class="text-muted d-block mb-2">
-                                                <i class="bi bi-person me-1"></i>
-                                                <%= item.owner ? item.owner.firstName + ' ' + item.owner.lastName : 'Unknown' %>
-                                            </small>
+                                    </div>
+                                    
+                                    <!-- Pending (Requested Changes) -->
+                                    <div class="col-md-6">
+                                        <div class="p-3 rounded border border-warning h-100" style="background-color: rgba(255, 193, 7, 0.1);">
+                                            <div class="small text-warning fw-bold mb-3">
+                                                <i class="bi bi-arrow-right-circle me-1"></i>REQUESTED CHANGES
+                                            </div>
+                                            <div class="d-flex gap-3">
+                                                <% if (item.pendingImages && item.pendingImages.length > 0) { %>
+                                                    <img src="<%= item.pendingImages[0].path %>" 
+                                                         class="rounded border border-warning" 
+                                                         style="width: 100px; height: 100px; object-fit: cover;"
+                                                         alt="Pending">
+                                                <% } else { %>
+                                                    <div class="rounded bg-secondary d-flex align-items-center justify-content-center" 
+                                                         style="width: 100px; height: 100px;">
+                                                        <span class="text-muted small">No change</span>
+                                                    </div>
+                                                <% } %>
+                                                <div class="flex-grow-1">
+                                                    <h6 class="fw-bold mb-1 <%= item.pendingTitle && item.pendingTitle !== item.title ? 'text-warning' : '' %>">
+                                                        <%= item.pendingTitle || item.title %>
+                                                        <% if (item.pendingTitle && item.pendingTitle !== item.title) { %><i class="bi bi-pencil-fill small"></i><% } %>
+                                                    </h6>
+                                                    <p class="small mb-1 <%= item.pendingCategory ? 'text-warning' : 'text-muted' %>">
+                                                        <i class="bi bi-tag me-1"></i>
+                                                        <%= item.pendingCategory ? item.pendingCategory.name : (item.category ? item.category.name : 'No category') %>
+                                                    </p>
+                                                    <p class="small mb-1 <%= (item.pendingCondition || item.pendingMeetupLocation) ? 'text-warning' : 'text-muted' %>">
+                                                        <%= item.pendingCondition || item.condition %> • <%= item.pendingMeetupLocation || item.meetupLocation %>
+                                                    </p>
+                                                    <span class="fw-bold <%= item.pendingPrice && item.pendingPrice.asking !== item.price.asking ? 'text-warning' : '' %>" style="color: var(--UC-PRIMARY);">
+                                                        $<%= item.pendingPrice && item.pendingPrice.asking ? item.pendingPrice.asking : item.price.asking %>
+                                                    </span>
+                                                    <span class="text-muted small ms-2">
+                                                        Retail: $<%= item.pendingPrice && item.pendingPrice.retail ? item.pendingPrice.retail : item.price.retail %>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                            <p class="small mt-2 mb-0 <%= item.pendingDescription && item.pendingDescription !== item.description ? 'text-warning' : 'text-muted' %>" 
+                                               style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+                                                <%= item.pendingDescription || item.description %>
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            <% } else { %>
+                                <!-- New Submission View -->
+                                <div class="row g-0">
+                                    <div class="col-md-3">
+                                        <img src="<%= item.images && item.images[0] ? item.images[0].path : '/img/placeholder.jpg' %>" 
+                                             class="w-100 rounded-start" 
+                                             style="height: 200px; object-fit: cover;"
+                                             alt="<%= item.title %>">
+                                    </div>
+                                    <div class="col-md-9">
+                                        <div class="ps-md-4">
+                                            <h5 class="fw-bold mb-2"><%= item.title %></h5>
                                             
-                                            <div class="d-flex gap-2">
-                                                <a href="/listings/<%= item._id %>" class="btn btn-sm btn-outline-secondary">
-                                                    <i class="bi bi-eye me-1"></i>Preview
-                                                </a>
-                                                <form action="/admin/approve/<%= item._id %>" method="POST">
-                                                    <button type="submit" class="btn btn-sm btn-success">
-                                                        <i class="bi bi-check-lg me-1"></i>Approve
-                                                    </button>
-                                                </form>
-                                                <button type="button" class="btn btn-sm btn-danger" 
-                                                        data-bs-toggle="modal" 
-                                                        data-bs-target="#rejectModal<%= item._id %>">
-                                                    <i class="bi bi-x-lg me-1"></i>Reject
-                                                </button>
+                                            <p class="text-muted small mb-2">
+                                                <i class="bi bi-tag me-1"></i>
+                                                <%= item.category ? item.category.name : 'Uncategorized' %>
+                                                <span class="mx-2">•</span>
+                                                <i class="bi bi-star me-1"></i>
+                                                <%= item.condition %>
+                                                <span class="mx-2">•</span>
+                                                <i class="bi bi-geo-alt me-1"></i>
+                                                <%= item.meetupLocation %>
+                                            </p>
+                                            
+                                            <p class="small mb-3" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+                                                <%= item.description %>
+                                            </p>
+                                            
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <div>
+                                                    <span class="fs-5 fw-bold" style="color: var(--UC-PRIMARY);">
+                                                        $<%= item.price.asking %>
+                                                    </span>
+                                                    <span class="text-muted text-decoration-line-through ms-2">
+                                                        $<%= item.price.retail %>
+                                                    </span>
+                                                </div>
+                                                <span class="badge bg-secondary">
+                                                    <%= item.images ? item.images.length : 0 %> images
+                                                </span>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
-                            </div>
+                            <% } %>
                         </div>
                     </div>
 
@@ -103,7 +205,7 @@
                                     <div class="modal-body">
                                         <label class="form-label">Rejection Reason</label>
                                         <textarea name="reason" class="form-control" rows="4" required
-                                                  placeholder="Explain why this listing is being rejected..."></textarea>
+                                                  placeholder="Explain why this <%= isEditRequest ? 'modification' : 'listing' %> is being rejected..."></textarea>
                                         <small class="text-muted">This message will be shown to the seller.</small>
                                     </div>
                                     <div class="modal-footer">
@@ -130,45 +232,92 @@
         <% if (pendingCategories.length > 0) { %>
             <div class="row g-4">
                 <% pendingCategories.forEach(cat => { %>
-                    <div class="col-md-6 col-lg-4">
+                    <% const isNewProposal = cat.status === 'Proposed'; %>
+                    <% const isEditRequest = cat.pendingStatus === 'Pending Review' && cat.status !== 'Proposed'; %>
+                    
+                    <div class="col-lg-6">
                         <div class="ux-card h-100">
-                            <div class="text-center mb-3">
-                                <div class="icon-box mx-auto" style="width: 80px; height: 80px; font-size: 2rem;">
-                                    <i class="<%= cat.pendingIcon || cat.icon || 'bi bi-tag' %>"></i>
+                            <!-- Header -->
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <div>
+                                    <% if (isNewProposal) { %>
+                                        <span class="badge bg-warning text-dark mb-2">New Category Proposal</span>
+                                    <% } else { %>
+                                        <span class="badge bg-info mb-2">Edit Request</span>
+                                    <% } %>
+                                    <div class="small text-muted">
+                                        <i class="bi bi-person me-1"></i>
+                                        Submitted by <%= cat.createdBy ? cat.createdBy.firstName + ' ' + cat.createdBy.lastName : 'Unknown' %>
+                                    </div>
+                                </div>
+                                <div class="icon-box" style="width: 60px; height: 60px; font-size: 1.5rem;">
+                                    <i class="<%= isEditRequest ? (cat.pendingIcon || cat.icon) : (cat.icon || 'bi bi-tag') %>"></i>
                                 </div>
                             </div>
-                            
-                            <h5 class="fw-bold text-center mb-2">
-                                <%= cat.pendingName || cat.name %>
-                                <% if (cat.status === 'Proposed') { %>
-                                    <span class="badge bg-warning text-dark ms-1">New</span>
-                                <% } else { %>
-                                    <span class="badge bg-info ms-1">Edit Request</span>
-                                <% } %>
-                            </h5>
-                            
-                            <p class="text-muted small text-center mb-3">
-                                <%= cat.pendingDescription || cat.description || 'No description provided.' %>
-                            </p>
-                            
-                            <div class="border-top pt-3">
-                                <small class="text-muted d-block text-center mb-3">
-                                    <i class="bi bi-person me-1"></i>
-                                    Submitted by <%= cat.createdBy ? cat.createdBy.firstName + ' ' + cat.createdBy.lastName : 'Unknown' %>
-                                </small>
-                                
-                                <div class="d-flex gap-2">
-                                    <form action="/admin/category/approve/<%= cat._id %>" method="POST" class="flex-grow-1">
-                                        <button type="submit" class="btn btn-success w-100">
-                                            <i class="bi bi-check-lg me-1"></i>Approve
-                                        </button>
-                                    </form>
-                                    <form action="/admin/category/reject/<%= cat._id %>" method="POST" class="flex-grow-1">
-                                        <button type="submit" class="btn btn-outline-danger w-100">
-                                            <i class="bi bi-x-lg me-1"></i>Reject
-                                        </button>
-                                    </form>
+
+                            <% if (isEditRequest) { %>
+                                <!-- Comparison View for Edit Requests -->
+                                <div class="row g-3 mb-3">
+                                    <!-- Current (Unchanged) -->
+                                    <div class="col-6">
+                                        <div class="p-3 rounded border" style="background-color: var(--UC-SURFACE);">
+                                            <div class="small text-muted fw-bold mb-2">
+                                                <i class="bi bi-clock-history me-1"></i>CURRENT
+                                            </div>
+                                            <h6 class="fw-bold mb-1"><%= cat.name %></h6>
+                                            <p class="small text-muted mb-1"><%= cat.description || 'No description' %></p>
+                                            <small class="text-muted">
+                                                <i class="<%= cat.icon || 'bi bi-tag' %> me-1"></i><%= cat.icon || 'bi bi-tag' %>
+                                            </small>
+                                        </div>
+                                    </div>
+                                    <!-- Pending (Requested Changes) -->
+                                    <div class="col-6">
+                                        <div class="p-3 rounded border border-warning" style="background-color: rgba(255, 193, 7, 0.1);">
+                                            <div class="small text-warning fw-bold mb-2">
+                                                <i class="bi bi-arrow-right-circle me-1"></i>REQUESTED
+                                            </div>
+                                            <h6 class="fw-bold mb-1 <%= cat.pendingName && cat.pendingName !== cat.name ? 'text-warning' : '' %>">
+                                                <%= cat.pendingName || cat.name %>
+                                                <% if (cat.pendingName && cat.pendingName !== cat.name) { %>
+                                                    <i class="bi bi-pencil-fill small"></i>
+                                                <% } %>
+                                            </h6>
+                                            <p class="small mb-1 <%= cat.pendingDescription && cat.pendingDescription !== cat.description ? 'text-warning' : 'text-muted' %>">
+                                                <%= cat.pendingDescription || cat.description || 'No description' %>
+                                            </p>
+                                            <small class="<%= cat.pendingIcon && cat.pendingIcon !== cat.icon ? 'text-warning' : 'text-muted' %>">
+                                                <i class="<%= cat.pendingIcon || cat.icon || 'bi bi-tag' %> me-1"></i><%= cat.pendingIcon || cat.icon || 'bi bi-tag' %>
+                                            </small>
+                                        </div>
+                                    </div>
                                 </div>
+                            <% } else { %>
+                                <!-- New Proposal View -->
+                                <div class="mb-3">
+                                    <h5 class="fw-bold mb-2"><%= cat.name %></h5>
+                                    <p class="text-muted small mb-2">
+                                        <%= cat.description || 'No description provided.' %>
+                                    </p>
+                                    <small class="text-muted">
+                                        <i class="<%= cat.icon || 'bi bi-tag' %> me-1"></i>
+                                        Icon: <%= cat.icon || 'bi bi-tag' %>
+                                    </small>
+                                </div>
+                            <% } %>
+                            
+                            <!-- Actions -->
+                            <div class="d-flex gap-2 mt-auto pt-3 border-top">
+                                <form action="/admin/category/approve/<%= cat._id %>" method="POST" class="flex-grow-1">
+                                    <button type="submit" class="btn btn-success w-100">
+                                        <i class="bi bi-check-lg me-1"></i>Approve
+                                    </button>
+                                </form>
+                                <form action="/admin/category/reject/<%= cat._id %>" method="POST" class="flex-grow-1">
+                                    <button type="submit" class="btn btn-outline-danger w-100">
+                                        <i class="bi bi-x-lg me-1"></i>Reject
+                                    </button>
+                                </form>
                             </div>
                         </div>
                     </div>

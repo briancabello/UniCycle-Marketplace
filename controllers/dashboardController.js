@@ -28,12 +28,20 @@ export const getDashboard = async (req, res) => {
  * Shows moderation queue and system stats
  */
 const getAdminDashboard = async (req, res) => {
-    // Pending listings for moderation
-    const pendingListings = await Listing.find({ status: 'Pending' })
+    // Pending listings for moderation (new submissions OR modification requests)
+    const pendingListings = await Listing.find({
+        $or: [
+            { status: 'Pending' },
+            { pendingStatus: 'Pending Review' }
+        ]
+    })
         .populate('owner', 'firstName lastName email')
-        .populate('category', 'name')
+        .populate('category', 'name icon')
+        .populate('pendingCategory', 'name icon')
         .sort({ createdAt: 1 })
         .lean();
+
+    console.log(`📋 Admin Dashboard: Found ${pendingListings.length} pending listings`);
 
     // Pending category proposals
     const pendingCategories = await Category.find({
@@ -45,6 +53,8 @@ const getAdminDashboard = async (req, res) => {
         .populate('createdBy', 'firstName lastName')
         .sort({ createdAt: 1 })
         .lean();
+
+    console.log(`📋 Admin Dashboard: Found ${pendingCategories.length} pending categories`);
 
     // Quick stats
     const stats = {
