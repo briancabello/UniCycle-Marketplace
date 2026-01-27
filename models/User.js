@@ -108,9 +108,35 @@ const userSchema = new mongoose.Schema({
         }
     },
 
+    avatar: {
+        type: String,
+        default: '/img/default-avatar.png'
+    },
+
+    bio: {
+        type: String,
+        maxlength: 500,
+        default: ''
+    },
+
     lastLogin: {
         type: Date
     }
 }, { timestamps: true });
+
+// Virtual for full name
+userSchema.virtual('fullName').get(function () {
+    const middle = this.middleName ? ` ${this.middleName} ` : ' ';
+    return `${this.firstName}${middle}${this.lastName}`;
+});
+
+// Virtual for display address
+userSchema.virtual('displayAddress').get(function () {
+    return `${this.address.street}, ${this.address.city}, ${this.address.state} ${this.address.zipCode}`;
+});
+
+// Ensure virtuals are included in JSON
+userSchema.set('toJSON', { virtuals: true });
+userSchema.set('toObject', { virtuals: true });
 
 export default mongoose.model("User", userSchema);

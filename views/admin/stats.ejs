@@ -1,0 +1,156 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-0">
+            <i class="bi bi-graph-up me-2" style="color: var(--COLOR-4);"></i>System Statistics
+        </h2>
+        <p class="text-muted small mb-0">Overview of marketplace activity.</p>
+    </div>
+    <a href="/dashboard" class="btn btn-outline-secondary rounded-pill px-4">
+        <i class="bi bi-arrow-left me-2"></i>Back
+    </a>
+</div>
+
+<!-- Stats Grid -->
+<div class="row g-4 mb-5">
+    <!-- Users Stats -->
+    <div class="col-lg-4">
+        <div class="ux-card h-100">
+            <h6 class="fw-bold text-muted mb-3">
+                <i class="bi bi-people me-2"></i>Users
+            </h6>
+            <div class="row text-center">
+                <div class="col-4">
+                    <div class="fs-2 fw-bold" style="color: var(--UC-PRIMARY);"><%= stats.users.total %></div>
+                    <small class="text-muted">Total</small>
+                </div>
+                <div class="col-4">
+                    <div class="fs-2 fw-bold text-primary"><%= stats.users.students %></div>
+                    <small class="text-muted">Students</small>
+                </div>
+                <div class="col-4">
+                    <div class="fs-2 fw-bold text-warning"><%= stats.users.admins %></div>
+                    <small class="text-muted">Admins</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Listings Stats -->
+    <div class="col-lg-4">
+        <div class="ux-card h-100">
+            <h6 class="fw-bold text-muted mb-3">
+                <i class="bi bi-box me-2"></i>Listings
+            </h6>
+            <div class="row text-center">
+                <div class="col-6 col-md-4">
+                    <div class="fs-2 fw-bold text-success"><%= stats.listings.active %></div>
+                    <small class="text-muted">Active</small>
+                </div>
+                <div class="col-6 col-md-4">
+                    <div class="fs-2 fw-bold text-warning"><%= stats.listings.pending %></div>
+                    <small class="text-muted">Pending</small>
+                </div>
+                <div class="col-6 col-md-4">
+                    <div class="fs-2 fw-bold text-info"><%= stats.listings.sold %></div>
+                    <small class="text-muted">Sold</small>
+                </div>
+            </div>
+            <hr class="my-3">
+            <div class="d-flex justify-content-between small text-muted">
+                <span>Drafts: <%= stats.listings.drafts %></span>
+                <span>Total: <%= stats.listings.total %></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Categories Stats -->
+    <div class="col-lg-4">
+        <div class="ux-card h-100">
+            <h6 class="fw-bold text-muted mb-3">
+                <i class="bi bi-tags me-2"></i>Categories
+            </h6>
+            <div class="row text-center">
+                <div class="col-4">
+                    <div class="fs-2 fw-bold" style="color: var(--COLOR-3);"><%= stats.categories.total %></div>
+                    <small class="text-muted">Total</small>
+                </div>
+                <div class="col-4">
+                    <div class="fs-2 fw-bold text-success"><%= stats.categories.active %></div>
+                    <small class="text-muted">Active</small>
+                </div>
+                <div class="col-4">
+                    <div class="fs-2 fw-bold text-warning"><%= stats.categories.proposed %></div>
+                    <small class="text-muted">Proposed</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Recent Listings -->
+    <div class="col-lg-6">
+        <div class="ux-card">
+            <h6 class="fw-bold mb-3">
+                <i class="bi bi-clock-history me-2"></i>Recent Listings
+            </h6>
+            
+            <% if (recentListings.length > 0) { %>
+                <div class="list-group list-group-flush">
+                    <% recentListings.forEach(listing => { %>
+                        <div class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="fw-medium"><%= listing.title %></div>
+                                <small class="text-muted">
+                                    by <%= listing.owner ? listing.owner.firstName : 'Unknown' %>
+                                    • $<%= listing.price.asking %>
+                                </small>
+                            </div>
+                            <span class="badge rounded-pill 
+                                <%= listing.status === 'Active' ? 'bg-success' : '' %>
+                                <%= listing.status === 'Pending' ? 'bg-warning text-dark' : '' %>
+                                <%= listing.status === 'Draft' ? 'bg-secondary' : '' %>">
+                                <%= listing.status %>
+                            </span>
+                        </div>
+                    <% }) %>
+                </div>
+            <% } else { %>
+                <p class="text-muted text-center py-3 mb-0">No recent listings.</p>
+            <% } %>
+        </div>
+    </div>
+
+    <!-- Recent Users -->
+    <div class="col-lg-6">
+        <div class="ux-card">
+            <h6 class="fw-bold mb-3">
+                <i class="bi bi-person-plus me-2"></i>New Users
+            </h6>
+            
+            <% if (recentUsers.length > 0) { %>
+                <div class="list-group list-group-flush">
+                    <% recentUsers.forEach(u => { %>
+                        <div class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                            <div class="d-flex align-items-center">
+                                <div class="rounded-circle bg-light d-flex align-items-center justify-content-center me-3"
+                                     style="width: 36px; height: 36px;">
+                                    <i class="bi bi-person text-muted"></i>
+                                </div>
+                                <div>
+                                    <div class="fw-medium"><%= u.firstName %> <%= u.lastName %></div>
+                                    <small class="text-muted"><%= u.email %></small>
+                                </div>
+                            </div>
+                            <small class="text-muted">
+                                <%= new Date(u.createdAt).toLocaleDateString() %>
+                            </small>
+                        </div>
+                    <% }) %>
+                </div>
+            <% } else { %>
+                <p class="text-muted text-center py-3 mb-0">No recent users.</p>
+            <% } %>
+        </div>
+    </div>
+</div>

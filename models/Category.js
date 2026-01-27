@@ -60,6 +60,10 @@ const categorySchema = new mongoose.Schema({
         trim: true,
         maxlength: [300, 'Pending description cannot exceed 300 characters.']
     },
+    pendingIcon: {
+        type: String,
+        trim: true
+    },
     pendingStatus: {
         type: String,
         enum: ['None', 'Pending Review', 'Rejected'],

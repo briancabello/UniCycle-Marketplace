@@ -1,1 +1,103 @@
 <%- include('partials/hero') %>
+
+<% if (featuredListings && featuredListings.length > 0) { %>
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="fw-bold mb-0">
+                <i class="bi bi-fire me-2" style="color: var(--COLOR-6);"></i>Recent Listings
+            </h2>
+            <a href="/listings" class="btn btn-uc-subtle rounded-pill px-4">
+                View All <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+            <% featuredListings.forEach(listing => { %>
+                <div class="col">
+                    <a href="/listings/<%= listing._id %>" class="text-decoration-none">
+                        <div class="ux-card h-100 p-0 overflow-hidden hover-lift">
+                            <div class="position-relative">
+                                <img src="<%= listing.images && listing.images[0] ? listing.images[0].path : '/img/placeholder.jpg' %>" 
+                                     class="w-100" 
+                                     style="height: 180px; object-fit: cover;"
+                                     alt="<%= listing.title %>">
+                                
+                                <% if (listing.category) { %>
+                                    <span class="badge bg-dark bg-opacity-75 position-absolute top-0 start-0 m-2 rounded-pill">
+                                        <i class="<%= listing.category.icon || 'bi bi-tag' %> me-1"></i>
+                                        <%= listing.category.name %>
+                                    </span>
+                                <% } %>
+                            </div>
+                            
+                            <div class="p-3">
+                                <h6 class="fw-bold text-truncate text-dark mb-2"><%= listing.title %></h6>
+                                
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <span class="fw-bold fs-5" style="color: var(--UC-PRIMARY);">$<%= listing.price.asking %></span>
+                                        <% if (listing.price.retail > listing.price.asking) { %>
+                                            <span class="text-muted small text-decoration-line-through ms-2">$<%= listing.price.retail %></span>
+                                        <% } %>
+                                    </div>
+                                    
+                                    <% 
+                                        const savings = listing.price.retail > 0 
+                                            ? Math.round(((listing.price.retail - listing.price.asking) / listing.price.retail) * 100) 
+                                            : 0;
+                                    %>
+                                    <% if (savings > 0) { %>
+                                        <span class="badge-pill badge-soft-success">
+                                            <%= savings %>% OFF
+                                        </span>
+                                    <% } %>
+                                </div>
+                                
+                                <% if (listing.owner) { %>
+                                    <div class="mt-2 pt-2 border-top">
+                                        <small class="text-muted">
+                                            <i class="bi bi-person-circle me-1"></i>
+                                            <%= listing.owner.firstName %> <%= listing.owner.lastName %>
+                                        </small>
+                                    </div>
+                                <% } %>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            <% }) %>
+        </div>
+    </div>
+</section>
+<% } %>
+
+<% if (categories && categories.length > 0) { %>
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="fw-bold mb-0">
+                <i class="bi bi-grid me-2" style="color: var(--COLOR-4);"></i>Shop by Category
+            </h2>
+            <a href="/categories" class="btn btn-uc-subtle rounded-pill px-4">
+                All Categories <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+
+        <div class="row row-cols-2 row-cols-md-3 row-cols-lg-6 g-3">
+            <% categories.forEach(cat => { %>
+                <div class="col">
+                    <a href="/listings?category=<%= cat._id %>" class="text-decoration-none">
+                        <div class="ux-card text-center py-4 hover-lift h-100">
+                            <div class="icon-box mx-auto mb-3">
+                                <i class="<%= cat.icon || 'bi bi-tag' %>"></i>
+                            </div>
+                            <h6 class="fw-bold text-dark mb-0"><%= cat.name %></h6>
+                        </div>
+                    </a>
+                </div>
+            <% }) %>
+        </div>
+    </div>
+</section>
+<% } %>

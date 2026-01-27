@@ -6,7 +6,9 @@
     border: 1px solid var(--UC-BORDER) !important;
     position: relative;
     overflow: hidden;
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    transition:
+        transform 0.3s ease,
+        box-shadow 0.3s ease;
 }
 
 /* The Glow Effect */
@@ -39,7 +41,9 @@
     background-color: var(--UC-BG-BODY);
     color: var(--UC-TEXT-MAIN);
     border: 1px solid var(--UC-BORDER);
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
 }
 
 .form-control::placeholder {
@@ -85,7 +89,9 @@
     border: 1px solid var(--UC-BORDER);
     border-radius: 12px;
     overflow: hidden;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
     padding: 0;
 }
 
@@ -101,7 +107,7 @@
     border: none !important;
     box-shadow: none !important;
     background: transparent !important;
-    height: 48px; /* Consistent Height */
+    height: 48px;
     color: var(--UC-TEXT-MAIN);
     padding-left: 20px;
     padding-right: 20px;
@@ -207,7 +213,6 @@
     border-color: var(--UC-BORDER);
 }
 
-/* Explicit text color fix for the search input in Dark Mode */
 [data-bs-theme="dark"] .input-group-merged .form-control {
     color: var(--UC-TEXT-MAIN);
 }
@@ -216,14 +221,12 @@
     color: rgba(255, 255, 255, 0.4);
 }
 
-/* Ensure Avatar badge matches dark theme */
 [data-bs-theme="dark"] .avatar-edit-badge {
-    background-color: #2b3035; /* Darker bg for the badge */
+    background-color: #2b3035;
     border-color: #495057;
     color: #adb5bd;
 }
 
-/* Ensure Grid Buttons don't have bright white borders */
 [data-bs-theme="dark"] .icon-option-btn {
     border-color: var(--UC-BORDER);
     background-color: #212529;

@@ -10,16 +10,17 @@ import flash from 'connect-flash';
 import { connectDB } from './config/db.js';
 
 // --- MIDDLEWARE ---
-import { globalVariables } from './middleware/global.js';
-import { isAuthenticated, isAdmin } from './middleware/auth.js';
+import { globalVariables, dateHelpers } from './middleware/global.js';
+import { isAuthenticated, isAdmin, attachUser } from './middleware/auth.js';
 
 // --- ROUTES ---
 import { homeRoutes } from './routes/homeRoutes.js';
 import { authRoutes } from './routes/authRoutes.js';
 import { dashboardRoutes } from './routes/dashboardRoutes.js';
 import { listingRoutes } from './routes/listingRoutes.js';
-// import { adminRoutes } from './routes/adminRoutes.js'; --- IGNORE ---
+import { adminRoutes } from './routes/adminRoutes.js';
 import { categoryRoutes } from './routes/categoryRoutes.js';
+import { profileRoutes } from './routes/profileRoutes.js';
 
 // --- SETUP ---
 const __filename = fileURLToPath(import.meta.url);
@@ -45,11 +46,11 @@ app.use(express.json());
 
 // --- SESSION CONFIGURATION ---
 app.use(session({
-    secret: process.env.SESSION_SECRET,
+    secret: process.env.SESSION_SECRET || 'unicycle-dev-secret-change-in-production',
     resave: false,
     saveUninitialized: false,
     cookie: {
-        secure: false, // Set to true if using HTTPS
+        secure: process.env.NODE_ENV === 'production',
         httpOnly: true,
         maxAge: 1000 * 60 * 60 * 24, // 1 day
     }
@@ -57,24 +58,43 @@ app.use(session({
 
 // --- FLASH MESSAGES & GLOBALS ---
 app.use(flash());
+app.use(attachUser);
 app.use(globalVariables);
+app.use(dateHelpers);
 
-// Routes
+// --- ROUTES ---
 app.use('/', homeRoutes);
 app.use('/', authRoutes);
 app.use('/dashboard', isAuthenticated, dashboardRoutes);
 app.use('/listings', listingRoutes);
-// app.use('/admin', isAuthenticated, isAdmin, adminRoutes);
+app.use('/admin', adminRoutes);
 app.use('/categories', categoryRoutes);
+app.use('/profile', profileRoutes);
+
+// Legacy route redirect
+app.get('/my-listings', isAuthenticated, (req, res) => {
+    res.redirect('/listings/my-listings');
+});
 
 // --- 404 Handler ---
 app.use((req, res, next) => {
     res.status(404).render('404', {
         title: 'Page Not Found',
-        userId: req.session.userId || null
+        user: req.user || null
     });
 });
 
+// --- Error Handler ---
+app.use((err, req, res, next) => {
+    console.error('Server Error:', err);
+    res.status(500).render('500', {
+        title: 'Server Error',
+        user: req.user || null,
+        error: process.env.NODE_ENV === 'development' ? err : null
+    });
+});
+
+// --- START SERVER ---
 app.listen(PORT, () => {
     console.log(`Server is running on http://localhost:${PORT}`);
 });

@@ -79,22 +79,28 @@
                 <div class="row row-cols-1 row-cols-md-2 g-3">
                     <% listings.forEach(item => { %>
                         <div class="col">
-                            <div class="ux-card p-3 h-100 hover-lift">
-                                <div class="d-flex align-items-center">
-                                    <div class="rounded bg-light me-3 d-flex align-items-center justify-content-center text-muted" style="width: 60px; height: 60px;">
-                                        <i class="bi bi-image"></i>
-                                    </div>
-                                    <div>
-                                        <h6 class="fw-bold mb-1 text-dark"><%= item.title %></h6>
-                                        <div class="text-success fw-bold small">
-                                            $<%= item.price ? item.price.asking : '0' %>
+                            <a href="/listings/<%= item._id %>" class="text-decoration-none">
+                                <div class="ux-card p-3 h-100 hover-lift">
+                                    <div class="d-flex align-items-center">
+                                        <div class="rounded bg-light me-3 d-flex align-items-center justify-content-center text-muted" style="width: 60px; height: 60px;">
+                                            <% if (item.images && item.images[0]) { %>
+                                                <img src="<%= item.images[0].path %>" class="w-100 h-100 rounded" style="object-fit: cover;">
+                                            <% } else { %>
+                                                <i class="bi bi-image"></i>
+                                            <% } %>
                                         </div>
-                                        <small class="text-muted x-small">
-                                            <%= formatDate(item.createdAt) %>
-                                        </small>
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark"><%= item.title %></h6>
+                                            <div class="text-success fw-bold small">
+                                                $<%= item.price ? item.price.asking : '0' %>
+                                            </div>
+                                            <small class="text-muted">
+                                                <%= formatDate(item.createdAt) %>
+                                            </small>
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
+                            </a>
                         </div>
                     <% }) %>
                 </div>

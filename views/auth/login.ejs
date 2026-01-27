@@ -14,22 +14,6 @@
                         </p>
                     </div>
 
-                    <% if(success_msg && success_msg.length > 0) { %>
-                        <div class="alert alert-custom-success alert-dismissible fade show border-0 shadow-sm mb-4 py-2 px-3" role="alert">
-                            <i class="bi bi-check-circle-fill me-2 small"></i>
-                            <span class="small fw-medium"><%= success_msg %></span>
-                            <button type="button" class="btn-close btn-close-xs" data-bs-dismiss="alert" aria-label="Close"></button>
-                        </div>
-                    <% } %>
-
-                    <% if(error_msg && error_msg.length > 0) { %>
-                        <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm mb-4 small" role="alert">
-                            <i class="bi bi-exclamation-triangle-fill me-2"></i>
-                            <%= error_msg %>
-                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                        </div>
-                    <% } %>
-
                     <form action="/login" method="POST" class="needs-validation" id="loginForm" novalidate>
                         
                         <div class="mb-3">
@@ -42,7 +26,7 @@
                         <div class="mb-4">
                             <div class="d-flex justify-content-between">
                                 <label class="form-label small fw-bold text-uppercase opacity-75">Password</label>
-                                <a href="/forgot-password" class="x-small text-decoration-none fw-bold" style="color: var(--COLOR-1);">Forgot?</a>
+                                <a href="#" class="x-small text-decoration-none fw-bold" style="color: var(--COLOR-1);">Forgot?</a>
                             </div>
                             <input type="password" name="password" class="form-control" 
                                 placeholder="••••••••" required>

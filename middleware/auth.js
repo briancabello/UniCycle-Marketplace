@@ -1,3 +1,6 @@
+/**
+ * Middleware: Check if user is authenticated
+ */
 export const isAuthenticated = (req, res, next) => {
     if (req.session.userId) {
         return next();
@@ -6,14 +9,20 @@ export const isAuthenticated = (req, res, next) => {
     res.redirect('/login');
 };
 
+/**
+ * Middleware: Check if user is a student
+ */
 export const isStudent = (req, res, next) => {
     if (req.session.userRole === 'student') {
         return next();
     }
-    req.flash('error_msg', 'Only students can sell items.');
+    req.flash('error_msg', 'Only students can perform this action.');
     res.redirect('/dashboard');
 };
 
+/**
+ * Middleware: Check if user is an admin
+ */
 export const isAdmin = (req, res, next) => {
     if (!req.session.userId) {
         return res.redirect('/login');
@@ -24,5 +33,63 @@ export const isAdmin = (req, res, next) => {
         return res.redirect('/dashboard');
     }
 
+    next();
+};
+
+/**
+ * Middleware: Check if user owns a resource
+ * Usage: isOwner('listing') or isOwner('category')
+ */
+export const isOwner = (resourceType) => {
+    return async (req, res, next) => {
+        try {
+            const resourceId = req.params.id;
+            let resource;
+
+            if (resourceType === 'listing') {
+                const Listing = (await import('../models/Listing.js')).default;
+                resource = await Listing.findById(resourceId);
+            }
+
+            if (!resource) {
+                req.flash('error_msg', 'Resource not found.');
+                return res.redirect('/dashboard');
+            }
+
+            const ownerId = resource.owner?.toString() || resource.createdBy?.toString();
+            const currentUserId = req.session.userId?.toString();
+
+            // Allow if user is owner OR admin
+            if (ownerId === currentUserId || req.session.userRole === 'admin') {
+                req.resource = resource; // Attach resource for later use
+                return next();
+            }
+
+            req.flash('error_msg', 'You do not have permission to modify this resource.');
+            res.redirect('/dashboard');
+
+        } catch (error) {
+            console.error('isOwner Middleware Error:', error);
+            req.flash('error_msg', 'An error occurred.');
+            res.redirect('/dashboard');
+        }
+    };
+};
+
+/**
+ * Middleware: Attach user object to request if logged in
+ */
+export const attachUser = async (req, res, next) => {
+    if (req.session.userId) {
+        try {
+            const User = (await import('../models/User.js')).default;
+            const user = await User.findById(req.session.userId).lean();
+            if (user) {
+                req.user = user;
+            }
+        } catch (error) {
+            console.error('attachUser Error:', error);
+        }
+    }
     next();
 };

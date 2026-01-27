@@ -1,7 +1,7 @@
 /* --- UniCycle Premium Navigation --- */
 .navbar {
     padding: 1.25rem 0;
-    background: var(--UC-GLASS-BG) !important; /* Uses new variable */
+    background: var(--UC-GLASS-BG) !important;
     backdrop-filter: blur(15px);
     -webkit-backdrop-filter: blur(15px);
     border-bottom: 1px solid var(--UC-BORDER);

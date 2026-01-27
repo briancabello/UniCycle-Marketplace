@@ -1,0 +1,35 @@
+<div class="d-flex flex-grow-1 align-items-center justify-content-center" 
+     style="min-height: 70vh; margin-top: -10vh;"> 
+    <div class="text-center px-4">
+        <h1 class="fw-black mb-0" 
+            style="color: var(--COLOR-6); font-size: clamp(8rem, 25vw, 12rem); line-height: 0.8; letter-spacing: -0.05em;">
+            500
+        </h1>
+        
+        <div class="mt-n2">
+            <h2 class="display-6 fw-bold mb-3">Oops! Something went wrong.</h2>
+            
+            <p class="text-muted mb-5 mx-auto" style="max-width: 450px;">
+                We're having trouble processing your request. 
+                Please try again later or contact support.
+            </p>
+        </div>
+
+        <% if (error && typeof error === 'object') { %>
+            <div class="alert alert-danger text-start mx-auto mb-4" style="max-width: 600px;">
+                <h6 class="fw-bold"><i class="bi bi-bug me-2"></i>Debug Info:</h6>
+                <pre class="mb-0 small"><%= error.message || JSON.stringify(error, null, 2) %></pre>
+            </div>
+        <% } %>
+
+        <div class="d-flex flex-column flex-sm-row gap-3 justify-content-center">
+            <a href="/" class="btn btn-uc-main rounded-pill px-5 fw-bold shadow">
+                <i class="bi bi-house-door me-2"></i>Go Home
+            </a>
+            
+            <a href="javascript:history.back()" class="btn btn-outline-secondary rounded-pill px-5 fw-bold">
+                <i class="bi bi-arrow-left me-2"></i>Go Back
+            </a>
+        </div>
+    </div>
+</div>

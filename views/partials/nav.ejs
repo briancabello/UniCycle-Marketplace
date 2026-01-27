@@ -19,12 +19,12 @@
 
                 <% if (userId) { %>
                     <li class="nav-item">
-                        <a class="nav-link <%= title === 'Dashboard' ? 'active' : '' %>" href="/dashboard">Dashboard</a>
+                        <a class="nav-link <%= title === 'My Dashboard' || title === 'Admin Panel' ? 'active' : '' %>" href="/dashboard">Dashboard</a>
                     </li>
                 <% } %>
 
                 <li class="nav-item">
-                    <a class="nav-link <%= title === 'Browse Listings' ? 'active' : '' %>" href="/listings">Browse Listings</a>
+                    <a class="nav-link <%= title === 'Browse Listings' ? 'active' : '' %>" href="/listings">Browse</a>
                 </li>
 
                 <% if (userId) { %>
@@ -62,7 +62,7 @@
 
                     <% if (userRole === 'admin') { %>
                         <li class="nav-item">
-                            <a class="nav-link fw-bold d-flex align-items-center text-warning" href="/admin/approvals">
+                            <a class="nav-link fw-bold d-flex align-items-center text-warning <%= title === 'Pending Approvals' ? 'active' : '' %>" href="/admin/approvals">
                                 <i class="bi bi-shield-check fs-5"></i>
                             </a>
                         </li>
@@ -70,8 +70,8 @@
 
                     <% if (userRole === 'student') { %>
                         <li class="nav-item">
-                            <a class="nav-link fw-bold d-flex align-items-center" href="/listings/create">
-                                <i class="bi bi-plus-circle fs-5"></i> Sell Item
+                            <a class="nav-link fw-bold d-flex align-items-center nav-link-sell" href="/listings/create">
+                                <i class="bi bi-plus-circle fs-5 me-1"></i> Sell
                             </a>
                         </li>
                     <% } %>
@@ -81,9 +81,29 @@
                             <span class="fw-medium">Hi, <%= userName %></span>
                         </a>
                         <ul class="dropdown-menu dropdown-menu-end border-0 shadow mt-3">
-                            <li><a class="dropdown-item py-2" href="/profile"><i class="bi bi-person me-2"></i> Profile</a></li>
+                            <li>
+                                <a class="dropdown-item py-2" href="/profile">
+                                    <i class="bi bi-person me-2"></i> Profile
+                                </a>
+                            </li>
                             <% if (userRole === 'student') { %>
-                                <li><a class="dropdown-item py-2" href="/my-listings"><i class="bi bi-tag me-2"></i> My Listings</a></li>
+                                <li>
+                                    <a class="dropdown-item py-2" href="/listings/my-listings">
+                                        <i class="bi bi-tag me-2"></i> My Listings
+                                    </a>
+                                </li>
+                            <% } %>
+                            <% if (userRole === 'admin') { %>
+                                <li>
+                                    <a class="dropdown-item py-2" href="/admin/stats">
+                                        <i class="bi bi-graph-up me-2"></i> Statistics
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item py-2" href="/admin/users">
+                                        <i class="bi bi-people me-2"></i> Manage Users
+                                    </a>
+                                </li>
                             <% } %>
                             <li><hr class="dropdown-divider"></li>
                             <li>

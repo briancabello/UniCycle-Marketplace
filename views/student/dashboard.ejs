@@ -1,36 +1,119 @@
 <div class="row mb-4 align-items-center">
     <div class="col">
         <h2 class="fw-bold mb-0">My Dashboard</h2>
-        <p class="text-muted small">Manage your active listings and potential earnings.</p>
+        <p class="text-muted small mb-0">Manage your active listings and potential earnings.</p>
+    </div>
+    <div class="col-auto">
+        <a href="/listings/create" class="btn btn-uc-main rounded-pill px-4 shadow-sm">
+            <i class="bi bi-plus-lg me-2"></i>Sell Item
+        </a>
     </div>
 </div>
 
+<!-- Stats Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="ux-card text-center py-3">
+            <div class="fs-2 fw-bold" style="color: var(--UC-PRIMARY);"><%= stats.active %></div>
+            <div class="small text-muted">Active</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="ux-card text-center py-3">
+            <div class="fs-2 fw-bold text-warning"><%= stats.pending %></div>
+            <div class="small text-muted">Pending</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="ux-card text-center py-3">
+            <div class="fs-2 fw-bold text-info"><%= stats.drafts %></div>
+            <div class="small text-muted">Drafts</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="ux-card text-center py-3">
+            <div class="fs-2 fw-bold text-success"><%= stats.sold %></div>
+            <div class="small text-muted">Sold</div>
+        </div>
+    </div>
+</div>
+
+<!-- Potential Earnings -->
+<% if (totalEarnings > 0) { %>
+<div class="alert alert-custom-success mb-4">
+    <i class="bi bi-cash-stack me-2"></i>
+    <span>Potential earnings from active listings: <strong>$<%= totalEarnings.toLocaleString() %></strong></span>
+</div>
+<% } %>
+
+<!-- Listings Grid -->
 <div class="row g-4">
     <% if (listings.length > 0) { %>
         <% listings.forEach(item => { %>
-            <div class="col-md-4">
+            <div class="col-md-6 col-lg-4">
                 <div class="ux-card h-100 p-0 overflow-hidden">
                     <div class="position-relative">
-                        <img src="<%= item.images[0] ? item.images[0].path : '/img/placeholder.jpg' %>" class="w-100" style="height: 180px; object-fit: cover;">
+                        <img src="<%= item.images && item.images[0] ? item.images[0].path : '/img/placeholder.jpg' %>" 
+                             class="w-100" 
+                             style="height: 180px; object-fit: cover;"
+                             alt="<%= item.title %>">
                         
-                        <span class="badge position-absolute top-0 end-0 m-3 rounded-pill <%= item.status === 'Active' ? 'bg-success' : 'bg-warning text-dark' %>">
+                        <span class="badge position-absolute top-0 end-0 m-3 rounded-pill 
+                            <%= item.status === 'Active' ? 'bg-success' : '' %>
+                            <%= item.status === 'Pending' ? 'bg-warning text-dark' : '' %>
+                            <%= item.status === 'Draft' ? 'bg-secondary' : '' %>
+                            <%= item.status === 'Sold' ? 'bg-info' : '' %>
+                            <%= item.status === 'Rejected' ? 'bg-danger' : '' %>">
                             <%= item.status %>
                         </span>
                     </div>
+                    
                     <div class="p-3">
-                        <h6 class="fw-bold text-truncate"><%= item.title %></h6>
-                        <div class="d-flex justify-content-between align-items-center">
+                        <h6 class="fw-bold text-truncate mb-2"><%= item.title %></h6>
+                        
+                        <div class="d-flex justify-content-between align-items-center mb-3">
                             <div>
-                                <span class="fw-bold text-uc-main">$<%= item.price.asking %></span>
-                                <span class="text-muted x-small text-decoration-line-through ms-1">$<%= item.price.retail %></span>
+                                <span class="fw-bold" style="color: var(--UC-PRIMARY);">$<%= item.price.asking %></span>
+                                <% if (item.price.retail > item.price.asking) { %>
+                                    <span class="text-muted small text-decoration-line-through ms-1">$<%= item.price.retail %></span>
+                                <% } %>
                             </div>
                             
-                            <% let discount = Math.round(((item.price.retail - item.price.asking) / item.price.retail) * 100); %>
-                            
-                            <span class="badge bg-info-subtle text-info rounded-pill x-small">
-                                <%= discount %>% Off Retail
-                            </span>
+                            <% 
+                                const discount = item.price.retail > 0 
+                                    ? Math.round(((item.price.retail - item.price.asking) / item.price.retail) * 100) 
+                                    : 0;
+                            %>
+                            <% if (discount > 0) { %>
+                                <span class="badge-pill badge-soft-success small">
+                                    <%= discount %>% Off
+                                </span>
+                            <% } %>
                         </div>
+                        
+                        <!-- Action Buttons -->
+                        <div class="d-flex gap-2">
+                            <a href="/listings/<%= item._id %>" class="btn btn-sm btn-outline-secondary flex-grow-1">
+                                <i class="bi bi-eye me-1"></i>View
+                            </a>
+                            
+                            <% if (item.status === 'Draft') { %>
+                                <a href="/listings/upload/<%= item._id %>" class="btn btn-sm btn-uc-main flex-grow-1">
+                                    <i class="bi bi-camera me-1"></i>Add Photos
+                                </a>
+                            <% } else { %>
+                                <a href="/listings/edit/<%= item._id %>" class="btn btn-sm btn-outline-primary flex-grow-1">
+                                    <i class="bi bi-pencil me-1"></i>Edit
+                                </a>
+                            <% } %>
+                        </div>
+
+                        <% if (item.status === 'Rejected' && item.rejectionReason) { %>
+                            <div class="alert alert-danger small py-2 px-3 mt-2 mb-0">
+                                <i class="bi bi-exclamation-circle me-1"></i>
+                                <%= item.rejectionReason %>
+                            </div>
+                        <% } %>
                     </div>
                 </div>
             </div>
@@ -41,8 +124,11 @@
                 <div class="mb-3">
                     <i class="bi bi-bicycle text-muted fs-1 opacity-50"></i>
                 </div>
-                <p class="text-muted mb-4">You haven't posted any items yet.</p>
-                <a href="/listings/create" class="btn btn-uc-main rounded-pill px-4">Post First Item</a>
+                <h5 class="fw-bold text-muted mb-2">You haven't posted any items yet.</h5>
+                <p class="text-muted mb-4">Start selling and earn money from your unused items!</p>
+                <a href="/listings/create" class="btn btn-uc-main rounded-pill px-4">
+                    <i class="bi bi-plus-lg me-2"></i>Post First Item
+                </a>
             </div>
         </div>
     <% } %>

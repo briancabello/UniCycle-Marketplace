@@ -1,0 +1,83 @@
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        
+        <div class="row g-4">
+            <!-- Profile Card -->
+            <div class="col-lg-4">
+                <div class="ux-card text-center">
+                    <div class="mb-4">
+                        <div class="rounded-circle bg-light d-flex align-items-center justify-content-center mx-auto"
+                             style="width: 100px; height: 100px;">
+                            <i class="bi bi-person fs-1 text-muted"></i>
+                        </div>
+                    </div>
+                    
+                    <h4 class="fw-bold mb-1"><%= profile.firstName %> <%= profile.lastName %></h4>
+                    <p class="text-muted small mb-3">@<%= profile.username %></p>
+                    
+                    <div class="border-top pt-3">
+                        <p class="text-muted small mb-0">
+                            <i class="bi bi-calendar me-1"></i>
+                            Member since <%= new Date(profile.createdAt).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) %>
+                        </p>
+                    </div>
+
+                    <% if (profile.bio) { %>
+                        <div class="border-top mt-3 pt-3">
+                            <p class="text-muted small mb-0"><%= profile.bio %></p>
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+
+            <!-- Listings -->
+            <div class="col-lg-8">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h4 class="fw-bold mb-0">
+                        <%= profile.firstName %>'s Listings
+                    </h4>
+                    <span class="badge bg-secondary rounded-pill"><%= listings.length %> items</span>
+                </div>
+
+                <% if (listings.length > 0) { %>
+                    <div class="row row-cols-1 row-cols-md-2 g-3">
+                        <% listings.forEach(item => { %>
+                            <div class="col">
+                                <a href="/listings/<%= item._id %>" class="text-decoration-none">
+                                    <div class="ux-card p-0 overflow-hidden hover-lift h-100">
+                                        <div class="row g-0">
+                                            <div class="col-4">
+                                                <img src="<%= item.images && item.images[0] ? item.images[0].path : '/img/placeholder.jpg' %>" 
+                                                     class="w-100 h-100" 
+                                                     style="object-fit: cover; min-height: 100px;"
+                                                     alt="<%= item.title %>">
+                                            </div>
+                                            <div class="col-8">
+                                                <div class="p-3">
+                                                    <h6 class="fw-bold text-truncate text-dark mb-1"><%= item.title %></h6>
+                                                    <% if (item.category) { %>
+                                                        <small class="text-muted d-block mb-2">
+                                                            <i class="<%= item.category.icon || 'bi bi-tag' %> me-1"></i>
+                                                            <%= item.category.name %>
+                                                        </small>
+                                                    <% } %>
+                                                    <span class="fw-bold" style="color: var(--UC-PRIMARY);">$<%= item.price.asking %></span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                        <% }) %>
+                    </div>
+                <% } else { %>
+                    <div class="ux-card text-center py-5">
+                        <i class="bi bi-inbox display-4 text-muted opacity-25 mb-3"></i>
+                        <h5 class="fw-bold text-muted">No Active Listings</h5>
+                        <p class="text-muted small">This user doesn't have any active listings yet.</p>
+                    </div>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</div>

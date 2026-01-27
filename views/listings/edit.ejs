@@ -1,0 +1,114 @@
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h1 class="h3 fw-bold mb-1">Edit Listing</h1>
+                <p class="text-muted mb-0">Update your item details.</p>
+            </div>
+            <a href="/listings/<%= listing._id %>" class="btn btn-outline-secondary rounded-pill px-4">
+                <i class="bi bi-x-lg me-1"></i>Cancel
+            </a>
+        </div>
+
+        <div class="ux-card">
+            <form action="/listings/edit/<%= listing._id %>" method="POST">
+                
+                <!-- Category -->
+                <div class="mb-4">
+                    <label class="form-label fw-bold">Category</label>
+                    <select name="category" class="form-select" required>
+                        <% categories.forEach(cat => { %>
+                            <option value="<%= cat._id %>" <%= listing.category && listing.category.toString() === cat._id.toString() ? 'selected' : '' %>>
+                                <%= cat.name %>
+                            </option>
+                        <% }) %>
+                    </select>
+                </div>
+
+                <!-- Title -->
+                <div class="mb-4">
+                    <label class="form-label fw-bold">Title</label>
+                    <input type="text" name="title" class="form-control" 
+                           value="<%= listing.title %>" required maxlength="100">
+                </div>
+
+                <!-- Description -->
+                <div class="mb-4">
+                    <label class="form-label fw-bold">Description</label>
+                    <textarea name="description" class="form-control" rows="5" required maxlength="2000"><%= listing.description %></textarea>
+                </div>
+
+                <!-- Condition & Location -->
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Condition</label>
+                        <select name="condition" class="form-select">
+                            <% ['New', 'Like New', 'Good', 'Fair', 'Poor'].forEach(c => { %>
+                                <option value="<%= c %>" <%= listing.condition === c ? 'selected' : '' %>><%= c %></option>
+                            <% }) %>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Meetup Location</label>
+                        <input type="text" name="meetupLocation" class="form-control" 
+                               value="<%= listing.meetupLocation || '' %>" placeholder="e.g., Student Union">
+                    </div>
+                </div>
+
+                <!-- Pricing -->
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Retail Price</label>
+                        <div class="input-group">
+                            <span class="input-group-text">$</span>
+                            <input type="number" name="retailPrice" class="form-control" 
+                                   value="<%= listing.price.retail %>" step="0.01" min="0" required>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Asking Price</label>
+                        <div class="input-group">
+                            <span class="input-group-text">$</span>
+                            <input type="number" name="askingPrice" class="form-control" 
+                                   value="<%= listing.price.asking %>" step="0.01" min="0" required>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Images Link -->
+                <div class="mb-4 p-3 rounded border">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="fw-bold mb-1">
+                                <i class="bi bi-images me-2"></i>Images
+                            </h6>
+                            <small class="text-muted">
+                                <%= listing.images ? listing.images.length : 0 %> of 5 images uploaded
+                            </small>
+                        </div>
+                        <a href="/listings/upload/<%= listing._id %>" class="btn btn-outline-primary btn-sm rounded-pill">
+                            <i class="bi bi-pencil me-1"></i>Manage Images
+                        </a>
+                    </div>
+                </div>
+
+                <hr class="my-4">
+
+                <!-- Actions -->
+                <div class="d-flex justify-content-between">
+                    <form action="/listings/delete/<%= listing._id %>" method="POST" 
+                          onsubmit="return confirm('Are you sure you want to delete this listing? This cannot be undone.');">
+                        <button type="submit" class="btn btn-outline-danger">
+                            <i class="bi bi-trash me-1"></i>Delete Listing
+                        </button>
+                    </form>
+                    
+                    <button type="submit" class="btn btn-uc-main px-4">
+                        <i class="bi bi-check-lg me-1"></i>Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

@@ -2,10 +2,16 @@
    1. GLOBAL RESET & TYPOGRAPHY
    ========================================= */
 body {
-    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    font-family:
+        "Inter",
+        system-ui,
+        -apple-system,
+        sans-serif;
     background-color: var(--UC-BG-BODY);
     color: var(--UC-TEXT-MAIN);
-    transition: background-color 0.3s ease, color 0.3s ease;
+    transition:
+        background-color 0.3s ease,
+        color 0.3s ease;
     -webkit-font-smoothing: antialiased;
 }
 
@@ -76,7 +82,9 @@ main {
     border-radius: 16px;
     padding: 24px;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
-    transition: border-color 0.2s ease, box-shadow 0.2s ease,
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
         transform 0.2s ease;
 }
 
@@ -86,6 +94,10 @@ main {
     border-color: var(--UC-PRIMARY);
     cursor: pointer;
     background-color: var(--UC-BG-CARD);
+}
+
+.border-dashed {
+    border-style: dashed !important;
 }
 
 /* =========================================
@@ -109,7 +121,9 @@ main {
 }
 
 .arrow-icon {
-    transition: transform 0.2s ease, opacity 0.2s ease;
+    transition:
+        transform 0.2s ease,
+        opacity 0.2s ease;
     color: var(--UC-TEXT-MUTED);
 }
 
@@ -205,4 +219,27 @@ main {
 
 [data-bs-theme="dark"] .text-dark {
     color: var(--UC-TEXT-MAIN) !important;
+}
+
+[data-bs-theme="dark"] .bg-light {
+    background-color: var(--UC-SURFACE) !important;
+}
+
+/* =========================================
+   8. UTILITIES
+   ========================================= */
+.text-uc-primary {
+    color: var(--UC-PRIMARY) !important;
+}
+
+.text-uc-main {
+    color: var(--UC-PRIMARY) !important;
+}
+
+.x-small {
+    font-size: 0.75rem;
+}
+
+.cursor-pointer {
+    cursor: pointer;
 }

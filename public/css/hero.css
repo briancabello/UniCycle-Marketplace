@@ -26,7 +26,7 @@
 .hero-subtitle {
     font-size: 1.35rem;
     font-weight: 400;
-    color: var(--UC-TEXT-MUTED); /* Updated Variable */
+    color: var(--UC-TEXT-MUTED);
     max-width: 750px;
     margin: 0 auto;
     line-height: 1.6;
@@ -43,7 +43,7 @@
     background: var(--UC-SURFACE);
     border: 1px solid var(--UC-BORDER) !important;
     backdrop-filter: blur(10px);
-    color: var(--UC-TEXT-MAIN) !important; /* Updated Variable */
+    color: var(--UC-TEXT-MAIN) !important;
     font-weight: 600;
     transition: all 0.3s ease;
 }
@@ -52,4 +52,23 @@
     border-color: var(--UC-PRIMARY) !important;
     background: transparent;
     color: var(--UC-PRIMARY) !important;
+}
+
+@media (max-width: 768px) {
+    .hero-section {
+        padding: 80px 0;
+    }
+
+    .text-gradient-uc {
+        letter-spacing: -2px;
+    }
+
+    .hero-btn-group {
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .hero-btn-group .btn {
+        width: 100%;
+    }
 }

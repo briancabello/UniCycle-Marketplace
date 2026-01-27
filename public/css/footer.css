@@ -29,5 +29,9 @@
     text-transform: uppercase;
     letter-spacing: 2px;
     font-weight: 800;
-    color: var(--UC-TEXT-MUTED); /* Updated Variable */
+    color: var(--UC-TEXT-MUTED);
+}
+
+.brand-orange {
+    color: var(--UC-PRIMARY);
 }

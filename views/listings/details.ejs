@@ -1,0 +1,196 @@
+<div class="row g-4">
+    <!-- Image Gallery -->
+    <div class="col-lg-6">
+        <div class="ux-card p-0 overflow-hidden">
+            <% if (listing.images && listing.images.length > 0) { %>
+                <!-- Main Image -->
+                <img src="<%= listing.images[0].path %>" 
+                     id="mainImage"
+                     class="w-100" 
+                     style="height: 400px; object-fit: cover;"
+                     alt="<%= listing.title %>">
+                
+                <!-- Thumbnails -->
+                <% if (listing.images.length > 1) { %>
+                    <div class="d-flex gap-2 p-3 bg-light">
+                        <% listing.images.forEach((img, idx) => { %>
+                            <img src="<%= img.path %>" 
+                                 class="rounded thumbnail-img <%= idx === 0 ? 'border border-2 border-primary' : '' %>"
+                                 style="width: 60px; height: 60px; object-fit: cover; cursor: pointer;"
+                                 onclick="changeMainImage(this, '<%= img.path %>')"
+                                 alt="Thumbnail <%= idx + 1 %>">
+                        <% }) %>
+                    </div>
+                <% } %>
+            <% } else { %>
+                <div class="d-flex align-items-center justify-content-center bg-light" style="height: 400px;">
+                    <div class="text-center text-muted">
+                        <i class="bi bi-image display-1 opacity-25"></i>
+                        <p class="mt-2">No images available</p>
+                    </div>
+                </div>
+            <% } %>
+        </div>
+    </div>
+
+    <!-- Details -->
+    <div class="col-lg-6">
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb small">
+                <li class="breadcrumb-item"><a href="/listings" class="text-decoration-none">Listings</a></li>
+                <% if (listing.category) { %>
+                    <li class="breadcrumb-item">
+                        <a href="/listings?category=<%= listing.category._id %>" class="text-decoration-none">
+                            <%= listing.category.name %>
+                        </a>
+                    </li>
+                <% } %>
+                <li class="breadcrumb-item active"><%= listing.title %></li>
+            </ol>
+        </nav>
+
+        <!-- Title & Status -->
+        <div class="d-flex justify-content-between align-items-start mb-3">
+            <h1 class="h2 fw-bold mb-0"><%= listing.title %></h1>
+            <span class="badge rounded-pill 
+                <%= listing.status === 'Active' ? 'bg-success' : '' %>
+                <%= listing.status === 'Pending' ? 'bg-warning text-dark' : '' %>
+                <%= listing.status === 'Sold' ? 'bg-info' : '' %>">
+                <%= listing.status %>
+            </span>
+        </div>
+
+        <!-- Price -->
+        <div class="mb-4">
+            <span class="display-5 fw-bold" style="color: var(--UC-PRIMARY);">
+                $<%= listing.price.asking %>
+            </span>
+            <% if (listing.price.retail > listing.price.asking) { %>
+                <span class="text-muted text-decoration-line-through ms-2 fs-5">
+                    $<%= listing.price.retail %>
+                </span>
+                <% 
+                    const savings = Math.round(((listing.price.retail - listing.price.asking) / listing.price.retail) * 100);
+                %>
+                <span class="badge bg-success ms-2 fs-6">
+                    Save <%= savings %>%
+                </span>
+            <% } %>
+        </div>
+
+        <!-- Quick Info -->
+        <div class="row g-3 mb-4">
+            <div class="col-6">
+                <div class="ux-card py-3 text-center">
+                    <i class="bi bi-star-fill text-warning fs-5"></i>
+                    <div class="small text-muted mt-1">Condition</div>
+                    <div class="fw-bold"><%= listing.condition || 'Good' %></div>
+                </div>
+            </div>
+            <div class="col-6">
+                <div class="ux-card py-3 text-center">
+                    <i class="bi bi-geo-alt text-primary fs-5"></i>
+                    <div class="small text-muted mt-1">Pickup</div>
+                    <div class="fw-bold"><%= listing.meetupLocation || 'Campus' %></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Description -->
+        <div class="mb-4">
+            <h6 class="fw-bold text-muted mb-2">Description</h6>
+            <p class="mb-0" style="white-space: pre-line;"><%= listing.description %></p>
+        </div>
+
+        <!-- Seller Info -->
+        <div class="ux-card mb-4">
+            <div class="d-flex align-items-center">
+                <div class="rounded-circle bg-light d-flex align-items-center justify-content-center me-3"
+                     style="width: 50px; height: 50px;">
+                    <i class="bi bi-person fs-4 text-muted"></i>
+                </div>
+                <div class="flex-grow-1">
+                    <div class="fw-bold">
+                        <%= listing.owner.firstName %> <%= listing.owner.lastName %>
+                    </div>
+                    <small class="text-muted">
+                        Member since <%= new Date(listing.owner.createdAt).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) %>
+                    </small>
+                </div>
+                <a href="/profile/user/<%= listing.owner._id %>" class="btn btn-outline-secondary btn-sm rounded-pill">
+                    View Profile
+                </a>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <% if (isOwner) { %>
+            <div class="d-flex gap-2 mb-4">
+                <a href="/listings/edit/<%= listing._id %>" class="btn btn-outline-primary flex-grow-1">
+                    <i class="bi bi-pencil me-2"></i>Edit Listing
+                </a>
+                <% if (listing.status === 'Active') { %>
+                    <form action="/listings/status/<%= listing._id %>" method="POST" class="flex-grow-1">
+                        <input type="hidden" name="status" value="Sold">
+                        <button type="submit" class="btn btn-success w-100">
+                            <i class="bi bi-check-circle me-2"></i>Mark as Sold
+                        </button>
+                    </form>
+                <% } %>
+            </div>
+        <% } else if (listing.status === 'Active') { %>
+            <div class="d-grid gap-2 mb-4">
+                <a href="mailto:<%= listing.owner.email %>?subject=Interested in: <%= listing.title %>" 
+                   class="btn btn-uc-main btn-lg rounded-pill">
+                    <i class="bi bi-envelope me-2"></i>Contact Seller
+                </a>
+                <small class="text-center text-muted">
+                    <i class="bi bi-shield-check me-1"></i>
+                    All transactions happen on campus for your safety.
+                </small>
+            </div>
+        <% } %>
+
+        <!-- Stats -->
+        <div class="d-flex justify-content-center gap-4 text-muted small">
+            <span><i class="bi bi-eye me-1"></i><%= listing.views || 0 %> views</span>
+            <span><i class="bi bi-calendar me-1"></i>Listed <%= new Date(listing.createdAt).toLocaleDateString() %></span>
+        </div>
+    </div>
+</div>
+
+<!-- Related Listings -->
+<% if (relatedListings && relatedListings.length > 0) { %>
+<div class="mt-5">
+    <h4 class="fw-bold mb-4">Similar Items</h4>
+    <div class="row row-cols-2 row-cols-md-4 g-3">
+        <% relatedListings.forEach(item => { %>
+            <div class="col">
+                <a href="/listings/<%= item._id %>" class="text-decoration-none">
+                    <div class="ux-card p-0 overflow-hidden hover-lift h-100">
+                        <img src="<%= item.images && item.images[0] ? item.images[0].path : '/img/placeholder.jpg' %>" 
+                             class="w-100" 
+                             style="height: 120px; object-fit: cover;"
+                             alt="<%= item.title %>">
+                        <div class="p-2">
+                            <h6 class="small fw-bold text-truncate text-dark mb-1"><%= item.title %></h6>
+                            <span class="fw-bold small" style="color: var(--UC-PRIMARY);">$<%= item.price.asking %></span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        <% }) %>
+    </div>
+</div>
+<% } %>
+
+<script>
+    function changeMainImage(thumb, src) {
+        document.getElementById('mainImage').src = src;
+        document.querySelectorAll('.thumbnail-img').forEach(img => {
+            img.classList.remove('border', 'border-2', 'border-primary');
+        });
+        thumb.classList.add('border', 'border-2', 'border-primary');
+    }
+</script>

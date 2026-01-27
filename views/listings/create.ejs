@@ -9,29 +9,65 @@
         <div class="ux-card p-4 p-md-5">
             <form action="/listings/create" method="POST" @submit="validateForm">
                 
+                <!-- Step 1: Category -->
                 <div class="mb-4">
                     <label class="form-label fw-bold small text-uppercase text-muted">Step 1: Choose Category</label>
                     <div class="row g-3">
-                        <div class="col-4" v-for="cat in categories" :key="cat.id">
-                            <input type="radio" name="category" :id="cat.id" :value="cat.id" class="btn-check" v-model="form.category" required>
-                            <label :for="cat.id" class="btn btn-outline-light w-100 py-3 d-flex flex-column align-items-center gap-2 h-100">
-                                <i :class="cat.icon" class="fs-4 text-secondary"></i>
-                                <span class="small fw-bold text-dark">{{ cat.name }}</span>
-                            </label>
+                        <% if (categories && categories.length > 0) { %>
+                            <% categories.forEach(cat => { %>
+                                <div class="col-4 col-md-3">
+                                    <input type="radio" name="category" id="cat-<%= cat._id %>" value="<%= cat._id %>" class="btn-check" v-model="form.category" required>
+                                    <label for="cat-<%= cat._id %>" class="btn btn-outline-light w-100 py-3 d-flex flex-column align-items-center gap-2 h-100">
+                                        <i class="<%= cat.icon || 'bi bi-tag' %> fs-4 text-secondary"></i>
+                                        <span class="small fw-bold text-dark"><%= cat.name %></span>
+                                    </label>
+                                </div>
+                            <% }) %>
+                        <% } else { %>
+                            <div class="col-12">
+                                <div class="alert alert-warning">
+                                    <i class="bi bi-exclamation-triangle me-2"></i>
+                                    No categories available. Please contact an admin.
+                                </div>
+                            </div>
+                        <% } %>
+                    </div>
+                </div>
+
+                <!-- Step 2: Details -->
+                <div class="mb-4">
+                    <label class="form-label fw-bold small text-uppercase text-muted">Step 2: Item Details</label>
+                    <div class="mb-3">
+                        <input type="text" name="title" class="form-control form-control-lg fw-bold" 
+                               placeholder="What are you selling? (e.g., Calculus Textbook 8th Ed)" 
+                               v-model="form.title" required maxlength="100">
+                    </div>
+                    <div class="mb-3">
+                        <textarea name="description" class="form-control" rows="4" 
+                                  placeholder="Describe the condition, edition, any defects, and why you're selling..."
+                                  v-model="form.description" required maxlength="2000"></textarea>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label small text-muted">Condition</label>
+                            <select name="condition" class="form-select" v-model="form.condition">
+                                <option value="New">New (sealed/unused)</option>
+                                <option value="Like New">Like New (minimal use)</option>
+                                <option value="Good" selected>Good (normal wear)</option>
+                                <option value="Fair">Fair (visible wear)</option>
+                                <option value="Poor">Poor (heavy use)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small text-muted">Meetup Location</label>
+                            <input type="text" name="meetupLocation" class="form-control" 
+                                   placeholder="e.g., Student Union, Library"
+                                   v-model="form.meetupLocation">
                         </div>
                     </div>
                 </div>
 
-                <div class="mb-4">
-                    <label class="form-label fw-bold small text-uppercase text-muted">Step 2: Item Details</label>
-                    <div class="mb-3">
-                        <input type="text" name="title" class="form-control form-control-lg fw-bold" placeholder="What are you selling? (e.g. Calculus 101)" v-model="form.title" required>
-                    </div>
-                    <div>
-                        <textarea name="description" class="form-control" rows="4" placeholder="Describe the condition, edition, or any defects..." v-model="form.description" required></textarea>
-                    </div>
-                </div>
-
+                <!-- Step 3: Pricing -->
                 <div class="mb-5">
                     <label class="form-label fw-bold small text-uppercase text-muted">Step 3: Pricing</label>
                     <div class="row g-3 align-items-center">
@@ -39,14 +75,16 @@
                             <label class="small text-muted mb-1">Retail Price (New)</label>
                             <div class="input-group">
                                 <span class="input-group-text border-0 bg-light">$</span>
-                                <input type="number" name="retailPrice" class="form-control bg-light border-0" v-model.number="form.retail" placeholder="0.00" required>
+                                <input type="number" name="retailPrice" class="form-control bg-light border-0" 
+                                       v-model.number="form.retail" placeholder="0.00" step="0.01" min="0" required>
                             </div>
                         </div>
                         <div class="col-md-5">
                             <label class="small text-muted mb-1">Your Asking Price</label>
                             <div class="input-group">
                                 <span class="input-group-text border-0 fw-bold text-uc-main">$</span>
-                                <input type="number" name="askingPrice" class="form-control fw-bold border-0" v-model.number="form.asking" placeholder="0.00" required>
+                                <input type="number" name="askingPrice" class="form-control fw-bold border-0" 
+                                       v-model.number="form.asking" placeholder="0.00" step="0.01" min="0" required>
                             </div>
                         </div>
                         
@@ -56,14 +94,16 @@
                             </span>
                         </div>
                     </div>
-                    <div class="form-text mt-2" v-if="savingsPercentage > 0">
+                    <div class="form-text mt-2" v-if="savingsPercentage > 30">
+                        <i class="bi bi-star-fill text-warning me-1"></i>
                         Great deal! Students love discounts over 30%.
                     </div>
                 </div>
 
+                <!-- Submit -->
                 <div class="d-grid gap-2">
                     <button type="submit" class="btn btn-uc-main btn-lg rounded-pill fw-bold" :disabled="!isValid">
-                        <i class="bi bi-arrow-right-circle me-2"></i> Create Draft Listing
+                        <i class="bi bi-arrow-right-circle me-2"></i> Create Draft & Upload Photos
                     </button>
                     <p class="text-center text-muted x-small mt-2">
                         Your item will be saved as a <strong>Draft</strong> until you upload images. 
@@ -76,43 +116,47 @@
 </div>
 
 <script>
+    // Server-side data passed to Vue
+    const serverFormData = {
+        category: "<%= (formData && formData.category) ? formData.category : '' %>",
+        title: "<%= (formData && formData.title) ? formData.title.replace(/"/g, '&quot;') : '' %>",
+        description: "<%= (formData && formData.description) ? formData.description.replace(/"/g, '&quot;').replace(/\n/g, '\\n') : '' %>",
+        condition: "<%= (formData && formData.condition) ? formData.condition : 'Good' %>",
+        meetupLocation: "<%= (formData && formData.meetupLocation) ? formData.meetupLocation.replace(/"/g, '&quot;') : '' %>",
+        retail: "<%= (formData && formData.retailPrice) ? formData.retailPrice : '' %>",
+        asking: "<%= (formData && formData.askingPrice) ? formData.askingPrice : '' %>"
+    };
+
     const { createApp } = Vue;
 
     createApp({
         data() {
             return {
-                // Initial form state
                 form: {
-                    category: '',
-                    title: '',
-                    description: '',
-                    retail: null,
-                    asking: null
-                },
-                // Categories match your requirements (Textbooks, Tech, Dorm) 
-                categories: [
-                    { id: 'textbooks', name: 'Textbook', icon: 'bi bi-book' },
-                    { id: 'electronics', name: 'Electronics', icon: 'bi bi-laptop' },
-                    { id: 'dorm', name: 'Dorm Gear', icon: 'bi bi-lamp' }
-                ]
+                    category: serverFormData.category,
+                    title: serverFormData.title,
+                    description: serverFormData.description,
+                    condition: serverFormData.condition,
+                    meetupLocation: serverFormData.meetupLocation,
+                    retail: serverFormData.retail ? parseFloat(serverFormData.retail) : null,
+                    asking: serverFormData.asking ? parseFloat(serverFormData.asking) : null
+                }
             }
         },
         computed: {
-            // BR-002: (Retail - Asking) / Retail * 100 [cite: 58, 82]
             savingsPercentage() {
                 if (!this.form.retail || !this.form.asking) return 0;
                 if (this.form.retail <= 0) return 0;
-                
                 const savings = ((this.form.retail - this.form.asking) / this.form.retail) * 100;
                 return Math.round(savings);
             },
             isValid() {
-                return this.form.category && this.form.title && this.form.asking;
+                return this.form.category && this.form.title && this.form.description && 
+                       this.form.asking !== null && this.form.asking >= 0;
             }
         },
         methods: {
             validateForm(e) {
-                // Vue handles the UI logic, but we let the form submit naturally to Express
                 if (!this.isValid) {
                     e.preventDefault();
                     alert('Please fill in all required fields.');

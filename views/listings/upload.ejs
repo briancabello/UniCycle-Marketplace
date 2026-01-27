@@ -1,0 +1,202 @@
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        
+        <div class="text-center mb-5">
+            <h1 class="fw-bold">Upload Photos</h1>
+            <p class="text-muted">Add images to make your listing stand out. Good photos = faster sales!</p>
+        </div>
+
+        <!-- Listing Preview -->
+        <div class="ux-card mb-4">
+            <div class="d-flex align-items-center">
+                <div class="icon-box me-3">
+                    <i class="bi bi-box-seam"></i>
+                </div>
+                <div class="flex-grow-1">
+                    <h5 class="fw-bold mb-1"><%= listing.title %></h5>
+                    <div class="d-flex align-items-center gap-3">
+                        <span class="badge bg-secondary"><%= listing.status %></span>
+                        <span class="fw-bold" style="color: var(--UC-PRIMARY);">$<%= listing.price.asking %></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Existing Images -->
+        <% if (listing.images && listing.images.length > 0) { %>
+            <div class="mb-4">
+                <h6 class="fw-bold text-muted mb-3">Current Images (<%= listing.images.length %>/5)</h6>
+                <div class="row g-3">
+                    <% listing.images.forEach((img, idx) => { %>
+                        <div class="col-4 col-md-3">
+                            <div class="position-relative">
+                                <img src="<%= img.path %>" 
+                                     class="w-100 rounded" 
+                                     style="height: 100px; object-fit: cover;"
+                                     alt="Image <%= idx + 1 %>">
+                                <button type="button" 
+                                        class="btn btn-danger btn-sm position-absolute top-0 end-0 m-1 rounded-circle"
+                                        onclick="deleteImage('<%= listing._id %>', '<%= img._id %>')"
+                                        title="Delete image">
+                                    <i class="bi bi-x"></i>
+                                </button>
+                                <% if (idx === 0) { %>
+                                    <span class="badge bg-primary position-absolute bottom-0 start-0 m-1">Primary</span>
+                                <% } %>
+                            </div>
+                        </div>
+                    <% }) %>
+                </div>
+            </div>
+        <% } %>
+
+        <!-- Upload Form -->
+        <div class="ux-card">
+            <form action="/listings/upload/<%= listing._id %>" method="POST" enctype="multipart/form-data" id="uploadForm">
+                
+                <div class="mb-4">
+                    <label class="form-label fw-bold">
+                        <i class="bi bi-camera me-2"></i>Add New Images
+                    </label>
+                    
+                    <div class="upload-zone border border-2 border-dashed rounded-3 p-5 text-center" 
+                         id="dropZone"
+                         onclick="document.getElementById('imageInput').click()">
+                        <i class="bi bi-cloud-upload display-4 text-muted mb-3"></i>
+                        <p class="mb-1 fw-medium">Click or drag images here</p>
+                        <p class="small text-muted mb-0">
+                            JPG, PNG, or WebP • Max 5MB each • Up to <%= 5 - (listing.images ? listing.images.length : 0) %> more
+                        </p>
+                    </div>
+
+                    <input type="file" 
+                           name="images" 
+                           id="imageInput" 
+                           class="d-none" 
+                           accept="image/jpeg,image/png,image/webp"
+                           multiple
+                           onchange="previewImages(this)">
+                </div>
+
+                <!-- Preview -->
+                <div id="previewContainer" class="row g-3 mb-4" style="display: none;"></div>
+
+                <!-- Tips -->
+                <div class="alert alert-info border-0 mb-4">
+                    <h6 class="fw-bold mb-2"><i class="bi bi-lightbulb me-2"></i>Photo Tips</h6>
+                    <ul class="small mb-0">
+                        <li>Use good lighting (natural light works best)</li>
+                        <li>Show the item from multiple angles</li>
+                        <li>Include close-ups of any defects or wear</li>
+                        <li>First image will be your main thumbnail</li>
+                    </ul>
+                </div>
+
+                <!-- Submit -->
+                <div class="d-flex gap-2">
+                    <a href="/dashboard" class="btn btn-outline-secondary px-4">
+                        Save as Draft
+                    </a>
+                    <button type="submit" class="btn btn-uc-main flex-grow-1" id="submitBtn" disabled>
+                        <i class="bi bi-upload me-2"></i>Upload & Submit for Review
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <p class="text-center text-muted small mt-3">
+            After uploading, your listing will be reviewed by our team before going live.
+        </p>
+    </div>
+</div>
+
+<style>
+    .upload-zone {
+        cursor: pointer;
+        transition: all 0.2s ease;
+        border-color: var(--UC-BORDER) !important;
+    }
+    .upload-zone:hover, .upload-zone.dragover {
+        border-color: var(--UC-PRIMARY) !important;
+        background-color: rgba(241, 158, 59, 0.05);
+    }
+</style>
+
+<script>
+    const dropZone = document.getElementById('dropZone');
+    const imageInput = document.getElementById('imageInput');
+    const previewContainer = document.getElementById('previewContainer');
+    const submitBtn = document.getElementById('submitBtn');
+    const maxImages = <%= 5 - (listing.images ? listing.images.length : 0) %>;
+
+    // Drag & Drop
+    ['dragenter', 'dragover'].forEach(eventName => {
+        dropZone.addEventListener(eventName, (e) => {
+            e.preventDefault();
+            dropZone.classList.add('dragover');
+        });
+    });
+
+    ['dragleave', 'drop'].forEach(eventName => {
+        dropZone.addEventListener(eventName, (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+        });
+    });
+
+    dropZone.addEventListener('drop', (e) => {
+        const files = e.dataTransfer.files;
+        imageInput.files = files;
+        previewImages(imageInput);
+    });
+
+    function previewImages(input) {
+        previewContainer.innerHTML = '';
+        previewContainer.style.display = 'none';
+        submitBtn.disabled = true;
+
+        if (!input.files || input.files.length === 0) return;
+
+        if (input.files.length > maxImages) {
+            alert(`You can only upload ${maxImages} more image(s).`);
+            input.value = '';
+            return;
+        }
+
+        previewContainer.style.display = 'flex';
+        submitBtn.disabled = false;
+
+        Array.from(input.files).forEach((file, idx) => {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const col = document.createElement('div');
+                col.className = 'col-4 col-md-3';
+                col.innerHTML = `
+                    <div class="position-relative">
+                        <img src="${e.target.result}" class="w-100 rounded" style="height: 100px; object-fit: cover;">
+                        ${idx === 0 ? '<span class="badge bg-success position-absolute bottom-0 start-0 m-1">New Primary</span>' : ''}
+                    </div>
+                `;
+                previewContainer.appendChild(col);
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+
+    async function deleteImage(listingId, imageId) {
+        if (!confirm('Delete this image?')) return;
+        
+        try {
+            const res = await fetch(`/listings/${listingId}/images/${imageId}`, {
+                method: 'DELETE'
+            });
+            if (res.ok) {
+                location.reload();
+            } else {
+                alert('Failed to delete image.');
+            }
+        } catch (err) {
+            alert('Error deleting image.');
+        }
+    }
+</script>
