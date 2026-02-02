@@ -30,6 +30,8 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+app.set('trust proxy', 1);
+
 // Connect to MongoDB
 connectDB();
 
@@ -50,8 +52,10 @@ app.use(session({
     resave: false,
     saveUninitialized: false,
     cookie: {
-        secure: process.env.NODE_ENV === 'production',
+        // secure: process.env.NODE_ENV === 'production',
+        secure: true,
         httpOnly: true,
+        sameSite: 'none',
         maxAge: 1000 * 60 * 60 * 24, // 1 day
     }
 }));
