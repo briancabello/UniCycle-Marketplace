@@ -17,7 +17,7 @@ export const getDashboard = async (req, res) => {
         return await getStudentDashboard(req, res);
 
     } catch (err) {
-        console.error("🔴 Dashboard Error:", err);
+        console.error("Dashboard Error:", err);
         req.flash('error_msg', 'Error loading dashboard.');
         res.redirect('/');
     }
@@ -41,7 +41,7 @@ const getAdminDashboard = async (req, res) => {
         .sort({ createdAt: 1 })
         .lean();
 
-    console.log(`📋 Admin Dashboard: Found ${pendingListings.length} pending listings`);
+    console.log(`Admin Dashboard: Found ${pendingListings.length} pending listings`);
 
     // Pending category proposals
     const pendingCategories = await Category.find({
@@ -54,7 +54,7 @@ const getAdminDashboard = async (req, res) => {
         .sort({ createdAt: 1 })
         .lean();
 
-    console.log(`📋 Admin Dashboard: Found ${pendingCategories.length} pending categories`);
+    console.log(`Admin Dashboard: Found ${pendingCategories.length} pending categories`);
 
     // Quick stats
     const stats = {

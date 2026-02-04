@@ -46,7 +46,7 @@ export const getApprovals = async (req, res) => {
         });
 
     } catch (error) {
-        console.error('🔴 Admin Approvals Error:', error);
+        console.error('Admin Approvals Error:', error);
         req.flash('error_msg', 'Error loading approvals.');
         res.redirect('/dashboard');
     }
@@ -114,7 +114,7 @@ export const approveListing = async (req, res) => {
         res.redirect('/admin/approvals');
 
     } catch (error) {
-        console.error('🔴 Approve Listing Error:', error);
+        console.error('Approve Listing Error:', error);
         req.flash('error_msg', 'Error approving listing.');
         res.redirect('/admin/approvals');
     }
@@ -158,7 +158,7 @@ export const rejectListing = async (req, res) => {
         res.redirect('/admin/approvals');
 
     } catch (error) {
-        console.error('🔴 Reject Listing Error:', error);
+        console.error('Reject Listing Error:', error);
         req.flash('error_msg', 'Error rejecting listing.');
         res.redirect('/admin/approvals');
     }
@@ -199,7 +199,7 @@ export const approveCategory = async (req, res) => {
         res.redirect('/admin/approvals');
 
     } catch (error) {
-        console.error('🔴 Approve Category Error:', error);
+        console.error('Approve Category Error:', error);
         req.flash('error_msg', 'Error approving category.');
         res.redirect('/admin/approvals');
     }
@@ -232,7 +232,7 @@ export const rejectCategory = async (req, res) => {
         res.redirect('/admin/approvals');
 
     } catch (error) {
-        console.error('🔴 Reject Category Error:', error);
+        console.error('Reject Category Error:', error);
         req.flash('error_msg', 'Error rejecting category.');
         res.redirect('/admin/approvals');
     }
@@ -278,7 +278,7 @@ export const getUsers = async (req, res) => {
         });
 
     } catch (error) {
-        console.error('🔴 Admin Users Error:', error);
+        console.error('Admin Users Error:', error);
         req.flash('error_msg', 'Error loading users.');
         res.redirect('/dashboard');
     }
@@ -296,7 +296,7 @@ export const updateUserRole = async (req, res) => {
         }
 
         // Prevent self-demotion
-        if (req.session.userId === req.params.id && role !== 'admin') {
+        if (req.session.userId?.toString() === req.params.id && role !== 'admin') {
             req.flash('error_msg', 'You cannot demote yourself.');
             return res.redirect('/admin/users');
         }
@@ -308,7 +308,7 @@ export const updateUserRole = async (req, res) => {
         res.redirect('/admin/users');
 
     } catch (error) {
-        console.error('🔴 Update Role Error:', error);
+        console.error('Update Role Error:', error);
         req.flash('error_msg', 'Error updating user role.');
         res.redirect('/admin/users');
     }
@@ -359,7 +359,7 @@ export const getStats = async (req, res) => {
         });
 
     } catch (error) {
-        console.error('🔴 Admin Stats Error:', error);
+        console.error('Admin Stats Error:', error);
         req.flash('error_msg', 'Error loading statistics.');
         res.redirect('/dashboard');
     }

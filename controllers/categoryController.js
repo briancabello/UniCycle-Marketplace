@@ -42,7 +42,7 @@ export const getIndex = async (req, res) => {
         });
 
     } catch (error) {
-        console.error('🔴 Category Index Error:', error);
+        console.error('Category Index Error:', error);
         req.flash('error_msg', 'Error loading categories.');
         res.redirect('/dashboard');
     }
@@ -74,7 +74,7 @@ export const getDetails = async (req, res) => {
         });
 
     } catch (error) {
-        console.error('🔴 Category Details Error:', error);
+        console.error('Category Details Error:', error);
         req.flash('error_msg', 'Error loading category details.');
         res.redirect('/categories');
     }
@@ -127,7 +127,7 @@ export const postCreate = async (req, res) => {
         res.redirect('/categories');
 
     } catch (error) {
-        console.error('🔴 Category Create Error:', error);
+        console.error('Category Create Error:', error);
         req.flash('error_msg', 'Error creating category.');
         req.flash('formData', req.body);
         res.redirect('/categories/create');
@@ -151,7 +151,7 @@ export const getEdit = async (req, res) => {
         });
 
     } catch (error) {
-        console.error('🔴 Category Edit Error:', error);
+        console.error('Category Edit Error:', error);
         res.redirect('/categories');
     }
 };
@@ -201,7 +201,7 @@ export const postEdit = async (req, res) => {
         res.redirect('/categories');
 
     } catch (error) {
-        console.error('🔴 Category Edit Error:', error);
+        console.error('Category Edit Error:', error);
         req.flash('error_msg', 'Update failed.');
         req.flash('formData', req.body);
         res.redirect(`/categories/edit/${id}`);
@@ -229,7 +229,7 @@ export const deleteCategory = async (req, res) => {
         req.flash('success_msg', 'Category deleted.');
 
     } catch (error) {
-        console.error('🔴 Category Delete Error:', error);
+        console.error('Category Delete Error:', error);
         req.flash('error_msg', 'Delete failed.');
     }
     res.redirect('/categories');
@@ -247,7 +247,7 @@ export const updateStatus = async (req, res) => {
         req.flash('success_msg', 'Category status updated.');
 
     } catch (error) {
-        console.error('🔴 Category Status Error:', error);
+        console.error('Category Status Error:', error);
         req.flash('error_msg', 'Status update failed.');
     }
     res.redirect('/categories');
@@ -282,7 +282,7 @@ export const approvePendingChanges = async (req, res) => {
         req.flash('success_msg', 'Pending changes approved.');
 
     } catch (error) {
-        console.error('🔴 Category Approve Error:', error);
+        console.error('Category Approve Error:', error);
         req.flash('error_msg', 'Approval failed.');
     }
     res.redirect('/categories');
@@ -300,7 +300,7 @@ export const rejectPendingChanges = async (req, res) => {
         req.flash('success_msg', 'Pending changes rejected.');
 
     } catch (error) {
-        console.error('🔴 Category Reject Error:', error);
+        console.error('Category Reject Error:', error);
         req.flash('error_msg', 'Rejection failed.');
     }
     res.redirect('/categories');

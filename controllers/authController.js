@@ -241,7 +241,7 @@ export const registerUser = async (req, res) => {
         res.redirect('/login');
 
     } catch (error) {
-        console.error('🔴 Registration Error:', error);
+        console.error('Registration Error:', error);
         req.flash('formData', req.body);
 
         if (error.name === 'ValidationError') {
@@ -292,7 +292,7 @@ export const loginUser = async (req, res) => {
         res.redirect('/dashboard');
 
     } catch (err) {
-        console.error('🔴 Login Error:', err);
+        console.error('Login Error:', err);
         req.flash('error_msg', 'An error occurred during login.');
         res.redirect('/login');
     }
@@ -305,7 +305,7 @@ export const loginUser = async (req, res) => {
 export const logoutUser = (req, res) => {
     req.session.destroy((err) => {
         if (err) {
-            console.error('🔴 Logout Error:', err);
+            console.error('Logout Error:', err);
             return res.redirect('/dashboard');
         }
         res.clearCookie('connect.sid');

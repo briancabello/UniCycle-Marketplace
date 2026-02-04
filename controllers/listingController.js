@@ -69,7 +69,7 @@ export const getIndex = async (req, res) => {
         });
 
     } catch (error) {
-        console.error('🔴 Listings Index Error:', error);
+        console.error('Listings Index Error:', error);
         req.flash('error_msg', 'Error loading listings.');
         res.redirect('/');
     }
@@ -119,7 +119,7 @@ export const getDetails = async (req, res) => {
         });
 
     } catch (error) {
-        console.error('🔴 Listing Details Error:', error);
+        console.error('Listing Details Error:', error);
         req.flash('error_msg', 'Error loading listing details.');
         res.redirect('/listings');
     }
@@ -140,7 +140,7 @@ export const getCreateListing = async (req, res) => {
         });
 
     } catch (error) {
-        console.error('🔴 Create Listing Error:', error);
+        console.error('Create Listing Error:', error);
         res.redirect('/dashboard');
     }
 };
@@ -171,7 +171,7 @@ export const postCreateListing = async (req, res) => {
         res.redirect(`/listings/upload/${newListing._id}`);
 
     } catch (error) {
-        console.error('🔴 Create Listing Error:', error);
+        console.error('Create Listing Error:', error);
         req.flash('error_msg', 'Error creating listing. Please try again.');
         req.flash('formData', req.body);
         res.redirect('/listings/create');
@@ -209,7 +209,7 @@ export const getEditListing = async (req, res) => {
         });
 
     } catch (error) {
-        console.error('🔴 Edit Listing Error:', error);
+        console.error('Edit Listing Error:', error);
         res.redirect('/dashboard');
     }
 };
@@ -240,7 +240,7 @@ export const postEditListing = async (req, res) => {
         res.redirect(`/listings/${listing._id}`);
 
     } catch (error) {
-        console.error('🔴 Edit Listing Error:', error);
+        console.error('Edit Listing Error:', error);
         req.flash('error_msg', 'Error updating listing.');
         res.redirect(`/listings/edit/${req.params.id}`);
     }
@@ -280,7 +280,7 @@ export const deleteListing = async (req, res) => {
         res.redirect('/dashboard');
 
     } catch (error) {
-        console.error('🔴 Delete Listing Error:', error);
+        console.error('Delete Listing Error:', error);
         req.flash('error_msg', 'Error deleting listing.');
         res.redirect('/dashboard');
     }
@@ -309,7 +309,7 @@ export const getUploadImages = async (req, res) => {
         });
 
     } catch (error) {
-        console.error('🔴 Upload Page Error:', error);
+        console.error('Upload Page Error:', error);
         res.redirect('/dashboard');
     }
 };
@@ -364,13 +364,13 @@ export const postUploadImages = async (req, res) => {
 
         await listing.save();
 
-        console.log(`✅ Uploaded ${newImages.length} images for listing ${listing._id}. Status: ${listing.status}`);
+        console.log(`Uploaded ${newImages.length} images for listing ${listing._id}. Status: ${listing.status}`);
 
         req.flash('success_msg', `${newImages.length} image(s) uploaded! Your listing is now pending review.`);
         res.redirect('/listings/my-listings');
 
     } catch (error) {
-        console.error('🔴 Upload Error:', error);
+        console.error('Upload Error:', error);
         req.flash('error_msg', 'Error uploading images. Please try again.');
         res.redirect(`/listings/upload/${req.params.id}`);
     }
@@ -409,7 +409,7 @@ export const deleteImage = async (req, res) => {
         res.json({ success: true });
 
     } catch (error) {
-        console.error('🔴 Delete Image Error:', error);
+        console.error('Delete Image Error:', error);
         res.status(500).json({ error: 'Error deleting image' });
     }
 };
@@ -448,7 +448,7 @@ export const updateStatus = async (req, res) => {
         res.redirect('/dashboard');
 
     } catch (error) {
-        console.error('🔴 Status Update Error:', error);
+        console.error('Status Update Error:', error);
         req.flash('error_msg', 'Error updating status.');
         res.redirect('/dashboard');
     }
@@ -490,7 +490,7 @@ export const getMyListings = async (req, res) => {
         });
 
     } catch (error) {
-        console.error('🔴 My Listings Error:', error);
+        console.error('My Listings Error:', error);
         req.flash('error_msg', 'Error loading your listings.');
         res.redirect('/dashboard');
     }

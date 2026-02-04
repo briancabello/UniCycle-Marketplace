@@ -13,6 +13,10 @@ export const isAuthenticated = (req, res, next) => {
  * Middleware: Check if user is a student
  */
 export const isStudent = (req, res, next) => {
+    if (!req.session.userId) {
+        req.flash('error_msg', 'Please log in to view that resource.');
+        return res.redirect('/login');
+    }
     if (req.session.userRole === 'student') {
         return next();
     }
