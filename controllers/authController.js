@@ -165,6 +165,16 @@ const preserveRegistrationForm = (req) => {
     req.flash('formData', safeFormData);
 };
 
+const preserveForgotPasswordForm = (req) => {
+    const { newPassword, confirmPassword, ...safeFormData } = req.body;
+    req.flash('formData', safeFormData);
+};
+
+const formatDateInputValue = (date) => {
+    if (!date) return '';
+    return new Date(date).toISOString().split('T')[0];
+};
+
 /**
  * GET: Show Register Page
  * Renders the registration form
@@ -304,6 +314,67 @@ export const loginUser = async (req, res) => {
         console.error('Login Error:', err);
         req.flash('error_msg', 'An error occurred during login.');
         res.redirect('/login');
+    }
+};
+
+/**
+ * GET: Show Forgot Password Page
+ * Uses account details to verify a student before resetting a password.
+ */
+export const getForgotPassword = (req, res) => {
+    if (req.session.userId) {
+        return res.redirect('/dashboard');
+    }
+
+    res.render('auth/forgot-password', {
+        title: 'Reset Password'
+    });
+};
+
+/**
+ * POST: Reset Password
+ * Demo recovery flow using existing account details; no email service required.
+ */
+export const postForgotPassword = async (req, res) => {
+    try {
+        const { email, username, dateOfBirth, newPassword, confirmPassword } = req.body;
+        const normalizedEmail = email?.trim().toLowerCase();
+        const normalizedUsername = username?.trim().toLowerCase();
+
+        if (newPassword !== confirmPassword) {
+            req.flash('error_msg', 'Passwords do not match.');
+            preserveForgotPasswordForm(req);
+            return res.redirect('/forgot-password');
+        }
+
+        if (!newPassword || newPassword.length < 8) {
+            req.flash('error_msg', 'Password must be at least 8 characters.');
+            preserveForgotPasswordForm(req);
+            return res.redirect('/forgot-password');
+        }
+
+        const user = await User.findOne({
+            email: normalizedEmail,
+            username: normalizedUsername
+        });
+
+        if (!user || formatDateInputValue(user.dateOfBirth) !== dateOfBirth) {
+            req.flash('error_msg', 'We could not verify an account with those details.');
+            preserveForgotPasswordForm(req);
+            return res.redirect('/forgot-password');
+        }
+
+        user.password = newPassword;
+        await user.save();
+
+        req.flash('success_msg', 'Password updated. You can now log in.');
+        res.redirect('/login');
+
+    } catch (error) {
+        console.error('Forgot Password Error:', error);
+        req.flash('error_msg', 'Unable to reset password. Please try again.');
+        preserveForgotPasswordForm(req);
+        res.redirect('/forgot-password');
     }
 };
 

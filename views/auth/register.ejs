@@ -14,7 +14,8 @@
                         </p>
                     </div>
 
-                    <form action="/register" method="POST" class="needs-validation" id="registerForm" novalidate>
+                        <form action="/register" method="POST" class="needs-validation" id="registerForm"
+                            autocomplete="off" novalidate>
 
                         <div class="row g-2 mb-3">
                             <div class="col-md-5">
@@ -40,7 +41,7 @@
                             <div class="col-md-6">
                                 <label class="form-label small fw-bold text-uppercase opacity-75">Date of Birth</label>
                                 <input type="date" name="dateOfBirth" id="dateOfBirth" class="form-control"
-                                    value="<%= formData.dateOfBirth || '' %>" required>
+                                    autocomplete="bday" value="<%= formData.dateOfBirth || '' %>" required>
                                 <div class="invalid-feedback" id="dobFeedback">Select your birth date</div>
                             </div>
                             <div class="col-md-6">
@@ -90,15 +91,14 @@
                         <div class="mb-3">
                             <label class="form-label small fw-bold text-uppercase opacity-75">Username</label>
                             <input type="text" name="username" class="form-control" pattern="[A-Za-z0-9_]{3,20}"
-                                autocomplete="username" autocapitalize="none" spellcheck="false"
+                                autocomplete="nickname" autocapitalize="none" spellcheck="false"
                                 placeholder="e.g., unicycle_rider" value="<%= formData.username || '' %>" required>
-                            <div class="form-text">Use 3-20 letters, numbers, or underscores. No spaces or dots.</div>
                             <div class="invalid-feedback">Use 3-20 letters, numbers, or underscores.</div>
                         </div>
 
                         <div class="mb-3">
                             <label class="form-label small fw-bold text-uppercase opacity-75">Email Address</label>
-                            <input type="email" name="email" class="form-control"
+                            <input type="email" name="email" class="form-control" autocomplete="email"
                                 placeholder="e.g., student@university.edu" value="<%= formData.email || '' %>" required>
                             <div class="invalid-feedback">Enter a valid email</div>
                         </div>
@@ -107,13 +107,13 @@
                             <div class="col-md-6">
                                 <label class="form-label small fw-bold text-uppercase opacity-75">Password</label>
                                 <input type="password" id="password" name="password" class="form-control"
-                                    placeholder="••••••••" required minlength="8">
+                                    autocomplete="new-password" placeholder="••••••••" required minlength="8">
                                 <div class="invalid-feedback">Min. 8 characters</div>
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label small fw-bold text-uppercase opacity-75">Confirm Password</label>
                                 <input type="password" id="confirmPassword" name="confirmPassword"
-                                    class="form-control" placeholder="••••••••" required>
+                                    class="form-control" autocomplete="new-password" placeholder="••••••••" required>
                                 <div class="invalid-feedback" id="confirmError">Passwords do not match</div>
                             </div>
                         </div>
