@@ -5,26 +5,40 @@
         </h2>
         <p class="text-muted small mb-0">View and manage user accounts.</p>
     </div>
-    <a href="/dashboard" class="btn btn-outline-secondary rounded-pill px-4">
-        <i class="bi bi-arrow-left me-2"></i>Back
-    </a>
+    <div class="d-flex gap-2 flex-wrap">
+        <a href="/admin/users/create" class="btn btn-uc-main rounded-pill px-4">
+            <i class="bi bi-person-plus me-2"></i>Add User
+        </a>
+        <a href="/dashboard" class="btn btn-outline-secondary rounded-pill px-4">
+            <i class="bi bi-arrow-left me-2"></i>Back
+        </a>
+    </div>
 </div>
 
 <!-- Filters -->
 <div class="ux-card mb-4">
     <form action="/admin/users" method="GET" class="row g-3 align-items-end">
-        <div class="col-md-4">
+        <div class="col-md-3">
             <label class="form-label small fw-bold">Search</label>
             <input type="text" name="search" class="form-control" 
                    placeholder="Name, email, or username..." 
                    value="<%= filters.search || '' %>">
         </div>
-        <div class="col-md-3">
+        <div class="col-md-2">
             <label class="form-label small fw-bold">Role</label>
             <select name="role" class="form-select">
                 <option value="">All Roles</option>
                 <option value="student" <%= filters.role === 'student' ? 'selected' : '' %>>Students</option>
                 <option value="admin" <%= filters.role === 'admin' ? 'selected' : '' %>>Admins</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small fw-bold">Status</label>
+            <select name="accountStatus" class="form-select">
+                <option value="">All Statuses</option>
+                <option value="Active" <%= filters.accountStatus === 'Active' ? 'selected' : '' %>>Active</option>
+                <option value="Blocked" <%= filters.accountStatus === 'Blocked' ? 'selected' : '' %>>Blocked</option>
+                <option value="Deactivated" <%= filters.accountStatus === 'Deactivated' ? 'selected' : '' %>>Deactivated</option>
             </select>
         </div>
         <div class="col-md-3">
@@ -52,6 +66,7 @@
                     <th class="ps-4">User</th>
                     <th>Email</th>
                     <th>Role</th>
+                    <th>Status</th>
                     <th class="text-center">Listings</th>
                     <th>Joined</th>
                     <th class="text-end pe-4">Actions</th>
@@ -60,7 +75,7 @@
             <tbody>
                 <% if (users.length === 0) { %>
                     <tr>
-                        <td colspan="6" class="text-center py-5 text-muted">
+                        <td colspan="7" class="text-center py-5 text-muted">
                             No users found matching your criteria.
                         </td>
                     </tr>
@@ -90,6 +105,13 @@
                                 <%= u.role === 'admin' ? 'Admin' : 'Student' %>
                             </span>
                         </td>
+                        <td>
+                            <% const statusBadgeClass = u.accountStatus === 'Active' ? 'bg-success' : (u.accountStatus === 'Blocked' ? 'bg-danger' : 'bg-secondary'); %>
+                            <span class="badge rounded-pill <%= statusBadgeClass %>">
+                                <i class="bi <%= u.accountStatus === 'Active' ? 'bi-unlock' : 'bi-lock' %> me-1"></i>
+                                <%= u.accountStatus %>
+                            </span>
+                        </td>
                         <td class="text-center">
                             <span class="fw-bold"><%= u.activeListings %></span>
                             <small class="text-muted">/ <%= u.listingCount %></small>
@@ -112,6 +134,11 @@
                                             <i class="bi bi-eye me-2"></i>View Profile
                                         </a>
                                     </li>
+                                    <li>
+                                        <a class="dropdown-item" href="/admin/users/<%= u._id %>/edit">
+                                            <i class="bi bi-pencil-square me-2"></i>Edit User
+                                        </a>
+                                    </li>
                                     <li><hr class="dropdown-divider"></li>
                                     <% if (u.role === 'student') { %>
                                         <li>
@@ -132,6 +159,34 @@
                                             </form>
                                         </li>
                                     <% } %>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <% if (u.accountStatus === 'Active') { %>
+                                        <li>
+                                            <form action="/admin/users/<%= u._id %>/status" method="POST">
+                                                <input type="hidden" name="accountStatus" value="Blocked">
+                                                <button type="submit" class="dropdown-item text-danger">
+                                                    <i class="bi bi-lock me-2"></i>Block User
+                                                </button>
+                                            </form>
+                                        </li>
+                                    <% } else { %>
+                                        <li>
+                                            <form action="/admin/users/<%= u._id %>/status" method="POST">
+                                                <input type="hidden" name="accountStatus" value="Active">
+                                                <button type="submit" class="dropdown-item text-success">
+                                                    <i class="bi bi-unlock me-2"></i>Make Active
+                                                </button>
+                                            </form>
+                                        </li>
+                                    <% } %>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <button type="button" class="dropdown-item text-danger"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#deleteUserModal-<%= u._id %>">
+                                            <i class="bi bi-trash me-2"></i>Delete User
+                                        </button>
+                                    </li>
                                 </ul>
                             </div>
                         </td>
@@ -146,3 +201,49 @@
 <div class="text-muted small mt-3">
     Showing <%= users.length %> user<%= users.length !== 1 ? 's' : '' %>
 </div>
+
+<% users.forEach(u => { %>
+    <div class="modal fade" id="deleteUserModal-<%= u._id %>" tabindex="-1"
+         aria-labelledby="deleteUserModalLabel-<%= u._id %>" aria-hidden="true"
+         data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header border-0 pb-0">
+                    <div>
+                        <h5 class="modal-title fw-bold" id="deleteUserModalLabel-<%= u._id %>">
+                            Delete User Account
+                        </h5>
+                        <p class="text-muted small mb-0">This action cannot be undone.</p>
+                    </div>
+                </div>
+                <div class="modal-body">
+                    <div class="d-flex align-items-start gap-3">
+                        <div class="rounded-circle bg-danger bg-opacity-10 text-danger d-flex align-items-center justify-content-center flex-shrink-0"
+                             style="width: 44px; height: 44px;">
+                            <i class="bi bi-exclamation-triangle fs-5"></i>
+                        </div>
+                        <div>
+                            <p class="mb-2">
+                                Are you sure you want to delete
+                                <strong><%= u.firstName %> <%= u.lastName %></strong>?
+                            </p>
+                            <p class="text-muted small mb-0">
+                                If this user owns listings or is connected to category approvals, the app will block the delete.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">
+                        Cancel
+                    </button>
+                    <form action="/admin/users/<%= u._id %>/delete" method="POST" class="m-0">
+                        <button type="submit" class="btn btn-danger rounded-pill px-4">
+                            <i class="bi bi-trash me-2"></i>Delete User
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+<% }) %>

@@ -2,7 +2,7 @@ import bcrypt from 'bcryptjs';
 import { UserDTO } from '../dtos/UserDTO.js';
 import { userRepository } from '../repositories/userRepository.js';
 import { marketplaceReadRepository } from '../repositories/marketplaceReadRepository.js';
-import { isUSZipCode } from '../utils/validation.js';
+import { isUSPhoneNumber, isUSZipCode } from '../utils/validation.js';
 
 /**
  * Helper: Get user context from session
@@ -53,7 +53,7 @@ export const getEditProfile = async (req, res) => {
         res.render('profile/edit', {
             title: 'Edit Profile',
             profile: user,
-            formData: req.flash('formData')[0] || user,
+            formData: Object.keys(res.locals.formData || {}).length > 0 ? res.locals.formData : user,
             user: getUser(req)
         });
 
@@ -82,6 +82,12 @@ export const postEditProfile = async (req, res) => {
 
         if (!isUSZipCode(zipCode)) {
             req.flash('error_msg', 'Zip Code must be a valid US format, like 12345 or 12345-6789.');
+            req.flash('formData', req.body);
+            return res.redirect('/profile/edit');
+        }
+
+        if (!isUSPhoneNumber(phoneNumber || user.phoneNumber)) {
+            req.flash('error_msg', 'Phone Number must use US format, like (555) 555-5555.');
             req.flash('formData', req.body);
             return res.redirect('/profile/edit');
         }
@@ -176,6 +182,11 @@ export const getPublicProfile = async (req, res) => {
             return res.redirect('/listings');
         }
 
+        if (user.accountStatus !== 'Active') {
+            req.flash('error_msg', 'This profile is not available.');
+            return res.redirect('/listings');
+        }
+
         // Get user's active listings
         const listings = await marketplaceReadRepository.getActiveListingsForUser(user.id);
 
@@ -190,5 +201,48 @@ export const getPublicProfile = async (req, res) => {
         console.error('Public Profile Error:', error);
         req.flash('error_msg', 'Error loading profile.');
         res.redirect('/listings');
+    }
+};
+
+// --- 7. DELETE OWN ACCOUNT ---
+export const deleteAccount = async (req, res) => {
+    try {
+        const user = await userRepository.findById(req.session.userId);
+
+        if (!user) {
+            req.flash('error_msg', 'User not found.');
+            return res.redirect('/dashboard');
+        }
+
+        if (user.role === 'admin') {
+            req.flash('error_msg', 'Admin accounts must be deleted from Admin User Management.');
+            return res.redirect('/profile');
+        }
+
+        const blockers = await userRepository.getUserDeleteBlockers(user.id);
+        const hasBlockers = blockers.ownedListings > 0 ||
+            blockers.moderatedListings > 0 ||
+            blockers.createdCategories > 0 ||
+            blockers.approvedCategories > 0;
+
+        if (hasBlockers) {
+            req.flash('error_msg', 'Your account cannot be deleted while it is connected to listings or categories.');
+            return res.redirect('/profile');
+        }
+
+        await userRepository.updateAccountStatus(user.id, 'Deactivated');
+
+        req.session.destroy((err) => {
+            if (err) {
+                console.error('Delete Account Session Error:', err);
+            }
+            res.clearCookie('connect.sid');
+            res.redirect('/');
+        });
+
+    } catch (error) {
+        console.error('Delete Account Error:', error);
+        req.flash('error_msg', 'Error deleting account.');
+        res.redirect('/profile');
     }
 };

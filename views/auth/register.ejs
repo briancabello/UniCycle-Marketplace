@@ -47,7 +47,8 @@
                             <div class="col-md-6">
                                 <label class="form-label small fw-bold text-uppercase opacity-75">Phone Number</label>
                                 <input type="tel" name="phoneNumber" id="phoneNumber" class="form-control"
-                                    placeholder="e.g., (555) 555-5555" value="<%= formData.phoneNumber || '' %>" required>
+                                    placeholder="e.g., (555) 555-5555" value="<%= formData.phoneNumber || '' %>"
+                                    pattern="\([0-9]{3}\) [0-9]{3}-[0-9]{4}" maxlength="14" required>
                                 <div class="invalid-feedback">A valid phone number is required.</div>
                             </div>
                         </div>
@@ -80,7 +81,7 @@
                             </div>
                             <div class="col-md-3">
                                 <label class="form-label small fw-bold text-uppercase opacity-75">Zip Code</label>
-                                <input type="text" name="address[zipCode]" class="form-control"
+                                <input type="text" name="address[zipCode]" id="zipCode" class="form-control"
                                     placeholder="e.g., 12345" autocomplete="postal-code" inputmode="numeric"
                                     pattern="[0-9]{5}(-[0-9]{4})?" maxlength="10"
                                     value="<%= formData.address ? formData.address.zipCode : '' %>" required>
@@ -154,6 +155,7 @@
         const dobInput = document.getElementById('dateOfBirth');
         const dobFeedback = document.getElementById('dobFeedback');
         const phoneInput = document.getElementById('phoneNumber');
+        const zipInput = document.getElementById('zipCode');
 
         // Prevent selecting future dates
         const todayStr = new Date().toISOString().split('T')[0];
@@ -183,6 +185,15 @@
             let x = e.target.value.replace(/\D/g, '').match(/(\d{0,3})(\d{0,3})(\d{0,4})/);
             e.target.value = !x[2] ? x[1] : '(' + x[1] + ') ' + x[2] + (x[3] ? '-' + x[3] : '');
         });
+
+        // ZIP Mask (12345 or 12345-6789)
+        zipInput.addEventListener('input', function (e) {
+            const numbers = e.target.value.replace(/\D/g, '').slice(0, 9);
+            e.target.value = numbers.length > 5 ? numbers.slice(0, 5) + '-' + numbers.slice(5) : numbers;
+        });
+
+        phoneInput.dispatchEvent(new Event('input'));
+        zipInput.dispatchEvent(new Event('input'));
 
         form.addEventListener('submit', event => {
             if (pass.value !== conf.value) {

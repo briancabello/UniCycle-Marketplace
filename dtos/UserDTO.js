@@ -15,6 +15,7 @@ export class UserDTO {
         this.bio = user.bio || '';
 
         this.role = user.role;
+        this.accountStatus = user.accountStatus || 'Active';
 
         if (user.address) {
             const { street, city, state, zipCode } = user.address;
@@ -44,6 +45,7 @@ export class PublicUserDTO {
         this.lastName = user.lastName;
         this.fullName = `${user.firstName} ${user.lastName}`;
         this.avatar = user.avatar || '/img/default-avatar.png';
+        this.accountStatus = user.accountStatus || 'Active';
         this.memberSince = user.createdAt
             ? new Date(user.createdAt).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
             : 'Recently';

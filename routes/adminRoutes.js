@@ -6,7 +6,13 @@ import {
     approveCategory,
     rejectCategory,
     getUsers,
+    getCreateUser,
+    createUser,
+    getEditUser,
+    updateUser,
     updateUserRole,
+    updateUserAccountStatus,
+    deleteUser,
     getStats
 } from '../controllers/adminController.js';
 import { isAuthenticated, isAdmin } from '../middleware/auth.js';
@@ -32,4 +38,10 @@ adminRoutes.post('/category/reject/:id', rejectCategory);
 
 // --- User Management ---
 adminRoutes.get('/users', getUsers);
+adminRoutes.get('/users/create', getCreateUser);
+adminRoutes.post('/users/create', createUser);
+adminRoutes.get('/users/:id/edit', getEditUser);
+adminRoutes.post('/users/:id/edit', updateUser);
 adminRoutes.post('/users/:id/role', updateUserRole);
+adminRoutes.post('/users/:id/status', updateUserAccountStatus);
+adminRoutes.post('/users/:id/delete', deleteUser);

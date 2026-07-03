@@ -36,9 +36,11 @@
                 <!-- Phone -->
                 <div class="mb-4">
                     <label class="form-label fw-bold">Phone Number</label>
-                    <input type="tel" name="phoneNumber" class="form-control" 
+                    <input type="tel" name="phoneNumber" id="phoneNumber" class="form-control"
                            value="<%= formData.phoneNumber %>" required
-                           placeholder="(XXX) XXX-XXXX">
+                           placeholder="e.g., (555) 555-5555"
+                           pattern="\([0-9]{3}\) [0-9]{3}-[0-9]{4}" maxlength="14">
+                    <div class="invalid-feedback">Use a US phone number, like (555) 555-5555.</div>
                 </div>
 
                 <!-- Bio -->
@@ -75,7 +77,7 @@
                     </div>
                     <div class="col-md-3">
                         <label class="form-label">Zip Code</label>
-                        <input type="text" name="address[zipCode]" class="form-control"
+                        <input type="text" name="address[zipCode]" id="zipCode" class="form-control"
                                autocomplete="postal-code" inputmode="numeric"
                                pattern="[0-9]{5}(-[0-9]{4})?" maxlength="10"
                                value="<%= formData.address ? formData.address.zipCode : '' %>" required>
@@ -98,6 +100,21 @@
     (() => {
         'use strict';
         const form = document.querySelector('.needs-validation');
+        const phoneInput = document.getElementById('phoneNumber');
+        const zipInput = document.getElementById('zipCode');
+
+        phoneInput.addEventListener('input', event => {
+            let x = event.target.value.replace(/\D/g, '').match(/(\d{0,3})(\d{0,3})(\d{0,4})/);
+            event.target.value = !x[2] ? x[1] : '(' + x[1] + ') ' + x[2] + (x[3] ? '-' + x[3] : '');
+        });
+
+        zipInput.addEventListener('input', event => {
+            const numbers = event.target.value.replace(/\D/g, '').slice(0, 9);
+            event.target.value = numbers.length > 5 ? numbers.slice(0, 5) + '-' + numbers.slice(5) : numbers;
+        });
+
+        phoneInput.dispatchEvent(new Event('input'));
+        zipInput.dispatchEvent(new Event('input'));
 
         form.addEventListener('submit', event => {
             if (!form.checkValidity()) {

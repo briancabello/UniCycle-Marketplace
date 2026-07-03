@@ -9,6 +9,7 @@ const userColumns = `
     email,
     password,
     role,
+    account_status,
     date_of_birth,
     phone_number,
     street,
@@ -35,6 +36,7 @@ const mapUser = (row) => {
         email: row.email,
         password: row.password,
         role: row.role,
+        accountStatus: row.account_status || 'Active',
         dateOfBirth: row.date_of_birth,
         phoneNumber: row.phone_number,
         street: row.street,
@@ -55,13 +57,18 @@ const mapUser = (row) => {
     };
 };
 
-const buildRoleSearchWhere = ({ role, search } = {}) => {
+const buildRoleSearchWhere = ({ role, accountStatus, search } = {}) => {
     const where = [];
     const values = [];
 
     if (role) {
         where.push('u.role = ?');
         values.push(role);
+    }
+
+    if (accountStatus) {
+        where.push('u.account_status = ?');
+        values.push(accountStatus);
     }
 
     if (search) {
@@ -95,6 +102,17 @@ export const userRepository = {
         return mapUser(rows[0]);
     },
 
+    async findByEmailOrUsernameExceptId(email, username, id) {
+        const [rows] = await db.query(
+            `SELECT ${userColumns}
+             FROM users
+             WHERE (email = ? OR username = ?) AND id <> ?
+             LIMIT 1`,
+            [email, username, id]
+        );
+        return mapUser(rows[0]);
+    },
+
     async findByEmailAndUsername(email, username) {
         const [rows] = await db.query(
             `SELECT ${userColumns} FROM users WHERE email = ? AND username = ? LIMIT 1`,
@@ -113,13 +131,14 @@ export const userRepository = {
                 email,
                 password,
                 role,
+                account_status,
                 date_of_birth,
                 phone_number,
                 street,
                 city,
                 state,
                 zip_code
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
             [
                 data.firstName,
                 data.middleName || '',
@@ -128,6 +147,7 @@ export const userRepository = {
                 data.email,
                 data.password,
                 data.role || 'student',
+                data.accountStatus || 'Active',
                 data.dateOfBirth,
                 data.phoneNumber,
                 data.address?.street,
@@ -183,6 +203,74 @@ export const userRepository = {
         return this.findById(id);
     },
 
+    async updateAccountStatus(id, accountStatus) {
+        await db.query('UPDATE users SET account_status = ? WHERE id = ?', [accountStatus, id]);
+        return this.findById(id);
+    },
+
+    async updateByAdmin(id, data) {
+        await db.query(
+            `UPDATE users
+             SET first_name = ?,
+                 middle_name = ?,
+                 last_name = ?,
+                 username = ?,
+                 email = ?,
+                 role = ?,
+                 account_status = ?,
+                 date_of_birth = ?,
+                 phone_number = ?,
+                 bio = ?,
+                 street = ?,
+                 city = ?,
+                 state = ?,
+                 zip_code = ?
+             WHERE id = ?`,
+            [
+                data.firstName,
+                data.middleName || '',
+                data.lastName,
+                data.username,
+                data.email,
+                data.role,
+                data.accountStatus,
+                data.dateOfBirth,
+                data.phoneNumber,
+                data.bio || '',
+                data.address?.street,
+                data.address?.city,
+                data.address?.state,
+                data.address?.zipCode,
+                id
+            ]
+        );
+
+        return this.findById(id);
+    },
+
+    async getUserDeleteBlockers(id) {
+        const [rows] = await db.query(
+            `SELECT
+                (SELECT COUNT(*) FROM listings WHERE owner_id = ?) AS owned_listings,
+                (SELECT COUNT(*) FROM listings WHERE moderated_by = ?) AS moderated_listings,
+                (SELECT COUNT(*) FROM categories WHERE created_by = ?) AS created_categories,
+                (SELECT COUNT(*) FROM categories WHERE approved_by = ?) AS approved_categories`,
+            [id, id, id, id]
+        );
+
+        const row = rows[0];
+        return {
+            ownedListings: Number(row.owned_listings || 0),
+            moderatedListings: Number(row.moderated_listings || 0),
+            createdCategories: Number(row.created_categories || 0),
+            approvedCategories: Number(row.approved_categories || 0)
+        };
+    },
+
+    async deleteById(id) {
+        await db.query('DELETE FROM users WHERE id = ?', [id]);
+    },
+
     async listUsers(filters = {}) {
         const { clause, values } = buildRoleSearchWhere(filters);
 
@@ -199,6 +287,7 @@ export const userRepository = {
                 u.username,
                 u.email,
                 u.role,
+                u.account_status,
                 u.phone_number,
                 u.street,
                 u.city,
@@ -233,6 +322,19 @@ export const userRepository = {
 
     async countByRole(role) {
         const [rows] = await db.query('SELECT COUNT(*) AS total FROM users WHERE role = ?', [role]);
+        return Number(rows[0].total || 0);
+    },
+
+    async countByAccountStatus(accountStatus) {
+        const [rows] = await db.query('SELECT COUNT(*) AS total FROM users WHERE account_status = ?', [accountStatus]);
+        return Number(rows[0].total || 0);
+    },
+
+    async countByRoleAndAccountStatus(role, accountStatus) {
+        const [rows] = await db.query(
+            'SELECT COUNT(*) AS total FROM users WHERE role = ? AND account_status = ?',
+            [role, accountStatus]
+        );
         return Number(rows[0].total || 0);
     },
 

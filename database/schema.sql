@@ -10,6 +10,7 @@ CREATE TABLE users (
     email VARCHAR(120) NOT NULL UNIQUE,
     password VARCHAR(255) NOT NULL,
     role ENUM('student', 'admin') NOT NULL DEFAULT 'student',
+    account_status ENUM('Active', 'Blocked', 'Deactivated') NOT NULL DEFAULT 'Active',
     date_of_birth DATE NOT NULL,
     phone_number VARCHAR(20) NOT NULL,
     street VARCHAR(100) NOT NULL,
@@ -97,6 +98,7 @@ CREATE TABLE listing_favorites (
 
 CREATE INDEX idx_users_email ON users(email);
 CREATE INDEX idx_users_username ON users(username);
+CREATE INDEX idx_users_account_status ON users(account_status);
 CREATE INDEX idx_categories_status ON categories(status);
 CREATE INDEX idx_listings_status_created_at ON listings(status, created_at);
 CREATE INDEX idx_listings_owner_status ON listings(owner_id, status);

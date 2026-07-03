@@ -160,7 +160,7 @@
 
 import bcrypt from 'bcryptjs';
 import { userRepository } from '../repositories/userRepository.js';
-import { isUSZipCode } from '../utils/validation.js';
+import { isUSPhoneNumber, isUSZipCode } from '../utils/validation.js';
 
 const preserveRegistrationForm = (req) => {
     const { password, confirmPassword, ...safeFormData } = req.body;
@@ -240,6 +240,12 @@ export const registerUser = async (req, res) => {
             return res.redirect('/register');
         }
 
+        if (!isUSPhoneNumber(phoneNumber)) {
+            req.flash('error_msg', 'Phone Number must use US format, like (555) 555-5555.');
+            preserveRegistrationForm(req);
+            return res.redirect('/register');
+        }
+
         // 1. Password Confirmation Check
         if (password !== confirmPassword) {
             req.flash('error_msg', 'Passwords do not match.');
@@ -314,6 +320,16 @@ export const loginUser = async (req, res) => {
             return res.redirect('/login');
         }
 
+        if (user.accountStatus === 'Blocked') {
+            req.flash('error_msg', 'Your account is blocked. Please contact an administrator.');
+            return res.redirect('/login');
+        }
+
+        if (user.accountStatus === 'Deactivated') {
+            req.flash('error_msg', 'This account is deactivated. Please contact an administrator.');
+            return res.redirect('/login');
+        }
+
         // Compare hashed passwords
         const isMatch = await bcrypt.compare(password, user.password);
         if (!isMatch) {
@@ -325,6 +341,7 @@ export const loginUser = async (req, res) => {
         req.session.userId = user.id;
         req.session.userName = user.firstName + ' ' + user.lastName;
         req.session.userRole = user.role;
+        req.session.accountStatus = user.accountStatus;
 
         // Update Last Login Metadata
         await userRepository.updateLastLogin(user.id);
@@ -381,6 +398,12 @@ export const postForgotPassword = async (req, res) => {
 
         if (!user || formatDateInputValue(user.dateOfBirth) !== dateOfBirth) {
             req.flash('error_msg', 'We could not verify an account with those details.');
+            preserveForgotPasswordForm(req);
+            return res.redirect('/forgot-password');
+        }
+
+        if (user.accountStatus !== 'Active') {
+            req.flash('error_msg', 'This account is not active. Please contact an administrator.');
             preserveForgotPasswordForm(req);
             return res.redirect('/forgot-password');
         }

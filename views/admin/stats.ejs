@@ -32,6 +32,12 @@
                     <small class="text-muted">Admins</small>
                 </div>
             </div>
+            <hr class="my-3">
+            <div class="d-flex justify-content-between small text-muted">
+                <span>Active: <%= stats.users.active %></span>
+                <span>Blocked: <%= stats.users.blocked %></span>
+                <span>Deactivated: <%= stats.users.deactivated %></span>
+            </div>
         </div>
     </div>
 

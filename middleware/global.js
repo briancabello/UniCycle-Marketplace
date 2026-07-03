@@ -27,11 +27,13 @@ export const globalVariables = (req, res, next) => {
     res.locals.userId = req.session.userId || null;
     res.locals.userName = req.session.userName || null;
     res.locals.userRole = req.session.userRole || null;
+    res.locals.accountStatus = req.session.accountStatus || null;
 
     // User object if available
     res.locals.user = req.user || (req.session.userId ? {
         _id: req.session.userId,
         role: req.session.userRole,
+        accountStatus: req.session.accountStatus,
         name: req.session.userName
     } : null);
 

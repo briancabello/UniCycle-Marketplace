@@ -1,8 +1,34 @@
 /**
+ * Helper: Clear logged-in user data from the session
+ */
+const clearSessionUser = (req) => {
+    req.session.userId = null;
+    req.session.userName = null;
+    req.session.userRole = null;
+    req.session.accountStatus = null;
+};
+
+/**
  * Middleware: Check if user is authenticated
  */
 export const isAuthenticated = (req, res, next) => {
     if (req.session.userId) {
+        if (!req.user) {
+            clearSessionUser(req);
+            req.flash('error_msg', 'Please log in to view that resource.');
+            return res.redirect('/login');
+        }
+
+        if (req.user.accountStatus !== 'Active') {
+            const message = req.user.accountStatus === 'Blocked'
+                ? 'Your account is blocked. Please contact an administrator.'
+                : 'This account is deactivated. Please contact an administrator.';
+
+            clearSessionUser(req);
+            req.flash('error_msg', message);
+            return res.redirect('/login');
+        }
+
         return next();
     }
     req.flash('error_msg', 'Please log in to view that resource.');
@@ -97,6 +123,7 @@ export const attachUser = async (req, res, next) => {
             const user = await userRepository.findById(req.session.userId);
             if (user) {
                 req.user = user;
+                req.session.accountStatus = user.accountStatus;
             }
         } catch (error) {
             console.error('attachUser Error:', error);

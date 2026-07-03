@@ -11,6 +11,7 @@ const adminUser = {
     email: process.env.SEED_ADMIN_EMAIL || 'admin@unicycle.local',
     password: process.env.SEED_ADMIN_PASSWORD || 'AdminPassword123!',
     role: 'admin',
+    accountStatus: 'Active',
     dateOfBirth: process.env.SEED_ADMIN_DATE_OF_BIRTH || '2000-01-01',
     phoneNumber: process.env.SEED_ADMIN_PHONE || '(555) 555-5555',
     address: {

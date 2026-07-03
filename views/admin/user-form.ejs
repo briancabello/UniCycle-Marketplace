@@ -1,0 +1,222 @@
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="fw-bold mb-1">
+                    <%= mode === 'create' ? 'Create User' : 'Edit User' %>
+                </h2>
+                <p class="text-muted mb-0">
+                    <%= mode === 'create' ? 'Add a student or admin account.' : 'Update account details and access.' %>
+                </p>
+            </div>
+            <a href="/admin/users" class="btn btn-outline-secondary rounded-pill px-4">
+                <i class="bi bi-x-lg me-1"></i>Cancel
+            </a>
+        </div>
+
+        <div class="ux-card">
+            <form action="<%= formAction %>" method="POST" class="needs-validation" id="adminUserForm" novalidate>
+
+                <h6 class="fw-bold text-muted mb-3">Account</h6>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-5">
+                        <label class="form-label fw-bold">First Name</label>
+                        <input type="text" name="firstName" class="form-control"
+                               value="<%= formData.firstName || '' %>" required>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label fw-bold">M.I.</label>
+                        <input type="text" name="middleName" class="form-control"
+                               value="<%= formData.middleName || '' %>">
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label fw-bold">Last Name</label>
+                        <input type="text" name="lastName" class="form-control"
+                               value="<%= formData.lastName || '' %>" required>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold">Username</label>
+                        <input type="text" name="username" class="form-control"
+                               pattern="[A-Za-z0-9_]{3,20}" autocomplete="off"
+                               autocapitalize="none" spellcheck="false"
+                               value="<%= formData.username || '' %>" required>
+                        <div class="invalid-feedback">Use 3-20 letters, numbers, or underscores.</div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">Email Address</label>
+                        <input type="email" name="email" class="form-control"
+                               value="<%= formData.email || '' %>" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold">Role</label>
+                        <select name="role" class="form-select" required>
+                            <option value="student" <%= formData.role === 'student' || !formData.role ? 'selected' : '' %>>Student</option>
+                            <option value="admin" <%= formData.role === 'admin' ? 'selected' : '' %>>Admin</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label fw-bold">Status</label>
+                        <select name="accountStatus" class="form-select" required>
+                            <option value="Active" <%= formData.accountStatus === 'Active' || !formData.accountStatus ? 'selected' : '' %>>Active</option>
+                            <option value="Blocked" <%= formData.accountStatus === 'Blocked' ? 'selected' : '' %>>Blocked</option>
+                            <option value="Deactivated" <%= formData.accountStatus === 'Deactivated' ? 'selected' : '' %>>Deactivated</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Date of Birth</label>
+                        <input type="date" name="dateOfBirth" class="form-control"
+                               value="<%= formData.dateOfBirth || '' %>" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Phone Number</label>
+                        <input type="tel" name="phoneNumber" id="phoneNumber" class="form-control"
+                               value="<%= formData.phoneNumber || '' %>" required
+                               placeholder="e.g., (555) 555-5555"
+                               pattern="\([0-9]{3}\) [0-9]{3}-[0-9]{4}" maxlength="14">
+                        <div class="invalid-feedback">Use a US phone number, like (555) 555-5555.</div>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-bold">Bio (Optional)</label>
+                    <textarea name="bio" class="form-control" rows="3"
+                              placeholder="Short profile bio..."><%= formData.bio || '' %></textarea>
+                </div>
+
+                <hr class="my-4">
+
+                <h6 class="fw-bold text-muted mb-3">Address</h6>
+
+                <div class="mb-3">
+                    <label class="form-label">Street Address</label>
+                    <input type="text" name="address[street]" class="form-control"
+                           value="<%= formData.address ? formData.address.street : '' %>" required>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label">City</label>
+                        <input type="text" name="address[city]" class="form-control"
+                               value="<%= formData.address ? formData.address.city : '' %>" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">State</label>
+                        <select name="address[state]" class="form-select" required>
+                            <option value="" disabled <%= !formData.address?.state ? 'selected' : '' %>>State</option>
+                            <% states.forEach(state => { %>
+                                <option value="<%= state %>" <%= (formData.address && formData.address.state === state) ? 'selected' : '' %>><%= state %></option>
+                            <% }) %>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Zip Code</label>
+                        <input type="text" name="address[zipCode]" id="zipCode" class="form-control"
+                               autocomplete="postal-code" inputmode="numeric"
+                               pattern="[0-9]{5}(-[0-9]{4})?" maxlength="10"
+                               placeholder="e.g., 12345"
+                               value="<%= formData.address ? formData.address.zipCode : '' %>" required>
+                        <div class="invalid-feedback">Use a US ZIP code, like 12345 or 12345-6789.</div>
+                    </div>
+                </div>
+
+                <hr class="my-4">
+
+                <h6 class="fw-bold text-muted mb-3">
+                    <%= mode === 'create' ? 'Password' : 'Reset Password (Optional)' %>
+                </h6>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">
+                            <%= mode === 'create' ? 'Password' : 'New Password' %>
+                        </label>
+                        <input type="password" name="password" id="password" class="form-control"
+                               autocomplete="new-password" minlength="8"
+                               <%= mode === 'create' ? 'required' : '' %>>
+                        <div class="invalid-feedback">Password must be at least 8 characters.</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Confirm Password</label>
+                        <input type="password" name="confirmPassword" id="confirmPassword" class="form-control"
+                               autocomplete="new-password"
+                               <%= mode === 'create' ? 'required' : '' %>>
+                        <div class="invalid-feedback">Passwords do not match.</div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a href="/admin/users" class="btn btn-outline-secondary px-4">Cancel</a>
+                    <button type="submit" class="btn btn-uc-main px-4">
+                        <i class="bi bi-check-lg me-1"></i>
+                        <%= mode === 'create' ? 'Create User' : 'Save Changes' %>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    (() => {
+        'use strict';
+        const form = document.getElementById('adminUserForm');
+        const phoneInput = document.getElementById('phoneNumber');
+        const zipInput = document.getElementById('zipCode');
+        const passwordInput = document.getElementById('password');
+        const confirmPasswordInput = document.getElementById('confirmPassword');
+
+        const formatPhoneNumber = (value) => {
+            const numbers = value.replace(/\D/g, '').slice(0, 10);
+            const parts = numbers.match(/(\d{0,3})(\d{0,3})(\d{0,4})/);
+
+            if (!parts[2]) return parts[1];
+            return '(' + parts[1] + ') ' + parts[2] + (parts[3] ? '-' + parts[3] : '');
+        };
+
+        const formatZipCode = (value) => {
+            const numbers = value.replace(/\D/g, '').slice(0, 9);
+            return numbers.length > 5 ? numbers.slice(0, 5) + '-' + numbers.slice(5) : numbers;
+        };
+
+        phoneInput.addEventListener('input', event => {
+            event.target.value = formatPhoneNumber(event.target.value);
+        });
+
+        zipInput.addEventListener('input', event => {
+            event.target.value = formatZipCode(event.target.value);
+        });
+
+        phoneInput.value = formatPhoneNumber(phoneInput.value);
+        zipInput.value = formatZipCode(zipInput.value);
+
+        const validatePasswordMatch = () => {
+            if (confirmPasswordInput.value && passwordInput.value !== confirmPasswordInput.value) {
+                confirmPasswordInput.setCustomValidity('No match');
+            } else {
+                confirmPasswordInput.setCustomValidity('');
+            }
+        };
+
+        form.addEventListener('submit', event => {
+            validatePasswordMatch();
+
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+
+            form.classList.add('was-validated');
+        }, false);
+
+        passwordInput.addEventListener('input', validatePasswordMatch);
+        confirmPasswordInput.addEventListener('input', validatePasswordMatch);
+    })();
+</script>
