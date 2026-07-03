@@ -1,3 +1,5 @@
+import { normalizeLucideIconName, renderLucideIcon } from '../utils/lucideIcons.js';
+
 /**
  * Global Variables Middleware
  * Makes common variables available to all views
@@ -35,6 +37,10 @@ export const globalVariables = (req, res, next) => {
 
     // Item Conditions List
     res.locals.conditions = ['New', 'Like New', 'Good', 'Fair', 'Poor'];
+
+    // Lucide SVG helper for category icons
+    res.locals.lucideIcon = renderLucideIcon;
+    res.locals.lucideIconName = normalizeLucideIconName;
 
     next();
 };

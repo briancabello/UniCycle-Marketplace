@@ -1,7 +1,7 @@
     <div class="col-12 d-flex flex-column align-items-center mb-4">
         <label class="form-label fw-bold small text-uppercase text-muted mb-3">Category Icon</label>
         
-        <input type="hidden" id="iconInput" name="icon" value="<%= category.icon || 'bi bi-tag' %>">
+        <input type="hidden" id="iconInput" name="icon" value="<%= lucideIconName(category.icon || 'tag') %>">
 
         <button type="button" 
                 class="avatar-picker-btn" 
@@ -9,7 +9,7 @@
                 data-bs-target="#iconPickerModal">
             
             <div id="triggerIconDisplay">
-                <i class="<%= category.icon || 'bi bi-tag' %>"></i>
+                <%- lucideIcon(category.icon || 'tag', '', 56) %>
             </div>
 
             <div class="avatar-edit-badge">

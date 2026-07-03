@@ -57,7 +57,7 @@
                                                     <h6 class="fw-bold text-truncate text-dark mb-1"><%= item.title %></h6>
                                                     <% if (item.category) { %>
                                                         <small class="text-muted d-block mb-2">
-                                                            <i class="<%= item.category.icon || 'bi bi-tag' %> me-1"></i>
+                                                            <%- lucideIcon(item.category.icon || 'tag', 'me-1', 14) %>
                                                             <%= item.category.name %>
                                                         </small>
                                                     <% } %>

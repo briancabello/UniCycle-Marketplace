@@ -251,7 +251,7 @@
                                     </div>
                                 </div>
                                 <div class="icon-box" style="width: 60px; height: 60px; font-size: 1.5rem;">
-                                    <i class="<%= isEditRequest ? (cat.pendingIcon || cat.icon) : (cat.icon || 'bi bi-tag') %>"></i>
+                                    <%- lucideIcon(isEditRequest ? (cat.pendingIcon || cat.icon) : (cat.icon || 'tag'), '', 28) %>
                                 </div>
                             </div>
 
@@ -267,7 +267,7 @@
                                             <h6 class="fw-bold mb-1"><%= cat.name %></h6>
                                             <p class="small text-muted mb-1"><%= cat.description || 'No description' %></p>
                                             <small class="text-muted">
-                                                <i class="<%= cat.icon || 'bi bi-tag' %> me-1"></i><%= cat.icon || 'bi bi-tag' %>
+                                                <%- lucideIcon(cat.icon || 'tag', 'me-1', 14) %><%= cat.icon || 'tag' %>
                                             </small>
                                         </div>
                                     </div>
@@ -287,7 +287,7 @@
                                                 <%= cat.pendingDescription || cat.description || 'No description' %>
                                             </p>
                                             <small class="<%= cat.pendingIcon && cat.pendingIcon !== cat.icon ? 'text-warning' : 'text-muted' %>">
-                                                <i class="<%= cat.pendingIcon || cat.icon || 'bi bi-tag' %> me-1"></i><%= cat.pendingIcon || cat.icon || 'bi bi-tag' %>
+                                                <%- lucideIcon(cat.pendingIcon || cat.icon || 'tag', 'me-1', 14) %><%= cat.pendingIcon || cat.icon || 'tag' %>
                                             </small>
                                         </div>
                                     </div>
@@ -300,8 +300,8 @@
                                         <%= cat.description || 'No description provided.' %>
                                     </p>
                                     <small class="text-muted">
-                                        <i class="<%= cat.icon || 'bi bi-tag' %> me-1"></i>
-                                        Icon: <%= cat.icon || 'bi bi-tag' %>
+                                        <%- lucideIcon(cat.icon || 'tag', 'me-1', 14) %>
+                                        Icon: <%= cat.icon || 'tag' %>
                                     </small>
                                 </div>
                             <% } %>

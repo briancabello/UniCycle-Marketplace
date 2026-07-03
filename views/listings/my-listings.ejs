@@ -95,7 +95,7 @@
 
                         <% if (item.category) { %>
                             <span class="badge bg-dark bg-opacity-75 position-absolute top-0 start-0 m-2 rounded-pill">
-                                <i class="<%= item.category.icon || 'bi bi-tag' %>"></i>
+                                <%- lucideIcon(item.category.icon || 'tag', '', 14) %>
                             </span>
                         <% } %>
                     </div>

@@ -3,6 +3,7 @@ import { UserDTO } from '../dtos/UserDTO.js';
 import iconLibrary from '../data/iconLibrary.js';
 import { categoryRepository } from '../repositories/categoryRepository.js';
 import { marketplaceReadRepository } from '../repositories/marketplaceReadRepository.js';
+import { normalizeLucideIconName, prepareIconPickerItems } from '../utils/lucideIcons.js';
 
 /**
  * Helper: Get user context from session
@@ -78,13 +79,14 @@ export const getCreate = (req, res) => {
         title: 'Create Category',
         user: getUser(req),
         category: req.flash('formData')[0] || {},
-        icons: iconLibrary
+        icons: prepareIconPickerItems(iconLibrary)
     });
 };
 
 export const postCreate = async (req, res) => {
     try {
         const data = CreateCategoryDTO(req.body);
+        data.icon = normalizeLucideIconName(data.icon);
 
         if (!data.name) {
             req.flash('error_msg', 'Category Name is required.');
@@ -137,7 +139,7 @@ export const getEdit = async (req, res) => {
             title: 'Edit Category',
             user: getUser(req),
             category: req.flash('formData')[0] || category,
-            icons: iconLibrary
+            icons: prepareIconPickerItems(iconLibrary)
         });
 
     } catch (error) {
@@ -150,6 +152,7 @@ export const postEdit = async (req, res) => {
     const { id } = req.params;
     try {
         const data = UpdateCategoryDTO(req.body);
+        data.icon = normalizeLucideIconName(data.icon);
 
         // Ensure name doesn't conflict with OTHER categories (excluding self)
         if (data.name) {

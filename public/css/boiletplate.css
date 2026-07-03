@@ -116,6 +116,11 @@ main {
     transition: background-color 0.2s ease;
 }
 
+.lucide {
+    display: inline-block;
+    vertical-align: -0.15em;
+}
+
 .hover-lift:hover .icon-box {
     background-color: rgba(241, 158, 59, 0.2);
 }

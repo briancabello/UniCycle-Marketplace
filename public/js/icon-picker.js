@@ -34,13 +34,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 // Visual Content
                 btn.innerHTML = `
-                    <i class="${icon.class} fs-3 text-uc-primary"></i>
+                    <span class="text-uc-primary">${icon.svg}</span>
                     <span class="small text-muted text-truncate w-100 text-center fw-medium">${icon.name}</span>
                 `;
 
                 // Click Event
                 btn.addEventListener('click', () => {
-                    selectIcon(icon.class);
+                    selectIcon(icon);
                 });
 
                 col.appendChild(btn);
@@ -54,11 +54,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // 4. SELECTION LOGIC
-    function selectIcon(iconClass) {
-        hiddenInput.value = iconClass;
+    function selectIcon(icon) {
+        hiddenInput.value = icon.icon;
 
         if (triggerDisplay) {
-            triggerDisplay.innerHTML = `<i class="${iconClass}"></i>`;
+            triggerDisplay.innerHTML = icon.svg;
         }
 
         const modalInstance = bootstrap.Modal.getOrCreateInstance(pickerModalEl);

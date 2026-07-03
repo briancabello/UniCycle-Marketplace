@@ -41,7 +41,7 @@
                         <div class="card h-100 border-0 shadow-sm category-card hover-lift">
                             <div class="card-body p-4 d-flex align-items-center">
                                 <div class="icon-box me-3">
-                                    <i class="<%= cat.icon || 'bi bi-tag' %>"></i>
+                                    <%- lucideIcon(cat.icon || 'tag', '', 26) %>
                                 </div>
                                 
                                 <div class="flex-grow-1">
@@ -97,7 +97,7 @@
                             <td class="ps-4">
                                 <div class="d-flex align-items-center">
                                     <div class="icon-box me-3" style="width: 40px; height: 40px; font-size: 1.1rem;">
-                                        <i class="<%= cat.icon || 'bi bi-tag' %>"></i>
+                                        <%- lucideIcon(cat.icon || 'tag', '', 20) %>
                                     </div>
                                     <div>
                                         <div class="fw-bold text-dark"><%= cat.name %></div>

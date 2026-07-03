@@ -18,7 +18,7 @@
                                 <div class="col-4 col-md-3">
                                     <input type="radio" name="category" id="cat-<%= cat._id %>" value="<%= cat._id %>" class="btn-check" v-model="form.category" required>
                                     <label for="cat-<%= cat._id %>" class="btn btn-outline-secondary w-100 py-3 d-flex flex-column align-items-center gap-2 h-100 category-select-btn">
-                                        <i class="<%= cat.icon || 'bi bi-tag' %> fs-4" style="color: var(--UC-PRIMARY);"></i>
+                                        <span style="color: var(--UC-PRIMARY);"><%- lucideIcon(cat.icon || 'tag', '', 28) %></span>
                                         <span class="small fw-bold"><%= cat.name %></span>
                                     </label>
                                 </div>
