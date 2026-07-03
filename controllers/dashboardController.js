@@ -30,12 +30,8 @@ const getAdminDashboard = async (req, res) => {
     // Pending listings for moderation (new submissions OR modification requests)
     const pendingListings = await marketplaceReadRepository.getPendingListings();
 
-    console.log(`Admin Dashboard: Found ${pendingListings.length} pending listings`);
-
     // Pending category proposals
     const pendingCategories = await marketplaceReadRepository.getPendingCategories();
-
-    console.log(`Admin Dashboard: Found ${pendingCategories.length} pending categories`);
 
     // Quick stats
     const stats = {

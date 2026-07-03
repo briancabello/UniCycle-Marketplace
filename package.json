@@ -9,6 +9,7 @@
     "scripts": {
         "start": "node app.js",
         "dev": "nodemon app.js",
+        "db:migrate": "node database/migrate.js",
         "db:seed:admin": "node database/seedAdmin.js"
     },
     "dependencies": {

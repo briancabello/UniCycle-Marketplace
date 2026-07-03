@@ -329,8 +329,6 @@ export const postUploadImages = async (req, res) => {
             await listingRepository.updateStatus(listing.id, 'Pending');
         }
 
-        console.log(`Uploaded ${newImages.length} images for listing ${listing._id}. Status: ${listing.status}`);
-
         req.flash('success_msg', `${newImages.length} image(s) uploaded! Your listing is now pending review.`);
         res.redirect('/listings/my-listings');
 
