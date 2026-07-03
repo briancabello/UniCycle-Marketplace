@@ -3,7 +3,6 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import session from 'express-session';
 import expressLayouts from 'express-ejs-layouts';
-import flash from 'connect-flash';
 
 // --- ENVIRONMENT ---
 import './config/env.js';
@@ -14,6 +13,7 @@ import { testMySQLConnection } from './config/mysql.js';
 // --- MIDDLEWARE ---
 import { globalVariables, dateHelpers } from './middleware/global.js';
 import { isAuthenticated, isAdmin, attachUser } from './middleware/auth.js';
+import { flash } from './middleware/flash.js';
 
 // --- ROUTES ---
 import { homeRoutes } from './routes/homeRoutes.js';
@@ -63,7 +63,7 @@ app.use(session({
 }));
 
 // --- FLASH MESSAGES & GLOBALS ---
-app.use(flash());
+app.use(flash);
 app.use(attachUser);
 app.use(globalVariables);
 app.use(dateHelpers);

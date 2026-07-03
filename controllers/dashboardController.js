@@ -42,7 +42,8 @@ const getAdminDashboard = async (req, res) => {
         totalUsers: await userRepository.countAll(),
         totalListings: await marketplaceReadRepository.countListingsByStatus('Active'),
         pendingListings: pendingListings.length,
-        pendingCategories: pendingCategories.length
+        pendingCategories: pendingCategories.length,
+        totalPending: pendingListings.length + pendingCategories.length
     };
 
     res.render('admin/dashboard', {
