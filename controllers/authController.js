@@ -160,6 +160,11 @@
 
 import User from '../models/User.js';
 
+const preserveRegistrationForm = (req) => {
+    const { password, confirmPassword, ...safeFormData } = req.body;
+    req.flash('formData', safeFormData);
+};
+
 /**
  * GET: Show Register Page
  * Renders the registration form
@@ -170,12 +175,8 @@ export const getRegister = (req, res) => {
         return res.redirect('/dashboard');
     }
 
-    // Pass 'formData' if it exists (for repopulating fields on error)
-    const formData = req.flash('formData')[0] || {};
-
     res.render('auth/register', {
-        title: 'Join Campus',
-        formData
+        title: 'Join Campus'
     });
 };
 
@@ -205,19 +206,27 @@ export const registerUser = async (req, res) => {
             username, email, password, confirmPassword,
             dateOfBirth, phoneNumber, address
         } = req.body;
+        const normalizedUsername = username?.trim().toLowerCase();
+        const normalizedEmail = email?.trim().toLowerCase();
 
         // 1. Password Confirmation Check
         if (password !== confirmPassword) {
             req.flash('error_msg', 'Passwords do not match.');
-            req.flash('formData', req.body);
+            preserveRegistrationForm(req);
+            return res.redirect('/register');
+        }
+
+        if (!/^[a-zA-Z0-9_]+$/.test(normalizedUsername || '')) {
+            req.flash('error_msg', 'Username can only contain letters, numbers, and underscores.');
+            preserveRegistrationForm(req);
             return res.redirect('/register');
         }
 
         // 2. Check if User/Email already exists
-        const userExists = await User.findOne({ $or: [{ email }, { username }] });
+        const userExists = await User.findOne({ $or: [{ email: normalizedEmail }, { username: normalizedUsername }] });
         if (userExists) {
             req.flash('error_msg', 'Email or Username already registered.');
-            req.flash('formData', req.body);
+            preserveRegistrationForm(req);
             return res.redirect('/register');
         }
 
@@ -226,8 +235,8 @@ export const registerUser = async (req, res) => {
             firstName,
             middleName,
             lastName,
-            username,
-            email,
+            username: normalizedUsername,
+            email: normalizedEmail,
             password, // Plain password - will be hashed by model
             dateOfBirth,
             phoneNumber,
@@ -242,7 +251,7 @@ export const registerUser = async (req, res) => {
 
     } catch (error) {
         console.error('Registration Error:', error);
-        req.flash('formData', req.body);
+        preserveRegistrationForm(req);
 
         if (error.name === 'ValidationError') {
             const messages = Object.values(error.errors).map(val => val.message);

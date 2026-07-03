@@ -89,9 +89,11 @@
 
                         <div class="mb-3">
                             <label class="form-label small fw-bold text-uppercase opacity-75">Username</label>
-                            <input type="text" name="username" class="form-control"
+                            <input type="text" name="username" class="form-control" pattern="[A-Za-z0-9_]{3,20}"
+                                autocomplete="username" autocapitalize="none" spellcheck="false"
                                 placeholder="e.g., unicycle_rider" value="<%= formData.username || '' %>" required>
-                            <div class="invalid-feedback">Choose a username</div>
+                            <div class="form-text">Use 3-20 letters, numbers, or underscores. No spaces or dots.</div>
+                            <div class="invalid-feedback">Use 3-20 letters, numbers, or underscores.</div>
                         </div>
 
                         <div class="mb-3">

@@ -48,17 +48,15 @@ app.use(express.json());
 
 // --- SESSION CONFIGURATION ---
 const isProduction = process.env.NODE_ENV === 'production';
-const isForwarded = process.env.FORWARDED === 'true';
 
 app.use(session({
     secret: process.env.SESSION_SECRET || 'unicycle-dev-secret-change-in-production',
     resave: false,
     saveUninitialized: false,
     cookie: {
-        // secure: process.env.NODE_ENV === 'production',
-        secure: isProduction || isForwarded,
+        secure: isProduction,
         httpOnly: true,
-        sameSite: 'none',
+        sameSite: isProduction ? 'none' : 'lax',
         maxAge: 1000 * 60 * 60 * 24, // 1 day
     }
 }));
