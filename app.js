@@ -7,7 +7,7 @@ import expressLayouts from 'express-ejs-layouts';
 import flash from 'connect-flash';
 
 // --- CONFIG & DATABASE ---
-import { connectDB } from './config/db.js';
+import { testMySQLConnection } from './config/mysql.js';
 
 // --- MIDDLEWARE ---
 import { globalVariables, dateHelpers } from './middleware/global.js';
@@ -32,8 +32,8 @@ const PORT = process.env.PORT || 3002;
 
 app.set('trust proxy', 1);
 
-// Connect to MongoDB
-connectDB();
+// Connect to MySQL
+testMySQLConnection();
 
 // --- VIEW ENGINE ---
 app.set('view engine', 'ejs');
