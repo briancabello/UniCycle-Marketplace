@@ -1,10 +1,12 @@
 import express from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import dotenv from 'dotenv';
 import session from 'express-session';
 import expressLayouts from 'express-ejs-layouts';
 import flash from 'connect-flash';
+
+// --- ENVIRONMENT ---
+import './config/env.js';
 
 // --- CONFIG & DATABASE ---
 import { testMySQLConnection } from './config/mysql.js';
@@ -26,7 +28,6 @@ import { profileRoutes } from './routes/profileRoutes.js';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 3002;
 

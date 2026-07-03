@@ -51,8 +51,13 @@ export const isOwner = (resourceType) => {
             let resource;
 
             if (resourceType === 'listing') {
-                const Listing = (await import('../models/Listing.js')).default;
-                resource = await Listing.findById(resourceId);
+                const { listingRepository } = await import('../repositories/listingRepository.js');
+                resource = await listingRepository.findById(resourceId);
+            }
+
+            if (resourceType === 'category') {
+                const { categoryRepository } = await import('../repositories/categoryRepository.js');
+                resource = await categoryRepository.findById(resourceId);
             }
 
             if (!resource) {
@@ -60,7 +65,9 @@ export const isOwner = (resourceType) => {
                 return res.redirect('/dashboard');
             }
 
-            const ownerId = resource.owner?.toString() || resource.createdBy?.toString();
+            const ownerId = resource.ownerId?.toString()
+                || resource.createdBy?._id?.toString()
+                || resource.createdBy?.id?.toString();
             const currentUserId = req.session.userId?.toString();
 
             // Allow if user is owner OR admin
@@ -86,8 +93,8 @@ export const isOwner = (resourceType) => {
 export const attachUser = async (req, res, next) => {
     if (req.session.userId) {
         try {
-            const User = (await import('../models/User.js')).default;
-            const user = await User.findById(req.session.userId).lean();
+            const { userRepository } = await import('../repositories/userRepository.js');
+            const user = await userRepository.findById(req.session.userId);
             if (user) {
                 req.user = user;
             }

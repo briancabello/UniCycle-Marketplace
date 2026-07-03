@@ -1,6 +1,7 @@
-import Listing from '../models/Listing.js';
-import Category from '../models/Category.js';
-import User from '../models/User.js';
+import { userRepository } from '../repositories/userRepository.js';
+import { marketplaceReadRepository } from '../repositories/marketplaceReadRepository.js';
+import { listingRepository } from '../repositories/listingRepository.js';
+import { categoryRepository } from '../repositories/categoryRepository.js';
 
 /**
  * Helper: Get user context from session
@@ -15,28 +16,10 @@ const getUser = (req) => req.session.userId ? {
 export const getApprovals = async (req, res) => {
     try {
         // Pending listings (new submissions OR listings with pending modifications)
-        const pendingListings = await Listing.find({
-            $or: [
-                { status: 'Pending' },
-                { pendingStatus: 'Pending Review' }
-            ]
-        })
-            .populate('owner', 'firstName lastName email')
-            .populate('category', 'name icon')
-            .populate('pendingCategory', 'name icon')
-            .sort({ createdAt: 1 })
-            .lean();
+        const pendingListings = await listingRepository.getPendingListings();
 
         // Pending category proposals
-        const pendingCategories = await Category.find({
-            $or: [
-                { status: 'Proposed' },
-                { pendingStatus: 'Pending Review' }
-            ]
-        })
-            .populate('createdBy', 'firstName lastName')
-            .sort({ createdAt: 1 })
-            .lean();
+        const pendingCategories = await categoryRepository.findPendingCategories();
 
         res.render('admin/approvals', {
             title: 'Pending Approvals',
@@ -55,61 +38,17 @@ export const getApprovals = async (req, res) => {
 // --- 2. APPROVE LISTING ---
 export const approveListing = async (req, res) => {
     try {
-        const listing = await Listing.findById(req.params.id);
+        const listing = await listingRepository.findById(req.params.id);
 
         if (!listing) {
             req.flash('error_msg', 'Listing not found.');
             return res.redirect('/admin/approvals');
         }
 
-        // Case 1: Approve pending modification to an Active listing
-        if (listing.pendingStatus === 'Pending Review' && listing.status === 'Active') {
-            // Apply pending changes
-            if (listing.pendingTitle) listing.title = listing.pendingTitle;
-            if (listing.pendingDescription) listing.description = listing.pendingDescription;
-            if (listing.pendingCategory) listing.category = listing.pendingCategory;
-            if (listing.pendingPrice && listing.pendingPrice.asking) {
-                listing.price = listing.pendingPrice;
-            }
-            if (listing.pendingCondition) listing.condition = listing.pendingCondition;
-            if (listing.pendingMeetupLocation) listing.meetupLocation = listing.pendingMeetupLocation;
-
-            // Handle pending images (add to existing)
-            if (listing.pendingImages && listing.pendingImages.length > 0) {
-                listing.pendingImages.forEach(img => {
-                    listing.images.push({
-                        path: img.path,
-                        filename: img.filename,
-                        isApproved: true,
-                        uploadedAt: img.uploadedAt
-                    });
-                });
-            }
-
-            // Clear pending state
-            listing.pendingTitle = undefined;
-            listing.pendingDescription = undefined;
-            listing.pendingCategory = undefined;
-            listing.pendingPrice = undefined;
-            listing.pendingCondition = undefined;
-            listing.pendingMeetupLocation = undefined;
-            listing.pendingImages = [];
-            listing.pendingStatus = 'None';
-
-            req.flash('success_msg', 'Listing modification approved.');
-        }
-        // Case 2: Approve new listing submission
-        else {
-            listing.status = 'Active';
-            listing.images.forEach(img => {
-                img.isApproved = true;
-            });
-            req.flash('success_msg', 'Listing approved and is now active.');
-        }
-
-        listing.moderatedBy = req.session.userId;
-        listing.moderatedAt = new Date();
-        await listing.save();
+        await listingRepository.approve(req.params.id, req.session.userId);
+        req.flash('success_msg', listing.pendingStatus === 'Pending Review'
+            ? 'Listing modification approved.'
+            : 'Listing approved and is now active.');
 
         res.redirect('/admin/approvals');
 
@@ -124,36 +63,17 @@ export const approveListing = async (req, res) => {
 export const rejectListing = async (req, res) => {
     try {
         const { reason } = req.body;
-        const listing = await Listing.findById(req.params.id);
+        const listing = await listingRepository.findById(req.params.id);
 
         if (!listing) {
             req.flash('error_msg', 'Listing not found.');
             return res.redirect('/admin/approvals');
         }
 
-        // Case 1: Reject pending modification (listing remains Active)
-        if (listing.pendingStatus === 'Pending Review' && listing.status === 'Active') {
-            listing.pendingTitle = undefined;
-            listing.pendingDescription = undefined;
-            listing.pendingCategory = undefined;
-            listing.pendingPrice = undefined;
-            listing.pendingCondition = undefined;
-            listing.pendingMeetupLocation = undefined;
-            listing.pendingImages = [];
-            listing.pendingStatus = 'Rejected';
-
-            req.flash('success_msg', 'Listing modification rejected. Original listing unchanged.');
-        }
-        // Case 2: Reject new submission
-        else {
-            listing.status = 'Rejected';
-            listing.rejectionReason = reason || 'Did not meet community guidelines.';
-            req.flash('success_msg', 'Listing rejected.');
-        }
-
-        listing.moderatedBy = req.session.userId;
-        listing.moderatedAt = new Date();
-        await listing.save();
+        await listingRepository.reject(req.params.id, req.session.userId, reason);
+        req.flash('success_msg', listing.pendingStatus === 'Pending Review'
+            ? 'Listing modification rejected. Original listing unchanged.'
+            : 'Listing rejected.');
 
         res.redirect('/admin/approvals');
 
@@ -167,34 +87,14 @@ export const rejectListing = async (req, res) => {
 // --- 4. APPROVE CATEGORY ---
 export const approveCategory = async (req, res) => {
     try {
-        const category = await Category.findById(req.params.id);
+        const category = await categoryRepository.findById(req.params.id);
 
         if (!category) {
             req.flash('error_msg', 'Category not found.');
             return res.redirect('/admin/approvals');
         }
 
-        // If it's a new proposal
-        if (category.status === 'Proposed') {
-            category.status = 'Active';
-        }
-
-        // If it has pending changes
-        if (category.pendingStatus === 'Pending Review') {
-            if (category.pendingName) category.name = category.pendingName;
-            if (category.pendingDescription) category.description = category.pendingDescription;
-            if (category.pendingIcon) category.icon = category.pendingIcon;
-
-            category.pendingName = undefined;
-            category.pendingDescription = undefined;
-            category.pendingIcon = undefined;
-            category.pendingStatus = 'None';
-        }
-
-        category.approvedBy = req.session.userId;
-        category.approvedAt = new Date();
-
-        await category.save();
+        await categoryRepository.approvePendingChanges(req.params.id, req.session.userId);
         req.flash('success_msg', 'Category approved.');
         res.redirect('/admin/approvals');
 
@@ -208,7 +108,7 @@ export const approveCategory = async (req, res) => {
 // --- 5. REJECT CATEGORY ---
 export const rejectCategory = async (req, res) => {
     try {
-        const category = await Category.findById(req.params.id);
+        const category = await categoryRepository.findById(req.params.id);
 
         if (!category) {
             req.flash('error_msg', 'Category not found.');
@@ -217,15 +117,11 @@ export const rejectCategory = async (req, res) => {
 
         if (category.status === 'Proposed') {
             // Delete the entire category if it was just a proposal
-            await Category.findByIdAndDelete(req.params.id);
+            await categoryRepository.deleteById(req.params.id);
             req.flash('success_msg', 'Category proposal rejected and removed.');
         } else {
             // Just clear pending changes
-            category.pendingName = undefined;
-            category.pendingDescription = undefined;
-            category.pendingIcon = undefined;
-            category.pendingStatus = 'Rejected';
-            await category.save();
+            await categoryRepository.rejectPendingChanges(req.params.id);
             req.flash('success_msg', 'Pending changes rejected.');
         }
 
@@ -243,32 +139,7 @@ export const getUsers = async (req, res) => {
     try {
         const { role, search, sort } = req.query;
 
-        let query = {};
-        if (role) query.role = role;
-        if (search) {
-            query.$or = [
-                { firstName: { $regex: search, $options: 'i' } },
-                { lastName: { $regex: search, $options: 'i' } },
-                { email: { $regex: search, $options: 'i' } },
-                { username: { $regex: search, $options: 'i' } }
-            ];
-        }
-
-        let sortOption = { createdAt: -1 };
-        if (sort === 'name') sortOption = { firstName: 1 };
-        if (sort === 'oldest') sortOption = { createdAt: 1 };
-
-        const users = await User.find(query)
-            .select('-password')
-            .sort(sortOption)
-            .lean();
-
-        // Get listing counts for each user
-        const usersWithStats = await Promise.all(users.map(async (user) => {
-            const listingCount = await Listing.countDocuments({ owner: user._id });
-            const activeListings = await Listing.countDocuments({ owner: user._id, status: 'Active' });
-            return { ...user, listingCount, activeListings };
-        }));
+        const usersWithStats = await userRepository.listUsers({ role, search, sort });
 
         res.render('admin/users', {
             title: 'Manage Users',
@@ -288,10 +159,15 @@ export const getUsers = async (req, res) => {
 export const updateUserRole = async (req, res) => {
     try {
         const { role } = req.body;
-        const targetUser = await User.findById(req.params.id);
+        const targetUser = await userRepository.findById(req.params.id);
 
         if (!targetUser) {
             req.flash('error_msg', 'User not found.');
+            return res.redirect('/admin/users');
+        }
+
+        if (!['student', 'admin'].includes(role)) {
+            req.flash('error_msg', 'Invalid role selected.');
             return res.redirect('/admin/users');
         }
 
@@ -301,8 +177,7 @@ export const updateUserRole = async (req, res) => {
             return res.redirect('/admin/users');
         }
 
-        targetUser.role = role;
-        await targetUser.save();
+        await userRepository.updateRole(req.params.id, role);
 
         req.flash('success_msg', `User role updated to ${role}.`);
         res.redirect('/admin/users');
@@ -319,36 +194,27 @@ export const getStats = async (req, res) => {
     try {
         const stats = {
             users: {
-                total: await User.countDocuments(),
-                students: await User.countDocuments({ role: 'student' }),
-                admins: await User.countDocuments({ role: 'admin' })
+                total: await userRepository.countAll(),
+                students: await userRepository.countByRole('student'),
+                admins: await userRepository.countByRole('admin')
             },
             listings: {
-                total: await Listing.countDocuments(),
-                active: await Listing.countDocuments({ status: 'Active' }),
-                pending: await Listing.countDocuments({ status: 'Pending' }),
-                sold: await Listing.countDocuments({ status: 'Sold' }),
-                drafts: await Listing.countDocuments({ status: 'Draft' })
+                total: await marketplaceReadRepository.countAllListings(),
+                active: await marketplaceReadRepository.countListingsByStatus('Active'),
+                pending: await marketplaceReadRepository.countListingsByStatus('Pending'),
+                sold: await marketplaceReadRepository.countListingsByStatus('Sold'),
+                drafts: await marketplaceReadRepository.countListingsByStatus('Draft')
             },
             categories: {
-                total: await Category.countDocuments(),
-                active: await Category.countDocuments({ status: 'Active' }),
-                proposed: await Category.countDocuments({ status: 'Proposed' })
+                total: await marketplaceReadRepository.countAllCategories(),
+                active: await marketplaceReadRepository.countCategoriesByStatus('Active'),
+                proposed: await marketplaceReadRepository.countCategoriesByStatus('Proposed')
             }
         };
 
         // Recent activity
-        const recentListings = await Listing.find()
-            .populate('owner', 'firstName lastName')
-            .sort({ createdAt: -1 })
-            .limit(5)
-            .lean();
-
-        const recentUsers = await User.find()
-            .select('firstName lastName email createdAt')
-            .sort({ createdAt: -1 })
-            .limit(5)
-            .lean();
+        const recentListings = await marketplaceReadRepository.getRecentListings(5);
+        const recentUsers = await userRepository.getRecentUsers(5);
 
         res.render('admin/stats', {
             title: 'System Statistics',

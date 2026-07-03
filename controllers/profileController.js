@@ -1,7 +1,8 @@
-import User from '../models/User.js';
-import Listing from '../models/Listing.js';
 import bcrypt from 'bcryptjs';
 import { UserDTO } from '../dtos/UserDTO.js';
+import { userRepository } from '../repositories/userRepository.js';
+import { marketplaceReadRepository } from '../repositories/marketplaceReadRepository.js';
+import { isUSZipCode } from '../utils/validation.js';
 
 /**
  * Helper: Get user context from session
@@ -15,7 +16,7 @@ const getUser = (req) => req.session.userId ? {
 // --- 1. VIEW OWN PROFILE ---
 export const getProfile = async (req, res) => {
     try {
-        const user = await User.findById(req.session.userId).lean();
+        const user = await userRepository.findById(req.session.userId);
 
         if (!user) {
             req.flash('error_msg', 'User not found.');
@@ -23,15 +24,7 @@ export const getProfile = async (req, res) => {
         }
 
         // Get user's listing stats
-        const listings = await Listing.find({ owner: user._id }).lean();
-        const stats = {
-            total: listings.length,
-            active: listings.filter(l => l.status === 'Active').length,
-            sold: listings.filter(l => l.status === 'Sold').length,
-            totalEarnings: listings
-                .filter(l => l.status === 'Sold')
-                .reduce((sum, l) => sum + (l.price?.asking || 0), 0)
-        };
+        const stats = await marketplaceReadRepository.getUserListingStats(user.id);
 
         res.render('profile/index', {
             title: 'My Profile',
@@ -50,7 +43,7 @@ export const getProfile = async (req, res) => {
 // --- 2. EDIT PROFILE PAGE ---
 export const getEditProfile = async (req, res) => {
     try {
-        const user = await User.findById(req.session.userId).lean();
+        const user = await userRepository.findById(req.session.userId);
 
         if (!user) {
             req.flash('error_msg', 'User not found.');
@@ -78,47 +71,44 @@ export const postEditProfile = async (req, res) => {
             phoneNumber, bio, address
         } = req.body;
 
-        const user = await User.findById(req.session.userId);
+        const user = await userRepository.findById(req.session.userId);
 
         if (!user) {
             req.flash('error_msg', 'User not found.');
             return res.redirect('/dashboard');
         }
 
-        // Update fields
-        user.firstName = firstName || user.firstName;
-        user.middleName = middleName || '';
-        user.lastName = lastName || user.lastName;
-        user.phoneNumber = phoneNumber || user.phoneNumber;
-        user.bio = bio || '';
+        const zipCode = address?.zipCode?.trim() || user.address.zipCode;
 
-        if (address) {
-            user.address = {
-                street: address.street || user.address.street,
-                city: address.city || user.address.city,
-                state: address.state || user.address.state,
-                zipCode: address.zipCode || user.address.zipCode
-            };
+        if (!isUSZipCode(zipCode)) {
+            req.flash('error_msg', 'Zip Code must be a valid US format, like 12345 or 12345-6789.');
+            req.flash('formData', req.body);
+            return res.redirect('/profile/edit');
         }
 
-        await user.save();
+        const updatedUser = await userRepository.updateProfile(req.session.userId, {
+            firstName: firstName || user.firstName,
+            middleName: middleName || '',
+            lastName: lastName || user.lastName,
+            phoneNumber: phoneNumber || user.phoneNumber,
+            bio: bio || '',
+            address: {
+                street: address?.street || user.address.street,
+                city: address?.city || user.address.city,
+                state: address?.state || user.address.state,
+                zipCode
+            }
+        });
 
         // Update session name if changed
-        req.session.userName = `${user.firstName} ${user.lastName}`;
+        req.session.userName = `${updatedUser.firstName} ${updatedUser.lastName}`;
 
         req.flash('success_msg', 'Profile updated successfully.');
         res.redirect('/profile');
 
     } catch (error) {
         console.error('Update Profile Error:', error);
-
-        if (error.name === 'ValidationError') {
-            const messages = Object.values(error.errors).map(val => val.message);
-            req.flash('error_msg', messages[0]);
-        } else {
-            req.flash('error_msg', 'Error updating profile.');
-        }
-
+        req.flash('error_msg', 'Error updating profile.');
         req.flash('formData', req.body);
         res.redirect('/profile/edit');
     }
@@ -149,7 +139,7 @@ export const postChangePassword = async (req, res) => {
             return res.redirect('/profile/password');
         }
 
-        const user = await User.findById(req.session.userId);
+        const user = await userRepository.findById(req.session.userId);
 
         if (!user) {
             req.flash('error_msg', 'User not found.');
@@ -163,11 +153,8 @@ export const postChangePassword = async (req, res) => {
             return res.redirect('/profile/password');
         }
 
-        // Hash and save new password
-        // const salt = await bcrypt.genSalt(10);
-        // user.password = await bcrypt.hash(newPassword, salt);
-        user.password = newPassword;
-        await user.save();
+        const hashedPassword = await bcrypt.hash(newPassword, 10);
+        await userRepository.updatePassword(user.id, hashedPassword);
 
         req.flash('success_msg', 'Password changed successfully.');
         res.redirect('/profile');
@@ -182,9 +169,7 @@ export const postChangePassword = async (req, res) => {
 // --- 6. VIEW PUBLIC PROFILE ---
 export const getPublicProfile = async (req, res) => {
     try {
-        const user = await User.findById(req.params.id)
-            .select('firstName lastName username createdAt bio avatar')
-            .lean();
+        const user = await userRepository.findById(req.params.id);
 
         if (!user) {
             req.flash('error_msg', 'User not found.');
@@ -192,13 +177,7 @@ export const getPublicProfile = async (req, res) => {
         }
 
         // Get user's active listings
-        const listings = await Listing.find({
-            owner: user._id,
-            status: 'Active'
-        })
-            .populate('category', 'name icon')
-            .sort({ createdAt: -1 })
-            .lean();
+        const listings = await marketplaceReadRepository.getActiveListingsForUser(user.id);
 
         res.render('profile/public', {
             title: `${user.firstName}'s Profile`,

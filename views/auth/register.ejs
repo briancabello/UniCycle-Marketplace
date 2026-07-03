@@ -81,8 +81,10 @@
                             <div class="col-md-3">
                                 <label class="form-label small fw-bold text-uppercase opacity-75">Zip Code</label>
                                 <input type="text" name="address[zipCode]" class="form-control"
-                                    placeholder="e.g., 12345"
+                                    placeholder="e.g., 12345" autocomplete="postal-code" inputmode="numeric"
+                                    pattern="[0-9]{5}(-[0-9]{4})?" maxlength="10"
                                     value="<%= formData.address ? formData.address.zipCode : '' %>" required>
+                                <div class="invalid-feedback">Use a US ZIP code, like 12345 or 12345-6789.</div>
                             </div>
                         </div>
 

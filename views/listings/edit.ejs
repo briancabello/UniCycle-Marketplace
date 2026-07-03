@@ -19,7 +19,7 @@
                     <label class="form-label fw-bold">Category</label>
                     <select name="category" class="form-select" required>
                         <% categories.forEach(cat => { %>
-                            <option value="<%= cat._id %>" <%= listing.category && listing.category.toString() === cat._id.toString() ? 'selected' : '' %>>
+                            <option value="<%= cat._id %>" <%= listing.category && listing.category._id.toString() === cat._id.toString() ? 'selected' : '' %>>
                                 <%= cat.name %>
                             </option>
                         <% }) %>
@@ -97,12 +97,9 @@
 
                 <!-- Actions -->
                 <div class="d-flex justify-content-between">
-                    <form action="/listings/delete/<%= listing._id %>" method="POST" 
-                          onsubmit="return confirm('Are you sure you want to delete this listing? This cannot be undone.');">
-                        <button type="submit" class="btn btn-outline-danger">
-                            <i class="bi bi-trash me-1"></i>Delete Listing
-                        </button>
-                    </form>
+                    <button type="submit" form="deleteListingForm" class="btn btn-outline-danger">
+                        <i class="bi bi-trash me-1"></i>Delete Listing
+                    </button>
                     
                     <button type="submit" class="btn btn-uc-main px-4">
                         <i class="bi bi-check-lg me-1"></i>Save Changes
@@ -112,3 +109,6 @@
         </div>
     </div>
 </div>
+
+<form id="deleteListingForm" action="/listings/delete/<%= listing._id %>" method="POST"
+      onsubmit="return confirm('Are you sure you want to delete this listing? This cannot be undone.');"></form>

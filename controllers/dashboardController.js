@@ -1,6 +1,5 @@
-import Listing from '../models/Listing.js';
-import Category from '../models/Category.js';
-import User from '../models/User.js';
+import { userRepository } from '../repositories/userRepository.js';
+import { marketplaceReadRepository } from '../repositories/marketplaceReadRepository.js';
 
 /**
  * GET: Role-Based Dashboard
@@ -29,37 +28,19 @@ export const getDashboard = async (req, res) => {
  */
 const getAdminDashboard = async (req, res) => {
     // Pending listings for moderation (new submissions OR modification requests)
-    const pendingListings = await Listing.find({
-        $or: [
-            { status: 'Pending' },
-            { pendingStatus: 'Pending Review' }
-        ]
-    })
-        .populate('owner', 'firstName lastName email')
-        .populate('category', 'name icon')
-        .populate('pendingCategory', 'name icon')
-        .sort({ createdAt: 1 })
-        .lean();
+    const pendingListings = await marketplaceReadRepository.getPendingListings();
 
     console.log(`Admin Dashboard: Found ${pendingListings.length} pending listings`);
 
     // Pending category proposals
-    const pendingCategories = await Category.find({
-        $or: [
-            { status: 'Proposed' },
-            { pendingStatus: 'Pending Review' }
-        ]
-    })
-        .populate('createdBy', 'firstName lastName')
-        .sort({ createdAt: 1 })
-        .lean();
+    const pendingCategories = await marketplaceReadRepository.getPendingCategories();
 
     console.log(`Admin Dashboard: Found ${pendingCategories.length} pending categories`);
 
     // Quick stats
     const stats = {
-        totalUsers: await User.countDocuments(),
-        totalListings: await Listing.countDocuments({ status: 'Active' }),
+        totalUsers: await userRepository.countAll(),
+        totalListings: await marketplaceReadRepository.countListingsByStatus('Active'),
         pendingListings: pendingListings.length,
         pendingCategories: pendingCategories.length
     };
@@ -80,10 +61,7 @@ const getStudentDashboard = async (req, res) => {
     const userId = req.session.userId;
 
     // Get user's listings
-    const myListings = await Listing.find({ owner: userId })
-        .populate('category', 'name icon')
-        .sort({ createdAt: -1 })
-        .lean();
+    const myListings = await marketplaceReadRepository.getUserListings(userId);
 
     // Calculate stats
     const stats = {

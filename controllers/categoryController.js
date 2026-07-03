@@ -1,8 +1,8 @@
-import Category from '../models/Category.js';
-import Listing from '../models/Listing.js';
 import { CreateCategoryDTO, UpdateCategoryDTO } from '../dtos/CategoryDTO.js';
 import { UserDTO } from '../dtos/UserDTO.js';
 import iconLibrary from '../data/iconLibrary.js';
+import { categoryRepository } from '../repositories/categoryRepository.js';
+import { marketplaceReadRepository } from '../repositories/marketplaceReadRepository.js';
 
 /**
  * Helper: Get user context from session
@@ -16,23 +16,18 @@ const getUser = (req) => req.session.userId ? {
 // --- 1. INDEX (List View) ---
 export const getIndex = async (req, res) => {
     try {
-        const categoriesData = await Category.find({})
-            .populate('createdBy', 'firstName lastName username')
-            .sort({ name: 1 })
-            .lean();
+        const categoriesData = await categoryRepository.findAllWithCounts();
 
         // Process Data
-        const categories = await Promise.all(categoriesData.map(async (cat) => {
-            const count = await Listing.countDocuments({ category: cat._id, status: 'Active' });
-
+        const categories = categoriesData.map((cat) => {
             let reviewStatus = 'Stable';
             if (cat.pendingStatus === 'Pending Review') reviewStatus = 'Update Requested';
             if (cat.status === 'Proposed') reviewStatus = 'New Proposal';
 
             const creator = cat.createdBy ? new UserDTO(cat.createdBy) : null;
 
-            return { ...cat, listingCount: count, reviewStatus, createdBy: creator };
-        }));
+            return { ...cat, reviewStatus, createdBy: creator };
+        });
 
         res.render('categories/index', {
             title: 'Categories',
@@ -51,19 +46,16 @@ export const getIndex = async (req, res) => {
 // --- 2. DETAILS ---
 export const getDetails = async (req, res) => {
     try {
-        const category = await Category.findById(req.params.id)
-            .populate('createdBy', 'firstName lastName');
+        const category = await categoryRepository.findById(req.params.id);
 
         if (!category) {
             req.flash('error_msg', 'Category not found.');
             return res.redirect('/categories');
         }
 
-        const listings = await Listing.find({ category: category._id, status: 'Active' })
-            .populate('owner', 'firstName lastName')
-            .sort({ createdAt: -1 })
-            .limit(10)
-            .lean();
+        const listings = await marketplaceReadRepository.getActiveListings({
+            category: category.id
+        });
 
         res.render('categories/details', {
             title: category.name,
@@ -101,9 +93,7 @@ export const postCreate = async (req, res) => {
         }
 
         // Case-insensitive check (e.g., "Books" == "books")
-        const existing = await Category.findOne({
-            name: { $regex: new RegExp(`^${data.name}$`, 'i') }
-        });
+        const existing = await categoryRepository.findByName(data.name);
 
         if (existing) {
             req.flash('error_msg', `Category "${data.name}" already exists.`);
@@ -113,12 +103,12 @@ export const postCreate = async (req, res) => {
 
         const isAdmin = req.session.userRole === 'admin';
 
-        await Category.create({
+        await categoryRepository.create({
             ...data,
             createdBy: req.session.userId,
             status: isAdmin ? (req.body.status || 'Active') : 'Proposed',
             approvedBy: isAdmin ? req.session.userId : null,
-            approvedAt: isAdmin ? Date.now() : null
+            approvedAt: isAdmin ? new Date() : null
         });
 
         req.flash('success_msg', isAdmin
@@ -137,7 +127,7 @@ export const postCreate = async (req, res) => {
 // --- 4. EDIT ---
 export const getEdit = async (req, res) => {
     try {
-        const category = await Category.findById(req.params.id);
+        const category = await categoryRepository.findById(req.params.id);
         if (!category) {
             req.flash('error_msg', 'Category not found.');
             return res.redirect('/categories');
@@ -163,10 +153,7 @@ export const postEdit = async (req, res) => {
 
         // Ensure name doesn't conflict with OTHER categories (excluding self)
         if (data.name) {
-            const existing = await Category.findOne({
-                name: { $regex: new RegExp(`^${data.name}$`, 'i') },
-                _id: { $ne: id }
-            });
+            const existing = await categoryRepository.findByName(data.name, id);
             if (existing) {
                 req.flash('error_msg', `Category name "${data.name}" is taken.`);
                 req.flash('formData', req.body);
@@ -174,7 +161,7 @@ export const postEdit = async (req, res) => {
             }
         }
 
-        const category = await Category.findById(id);
+        const category = await categoryRepository.findById(id);
         if (!category) {
             req.flash('error_msg', 'Category not found.');
             return res.redirect('/categories');
@@ -182,22 +169,17 @@ export const postEdit = async (req, res) => {
 
         if (req.session.userRole === 'admin') {
             // Admin: Direct update
-            Object.assign(category, data);
-            category.pendingName = undefined;
-            category.pendingDescription = undefined;
-            category.pendingIcon = undefined;
-            category.pendingStatus = 'None';
+            await categoryRepository.updateDirect(id, {
+                ...data,
+                status: data.status || category.status
+            }, req.session.userId);
             req.flash('success_msg', 'Category updated successfully.');
         } else {
             // Student: Submit for review (shadow state)
-            category.pendingName = data.name;
-            category.pendingDescription = data.description;
-            category.pendingIcon = data.icon;
-            category.pendingStatus = 'Pending Review';
+            await categoryRepository.submitPendingChanges(id, data);
             req.flash('success_msg', 'Changes submitted for review.');
         }
 
-        await category.save();
         res.redirect('/categories');
 
     } catch (error) {
@@ -211,7 +193,7 @@ export const postEdit = async (req, res) => {
 // --- 5. DELETE (Admin Only) ---
 export const deleteCategory = async (req, res) => {
     try {
-        const category = await Category.findById(req.params.id);
+        const category = await categoryRepository.findById(req.params.id);
 
         if (!category) {
             req.flash('error_msg', 'Category not found.');
@@ -219,13 +201,13 @@ export const deleteCategory = async (req, res) => {
         }
 
         // Check if category has active listings
-        const listingCount = await Listing.countDocuments({ category: req.params.id });
+        const listingCount = await categoryRepository.countListings(req.params.id);
         if (listingCount > 0) {
             req.flash('error_msg', `Cannot delete: ${listingCount} listings use this category.`);
             return res.redirect('/categories');
         }
 
-        await Category.findByIdAndDelete(req.params.id);
+        await categoryRepository.deleteById(req.params.id);
         req.flash('success_msg', 'Category deleted.');
 
     } catch (error) {
@@ -239,11 +221,7 @@ export const deleteCategory = async (req, res) => {
 export const updateStatus = async (req, res) => {
     try {
         const { status } = req.body;
-        await Category.findByIdAndUpdate(req.params.id, {
-            status: status,
-            approvedBy: req.session.userId,
-            approvedAt: Date.now()
-        });
+        await categoryRepository.updateStatus(req.params.id, status, req.session.userId);
         req.flash('success_msg', 'Category status updated.');
 
     } catch (error) {
@@ -256,29 +234,14 @@ export const updateStatus = async (req, res) => {
 // --- 7. APPROVE PENDING CHANGES (Admin Only) ---
 export const approvePendingChanges = async (req, res) => {
     try {
-        const category = await Category.findById(req.params.id);
+        const category = await categoryRepository.findById(req.params.id);
 
         if (!category) {
             req.flash('error_msg', 'Category not found.');
             return res.redirect('/categories');
         }
 
-        // Apply pending changes to live data
-        if (category.pendingName) category.name = category.pendingName;
-        if (category.pendingDescription) category.description = category.pendingDescription;
-        if (category.pendingIcon) category.icon = category.pendingIcon;
-
-        // Clear pending state
-        category.pendingName = undefined;
-        category.pendingDescription = undefined;
-        category.pendingIcon = undefined;
-        category.pendingStatus = 'None';
-
-        // Update audit trail
-        category.approvedBy = req.session.userId;
-        category.approvedAt = Date.now();
-
-        await category.save();
+        await categoryRepository.approvePendingChanges(req.params.id, req.session.userId);
         req.flash('success_msg', 'Pending changes approved.');
 
     } catch (error) {
@@ -291,12 +254,7 @@ export const approvePendingChanges = async (req, res) => {
 // --- 8. REJECT PENDING CHANGES (Admin Only) ---
 export const rejectPendingChanges = async (req, res) => {
     try {
-        await Category.findByIdAndUpdate(req.params.id, {
-            pendingName: undefined,
-            pendingDescription: undefined,
-            pendingIcon: undefined,
-            pendingStatus: 'Rejected'
-        });
+        await categoryRepository.rejectPendingChanges(req.params.id);
         req.flash('success_msg', 'Pending changes rejected.');
 
     } catch (error) {

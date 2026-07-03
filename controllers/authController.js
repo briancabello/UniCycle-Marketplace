@@ -158,7 +158,9 @@
 //     });
 // };
 
-import User from '../models/User.js';
+import bcrypt from 'bcryptjs';
+import { userRepository } from '../repositories/userRepository.js';
+import { isUSZipCode } from '../utils/validation.js';
 
 const preserveRegistrationForm = (req) => {
     const { password, confirmPassword, ...safeFormData } = req.body;
@@ -172,7 +174,12 @@ const preserveForgotPasswordForm = (req) => {
 
 const formatDateInputValue = (date) => {
     if (!date) return '';
-    return new Date(date).toISOString().split('T')[0];
+    if (typeof date === 'string') return date.split('T')[0];
+
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
 };
 
 /**
@@ -218,6 +225,20 @@ export const registerUser = async (req, res) => {
         } = req.body;
         const normalizedUsername = username?.trim().toLowerCase();
         const normalizedEmail = email?.trim().toLowerCase();
+        const normalizedZipCode = address?.zipCode?.trim();
+
+        if (!firstName || !lastName || !normalizedUsername || !normalizedEmail || !dateOfBirth || !phoneNumber ||
+            !address?.street || !address?.city || !address?.state || !normalizedZipCode) {
+            req.flash('error_msg', 'Please fill in all required fields.');
+            preserveRegistrationForm(req);
+            return res.redirect('/register');
+        }
+
+        if (!isUSZipCode(normalizedZipCode)) {
+            req.flash('error_msg', 'Zip Code must be a valid US format, like 12345 or 12345-6789.');
+            preserveRegistrationForm(req);
+            return res.redirect('/register');
+        }
 
         // 1. Password Confirmation Check
         if (password !== confirmPassword) {
@@ -233,28 +254,31 @@ export const registerUser = async (req, res) => {
         }
 
         // 2. Check if User/Email already exists
-        const userExists = await User.findOne({ $or: [{ email: normalizedEmail }, { username: normalizedUsername }] });
+        const userExists = await userRepository.findByEmailOrUsername(normalizedEmail, normalizedUsername);
         if (userExists) {
             req.flash('error_msg', 'Email or Username already registered.');
             preserveRegistrationForm(req);
             return res.redirect('/register');
         }
 
-        // 3. Create User (password will be hashed by model pre-save hook)
-        const newUser = new User({
+        const hashedPassword = await bcrypt.hash(password, 10);
+
+        // 3. Create User
+        await userRepository.create({
             firstName,
             middleName,
             lastName,
             username: normalizedUsername,
             email: normalizedEmail,
-            password, // Plain password - will be hashed by model
+            password: hashedPassword,
             dateOfBirth,
             phoneNumber,
-            address,
+            address: {
+                ...address,
+                zipCode: normalizedZipCode
+            },
             role: 'student'
         });
-
-        await newUser.save();
 
         req.flash('success_msg', 'Account created! You can now login.');
         res.redirect('/login');
@@ -281,29 +305,29 @@ export const registerUser = async (req, res) => {
 export const loginUser = async (req, res) => {
     try {
         const { email, password } = req.body;
+        const normalizedEmail = email?.trim().toLowerCase();
 
         // Find user by email
-        const user = await User.findOne({ email });
+        const user = await userRepository.findByEmail(normalizedEmail);
         if (!user) {
             req.flash('error_msg', 'Invalid email or password.');
             return res.redirect('/login');
         }
 
-        // Compare passwords using model method
-        const isMatch = await user.comparePassword(password);
+        // Compare hashed passwords
+        const isMatch = await bcrypt.compare(password, user.password);
         if (!isMatch) {
             req.flash('error_msg', 'Invalid email or password.');
             return res.redirect('/login');
         }
 
         // Establish Session Data
-        req.session.userId = user._id;
+        req.session.userId = user.id;
         req.session.userName = user.firstName + ' ' + user.lastName;
         req.session.userRole = user.role;
 
         // Update Last Login Metadata
-        user.lastLogin = Date.now();
-        await user.save();
+        await userRepository.updateLastLogin(user.id);
 
         req.flash('success_msg', 'Welcome back!');
 
@@ -353,10 +377,7 @@ export const postForgotPassword = async (req, res) => {
             return res.redirect('/forgot-password');
         }
 
-        const user = await User.findOne({
-            email: normalizedEmail,
-            username: normalizedUsername
-        });
+        const user = await userRepository.findByEmailAndUsername(normalizedEmail, normalizedUsername);
 
         if (!user || formatDateInputValue(user.dateOfBirth) !== dateOfBirth) {
             req.flash('error_msg', 'We could not verify an account with those details.');
@@ -364,8 +385,8 @@ export const postForgotPassword = async (req, res) => {
             return res.redirect('/forgot-password');
         }
 
-        user.password = newPassword;
-        await user.save();
+        const hashedPassword = await bcrypt.hash(newPassword, 10);
+        await userRepository.updatePassword(user.id, hashedPassword);
 
         req.flash('success_msg', 'Password updated. You can now log in.');
         res.redirect('/login');

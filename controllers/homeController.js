@@ -1,6 +1,5 @@
 import { siteContent } from '../data/siteContent.js';
-import Listing from '../models/Listing.js';
-import Category from '../models/Category.js';
+import { marketplaceReadRepository } from '../repositories/marketplaceReadRepository.js';
 
 /**
  * GET: Render Homepage
@@ -8,18 +7,10 @@ import Category from '../models/Category.js';
 export const getHome = async (req, res) => {
     try {
         // Get featured listings (most recent active)
-        const featuredListings = await Listing.find({ status: 'Active' })
-            .populate('category', 'name icon')
-            .populate('owner', 'firstName lastName')
-            .sort({ createdAt: -1 })
-            .limit(6)
-            .lean();
+        const featuredListings = await marketplaceReadRepository.getFeaturedActiveListings(6);
 
         // Get active categories for quick links
-        const categories = await Category.find({ status: 'Active' })
-            .sort({ name: 1 })
-            .limit(6)
-            .lean();
+        const categories = await marketplaceReadRepository.getActiveCategories(6);
 
         res.render('index', {
             title: 'Home',

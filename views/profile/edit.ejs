@@ -75,8 +75,11 @@
                     </div>
                     <div class="col-md-3">
                         <label class="form-label">Zip Code</label>
-                        <input type="text" name="address[zipCode]" class="form-control" 
+                        <input type="text" name="address[zipCode]" class="form-control"
+                               autocomplete="postal-code" inputmode="numeric"
+                               pattern="[0-9]{5}(-[0-9]{4})?" maxlength="10"
                                value="<%= formData.address ? formData.address.zipCode : '' %>" required>
+                        <div class="invalid-feedback">Use a US ZIP code, like 12345 or 12345-6789.</div>
                     </div>
                 </div>
 
@@ -90,3 +93,19 @@
         </div>
     </div>
 </div>
+
+<script>
+    (() => {
+        'use strict';
+        const form = document.querySelector('.needs-validation');
+
+        form.addEventListener('submit', event => {
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+
+            form.classList.add('was-validated');
+        }, false);
+    })();
+</script>
