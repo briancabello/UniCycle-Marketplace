@@ -160,6 +160,21 @@
 
 import User from '../models/User.js';
 
+const preserveRegistrationForm = (req) => {
+    const { password, confirmPassword, ...safeFormData } = req.body;
+    req.flash('formData', safeFormData);
+};
+
+const preserveForgotPasswordForm = (req) => {
+    const { newPassword, confirmPassword, ...safeFormData } = req.body;
+    req.flash('formData', safeFormData);
+};
+
+const formatDateInputValue = (date) => {
+    if (!date) return '';
+    return new Date(date).toISOString().split('T')[0];
+};
+
 /**
  * GET: Show Register Page
  * Renders the registration form
@@ -170,12 +185,8 @@ export const getRegister = (req, res) => {
         return res.redirect('/dashboard');
     }
 
-    // Pass 'formData' if it exists (for repopulating fields on error)
-    const formData = req.flash('formData')[0] || {};
-
     res.render('auth/register', {
-        title: 'Join Campus',
-        formData
+        title: 'Join Campus'
     });
 };
 
@@ -205,19 +216,27 @@ export const registerUser = async (req, res) => {
             username, email, password, confirmPassword,
             dateOfBirth, phoneNumber, address
         } = req.body;
+        const normalizedUsername = username?.trim().toLowerCase();
+        const normalizedEmail = email?.trim().toLowerCase();
 
         // 1. Password Confirmation Check
         if (password !== confirmPassword) {
             req.flash('error_msg', 'Passwords do not match.');
-            req.flash('formData', req.body);
+            preserveRegistrationForm(req);
+            return res.redirect('/register');
+        }
+
+        if (!/^[a-zA-Z0-9_]+$/.test(normalizedUsername || '')) {
+            req.flash('error_msg', 'Username can only contain letters, numbers, and underscores.');
+            preserveRegistrationForm(req);
             return res.redirect('/register');
         }
 
         // 2. Check if User/Email already exists
-        const userExists = await User.findOne({ $or: [{ email }, { username }] });
+        const userExists = await User.findOne({ $or: [{ email: normalizedEmail }, { username: normalizedUsername }] });
         if (userExists) {
             req.flash('error_msg', 'Email or Username already registered.');
-            req.flash('formData', req.body);
+            preserveRegistrationForm(req);
             return res.redirect('/register');
         }
 
@@ -226,8 +245,8 @@ export const registerUser = async (req, res) => {
             firstName,
             middleName,
             lastName,
-            username,
-            email,
+            username: normalizedUsername,
+            email: normalizedEmail,
             password, // Plain password - will be hashed by model
             dateOfBirth,
             phoneNumber,
@@ -242,7 +261,7 @@ export const registerUser = async (req, res) => {
 
     } catch (error) {
         console.error('Registration Error:', error);
-        req.flash('formData', req.body);
+        preserveRegistrationForm(req);
 
         if (error.name === 'ValidationError') {
             const messages = Object.values(error.errors).map(val => val.message);
@@ -295,6 +314,67 @@ export const loginUser = async (req, res) => {
         console.error('Login Error:', err);
         req.flash('error_msg', 'An error occurred during login.');
         res.redirect('/login');
+    }
+};
+
+/**
+ * GET: Show Forgot Password Page
+ * Uses account details to verify a student before resetting a password.
+ */
+export const getForgotPassword = (req, res) => {
+    if (req.session.userId) {
+        return res.redirect('/dashboard');
+    }
+
+    res.render('auth/forgot-password', {
+        title: 'Reset Password'
+    });
+};
+
+/**
+ * POST: Reset Password
+ * Demo recovery flow using existing account details; no email service required.
+ */
+export const postForgotPassword = async (req, res) => {
+    try {
+        const { email, username, dateOfBirth, newPassword, confirmPassword } = req.body;
+        const normalizedEmail = email?.trim().toLowerCase();
+        const normalizedUsername = username?.trim().toLowerCase();
+
+        if (newPassword !== confirmPassword) {
+            req.flash('error_msg', 'Passwords do not match.');
+            preserveForgotPasswordForm(req);
+            return res.redirect('/forgot-password');
+        }
+
+        if (!newPassword || newPassword.length < 8) {
+            req.flash('error_msg', 'Password must be at least 8 characters.');
+            preserveForgotPasswordForm(req);
+            return res.redirect('/forgot-password');
+        }
+
+        const user = await User.findOne({
+            email: normalizedEmail,
+            username: normalizedUsername
+        });
+
+        if (!user || formatDateInputValue(user.dateOfBirth) !== dateOfBirth) {
+            req.flash('error_msg', 'We could not verify an account with those details.');
+            preserveForgotPasswordForm(req);
+            return res.redirect('/forgot-password');
+        }
+
+        user.password = newPassword;
+        await user.save();
+
+        req.flash('success_msg', 'Password updated. You can now log in.');
+        res.redirect('/login');
+
+    } catch (error) {
+        console.error('Forgot Password Error:', error);
+        req.flash('error_msg', 'Unable to reset password. Please try again.');
+        preserveForgotPasswordForm(req);
+        res.redirect('/forgot-password');
     }
 };
 
