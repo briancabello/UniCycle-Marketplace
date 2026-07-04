@@ -1,16 +1,22 @@
 :root {
-    /* Campus Market palette */
-    --UC-INK: #18211f;
-    --UC-INK-SOFT: #3f4b46;
-    --UC-PAPER: #fbf7ef;
-    --UC-PAPER-DEEP: #f1e8d7;
-    --UC-GREEN: #3f6f58;
-    --UC-GREEN-DARK: #2d5543;
-    --UC-ORANGE: #d98632;
-    --UC-ORANGE-DARK: #b66b23;
-    --UC-AMBER: #d2a22c;
-    --UC-RED: #b94a3f;
-    --UC-TEAL: #397f78;
+    /* UniCycle palette */
+    --UC-TUSCAN-SUN: #e8c547;
+    --UC-GRAPHITE: #30323d;
+    --UC-CHARCOAL: #4d5061;
+    --UC-GLAUCOUS: #5c80bc;
+    --UC-ASH-GREY: #cdd1c4;
+
+    --UC-INK: var(--UC-GRAPHITE);
+    --UC-INK-SOFT: var(--UC-CHARCOAL);
+    --UC-PAPER: #f3f4ef;
+    --UC-PAPER-DEEP: var(--UC-ASH-GREY);
+    --UC-GREEN: var(--UC-GLAUCOUS);
+    --UC-GREEN-DARK: #486fa8;
+    --UC-ORANGE: var(--UC-TUSCAN-SUN);
+    --UC-ORANGE-DARK: #c5a22e;
+    --UC-AMBER: var(--UC-TUSCAN-SUN);
+    --UC-RED: #b65b54;
+    --UC-TEAL: var(--UC-GLAUCOUS);
 
     /* Compatibility aliases for older templates. */
     --COLOR-1: var(--UC-ORANGE);
@@ -30,22 +36,22 @@
     --UC-DANGER: var(--UC-RED);
     --UC-INFO: var(--UC-TEAL);
 
-    --UC-BG-BODY: #f7f1e7;
-    --UC-BG-CARD: rgba(255, 252, 246, 0.94);
-    --UC-BG-ELEVATED: #fffaf2;
-    --UC-SURFACE: #f0e6d5;
-    --UC-SURFACE-2: #eadfc9;
+    --UC-BG-BODY: #f5f6f1;
+    --UC-BG-CARD: rgba(255, 255, 250, 0.92);
+    --UC-BG-ELEVATED: #fbfcf7;
+    --UC-SURFACE: rgba(205, 209, 196, 0.38);
+    --UC-SURFACE-2: rgba(205, 209, 196, 0.58);
     --UC-TEXT-MAIN: var(--UC-INK);
-    --UC-TEXT-MUTED: #65716c;
-    --UC-TEXT-SOFT: #8b938f;
-    --UC-BORDER: rgba(24, 33, 31, 0.12);
-    --UC-BORDER-STRONG: rgba(24, 33, 31, 0.22);
-    --UC-GLASS-BG: rgba(251, 247, 239, 0.92);
-    --UC-SHADOW: 0 18px 42px rgba(55, 42, 23, 0.12);
-    --UC-SHADOW-SOFT: 0 8px 22px rgba(55, 42, 23, 0.08);
+    --UC-TEXT-MUTED: rgba(77, 80, 97, 0.76);
+    --UC-TEXT-SOFT: rgba(77, 80, 97, 0.58);
+    --UC-BORDER: rgba(48, 50, 61, 0.13);
+    --UC-BORDER-STRONG: rgba(48, 50, 61, 0.24);
+    --UC-GLASS-BG: rgba(245, 246, 241, 0.9);
+    --UC-SHADOW: 0 20px 52px rgba(48, 50, 61, 0.16);
+    --UC-SHADOW-SOFT: 0 10px 28px rgba(48, 50, 61, 0.1);
     --UC-RADIUS-SM: 8px;
     --UC-RADIUS-MD: 12px;
-    --UC-RADIUS-LG: 18px;
+    --UC-RADIUS-LG: 16px;
 
     --bs-body-bg: var(--UC-BG-BODY);
     --bs-body-color: var(--UC-TEXT-MAIN);
@@ -58,31 +64,31 @@
 }
 
 [data-bs-theme="dark"] {
-    --UC-INK: #f6efe2;
-    --UC-INK-SOFT: #d5cab7;
-    --UC-PAPER: #151817;
-    --UC-PAPER-DEEP: #202722;
-    --UC-GREEN: #78a98f;
-    --UC-GREEN-DARK: #98bea8;
-    --UC-ORANGE: #f0a64e;
-    --UC-ORANGE-DARK: #d88931;
-    --UC-AMBER: #e0bc56;
-    --UC-RED: #dc7167;
-    --UC-TEAL: #70aaa3;
+    --UC-INK: #f2f3ee;
+    --UC-INK-SOFT: #d7dbcf;
+    --UC-PAPER: var(--UC-GRAPHITE);
+    --UC-PAPER-DEEP: #282a34;
+    --UC-GREEN: #87a6d4;
+    --UC-GREEN-DARK: #aec3e7;
+    --UC-ORANGE: var(--UC-TUSCAN-SUN);
+    --UC-ORANGE-DARK: #f0d66d;
+    --UC-AMBER: var(--UC-TUSCAN-SUN);
+    --UC-RED: #e0877e;
+    --UC-TEAL: #87a6d4;
 
-    --UC-BG-BODY: #111614;
-    --UC-BG-CARD: rgba(25, 31, 28, 0.96);
-    --UC-BG-ELEVATED: #1f2824;
-    --UC-SURFACE: rgba(255, 247, 232, 0.055);
-    --UC-SURFACE-2: rgba(255, 247, 232, 0.085);
-    --UC-TEXT-MAIN: #f6efe2;
-    --UC-TEXT-MUTED: #aeb7b0;
-    --UC-TEXT-SOFT: #89928c;
-    --UC-BORDER: rgba(246, 239, 226, 0.13);
-    --UC-BORDER-STRONG: rgba(246, 239, 226, 0.22);
-    --UC-GLASS-BG: rgba(17, 22, 20, 0.92);
-    --UC-SHADOW: 0 18px 48px rgba(0, 0, 0, 0.34);
-    --UC-SHADOW-SOFT: 0 8px 26px rgba(0, 0, 0, 0.28);
+    --UC-BG-BODY: #30323d;
+    --UC-BG-CARD: rgba(77, 80, 97, 0.7);
+    --UC-BG-ELEVATED: #393b48;
+    --UC-SURFACE: rgba(205, 209, 196, 0.09);
+    --UC-SURFACE-2: rgba(205, 209, 196, 0.14);
+    --UC-TEXT-MAIN: #f2f3ee;
+    --UC-TEXT-MUTED: rgba(242, 243, 238, 0.73);
+    --UC-TEXT-SOFT: rgba(242, 243, 238, 0.56);
+    --UC-BORDER: rgba(205, 209, 196, 0.17);
+    --UC-BORDER-STRONG: rgba(205, 209, 196, 0.28);
+    --UC-GLASS-BG: rgba(48, 50, 61, 0.88);
+    --UC-SHADOW: 0 20px 58px rgba(0, 0, 0, 0.34);
+    --UC-SHADOW-SOFT: 0 10px 30px rgba(0, 0, 0, 0.24);
 
     --bs-body-bg: var(--UC-BG-BODY);
     --bs-body-color: var(--UC-TEXT-MAIN);

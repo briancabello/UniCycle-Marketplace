@@ -4,7 +4,7 @@
     border: 1px solid var(--UC-BORDER) !important;
     border-radius: var(--UC-RADIUS-LG) !important;
     background:
-        linear-gradient(180deg, rgba(217, 134, 50, 0.08), transparent 9rem),
+        linear-gradient(180deg, rgba(232, 197, 71, 0.12), transparent 9rem),
         var(--UC-BG-CARD);
     box-shadow: var(--UC-SHADOW);
 }
@@ -48,7 +48,7 @@
 .form-select:focus {
     border-color: var(--UC-PRIMARY) !important;
     background-color: var(--UC-BG-ELEVATED) !important;
-    box-shadow: 0 0 0 0.24rem rgba(217, 134, 50, 0.16) !important;
+    box-shadow: 0 0 0 0.24rem rgba(232, 197, 71, 0.2) !important;
     color: var(--UC-TEXT-MAIN);
 }
 
@@ -80,7 +80,7 @@
 
 .input-group-merged:focus-within {
     border-color: var(--UC-PRIMARY);
-    box-shadow: 0 0 0 0.24rem rgba(217, 134, 50, 0.16);
+    box-shadow: 0 0 0 0.24rem rgba(232, 197, 71, 0.2);
 }
 
 .input-group-merged .form-control {
@@ -129,14 +129,14 @@
 .icon-option-btn:hover,
 .category-select-btn:hover {
     border-color: var(--UC-PRIMARY) !important;
-    background: rgba(217, 134, 50, 0.1);
+    background: rgba(232, 197, 71, 0.13);
     color: var(--UC-TEXT-MAIN);
     transform: translateY(-2px);
 }
 
 .btn-check:checked + .category-select-btn {
     border-color: var(--UC-PRIMARY) !important;
-    background: rgba(217, 134, 50, 0.16) !important;
+    background: rgba(232, 197, 71, 0.18) !important;
     color: var(--UC-TEXT-MAIN) !important;
 }
 
@@ -150,7 +150,7 @@
     border: 4px solid var(--UC-BG-ELEVATED);
     border-radius: 50%;
     background: var(--UC-ACCENT);
-    color: #fffaf2;
+    color: #f8f9f4;
     box-shadow: var(--UC-SHADOW-SOFT);
     cursor: pointer;
     font-size: 3.25rem;

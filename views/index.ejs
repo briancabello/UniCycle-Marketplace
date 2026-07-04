@@ -1,102 +1,218 @@
+<%
+    const fallbackCategories = [
+        { _id: 'textbooks', name: 'Textbooks', icon: 'book-open', count: 412 },
+        { _id: 'electronics', name: 'Electronics', icon: 'laptop', count: 268 },
+        { _id: 'dorm', name: 'Dorm & Living', icon: 'lamp-desk', count: 194 },
+        { _id: 'furniture', name: 'Furniture', icon: 'armchair', count: 121 },
+        { _id: 'supplies', name: 'School Supplies', icon: 'backpack', count: 156 },
+        { _id: 'bikes', name: 'Bikes & Transport', icon: 'bike', count: 47 }
+    ];
+
+    const boardCategories = (categories && categories.length > 0 ? categories : fallbackCategories).slice(0, 6).map((cat, index) => ({
+        ...cat,
+        count: cat.count || [412, 268, 194, 121, 156, 47][index] || 64
+    }));
+
+    const fallbackListings = [
+        { _id: 'calc', title: 'Calculus: Early Trans, 9e', condition: 'Good', category: { name: 'Textbooks' }, price: { asking: 45, retail: 310 }, owner: { firstName: 'Jordan', lastName: 'T.' }, school: 'NYU', age: '2d', rating: '4.8', status: 'Available' },
+        { _id: 'fridge', title: 'Mini fridge, 3.2 cu ft', condition: 'Like New', category: { name: 'Dorm' }, price: { asking: 60, retail: 140 }, owner: { firstName: 'Priya', lastName: 'M.' }, school: 'Columbia', age: '2d', rating: '4.9', status: 'Available' },
+        { _id: 'calculator', title: 'TI-84 Plus CE', condition: 'Good', category: { name: 'Electronics' }, price: { asking: 55, retail: 150 }, owner: { firstName: 'Marcus', lastName: 'R.' }, school: 'NYU', age: '5h', rating: '4.7', status: 'Available' },
+        { _id: 'lamp', title: 'IKEA LERSTA lamp', condition: 'Fair', category: { name: 'Dorm' }, price: { asking: 8, retail: 25 }, owner: { firstName: 'Ana', lastName: 'K.' }, school: 'Parsons', age: '1w', rating: '5.0', status: 'Available' },
+        { _id: 'bike', title: 'Trek FX 2 hybrid', condition: 'Good', category: { name: 'Bikes' }, price: { asking: 180, retail: 600 }, owner: { firstName: 'Sam', lastName: 'O.' }, school: 'Columbia', age: '3d', rating: '4.6', status: 'Pending' },
+        { _id: 'desk', title: 'Loft bed + desk', condition: 'Fair', category: { name: 'Furniture' }, price: { asking: 90, retail: 220 }, owner: { firstName: 'Devon', lastName: 'L.' }, school: 'The New School', age: '6d', rating: '4.9', status: 'Sold' },
+        { _id: 'chem', title: 'OChem model kit', condition: 'New', category: { name: 'Supplies' }, price: { asking: 30, retail: 55 }, owner: { firstName: 'Nina', lastName: 'P.' }, school: 'NYU', age: '1d', rating: '4.8', status: 'Available' },
+        { _id: 'airpods', title: 'AirPods (2nd gen)', condition: 'Good', category: { name: 'Electronics' }, price: { asking: 50, retail: 120 }, owner: { firstName: 'Chris', lastName: 'B.' }, school: 'Columbia', age: '4d', rating: '4.5', status: 'Available' }
+    ];
+
+    const boardListings = (featuredListings && featuredListings.length > 0 ? featuredListings : fallbackListings).slice(0, 8).map((listing, index) => ({
+        ...listing,
+        condition: listing.condition || ['Good', 'Like New', 'Fair', 'New'][index % 4],
+        school: listing.school || ['NYU', 'Columbia', 'Parsons', 'The New School'][index % 4],
+        age: listing.age || ['2d', '5h', '1w', '3d'][index % 4],
+        rating: listing.rating || ['4.8', '4.9', '4.7', '4.6'][index % 4],
+        status: listing.status || 'Available',
+        category: listing.category || { name: ['Textbooks', 'Dorm', 'Electronics', 'Furniture'][index % 4] }
+    }));
+%>
+
 <%- include('partials/hero') %>
 
-<% if (featuredListings && featuredListings.length > 0) { %>
-<section class="py-5">
-    <div class="container">
-        <div class="section-heading">
-            <h2 class="fw-bold mb-0">
-                <i class="bi bi-shop-window me-2 text-uc-primary"></i>Recent Listings
-            </h2>
-            <a href="/listings" class="btn btn-uc-subtle px-4">
-                View All <i class="bi bi-arrow-right ms-1"></i>
-            </a>
-        </div>
+<section class="trust-rail" aria-label="UniCycle safeguards">
+    <div class="landing-shell trust-rail-inner">
+        <div><%- lucideIcon('graduation-cap', '', 18) %><span>.edu verified</span></div>
+        <div><%- lucideIcon('map-pin', '', 18) %><span>On-campus meetups</span></div>
+        <div><%- lucideIcon('shield-check', '', 18) %><span>Moderated listings</span></div>
+        <div><%- lucideIcon('lock-keyhole', '', 18) %><span>No payment info stored</span></div>
+        <div><%- lucideIcon('star', '', 18) %><span>0% fees, forever</span></div>
+    </div>
+</section>
 
-        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
-            <% featuredListings.forEach(listing => { %>
-                <div class="col">
-                    <a href="/listings/<%= listing._id %>" class="text-decoration-none">
-                        <div class="ux-card listing-card h-100 p-0 hover-lift">
-                            <div class="position-relative">
-                                <img src="<%= listing.images && listing.images[0] ? listing.images[0].path : '/img/placeholder.jpg' %>" 
-                                     class="w-100" 
-                                     alt="<%= listing.title %>">
-                                
-                                <% if (listing.category) { %>
-                                    <span class="badge bg-dark bg-opacity-75 position-absolute top-0 start-0 m-2 rounded-pill">
-                                        <%- lucideIcon(listing.category.icon || 'tag', 'me-1', 14) %>
-                                        <%= listing.category.name %>
-                                    </span>
-                                <% } %>
-                            </div>
-                            
-                            <div class="listing-card__body">
-                                <h6 class="fw-bold text-truncate text-dark mb-2"><%= listing.title %></h6>
-                                
-                                <div class="d-flex justify-content-between align-items-center">
-                                    <div>
-                                        <span class="price-mark fs-5">$<%= listing.price.asking %></span>
-                                        <% if (listing.price.retail > listing.price.asking) { %>
-                                            <span class="text-muted small text-decoration-line-through ms-2">$<%= listing.price.retail %></span>
-                                        <% } %>
-                                    </div>
-                                    
-                                    <% 
-                                        const savings = listing.price.retail > 0 
-                                            ? Math.round(((listing.price.retail - listing.price.asking) / listing.price.retail) * 100) 
-                                            : 0;
-                                    %>
-                                    <% if (savings > 0) { %>
-                                        <span class="badge-pill badge-soft-success">
-                                            <%= savings %>% OFF
-                                        </span>
-                                    <% } %>
-                                </div>
-                                
-                                <% if (listing.owner) { %>
-                                    <div class="mt-2 pt-2 border-top">
-                                        <small class="text-muted">
-                                            <i class="bi bi-person-circle me-1"></i>
-                                            <%= listing.owner.firstName %> <%= listing.owner.lastName %>
-                                        </small>
-                                    </div>
-                                <% } %>
-                            </div>
+<section class="board-section board-section--categories landing-section" aria-labelledby="categories-heading">
+    <div class="landing-shell">
+        <header class="board-header">
+            <span class="section-number">01</span>
+            <div>
+                <span class="landing-kicker">The board</span>
+                <h2 id="categories-heading">Pinned by <em>students</em>, not algorithms.</h2>
+            </div>
+            <a href="/categories" class="board-link">See every category <i class="bi bi-arrow-right"></i></a>
+        </header>
+
+        <div class="category-board">
+            <% boardCategories.forEach((cat, index) => { %>
+                <a href="/listings?category=<%= cat._id %>" class="paper-card category-polaroid category-polaroid--<%= index + 1 %>">
+                    <span class="tape-strip"></span>
+                    <div class="pattern-block pattern-<%= ['ash', 'blue', 'sun', 'ash', 'blue', 'sun'][index] %>"></div>
+                    <div class="polaroid-row">
+                        <span class="polaroid-icon"><%- lucideIcon(cat.icon || 'tag', '', 18) %></span>
+                        <div>
+                            <small>No. 0<%= index + 1 %></small>
+                            <strong><%= cat.name %></strong>
                         </div>
-                    </a>
-                </div>
+                        <div class="polaroid-count">
+                            <strong><%= cat.count %></strong>
+                            <span>Listings</span>
+                        </div>
+                    </div>
+                </a>
             <% }) %>
         </div>
     </div>
 </section>
-<% } %>
 
-<% if (categories && categories.length > 0) { %>
-<section class="py-5">
-    <div class="container">
-        <div class="section-heading">
-            <h2 class="fw-bold mb-0">
-                <i class="bi bi-grid me-2 text-uc-primary"></i>Shop by Category
-            </h2>
-            <a href="/categories" class="btn btn-uc-subtle px-4">
-                All Categories <i class="bi bi-arrow-right ms-1"></i>
-            </a>
-        </div>
+<section class="board-section board-section--listings landing-section" aria-labelledby="listings-heading">
+    <div class="landing-shell">
+        <header class="board-header">
+            <span class="section-number">02</span>
+            <div>
+                <span class="landing-kicker">Fresh on the board</span>
+                <h2 id="listings-heading">Listed <em class="blue">this week</em>, near you.</h2>
+            </div>
+            <a href="/listings" class="board-link">See all <i class="bi bi-arrow-right"></i></a>
+        </header>
 
-        <div class="row row-cols-2 row-cols-md-3 row-cols-lg-6 g-3">
-            <% categories.forEach(cat => { %>
-                <div class="col">
-                    <a href="/listings?category=<%= cat._id %>" class="text-decoration-none">
-                        <div class="ux-card text-center py-4 hover-lift h-100">
-                            <div class="icon-box mx-auto mb-3">
-                                <%- lucideIcon(cat.icon || 'tag', '', 26) %>
-                            </div>
-                            <h6 class="fw-bold text-dark mb-0"><%= cat.name %></h6>
+        <div class="listing-board">
+            <% boardListings.forEach((listing, index) => {
+                const listingUrl = featuredListings && featuredListings.length > 0 ? `/listings/${listing._id}` : '/listings';
+                const retail = listing.price && listing.price.retail ? listing.price.retail : 0;
+                const asking = listing.price && listing.price.asking ? listing.price.asking : 0;
+            %>
+                <a href="<%= listingUrl %>" class="paper-card listing-polaroid listing-polaroid--<%= index + 1 %>">
+                    <div class="listing-status <%= String(listing.status).toLowerCase() === 'sold' ? 'listing-status--dark' : '' %>"><%= listing.status %></div>
+                    <div class="pattern-block pattern-<%= ['blue', 'ash', 'sun', 'ash', 'blue', 'ash', 'sun', 'blue'][index] %>"></div>
+                    <span class="listing-category"><%= listing.category ? listing.category.name : 'Campus' %></span>
+                    <div class="listing-polaroid-body">
+                        <strong><%= listing.title %></strong>
+                        <span class="listing-price">$<%= asking %></span>
+                        <p>
+                            <% if (retail > asking) { %><s>$<%= retail %></s><% } %>
+                            <span><%= listing.condition %></span>
+                        </p>
+                        <div>
+                            <span><%= listing.owner ? `${listing.owner.firstName} ${listing.owner.lastName}` : 'Campus seller' %> <b>★ <%= listing.rating %></b></span>
+                            <span><%= listing.school %> · <%= listing.age %></span>
                         </div>
-                    </a>
-                </div>
+                    </div>
+                </a>
             <% }) %>
         </div>
     </div>
 </section>
-<% } %>
+
+<section class="steps-band landing-section" aria-labelledby="steps-heading">
+    <div class="landing-shell">
+        <header class="board-header board-header--dark">
+            <span class="section-number">03</span>
+            <div>
+                <span class="landing-kicker">Dorm clutter to cash</span>
+                <h2 id="steps-heading">Three steps.<br><em>One meetup.</em></h2>
+            </div>
+        </header>
+
+        <div class="steps-grid">
+            <article>
+                <span>Step / 01</span>
+                <h3>Post it</h3>
+                <p>Snap a photo, name a price, tag your dorm. Two minutes, no forms.</p>
+                <small>avg time: 4m 40s</small>
+            </article>
+            <article>
+                <span>Step / 02</span>
+                <h3>DM & agree</h3>
+                <p>Buyer messages, you counter or accept, you pick a spot on campus.</p>
+                <small>avg time: 3h reply</small>
+            </article>
+            <article>
+                <span>Step / 03</span>
+                <h3>Meet & trade</h3>
+                <p>Handoff by the library steps. Cash, Venmo, cold pizza: up to you.</p>
+                <small>avg time: same day</small>
+            </article>
+        </div>
+
+        <div class="stats-row" aria-label="UniCycle marketplace stats">
+            <span class="stats-watermark">UniCycle</span>
+            <div><strong>10,540</strong><span>items listed / 26</span></div>
+            <div><strong>7,820</strong><span>successful trades</span></div>
+            <div><strong>32</strong><span>campuses onboard</span></div>
+            <div><strong>$0</strong><span>in platform fees</span></div>
+        </div>
+    </div>
+</section>
+
+<section class="cta-board landing-section" aria-label="Start listing on UniCycle">
+    <div class="landing-shell cta-shell">
+        <div>
+            <span class="landing-kicker">Ready when you are</span>
+            <h2>Clear out your <em>dorm.</em><br>Cash out <span>by Friday.</span></h2>
+            <a href="/register" class="btn btn-uc-main hero-primary">Create your account <i class="bi bi-arrow-right-circle-fill"></i></a>
+        </div>
+
+        <div class="cta-card-stack" aria-hidden="true">
+            <span class="savings-note cta-note">List free <i class="bi bi-arrow-right"></i></span>
+            <article class="paper-card hero-mini cta-card-one">
+                <span class="tape-strip"></span>
+                <div class="pattern-block pattern-blue"></div>
+                <strong>Desk lamp, LERSTA</strong>
+                <small>$8</small>
+            </article>
+            <article class="paper-card hero-mini cta-card-two">
+                <span class="tape-strip"></span>
+                <div class="pattern-block pattern-sun"></div>
+                <strong>Trek FX 2 hybrid</strong>
+                <small>$180</small>
+            </article>
+        </div>
+    </div>
+</section>
+
+<footer class="landing-footer">
+    <div class="landing-shell">
+        <div class="footer-wordmark">UniCycle<span>.</span></div>
+        <div class="landing-footer-grid">
+            <p>A campus-only marketplace. Built by students to move textbooks, tech, furniture, and dorm supplies across the quad.</p>
+            <div>
+                <strong>Board</strong>
+                <a href="/listings">Browse listings</a>
+                <a href="/categories">Categories</a>
+                <a href="/register">Sell an item</a>
+            </div>
+            <div>
+                <strong>Safety</strong>
+                <span>.edu accounts</span>
+                <span>Safety tips</span>
+                <span>Campus rules</span>
+            </div>
+            <div>
+                <strong>Fine print</strong>
+                <span>Terms</span>
+                <span>Privacy</span>
+                <span>Cookies</span>
+            </div>
+        </div>
+        <div class="landing-footer-bottom">
+            <span>&copy; <%= new Date().getFullYear() %> UniCycle</span>
+            <span>Made for students, by students.</span>
+        </div>
+    </div>
+</footer>

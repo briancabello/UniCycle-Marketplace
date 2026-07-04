@@ -4,16 +4,26 @@
     z-index: 1050;
     border-bottom: 1px solid var(--UC-BORDER);
     background: var(--UC-GLASS-BG) !important;
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    padding: 0.85rem 0;
+    backdrop-filter: blur(18px) saturate(150%);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    padding: 0.72rem 0;
+}
+
+.home-landing .navbar {
+    background: rgba(245, 246, 241, 0.92) !important;
 }
 
 .navbar-brand {
     color: var(--UC-TEXT-MAIN) !important;
+    font-family: "Space Grotesk", sans-serif;
     font-size: 1.35rem;
     font-weight: 800;
     letter-spacing: 0;
+}
+
+.home-landing .navbar-brand span:last-child::after {
+    content: ".";
+    color: var(--UC-PRIMARY-DARK);
 }
 
 .brand-mark {
@@ -23,10 +33,11 @@
     width: 2.35rem;
     height: 2.35rem;
     margin-right: 0.65rem;
-    border-radius: 0.75rem;
-    background: var(--UC-PRIMARY);
-    color: #21160a;
-    box-shadow: 0 10px 22px rgba(217, 134, 50, 0.2);
+    border: 1px solid var(--UC-BORDER);
+    border-radius: 50%;
+    background: var(--UC-GRAPHITE);
+    color: var(--UC-TUSCAN-SUN);
+    box-shadow: 0 10px 22px rgba(48, 50, 61, 0.16);
 }
 
 .brand-mark i {
@@ -57,7 +68,7 @@
 }
 
 .navbar-nav .nav-link.active {
-    background: rgba(217, 134, 50, 0.13);
+    background: rgba(232, 197, 71, 0.16);
     color: var(--UC-PRIMARY-DARK) !important;
 }
 
@@ -72,7 +83,7 @@
     width: 1.65rem;
     height: 1.65rem;
     border-radius: 0.45rem;
-    background: rgba(217, 134, 50, 0.14);
+    background: rgba(232, 197, 71, 0.16);
 }
 
 .dropdown-menu {
@@ -113,8 +124,12 @@
 
 #theme-toggle:hover {
     border-color: var(--UC-PRIMARY) !important;
-    background: rgba(217, 134, 50, 0.12);
+    background: rgba(232, 197, 71, 0.16);
     color: var(--UC-PRIMARY-DARK);
+}
+
+.home-landing #theme-toggle {
+    display: none;
 }
 
 @media (max-width: 991.98px) {

@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap");
 
 * {
     min-width: 0;
@@ -10,11 +10,9 @@ html {
 
 body {
     min-height: 100vh;
-    background:
-        radial-gradient(circle at 12% 0%, rgba(217, 134, 50, 0.12), transparent 26rem),
-        linear-gradient(180deg, var(--UC-BG-BODY) 0%, var(--UC-BG-BODY) 62%, var(--UC-PAPER-DEEP) 100%);
+    background: var(--UC-BG-BODY);
     color: var(--UC-TEXT-MAIN);
-    font-family: "Outfit", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-family: "DM Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     font-size: 1rem;
     letter-spacing: 0;
     text-rendering: optimizeLegibility;
@@ -28,6 +26,12 @@ main,
     flex-direction: column;
     padding-top: 1.5rem;
     padding-bottom: 2.5rem;
+}
+
+.app-main--home {
+    width: 100%;
+    max-width: none;
+    padding: 0;
 }
 
 a {
@@ -44,11 +48,11 @@ img {
 }
 
 ::selection {
-    background: rgba(217, 134, 50, 0.25);
+    background: rgba(232, 197, 71, 0.32);
 }
 
 :focus-visible {
-    outline: 3px solid rgba(217, 134, 50, 0.36);
+    outline: 3px solid rgba(232, 197, 71, 0.44);
     outline-offset: 3px;
 }
 
@@ -84,8 +88,8 @@ img {
 .btn-uc-main {
     border: 1px solid transparent;
     background: var(--UC-PRIMARY);
-    color: #21160a;
-    box-shadow: 0 10px 22px rgba(217, 134, 50, 0.18);
+    color: var(--UC-GRAPHITE);
+    box-shadow: 0 10px 22px rgba(232, 197, 71, 0.22);
     transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
 }
 
@@ -93,9 +97,13 @@ img {
 .btn-uc-main:focus {
     border-color: transparent;
     background: var(--UC-PRIMARY-DARK);
-    color: #fffaf2;
-    box-shadow: 0 12px 28px rgba(217, 134, 50, 0.24);
+    color: var(--UC-GRAPHITE);
+    box-shadow: 0 12px 28px rgba(232, 197, 71, 0.3);
     transform: translateY(-1px);
+}
+
+.btn:active {
+    transform: translateY(1px);
 }
 
 .btn-uc-subtle,
@@ -112,7 +120,7 @@ img {
 .btn-uc-subtle:focus,
 .btn-uc-outline:focus {
     border-color: var(--UC-PRIMARY);
-    background: rgba(217, 134, 50, 0.12);
+    background: rgba(232, 197, 71, 0.16);
     color: var(--UC-TEXT-MAIN) !important;
     transform: translateY(-1px);
 }
@@ -125,7 +133,7 @@ img {
 .btn-outline-secondary:hover {
     border-color: var(--UC-ACCENT);
     background: var(--UC-ACCENT);
-    color: #fffaf2;
+    color: #f8f9f4;
 }
 
 .btn-danger {
@@ -156,7 +164,7 @@ img {
 }
 
 .hover-lift:hover {
-    border-color: rgba(217, 134, 50, 0.44) !important;
+    border-color: rgba(232, 197, 71, 0.5) !important;
     box-shadow: var(--UC-SHADOW) !important;
     cursor: pointer;
     transform: translateY(-4px);
@@ -174,12 +182,12 @@ img {
     width: 3.25rem;
     height: 3.25rem;
     border-radius: var(--UC-RADIUS-SM);
-    background: rgba(63, 111, 88, 0.13);
+    background: rgba(92, 128, 188, 0.14);
     color: var(--UC-ACCENT);
 }
 
 .hover-lift:hover .icon-box {
-    background: rgba(217, 134, 50, 0.16);
+    background: rgba(232, 197, 71, 0.18);
     color: var(--UC-PRIMARY);
 }
 
@@ -208,9 +216,9 @@ img {
     align-items: center;
     gap: 0.4rem;
     width: fit-content;
-    border: 1px solid rgba(217, 134, 50, 0.28);
+    border: 1px solid rgba(232, 197, 71, 0.38);
     border-radius: 999px;
-    background: rgba(217, 134, 50, 0.1);
+    background: rgba(232, 197, 71, 0.13);
     color: var(--UC-PRIMARY-DARK);
     font-size: 0.78rem;
     font-weight: 800;
@@ -246,6 +254,12 @@ img {
     padding: 1rem;
 }
 
+.listing-owner {
+    margin-top: 0.85rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--UC-BORDER);
+}
+
 .badge,
 .badge-pill,
 .status-chip {
@@ -268,7 +282,7 @@ img {
 .status-active,
 .status-approved,
 .status-published {
-    background: rgba(63, 111, 88, 0.14) !important;
+    background: rgba(92, 128, 188, 0.16) !important;
     color: var(--UC-ACCENT-DARK) !important;
 }
 
@@ -280,7 +294,7 @@ img {
 }
 
 .badge-soft-info {
-    background: rgba(57, 127, 120, 0.15) !important;
+    background: rgba(92, 128, 188, 0.15) !important;
     color: var(--UC-INFO) !important;
 }
 
@@ -302,8 +316,8 @@ img {
 .alert-custom-success {
     display: flex;
     align-items: center;
-    border-color: rgba(63, 111, 88, 0.2) !important;
-    background: rgba(63, 111, 88, 0.12) !important;
+    border-color: rgba(92, 128, 188, 0.24) !important;
+    background: rgba(92, 128, 188, 0.14) !important;
     color: var(--UC-ACCENT-DARK) !important;
     padding: 0.8rem 3rem 0.8rem 1rem;
     position: relative;
@@ -376,7 +390,7 @@ img {
 .upload-zone:hover,
 .upload-zone.dragover {
     border-color: var(--UC-PRIMARY) !important;
-    background: rgba(217, 134, 50, 0.1);
+    background: rgba(232, 197, 71, 0.13);
 }
 
 .text-muted {
