@@ -6,14 +6,22 @@
     --UC-GLAUCOUS: #5c80bc;
     --UC-ASH-GREY: #cdd1c4;
 
+    --tuscan: var(--UC-TUSCAN-SUN);
+    --graphite: var(--UC-GRAPHITE);
+    --charcoal: var(--UC-CHARCOAL);
+    --glaucous: var(--UC-GLAUCOUS);
+    --ash: var(--UC-ASH-GREY);
+    --tuscan-ink: #b8951f;
+    --paper: #f4f3ee;
+
     --UC-INK: var(--UC-GRAPHITE);
     --UC-INK-SOFT: var(--UC-CHARCOAL);
-    --UC-PAPER: #f3f4ef;
+    --UC-PAPER: var(--paper);
     --UC-PAPER-DEEP: var(--UC-ASH-GREY);
     --UC-GREEN: var(--UC-GLAUCOUS);
     --UC-GREEN-DARK: #486fa8;
     --UC-ORANGE: var(--UC-TUSCAN-SUN);
-    --UC-ORANGE-DARK: #c5a22e;
+    --UC-ORANGE-DARK: var(--tuscan-ink);
     --UC-AMBER: var(--UC-TUSCAN-SUN);
     --UC-RED: #b65b54;
     --UC-TEAL: var(--UC-GLAUCOUS);
@@ -36,7 +44,7 @@
     --UC-DANGER: var(--UC-RED);
     --UC-INFO: var(--UC-TEAL);
 
-    --UC-BG-BODY: #f5f6f1;
+    --UC-BG-BODY: var(--paper);
     --UC-BG-CARD: rgba(255, 255, 250, 0.92);
     --UC-BG-ELEVATED: #fbfcf7;
     --UC-SURFACE: rgba(205, 209, 196, 0.38);

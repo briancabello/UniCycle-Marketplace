@@ -165,7 +165,10 @@
         <div>
             <span class="landing-kicker">Ready when you are</span>
             <h2>Clear out your <em>dorm.</em><br>Cash out <span>by Friday.</span></h2>
-            <a href="/register" class="btn btn-uc-main hero-primary">Create your account <i class="bi bi-arrow-right-circle-fill"></i></a>
+            <div class="cta-action-row">
+                <a href="/register" class="btn btn-uc-main hero-primary">Create your account <i class="bi bi-arrow-right-circle-fill"></i></a>
+                <span>Free - first item lists in under 2 min.</span>
+            </div>
         </div>
 
         <div class="cta-card-stack" aria-hidden="true">
@@ -190,29 +193,39 @@
     <div class="landing-shell">
         <div class="footer-wordmark">UniCycle<span>.</span></div>
         <div class="landing-footer-grid">
-            <p>A campus-only marketplace. Built by students to move textbooks, tech, furniture, and dorm supplies across the quad.</p>
-            <div>
+            <div class="footer-intro">
+                <p>A campus-only marketplace. Built by students in New York, currently on 32 campuses across the northeast.</p>
+                <div class="footer-build-row">
+                    <span class="footer-badge">Made in Brooklyn</span>
+                    <span>v1.4 · 2026</span>
+                </div>
+            </div>
+            <nav aria-label="Footer board links">
                 <strong>Board</strong>
                 <a href="/listings">Browse listings</a>
                 <a href="/categories">Categories</a>
                 <a href="/register">Sell an item</a>
-            </div>
-            <div>
-                <strong>Safety</strong>
-                <span>.edu accounts</span>
+            </nav>
+            <nav aria-label="Footer campus links">
+                <strong>Campus</strong>
+                <span>How it works</span>
                 <span>Safety tips</span>
-                <span>Campus rules</span>
-            </div>
-            <div>
+                <span>Contact us</span>
+            </nav>
+            <nav aria-label="Footer policy links">
                 <strong>Fine print</strong>
                 <span>Terms</span>
                 <span>Privacy</span>
                 <span>Cookies</span>
+            </nav>
+            <div class="footer-contact">
+                <strong>Say hi</strong>
+                <a href="mailto:hey@unicycle.market">hey@unicycle.market</a>
             </div>
         </div>
         <div class="landing-footer-bottom">
-            <span>&copy; <%= new Date().getFullYear() %> UniCycle</span>
-            <span>Made for students, by students.</span>
+            <span>&copy; <%= new Date().getFullYear() %> UniCycle Coop · No platform fees · Ever</span>
+            <span>Made for students by students</span>
         </div>
     </div>
 </footer>
