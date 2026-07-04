@@ -1,37 +1,30 @@
 .custom-footer {
-    background: transparent !important;
-    padding: 100px 0 40px;
     position: relative;
-    border: none !important;
+    margin-top: auto;
+    padding: 4.5rem 0 2rem;
+    background: transparent !important;
+    border: 0 !important;
 }
 
 .custom-footer::before {
     content: "";
     position: absolute;
-    top: 0;
-    left: 15%;
-    right: 15%;
+    top: 1.5rem;
+    left: 50%;
+    width: min(70rem, calc(100% - 2rem));
     height: 1px;
-    background: linear-gradient(
-        to right,
-        var(--COLOR-1),
-        var(--COLOR-2),
-        var(--COLOR-3),
-        var(--COLOR-4),
-        var(--COLOR-5),
-        var(--COLOR-6)
-    );
-    opacity: 0.4;
+    background: var(--UC-BORDER);
+    transform: translateX(-50%);
 }
 
 .footer-copy {
-    font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 2px;
-    font-weight: 800;
     color: var(--UC-TEXT-MUTED);
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0;
+    text-transform: uppercase;
 }
 
 .brand-orange {
-    color: var(--UC-PRIMARY);
+    color: var(--UC-PRIMARY-DARK);
 }

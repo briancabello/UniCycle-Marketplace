@@ -1,5 +1,10 @@
 <section class="hero-section text-center">
     <div class="container position-relative">
+        <div class="campus-tag hero-kicker">
+            <i class="bi bi-recycle"></i>
+            Campus Market
+        </div>
+
         <h1 class="display-1 text-gradient-uc mb-4">
             <% hero.titleArray.forEach(word => { %>
                 <span class="hero-title-word"><%= word %></span>
@@ -11,13 +16,28 @@
         </p>
         
         <div class="hero-btn-group">
-            <a href="<%= hero.primaryBtn.link %>" class="btn btn-uc-main btn-lg px-5 rounded-pill shadow">
+            <a href="<%= hero.primaryBtn.link %>" class="btn btn-uc-main btn-lg px-5">
                 <i class="bi bi-search me-2"></i> <%= hero.primaryBtn.text %>
             </a>
             
-            <a href="<%= hero.secondaryBtn.link %>" class="btn btn-uc-outline btn-lg px-5 rounded-pill">
+            <a href="<%= hero.secondaryBtn.link %>" class="btn btn-uc-outline btn-lg px-5">
                 <%= hero.secondaryBtn.text %>
             </a>
+        </div>
+
+        <div class="hero-board" aria-label="Campus marketplace highlights">
+            <div class="hero-board-item">
+                <div class="hero-board-label">Find</div>
+                <div class="hero-board-value">Textbooks, dorm gear, electronics</div>
+            </div>
+            <div class="hero-board-item">
+                <div class="hero-board-label">Save</div>
+                <div class="hero-board-value">Student-friendly prices</div>
+            </div>
+            <div class="hero-board-item">
+                <div class="hero-board-label">Reuse</div>
+                <div class="hero-board-value">Less waste around campus</div>
+            </div>
         </div>
     </div>
 </section>

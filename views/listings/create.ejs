@@ -8,6 +8,10 @@
 
         <div class="ux-card p-4 p-md-5">
             <form action="/listings/create" method="POST" @submit="validateForm">
+                <div class="alert alert-danger d-flex align-items-center gap-2 mb-4" role="alert" v-if="validationError">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                    <span>Please fill in all required fields before continuing.</span>
+                </div>
                 
                 <!-- Step 1: Category -->
                 <div class="mb-4">
@@ -18,7 +22,7 @@
                                 <div class="col-4 col-md-3">
                                     <input type="radio" name="category" id="cat-<%= cat._id %>" value="<%= cat._id %>" class="btn-check" v-model="form.category" required>
                                     <label for="cat-<%= cat._id %>" class="btn btn-outline-secondary w-100 py-3 d-flex flex-column align-items-center gap-2 h-100 category-select-btn">
-                                        <span style="color: var(--UC-PRIMARY);"><%- lucideIcon(cat.icon || 'tag', '', 28) %></span>
+                                        <span class="text-uc-primary"><%- lucideIcon(cat.icon || 'tag', '', 28) %></span>
                                         <span class="small fw-bold"><%= cat.name %></span>
                                     </label>
                                 </div>
@@ -89,7 +93,7 @@
                         </div>
                         
                         <div class="col-md-2 text-center" v-if="savingsPercentage > 0">
-                            <span class="badge bg-success rounded-pill px-3 py-2">
+                            <span class="badge badge-soft-success px-3 py-2">
                                 {{ savingsPercentage }}% OFF
                             </span>
                         </div>
@@ -102,7 +106,7 @@
 
                 <!-- Submit -->
                 <div class="d-grid gap-2">
-                    <button type="submit" class="btn btn-uc-main btn-lg rounded-pill fw-bold" :disabled="!isValid">
+                    <button type="submit" class="btn btn-uc-main btn-lg fw-bold" :disabled="!isValid">
                         <i class="bi bi-arrow-right-circle me-2"></i> Create Draft & Upload Photos
                     </button>
                     <p class="text-center text-muted x-small mt-2">
@@ -140,7 +144,8 @@
                     meetupLocation: serverFormData.meetupLocation,
                     retail: serverFormData.retail ? parseFloat(serverFormData.retail) : null,
                     asking: serverFormData.asking ? parseFloat(serverFormData.asking) : null
-                }
+                },
+                validationError: false
             }
         },
         computed: {
@@ -159,8 +164,17 @@
             validateForm(e) {
                 if (!this.isValid) {
                     e.preventDefault();
-                    alert('Please fill in all required fields.');
+                    this.validationError = true;
+                    this.$nextTick(() => {
+                        document.querySelector('#create-listing-app .alert-danger')?.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'center'
+                        });
+                    });
+                    return;
                 }
+
+                this.validationError = false;
             }
         }
     }).mount('#create-listing-app');

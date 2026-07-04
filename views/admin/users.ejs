@@ -1,15 +1,15 @@
-<div class="d-flex justify-content-between align-items-center mb-4">
+<div class="uc-page-header">
     <div>
         <h2 class="fw-bold mb-0">
-            <i class="bi bi-people me-2" style="color: var(--UC-PRIMARY);"></i>Manage Users
+            <i class="bi bi-people me-2 text-uc-primary"></i>Manage Users
         </h2>
         <p class="text-muted small mb-0">View and manage user accounts.</p>
     </div>
     <div class="d-flex gap-2 flex-wrap">
-        <a href="/admin/users/create" class="btn btn-uc-main rounded-pill px-4">
+        <a href="/admin/users/create" class="btn btn-uc-main px-4">
             <i class="bi bi-person-plus me-2"></i>Add User
         </a>
-        <a href="/dashboard" class="btn btn-outline-secondary rounded-pill px-4">
+        <a href="/dashboard" class="btn btn-outline-secondary px-4">
             <i class="bi bi-arrow-left me-2"></i>Back
         </a>
     </div>
@@ -101,13 +101,13 @@
                             </a>
                         </td>
                         <td>
-                            <span class="badge rounded-pill <%= u.role === 'admin' ? 'bg-warning text-dark' : 'bg-primary' %>">
+                            <span class="status-chip <%= u.role === 'admin' ? 'status-pending' : 'status-active' %>">
                                 <%= u.role === 'admin' ? 'Admin' : 'Student' %>
                             </span>
                         </td>
                         <td>
-                            <% const statusBadgeClass = u.accountStatus === 'Active' ? 'bg-success' : (u.accountStatus === 'Blocked' ? 'bg-danger' : 'bg-secondary'); %>
-                            <span class="badge rounded-pill <%= statusBadgeClass %>">
+                            <% const statusBadgeClass = u.accountStatus === 'Active' ? 'status-active' : (u.accountStatus === 'Blocked' ? 'status-suspended' : 'status-inactive'); %>
+                            <span class="status-chip <%= statusBadgeClass %>">
                                 <i class="bi <%= u.accountStatus === 'Active' ? 'bi-unlock' : 'bi-lock' %> me-1"></i>
                                 <%= u.accountStatus %>
                             </span>
@@ -234,11 +234,11 @@
                     </div>
                 </div>
                 <div class="modal-footer border-0 pt-0">
-                    <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">
+                    <button type="button" class="btn btn-outline-secondary px-4" data-bs-dismiss="modal">
                         Cancel
                     </button>
                     <form action="/admin/users/<%= u._id %>/delete" method="POST" class="m-0">
-                        <button type="submit" class="btn btn-danger rounded-pill px-4">
+                        <button type="submit" class="btn btn-danger px-4">
                             <i class="bi bi-trash me-2"></i>Delete User
                         </button>
                     </form>

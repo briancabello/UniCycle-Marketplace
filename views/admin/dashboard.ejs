@@ -7,7 +7,7 @@
     </div>
     <% if (stats.totalPending > 0) { %>
         <div class="col-auto">
-            <a href="/admin/approvals" class="btn btn-warning rounded-pill px-4 shadow-sm d-inline-flex align-items-center gap-2">
+            <a href="/admin/approvals" class="btn btn-warning px-4 d-inline-flex align-items-center gap-2">
                 <i class="bi bi-clock-history"></i>
                 <span>Pending</span>
                 <span class="badge rounded-pill bg-dark text-warning"><%= stats.totalPending %></span>
@@ -20,7 +20,7 @@
 <div class="row g-3 mb-4">
     <div class="col-6 col-lg-3">
         <div class="ux-card text-center py-3">
-            <div class="fs-2 fw-bold" style="color: var(--UC-PRIMARY);"><%= stats.totalUsers %></div>
+            <div class="fs-2 fw-bold price-mark"><%= stats.totalUsers %></div>
             <div class="small text-muted">Total Users</div>
         </div>
     </div>
@@ -51,7 +51,7 @@
             <h5 class="fw-bold mb-0">
                 <i class="bi bi-hourglass-split me-2 text-warning"></i>Moderation Queue
             </h5>
-            <span class="badge bg-warning text-dark rounded-pill"><%= queue.length %> items</span>
+                <span class="status-chip status-pending"><%= queue.length %> items</span>
         </div>
 
         <% if (queue.length > 0) { %>
@@ -81,7 +81,7 @@
                                 <%= item.category ? item.category.name : 'No Category' %>
                             </p>
                             <div class="d-flex align-items-center gap-2">
-                                <span class="fw-bold" style="color: var(--UC-PRIMARY);">
+                                <span class="price-mark">
                                     $<%= item.pendingPrice && item.pendingPrice.asking ? item.pendingPrice.asking : item.price.asking %>
                                 </span>
                                 <span class="text-muted small">(<%= item.images ? item.images.length : 0 %> images)</span>
@@ -145,7 +145,7 @@
             <h5 class="fw-bold mb-0">
                 <i class="bi bi-lightbulb me-2 text-info"></i>Category Proposals
             </h5>
-            <span class="badge bg-info rounded-pill"><%= pendingCategories.length %></span>
+            <span class="status-chip badge-soft-info"><%= pendingCategories.length %></span>
         </div>
 
         <% if (pendingCategories.length > 0) { %>

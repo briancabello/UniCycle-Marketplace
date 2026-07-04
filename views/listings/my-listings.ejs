@@ -1,11 +1,11 @@
-<div class="d-flex justify-content-between align-items-center mb-4">
+<div class="uc-page-header">
     <div>
         <h2 class="fw-bold mb-0">
-            <i class="bi bi-tag me-2" style="color: var(--UC-PRIMARY);"></i>My Listings
+            <i class="bi bi-tag me-2 text-uc-primary"></i>My Listings
         </h2>
         <p class="text-muted small mb-0">Manage all your marketplace items.</p>
     </div>
-    <a href="/listings/create" class="btn btn-uc-main rounded-pill px-4 shadow-sm">
+    <a href="/listings/create" class="btn btn-uc-main px-4">
         <i class="bi bi-plus-lg me-2"></i>Sell New Item
     </a>
 </div>
@@ -14,7 +14,7 @@
 <div class="row g-3 mb-4">
     <div class="col">
         <div class="ux-card text-center py-3">
-            <div class="fs-4 fw-bold" style="color: var(--UC-PRIMARY);"><%= stats.total %></div>
+            <div class="fs-4 fw-bold price-mark"><%= stats.total %></div>
             <div class="small text-muted">Total</div>
         </div>
     </div>
@@ -77,11 +77,10 @@
     <div class="row g-4">
         <% listings.forEach(item => { %>
             <div class="col-md-6 col-lg-4">
-                <div class="ux-card h-100 p-0 overflow-hidden">
+                <div class="ux-card listing-card h-100 p-0">
                     <div class="position-relative">
                         <img src="<%= item.images && item.images[0] ? item.images[0].path : '/img/placeholder.jpg' %>" 
                              class="w-100" 
-                             style="height: 160px; object-fit: cover;"
                              alt="<%= item.title %>">
                         
                         <span class="badge position-absolute top-0 end-0 m-2 rounded-pill 
@@ -104,7 +103,7 @@
                         <h6 class="fw-bold text-truncate mb-2"><%= item.title %></h6>
                         
                         <div class="d-flex justify-content-between align-items-center mb-3">
-                            <span class="fw-bold" style="color: var(--UC-PRIMARY);">$<%= item.price.asking %></span>
+                            <span class="price-mark">$<%= item.price.asking %></span>
                             <small class="text-muted">
                                 <i class="bi bi-eye me-1"></i><%= item.views || 0 %> views
                             </small>
@@ -160,9 +159,9 @@
             <% } %>
         </p>
         <% if (filters.status) { %>
-            <a href="/listings/my-listings" class="btn btn-outline-secondary rounded-pill px-4">Clear Filter</a>
+            <a href="/listings/my-listings" class="btn btn-outline-secondary px-4">Clear Filter</a>
         <% } else { %>
-            <a href="/listings/create" class="btn btn-uc-main rounded-pill px-4">
+            <a href="/listings/create" class="btn btn-uc-main px-4">
                 <i class="bi bi-plus-lg me-2"></i>Create First Listing
             </a>
         <% } %>

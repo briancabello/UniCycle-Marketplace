@@ -1,12 +1,12 @@
-<div class="d-flex justify-content-between align-items-center mb-4">
+<div class="uc-page-header">
     <div>
         <h2 class="fw-bold mb-0">
-            <i class="bi bi-grid me-2" style="color: var(--UC-PRIMARY);"></i>Browse Listings
+            <i class="bi bi-grid me-2 text-uc-primary"></i>Browse Listings
         </h2>
         <p class="text-muted small mb-0">Find great deals from fellow students.</p>
     </div>
     <% if (userId && userRole === 'student') { %>
-        <a href="/listings/create" class="btn btn-uc-main rounded-pill px-4 shadow-sm">
+        <a href="/listings/create" class="btn btn-uc-main px-4">
             <i class="bi bi-plus-lg me-2"></i>Sell Item
         </a>
     <% } %>
@@ -67,11 +67,10 @@
         <% listings.forEach(listing => { %>
             <div class="col">
                 <a href="/listings/<%= listing._id %>" class="text-decoration-none">
-                    <div class="ux-card h-100 p-0 overflow-hidden hover-lift">
+                    <div class="ux-card listing-card h-100 p-0 hover-lift">
                         <div class="position-relative">
                             <img src="<%= listing.images && listing.images[0] ? listing.images[0].path : '/img/placeholder.jpg' %>" 
                                  class="w-100" 
-                                 style="height: 200px; object-fit: cover;"
                                  alt="<%= listing.title %>">
                             
                             <% if (listing.category) { %>
@@ -82,12 +81,12 @@
                             <% } %>
                         </div>
                         
-                        <div class="p-3">
+                        <div class="listing-card__body">
                             <h6 class="fw-bold text-truncate text-dark mb-2"><%= listing.title %></h6>
                             
                             <div class="d-flex justify-content-between align-items-center mb-2">
                                 <div>
-                                    <span class="fw-bold fs-5" style="color: var(--UC-PRIMARY);">$<%= listing.price.asking %></span>
+                                    <span class="price-mark fs-5">$<%= listing.price.asking %></span>
                                     <% if (listing.price.retail > listing.price.asking) { %>
                                         <span class="text-muted small text-decoration-line-through ms-2">$<%= listing.price.retail %></span>
                                     <% } %>
@@ -125,10 +124,10 @@
         Showing <%= listings.length %> listing<%= listings.length !== 1 ? 's' : '' %>
     </div>
 <% } else { %>
-    <div class="ux-card text-center py-5">
+    <div class="ux-card empty-state">
         <i class="bi bi-search display-4 text-muted mb-3"></i>
         <h5 class="fw-bold">No listings found</h5>
         <p class="text-muted mb-4">Try adjusting your filters or search terms.</p>
-        <a href="/listings" class="btn btn-outline-secondary rounded-pill px-4">Clear Filters</a>
+        <a href="/listings" class="btn btn-outline-secondary px-4">Clear Filters</a>
     </div>
 <% } %>

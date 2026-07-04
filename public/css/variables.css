@@ -1,44 +1,91 @@
 :root {
-    /* === BASE PALETTE (ColorPro) === */
-    --COLOR-1: #f19e3b; /* Orange (Primary) */
-    --COLOR-2: #6eb93b; /* Green (Success) */
-    --COLOR-3: #00bdaf; /* Teal */
-    --COLOR-4: #00b7ff; /* Blue (Accent) */
-    --COLOR-5: #c88dff; /* Purple */
-    --COLOR-6: #ff739d; /* Pink (Vibrancy) */
+    /* Campus Market palette */
+    --UC-INK: #18211f;
+    --UC-INK-SOFT: #3f4b46;
+    --UC-PAPER: #fbf7ef;
+    --UC-PAPER-DEEP: #f1e8d7;
+    --UC-GREEN: #3f6f58;
+    --UC-GREEN-DARK: #2d5543;
+    --UC-ORANGE: #d98632;
+    --UC-ORANGE-DARK: #b66b23;
+    --UC-AMBER: #d2a22c;
+    --UC-RED: #b94a3f;
+    --UC-TEAL: #397f78;
 
-    /* === SEMANTIC MAPPINGS === */
-    --UC-PRIMARY: var(--COLOR-1);
-    --UC-ACCENT: var(--COLOR-4);
+    /* Compatibility aliases for older templates. */
+    --COLOR-1: var(--UC-ORANGE);
+    --COLOR-2: var(--UC-GREEN);
+    --COLOR-3: var(--UC-TEAL);
+    --COLOR-4: var(--UC-GREEN);
+    --COLOR-5: var(--UC-AMBER);
+    --COLOR-6: var(--UC-RED);
 
-    /* === LIGHT MODE DEFAULTS === */
-    --UC-BG-BODY: #ffffff;
-    --UC-BG-CARD: #ffffff;
-    --UC-TEXT-MAIN: #212529;
-    --UC-TEXT-MUTED: #6c757d;
-    --UC-BORDER: rgba(0, 0, 0, 0.08);
-    --UC-SURFACE: rgba(0, 0, 0, 0.02);
-    --UC-SHADOW: 0 4px 12px rgba(0, 0, 0, 0.05);
+    /* Semantic tokens */
+    --UC-PRIMARY: var(--UC-ORANGE);
+    --UC-PRIMARY-DARK: var(--UC-ORANGE-DARK);
+    --UC-ACCENT: var(--UC-GREEN);
+    --UC-ACCENT-DARK: var(--UC-GREEN-DARK);
+    --UC-SUCCESS: var(--UC-GREEN);
+    --UC-WARNING: var(--UC-AMBER);
+    --UC-DANGER: var(--UC-RED);
+    --UC-INFO: var(--UC-TEAL);
 
-    /* Glassmorphism for Navbar */
-    --UC-GLASS-BG: rgba(255, 255, 255, 0.85);
+    --UC-BG-BODY: #f7f1e7;
+    --UC-BG-CARD: rgba(255, 252, 246, 0.94);
+    --UC-BG-ELEVATED: #fffaf2;
+    --UC-SURFACE: #f0e6d5;
+    --UC-SURFACE-2: #eadfc9;
+    --UC-TEXT-MAIN: var(--UC-INK);
+    --UC-TEXT-MUTED: #65716c;
+    --UC-TEXT-SOFT: #8b938f;
+    --UC-BORDER: rgba(24, 33, 31, 0.12);
+    --UC-BORDER-STRONG: rgba(24, 33, 31, 0.22);
+    --UC-GLASS-BG: rgba(251, 247, 239, 0.92);
+    --UC-SHADOW: 0 18px 42px rgba(55, 42, 23, 0.12);
+    --UC-SHADOW-SOFT: 0 8px 22px rgba(55, 42, 23, 0.08);
+    --UC-RADIUS-SM: 8px;
+    --UC-RADIUS-MD: 12px;
+    --UC-RADIUS-LG: 18px;
+
+    --bs-body-bg: var(--UC-BG-BODY);
+    --bs-body-color: var(--UC-TEXT-MAIN);
+    --bs-primary: var(--UC-PRIMARY);
+    --bs-success: var(--UC-SUCCESS);
+    --bs-warning: var(--UC-WARNING);
+    --bs-danger: var(--UC-DANGER);
+    --bs-info: var(--UC-INFO);
+    --bs-border-color: var(--UC-BORDER);
 }
 
-/* === DARK MODE OVERRIDES === */
 [data-bs-theme="dark"] {
-    --UC-BG-BODY: #121212;
-    --UC-BG-CARD: #1a1a1a;
-    --UC-TEXT-MAIN: #e9ecef;
-    --UC-TEXT-MUTED: rgba(255, 255, 255, 0.6);
-    --UC-BORDER: rgba(255, 255, 255, 0.1);
-    --UC-SURFACE: rgba(255, 255, 255, 0.03);
-    --UC-SHADOW: 0 4px 12px rgba(0, 0, 0, 0.3);
+    --UC-INK: #f6efe2;
+    --UC-INK-SOFT: #d5cab7;
+    --UC-PAPER: #151817;
+    --UC-PAPER-DEEP: #202722;
+    --UC-GREEN: #78a98f;
+    --UC-GREEN-DARK: #98bea8;
+    --UC-ORANGE: #f0a64e;
+    --UC-ORANGE-DARK: #d88931;
+    --UC-AMBER: #e0bc56;
+    --UC-RED: #dc7167;
+    --UC-TEAL: #70aaa3;
 
-    /* Glassmorphism for Navbar */
-    --UC-GLASS-BG: rgba(18, 18, 18, 0.85);
+    --UC-BG-BODY: #111614;
+    --UC-BG-CARD: rgba(25, 31, 28, 0.96);
+    --UC-BG-ELEVATED: #1f2824;
+    --UC-SURFACE: rgba(255, 247, 232, 0.055);
+    --UC-SURFACE-2: rgba(255, 247, 232, 0.085);
+    --UC-TEXT-MAIN: #f6efe2;
+    --UC-TEXT-MUTED: #aeb7b0;
+    --UC-TEXT-SOFT: #89928c;
+    --UC-BORDER: rgba(246, 239, 226, 0.13);
+    --UC-BORDER-STRONG: rgba(246, 239, 226, 0.22);
+    --UC-GLASS-BG: rgba(17, 22, 20, 0.92);
+    --UC-SHADOW: 0 18px 48px rgba(0, 0, 0, 0.34);
+    --UC-SHADOW-SOFT: 0 8px 26px rgba(0, 0, 0, 0.28);
 
-    /* Bootstrap Overrides */
     --bs-body-bg: var(--UC-BG-BODY);
     --bs-body-color: var(--UC-TEXT-MAIN);
     --bs-card-bg: var(--UC-BG-CARD);
+    --bs-border-color: var(--UC-BORDER);
 }
