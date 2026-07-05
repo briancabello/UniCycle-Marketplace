@@ -1,7 +1,7 @@
-import bcrypt from 'bcryptjs';
-import '../config/env.js';
-import { userRepository } from '../repositories/userRepository.js';
-import { db } from '../config/mysql.js';
+import '../src/infrastructure/config/env.js';
+import { userRepository } from '../src/infrastructure/database/mysql/repositories/userRepository.js';
+import { db } from '../src/infrastructure/database/mysql/mysqlConnection.js';
+import { bcryptPasswordHasher } from '../src/infrastructure/security/bcryptPasswordHasher.js';
 
 const adminUser = {
     firstName: process.env.SEED_ADMIN_FIRST_NAME || 'Admin',
@@ -28,7 +28,7 @@ try {
     if (existingUser) {
         console.log(`Admin seed skipped. User already exists: ${existingUser.email}`);
     } else {
-        const hashedPassword = await bcrypt.hash(adminUser.password, 10);
+        const hashedPassword = await bcryptPasswordHasher.hash(adminUser.password);
         await userRepository.create({
             ...adminUser,
             password: hashedPassword

@@ -1,0 +1,253 @@
+import { getCurrentUser } from '../session/currentUser.js';
+
+export const createListingController = ({ listingUseCases }) => ({
+    async getIndex(req, res) {
+        try {
+            const { category, search, sort, condition, minPrice, maxPrice } = req.query;
+            const result = await listingUseCases.browseListings({
+                category,
+                search,
+                sort,
+                condition,
+                minPrice,
+                maxPrice
+            });
+
+            res.render('listings/index', {
+                title: 'Browse Listings',
+                listings: result.value.listings,
+                categories: result.value.categories,
+                filters: result.value.filters,
+                user: getCurrentUser(req)
+            });
+        } catch (error) {
+            console.error('Listings Index Error:', error);
+            req.flash('error_msg', 'Error loading listings.');
+            res.redirect('/');
+        }
+    },
+
+    async getDetails(req, res) {
+        try {
+            const result = await listingUseCases.viewListing(req.params.id, getCurrentUser(req));
+
+            if (!result.ok) {
+                req.flash('error_msg', result.error.message);
+                return res.redirect('/listings');
+            }
+
+            res.render('listings/details', {
+                title: result.value.listing.title,
+                listing: result.value.listing,
+                relatedListings: result.value.relatedListings,
+                isOwner: result.value.isOwner,
+                user: getCurrentUser(req)
+            });
+        } catch (error) {
+            console.error('Listing Details Error:', error);
+            req.flash('error_msg', 'Error loading listing details.');
+            res.redirect('/listings');
+        }
+    },
+
+    async getCreateListing(req, res) {
+        try {
+            const result = await listingUseCases.getCreateListingForm();
+
+            res.render('listings/create', {
+                title: 'Sell Item',
+                categories: result.value.categories,
+                formData: req.flash('formData')[0] || {},
+                user: getCurrentUser(req)
+            });
+        } catch (error) {
+            console.error('Create Listing Error:', error);
+            res.redirect('/dashboard');
+        }
+    },
+
+    async postCreateListing(req, res) {
+        try {
+            const result = await listingUseCases.createListing(req.body, req.session.userId);
+
+            if (!result.ok) {
+                req.flash('error_msg', result.error.message);
+                req.flash('formData', req.body);
+                return res.redirect('/listings/create');
+            }
+
+            req.flash('success_msg', 'Item draft created! Now upload your images.');
+            res.redirect(`/listings/upload/${result.value.listing._id}`);
+        } catch (error) {
+            console.error('Create Listing Error:', error);
+            req.flash('error_msg', 'Error creating listing. Please try again.');
+            req.flash('formData', req.body);
+            res.redirect('/listings/create');
+        }
+    },
+
+    async getEditListing(req, res) {
+        try {
+            const result = await listingUseCases.getEditableListing(req.params.id, getCurrentUser(req));
+
+            if (!result.ok) {
+                req.flash('error_msg', result.error.message);
+                return res.redirect('/dashboard');
+            }
+
+            res.render('listings/edit', {
+                title: 'Edit Listing',
+                listing: result.value.listing,
+                categories: result.value.categories,
+                user: getCurrentUser(req)
+            });
+        } catch (error) {
+            console.error('Edit Listing Error:', error);
+            res.redirect('/dashboard');
+        }
+    },
+
+    async postEditListing(req, res) {
+        try {
+            const result = await listingUseCases.updateListing(req.params.id, req.body, getCurrentUser(req));
+
+            if (!result.ok) {
+                req.flash('error_msg', result.error.message);
+                return res.redirect('/dashboard');
+            }
+
+            req.flash('success_msg', 'Listing updated successfully.');
+            res.redirect(`/listings/${result.value.listing._id}`);
+        } catch (error) {
+            console.error('Edit Listing Error:', error);
+            req.flash('error_msg', 'Error updating listing.');
+            res.redirect(`/listings/edit/${req.params.id}`);
+        }
+    },
+
+    async deleteListing(req, res) {
+        try {
+            const result = await listingUseCases.deleteListing(req.params.id, getCurrentUser(req));
+
+            if (!result.ok) {
+                req.flash('error_msg', result.error.message);
+                return res.redirect('/dashboard');
+            }
+
+            req.flash('success_msg', 'Listing deleted successfully.');
+            res.redirect('/dashboard');
+        } catch (error) {
+            console.error('Delete Listing Error:', error);
+            req.flash('error_msg', 'Error deleting listing.');
+            res.redirect('/dashboard');
+        }
+    },
+
+    async getUploadImages(req, res) {
+        try {
+            const result = await listingUseCases.getUploadListing(req.params.id, getCurrentUser(req));
+
+            if (!result.ok) {
+                req.flash('error_msg', result.error.message);
+                return res.redirect('/dashboard');
+            }
+
+            res.render('listings/upload', {
+                title: 'Upload Images',
+                listing: result.value.listing,
+                user: getCurrentUser(req)
+            });
+        } catch (error) {
+            console.error('Upload Page Error:', error);
+            res.redirect('/dashboard');
+        }
+    },
+
+    async postUploadImages(req, res) {
+        try {
+            const result = await listingUseCases.uploadListingImages(
+                req.params.id,
+                req.files || [],
+                req.body,
+                getCurrentUser(req)
+            );
+
+            if (!result.ok) {
+                req.flash('error_msg', result.error.message);
+                return res.redirect(result.error.code === 'IMAGE_REQUIRED' || result.error.code === 'IMAGE_LIMIT_EXCEEDED'
+                    ? `/listings/upload/${req.params.id}`
+                    : '/dashboard');
+            }
+
+            req.flash('success_msg', result.value.submittedOnly
+                ? 'Listing submitted for review!'
+                : `${result.value.uploadedCount} image(s) uploaded! Your listing is now pending review.`);
+            res.redirect('/listings/my-listings');
+        } catch (error) {
+            console.error('Upload Error:', error);
+            req.flash('error_msg', 'Error uploading images. Please try again.');
+            res.redirect(`/listings/upload/${req.params.id}`);
+        }
+    },
+
+    async deleteImage(req, res) {
+        try {
+            const result = await listingUseCases.deleteListingImage(
+                req.params.id,
+                req.params.imageId,
+                getCurrentUser(req)
+            );
+
+            if (!result.ok) {
+                const status = result.error.code === 'LISTING_FORBIDDEN' ? 403 : 404;
+                return res.status(status).json({ error: result.error.message });
+            }
+
+            res.json({ success: true });
+        } catch (error) {
+            console.error('Delete Image Error:', error);
+            res.status(500).json({ error: 'Error deleting image' });
+        }
+    },
+
+    async updateStatus(req, res) {
+        try {
+            const result = await listingUseCases.updateListingStatus(
+                req.params.id,
+                req.body.status,
+                getCurrentUser(req)
+            );
+
+            if (!result.ok) {
+                req.flash('error_msg', result.error.message);
+                return res.redirect('/listings/my-listings');
+            }
+
+            req.flash('success_msg', `Listing marked as ${req.body.status}.`);
+            res.redirect('/listings/my-listings');
+        } catch (error) {
+            console.error('Status Update Error:', error);
+            req.flash('error_msg', 'Error updating status.');
+            res.redirect('/listings/my-listings');
+        }
+    },
+
+    async getMyListings(req, res) {
+        try {
+            const { status, sort } = req.query;
+            const result = await listingUseCases.getMyListings(req.session.userId, { status, sort });
+
+            res.render('listings/my-listings', {
+                title: 'My Listings',
+                listings: result.value.listings,
+                stats: result.value.stats,
+                filters: result.value.filters,
+                user: getCurrentUser(req)
+            });
+        } catch (error) {
+            console.error('My Listings Error:', error);
+            req.flash('error_msg', 'Error loading your listings.');
+            res.redirect('/dashboard');
+        }
+    }
+});

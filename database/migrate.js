@@ -1,5 +1,5 @@
-import '../config/env.js';
-import { db } from '../config/mysql.js';
+import '../src/infrastructure/config/env.js';
+import { db } from '../src/infrastructure/database/mysql/mysqlConnection.js';
 
 const databaseName = process.env.MYSQL_DATABASE || 'unicycle_marketplace';
 

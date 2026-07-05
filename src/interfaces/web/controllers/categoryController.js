@@ -1,0 +1,167 @@
+import iconLibrary from '../../../../data/iconLibrary.js';
+import { UserDTO } from '../dtos/UserDTO.js';
+import { getCurrentUser } from '../session/currentUser.js';
+import { prepareIconPickerItems } from '../view-helpers/lucideIcons.js';
+
+const withCategoryViewModels = (categories) => {
+    return categories.map((category) => ({
+        ...category,
+        createdBy: category.createdBy ? new UserDTO(category.createdBy) : null
+    }));
+};
+
+export const createCategoryController = ({ categoryUseCases }) => ({
+    async getIndex(req, res) {
+        try {
+            const result = await categoryUseCases.listCategories();
+
+            res.render('categories/index', {
+                title: 'Categories',
+                categories: withCategoryViewModels(result.value.categories),
+                user: getCurrentUser(req),
+                formatDate: (date) => date ? new Date(date).toLocaleDateString() : 'N/A'
+            });
+        } catch (error) {
+            console.error('Category Index Error:', error);
+            req.flash('error_msg', 'Error loading categories.');
+            res.redirect('/dashboard');
+        }
+    },
+
+    async getDetails(req, res) {
+        try {
+            const result = await categoryUseCases.viewCategory(req.params.id);
+
+            if (!result.ok) {
+                req.flash('error_msg', result.error.message);
+                return res.redirect('/categories');
+            }
+
+            res.render('categories/details', {
+                title: result.value.category.name,
+                category: result.value.category,
+                listings: result.value.listings,
+                user: getCurrentUser(req),
+                formatDate: (date) => date ? new Date(date).toLocaleDateString() : 'N/A'
+            });
+        } catch (error) {
+            console.error('Category Details Error:', error);
+            req.flash('error_msg', 'Error loading category details.');
+            res.redirect('/categories');
+        }
+    },
+
+    getCreate(req, res) {
+        res.render('categories/create', {
+            title: 'Create Category',
+            user: getCurrentUser(req),
+            category: req.flash('formData')[0] || {},
+            icons: prepareIconPickerItems(iconLibrary)
+        });
+    },
+
+    async postCreate(req, res) {
+        try {
+            const result = await categoryUseCases.createCategory(req.body, getCurrentUser(req));
+
+            if (!result.ok) {
+                req.flash('error_msg', result.error.message);
+                req.flash('formData', req.body);
+                return res.redirect('/categories/create');
+            }
+
+            req.flash('success_msg', result.value.message);
+            res.redirect('/categories');
+        } catch (error) {
+            console.error('Category Create Error:', error);
+            req.flash('error_msg', 'Error creating category.');
+            req.flash('formData', req.body);
+            res.redirect('/categories/create');
+        }
+    },
+
+    async getEdit(req, res) {
+        try {
+            const result = await categoryUseCases.getEditableCategory(req.params.id);
+
+            if (!result.ok) {
+                req.flash('error_msg', result.error.message);
+                return res.redirect('/categories');
+            }
+
+            res.render('categories/edit', {
+                title: 'Edit Category',
+                user: getCurrentUser(req),
+                category: req.flash('formData')[0] || result.value.category,
+                icons: prepareIconPickerItems(iconLibrary)
+            });
+        } catch (error) {
+            console.error('Category Edit Error:', error);
+            res.redirect('/categories');
+        }
+    },
+
+    async postEdit(req, res) {
+        try {
+            const result = await categoryUseCases.updateCategory(req.params.id, req.body, getCurrentUser(req));
+
+            if (!result.ok) {
+                req.flash('error_msg', result.error.message);
+                req.flash('formData', req.body);
+                return res.redirect(`/categories/edit/${req.params.id}`);
+            }
+
+            req.flash('success_msg', result.value.message);
+            res.redirect('/categories');
+        } catch (error) {
+            console.error('Category Edit Error:', error);
+            req.flash('error_msg', 'Update failed.');
+            req.flash('formData', req.body);
+            res.redirect(`/categories/edit/${req.params.id}`);
+        }
+    },
+
+    async deleteCategory(req, res) {
+        try {
+            const result = await categoryUseCases.deleteCategory(req.params.id);
+            req.flash(result.ok ? 'success_msg' : 'error_msg', result.ok ? 'Category deleted.' : result.error.message);
+        } catch (error) {
+            console.error('Category Delete Error:', error);
+            req.flash('error_msg', 'Delete failed.');
+        }
+        res.redirect('/categories');
+    },
+
+    async updateStatus(req, res) {
+        try {
+            await categoryUseCases.updateCategoryStatus(req.params.id, req.body.status, getCurrentUser(req));
+            req.flash('success_msg', 'Category status updated.');
+        } catch (error) {
+            console.error('Category Status Error:', error);
+            req.flash('error_msg', 'Status update failed.');
+        }
+        res.redirect('/categories');
+    },
+
+    async approvePendingChanges(req, res) {
+        try {
+            const result = await categoryUseCases.approvePendingChanges(req.params.id, getCurrentUser(req));
+            req.flash(result.ok ? 'success_msg' : 'error_msg', result.ok ? 'Pending changes approved.' : result.error.message);
+        } catch (error) {
+            console.error('Category Approve Error:', error);
+            req.flash('error_msg', 'Approval failed.');
+        }
+        res.redirect('/categories');
+    },
+
+    async rejectPendingChanges(req, res) {
+        try {
+            await categoryUseCases.rejectPendingChanges(req.params.id);
+            req.flash('success_msg', 'Pending changes rejected.');
+        } catch (error) {
+            console.error('Category Reject Error:', error);
+            req.flash('error_msg', 'Rejection failed.');
+        }
+        res.redirect('/categories');
+    }
+});

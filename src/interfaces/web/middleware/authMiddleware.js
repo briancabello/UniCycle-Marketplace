@@ -1,0 +1,78 @@
+import { ACCOUNT_STATUSES } from '../../../domain/users/userRules.js';
+import { clearSessionUser } from '../session/currentUser.js';
+
+export const createAuthMiddleware = ({ userRepository }) => {
+    const isAuthenticated = (req, res, next) => {
+        if (!req.session.userId) {
+            req.flash('error_msg', 'Please log in to view that resource.');
+            return res.redirect('/login');
+        }
+
+        if (!req.user) {
+            clearSessionUser(req);
+            req.flash('error_msg', 'Please log in to view that resource.');
+            return res.redirect('/login');
+        }
+
+        if (req.user.accountStatus !== ACCOUNT_STATUSES.ACTIVE) {
+            const message = req.user.accountStatus === ACCOUNT_STATUSES.BLOCKED
+                ? 'Your account is blocked. Please contact an administrator.'
+                : 'This account is deactivated. Please contact an administrator.';
+
+            clearSessionUser(req);
+            req.flash('error_msg', message);
+            return res.redirect('/login');
+        }
+
+        next();
+    };
+
+    const isStudent = (req, res, next) => {
+        if (!req.session.userId) {
+            req.flash('error_msg', 'Please log in to view that resource.');
+            return res.redirect('/login');
+        }
+
+        if (req.session.userRole === 'student') {
+            return next();
+        }
+
+        req.flash('error_msg', 'Only students can perform this action.');
+        res.redirect('/dashboard');
+    };
+
+    const isAdmin = (req, res, next) => {
+        if (!req.session.userId) {
+            return res.redirect('/login');
+        }
+
+        if (req.session.userRole !== 'admin') {
+            req.flash('error_msg', 'Access denied. Admins only.');
+            return res.redirect('/dashboard');
+        }
+
+        next();
+    };
+
+    const attachUser = async (req, res, next) => {
+        if (req.session.userId) {
+            try {
+                const user = await userRepository.findById(req.session.userId);
+                if (user) {
+                    req.user = user;
+                    req.session.accountStatus = user.accountStatus;
+                }
+            } catch (error) {
+                console.error('attachUser Error:', error);
+            }
+        }
+        next();
+    };
+
+    return {
+        isAuthenticated,
+        isStudent,
+        isAdmin,
+        attachUser
+    };
+};

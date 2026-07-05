@@ -1,0 +1,361 @@
+import { db } from '../mysqlConnection.js';
+
+const mapImage = (row) => ({
+    _id: row.id,
+    id: row.id,
+    path: row.path,
+    filename: row.filename,
+    isApproved: Boolean(row.is_approved),
+    isPending: Boolean(row.is_pending),
+    uploadedAt: row.uploaded_at
+});
+
+const mapListing = (row, images = []) => ({
+    _id: row.id,
+    id: row.id,
+    title: row.title,
+    description: row.description,
+    price: {
+        retail: Number(row.retail_price || 0),
+        asking: Number(row.asking_price || 0)
+    },
+    condition: row.item_condition,
+    status: row.status,
+    views: Number(row.views || 0),
+    meetupLocation: row.meetup_location,
+    rejectionReason: row.rejection_reason,
+    pendingTitle: row.pending_title,
+    pendingDescription: row.pending_description,
+    pendingPrice: {
+        retail: row.pending_retail_price === null ? null : Number(row.pending_retail_price),
+        asking: row.pending_asking_price === null ? null : Number(row.pending_asking_price)
+    },
+    pendingCondition: row.pending_condition,
+    pendingMeetupLocation: row.pending_meetup_location,
+    pendingStatus: row.pending_status,
+    images,
+    category: row.category_id ? {
+        _id: row.category_id,
+        id: row.category_id,
+        name: row.category_name,
+        icon: row.category_icon
+    } : null,
+    pendingCategory: row.pending_category_id ? {
+        _id: row.pending_category_id,
+        id: row.pending_category_id,
+        name: row.pending_category_name,
+        icon: row.pending_category_icon
+    } : null,
+    ownerId: row.owner_id,
+    owner: row.owner_id ? {
+        _id: row.owner_id,
+        id: row.owner_id,
+        firstName: row.owner_first_name,
+        lastName: row.owner_last_name,
+        email: row.owner_email,
+        phoneNumber: row.owner_phone_number,
+        createdAt: row.owner_created_at
+    } : null,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at
+});
+
+const listingDetailsSelect = `
+    l.*,
+    c.name AS category_name,
+    c.icon AS category_icon,
+    pc.name AS pending_category_name,
+    pc.icon AS pending_category_icon,
+    u.first_name AS owner_first_name,
+    u.last_name AS owner_last_name,
+    u.email AS owner_email,
+    u.phone_number AS owner_phone_number,
+    u.created_at AS owner_created_at
+`;
+
+const listingDetailsJoins = `
+    LEFT JOIN categories c ON c.id = l.category_id
+    LEFT JOIN categories pc ON pc.id = l.pending_category_id
+    LEFT JOIN users u ON u.id = l.owner_id
+`;
+
+const getImagesForListing = async (listingId) => {
+    const [rows] = await db.query(
+        `SELECT *
+         FROM listing_images
+         WHERE listing_id = ?
+         ORDER BY uploaded_at ASC`,
+        [listingId]
+    );
+    return rows.map(mapImage);
+};
+
+export const listingRepository = {
+    async findActiveCategoryById(categoryId) {
+        const [rows] = await db.query(
+            `SELECT *
+             FROM categories
+             WHERE id = ? AND status = 'Active'
+             LIMIT 1`,
+            [categoryId]
+        );
+        return rows[0] || null;
+    },
+
+    async create(data) {
+        const [result] = await db.query(
+            `INSERT INTO listings (
+                title,
+                description,
+                category_id,
+                owner_id,
+                retail_price,
+                asking_price,
+                item_condition,
+                meetup_location,
+                status
+             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            [
+                data.title,
+                data.description,
+                data.category,
+                data.owner,
+                data.price.retail,
+                data.price.asking,
+                data.condition,
+                data.meetupLocation,
+                data.status
+            ]
+        );
+
+        return this.findById(result.insertId);
+    },
+
+    async findById(id) {
+        const [rows] = await db.query(
+            `SELECT ${listingDetailsSelect}
+             FROM listings l
+             ${listingDetailsJoins}
+             WHERE l.id = ?
+             LIMIT 1`,
+            [id]
+        );
+
+        if (!rows[0]) return null;
+
+        const images = await getImagesForListing(id);
+        return mapListing(rows[0], images);
+    },
+
+    async getPendingListings() {
+        const [rows] = await db.query(
+            `SELECT ${listingDetailsSelect}
+             FROM listings l
+             ${listingDetailsJoins}
+             WHERE l.status = 'Pending' OR l.pending_status = 'Pending Review'
+             ORDER BY l.created_at ASC`
+        );
+
+        const listings = [];
+        for (const row of rows) {
+            const images = await getImagesForListing(row.id);
+            listings.push(mapListing(row, images));
+        }
+        return listings;
+    },
+
+    async getRelatedActiveListings(categoryId, listingId, limit = 4) {
+        const [rows] = await db.query(
+            `SELECT ${listingDetailsSelect}
+             FROM listings l
+             ${listingDetailsJoins}
+             WHERE l.category_id = ?
+                AND l.id != ?
+                AND l.status = 'Active'
+             ORDER BY l.created_at DESC
+             LIMIT ?`,
+            [categoryId, listingId, limit]
+        );
+
+        const listings = [];
+        for (const row of rows) {
+            const images = await getImagesForListing(row.id);
+            listings.push(mapListing(row, images));
+        }
+        return listings;
+    },
+
+    async incrementViews(id) {
+        await db.query(
+            `UPDATE listings
+             SET views = views + 1
+             WHERE id = ?`,
+            [id]
+        );
+    },
+
+    async update(id, data) {
+        await db.query(
+            `UPDATE listings
+             SET title = ?,
+                 description = ?,
+                 category_id = ?,
+                 retail_price = ?,
+                 asking_price = ?,
+                 item_condition = ?,
+                 meetup_location = ?
+             WHERE id = ?`,
+            [
+                data.title,
+                data.description,
+                data.category,
+                data.price.retail,
+                data.price.asking,
+                data.condition,
+                data.meetupLocation,
+                id
+            ]
+        );
+        return this.findById(id);
+    },
+
+    async addImages(listingId, images) {
+        if (!images.length) return;
+
+        const values = images.map((image) => [
+            listingId,
+            image.path,
+            image.filename,
+            false,
+            false
+        ]);
+
+        await db.query(
+            `INSERT INTO listing_images (
+                listing_id,
+                path,
+                filename,
+                is_approved,
+                is_pending
+             ) VALUES ?`,
+            [values]
+        );
+    },
+
+    async updateStatus(id, status) {
+        await db.query(
+            `UPDATE listings
+             SET status = ?
+             WHERE id = ?`,
+            [status, id]
+        );
+    },
+
+    async approve(id, moderatorId) {
+        const listing = await this.findById(id);
+        if (!listing) return null;
+
+        if (listing.pendingStatus === 'Pending Review' && listing.status === 'Active') {
+            await db.query(
+                `UPDATE listings
+                 SET title = COALESCE(pending_title, title),
+                     description = COALESCE(pending_description, description),
+                     category_id = COALESCE(pending_category_id, category_id),
+                     retail_price = COALESCE(pending_retail_price, retail_price),
+                     asking_price = COALESCE(pending_asking_price, asking_price),
+                     item_condition = COALESCE(pending_condition, item_condition),
+                     meetup_location = COALESCE(pending_meetup_location, meetup_location),
+                     pending_title = NULL,
+                     pending_description = NULL,
+                     pending_category_id = NULL,
+                     pending_retail_price = NULL,
+                     pending_asking_price = NULL,
+                     pending_condition = NULL,
+                     pending_meetup_location = NULL,
+                     pending_status = 'None',
+                     moderated_by = ?,
+                     moderated_at = NOW()
+                 WHERE id = ?`,
+                [moderatorId, id]
+            );
+        } else {
+            await db.query(
+                `UPDATE listings
+                 SET status = 'Active',
+                     rejection_reason = NULL,
+                     moderated_by = ?,
+                     moderated_at = NOW()
+                 WHERE id = ?`,
+                [moderatorId, id]
+            );
+
+            await db.query(
+                `UPDATE listing_images
+                 SET is_approved = TRUE
+                 WHERE listing_id = ?`,
+                [id]
+            );
+        }
+
+        return this.findById(id);
+    },
+
+    async reject(id, moderatorId, reason) {
+        const listing = await this.findById(id);
+        if (!listing) return null;
+
+        if (listing.pendingStatus === 'Pending Review' && listing.status === 'Active') {
+            await db.query(
+                `UPDATE listings
+                 SET pending_title = NULL,
+                     pending_description = NULL,
+                     pending_category_id = NULL,
+                     pending_retail_price = NULL,
+                     pending_asking_price = NULL,
+                     pending_condition = NULL,
+                     pending_meetup_location = NULL,
+                     pending_status = 'Rejected',
+                     moderated_by = ?,
+                     moderated_at = NOW()
+                 WHERE id = ?`,
+                [moderatorId, id]
+            );
+        } else {
+            await db.query(
+                `UPDATE listings
+                 SET status = 'Rejected',
+                     rejection_reason = ?,
+                     moderated_by = ?,
+                     moderated_at = NOW()
+                 WHERE id = ?`,
+                [reason || 'Did not meet community guidelines.', moderatorId, id]
+            );
+        }
+
+        return this.findById(id);
+    },
+
+    async deleteById(id) {
+        await db.query('DELETE FROM listings WHERE id = ?', [id]);
+    },
+
+    async findImageById(listingId, imageId) {
+        const [rows] = await db.query(
+            `SELECT *
+             FROM listing_images
+             WHERE listing_id = ? AND id = ?
+             LIMIT 1`,
+            [listingId, imageId]
+        );
+
+        return rows[0] ? mapImage(rows[0]) : null;
+    },
+
+    async deleteImage(listingId, imageId) {
+        await db.query(
+            `DELETE FROM listing_images
+             WHERE listing_id = ? AND id = ?`,
+            [listingId, imageId]
+        );
+    }
+};

@@ -1,0 +1,75 @@
+import express from 'express';
+import expressLayouts from 'express-ejs-layouts';
+import path from 'path';
+import session from 'express-session';
+import { fileURLToPath } from 'url';
+import { createContainer } from '../../../composition/container.js';
+import { flash } from '../middleware/flashMiddleware.js';
+import { dateHelpers, globalVariables } from '../middleware/globalMiddleware.js';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const projectRoot = path.join(__dirname, '../../../../');
+
+export const createExpressApp = () => {
+    const app = express();
+    const container = createContainer();
+    const isProduction = process.env.NODE_ENV === 'production';
+
+    app.set('trust proxy', 1);
+    app.set('view engine', 'ejs');
+    app.use(expressLayouts);
+    app.set('layout', 'layouts/main');
+    app.set('views', path.join(projectRoot, 'views'));
+
+    app.use(express.static(path.join(projectRoot, 'public')));
+    app.use(express.urlencoded({ extended: true }));
+    app.use(express.json());
+
+    app.use(session({
+        secret: process.env.SESSION_SECRET || 'unicycle-dev-secret-change-in-production',
+        resave: false,
+        saveUninitialized: false,
+        cookie: {
+            secure: isProduction,
+            httpOnly: true,
+            sameSite: isProduction ? 'none' : 'lax',
+            maxAge: 1000 * 60 * 60 * 24
+        }
+    }));
+
+    app.use(flash);
+    app.use(container.authMiddleware.attachUser);
+    app.use(globalVariables);
+    app.use(dateHelpers);
+
+    app.use('/', container.routes.homeRoutes);
+    app.use('/', container.routes.authRoutes);
+    app.use('/dashboard', container.authMiddleware.isAuthenticated, container.routes.dashboardRoutes);
+    app.use('/listings', container.routes.listingRoutes);
+    app.use('/admin', container.routes.adminRoutes);
+    app.use('/categories', container.routes.categoryRoutes);
+    app.use('/profile', container.routes.profileRoutes);
+
+    app.get('/my-listings', container.authMiddleware.isAuthenticated, (req, res) => {
+        res.redirect('/listings/my-listings');
+    });
+
+    app.use((req, res) => {
+        res.status(404).render('404', {
+            title: 'Page Not Found',
+            user: req.user || null
+        });
+    });
+
+    app.use((err, req, res, next) => {
+        console.error('Server Error:', err);
+        res.status(500).render('500', {
+            title: 'Server Error',
+            user: req.user || null,
+            error: process.env.NODE_ENV === 'development' ? err : null
+        });
+    });
+
+    return app;
+};
