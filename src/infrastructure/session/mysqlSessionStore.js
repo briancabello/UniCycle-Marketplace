@@ -2,6 +2,7 @@ import session from 'express-session';
 import { db } from '../database/mysql/mysqlConnection.js';
 
 const ONE_DAY_MS = 1000 * 60 * 60 * 24;
+const databaseName = process.env.MYSQL_DATABASE || 'unicycle_marketplace';
 
 const getExpiresAt = (sessionData) => {
     const maxAge = sessionData?.cookie?.maxAge || ONE_DAY_MS;
@@ -51,5 +52,48 @@ export class MySQLSessionStore extends session.Store {
             .catch(callback);
     }
 }
+
+const tableExists = async (tableName) => {
+    const [rows] = await db.query(
+        `SELECT COUNT(*) AS total
+         FROM INFORMATION_SCHEMA.TABLES
+         WHERE TABLE_SCHEMA = ?
+           AND TABLE_NAME = ?`,
+        [databaseName, tableName]
+    );
+
+    return Number(rows[0].total || 0) > 0;
+};
+
+const indexExists = async (tableName, indexName) => {
+    const [rows] = await db.query(
+        `SELECT COUNT(*) AS total
+         FROM INFORMATION_SCHEMA.STATISTICS
+         WHERE TABLE_SCHEMA = ?
+           AND TABLE_NAME = ?
+           AND INDEX_NAME = ?`,
+        [databaseName, tableName, indexName]
+    );
+
+    return Number(rows[0].total || 0) > 0;
+};
+
+export const ensureSessionTable = async () => {
+    if (!await tableExists('sessions')) {
+        await db.query(
+            `CREATE TABLE sessions (
+                sid VARCHAR(128) PRIMARY KEY,
+                expires_at DATETIME NOT NULL,
+                data TEXT NOT NULL,
+                created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+            )`
+        );
+    }
+
+    if (!await indexExists('sessions', 'idx_sessions_expires_at')) {
+        await db.query('CREATE INDEX idx_sessions_expires_at ON sessions(expires_at)');
+    }
+};
 
 export const mysqlSessionStore = new MySQLSessionStore();

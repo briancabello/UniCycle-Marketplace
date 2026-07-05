@@ -7,6 +7,10 @@ import { createContainer } from '../../../composition/container.js';
 import { mysqlSessionStore } from '../../../infrastructure/session/mysqlSessionStore.js';
 import { flash } from '../middleware/flashMiddleware.js';
 import { dateHelpers, globalVariables } from '../middleware/globalMiddleware.js';
+import {
+    normalizeLucideIconName,
+    renderLucideIcon
+} from '../view-helpers/lucideIcons.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -27,6 +31,24 @@ export const createExpressApp = () => {
     app.use(expressLayouts);
     app.set('layout', 'layouts/main');
     app.set('views', path.join(projectRoot, 'views'));
+    Object.assign(app.locals, {
+        success_msg: [],
+        error_msg: [],
+        error: [],
+        formData: {},
+        states: [],
+        userId: null,
+        userName: null,
+        userRole: null,
+        accountStatus: null,
+        user: null,
+        conditions: ['New', 'Like New', 'Good', 'Fair', 'Poor'],
+        lucideIcon: renderLucideIcon,
+        lucideIconName: normalizeLucideIconName,
+        formatDate: (date) => date ? new Date(date).toLocaleDateString() : 'N/A',
+        formatDateTime: (date) => date ? new Date(date).toLocaleString() : 'N/A',
+        timeAgo: () => 'Unknown'
+    });
 
     app.use(express.static(path.join(projectRoot, 'public')));
     app.use(express.urlencoded({ extended: true }));
