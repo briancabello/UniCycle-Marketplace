@@ -4,6 +4,7 @@ import path from 'path';
 import session from 'express-session';
 import { fileURLToPath } from 'url';
 import { createContainer } from '../../../composition/container.js';
+import { mysqlSessionStore } from '../../../infrastructure/session/mysqlSessionStore.js';
 import { flash } from '../middleware/flashMiddleware.js';
 import { dateHelpers, globalVariables } from '../middleware/globalMiddleware.js';
 
@@ -15,6 +16,11 @@ export const createExpressApp = () => {
     const app = express();
     const container = createContainer();
     const isProduction = process.env.NODE_ENV === 'production';
+    const sessionSecret = process.env.SESSION_SECRET;
+
+    if (isProduction && !sessionSecret) {
+        throw new Error('SESSION_SECRET is required in production.');
+    }
 
     app.set('trust proxy', 1);
     app.set('view engine', 'ejs');
@@ -27,7 +33,8 @@ export const createExpressApp = () => {
     app.use(express.json());
 
     app.use(session({
-        secret: process.env.SESSION_SECRET || 'unicycle-dev-secret-change-in-production',
+        store: mysqlSessionStore,
+        secret: sessionSecret || 'unicycle-dev-secret-change-in-production',
         resave: false,
         saveUninitialized: false,
         cookie: {

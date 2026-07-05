@@ -56,7 +56,7 @@ const validateRegistrationInput = (data) => {
     return null;
 };
 
-export const createAuthUseCases = ({ userRepository, passwordHasher }) => ({
+export const createAuthUseCases = ({ userRepository, passwordHasher, unitOfWork }) => ({
     async registerUser(input) {
         const data = normalizeRegistrationInput(input);
         const validationMessage = validateRegistrationInput(data);
@@ -71,10 +71,12 @@ export const createAuthUseCases = ({ userRepository, passwordHasher }) => ({
         }
 
         const hashedPassword = await passwordHasher.hash(data.password);
-        const user = await userRepository.create({
-            ...data,
-            password: hashedPassword,
-            role: 'student'
+        const user = await unitOfWork.run(async ({ userRepository: transactionalUserRepository }) => {
+            return transactionalUserRepository.create({
+                ...data,
+                password: hashedPassword,
+                role: 'student'
+            });
         });
 
         return ok({ user });
@@ -94,7 +96,9 @@ export const createAuthUseCases = ({ userRepository, passwordHasher }) => ({
             return fail('Invalid email or password.', 'INVALID_CREDENTIALS');
         }
 
-        await userRepository.updateLastLogin(user.id);
+        await unitOfWork.run(async ({ userRepository: transactionalUserRepository }) => {
+            await transactionalUserRepository.updateLastLogin(user.id);
+        });
         return ok({ user });
     },
 
@@ -121,7 +125,9 @@ export const createAuthUseCases = ({ userRepository, passwordHasher }) => ({
         }
 
         const hashedPassword = await passwordHasher.hash(input.newPassword);
-        await userRepository.updatePassword(user.id, hashedPassword);
+        await unitOfWork.run(async ({ userRepository: transactionalUserRepository }) => {
+            await transactionalUserRepository.updatePassword(user.id, hashedPassword);
+        });
 
         return ok();
     },
@@ -146,7 +152,9 @@ export const createAuthUseCases = ({ userRepository, passwordHasher }) => ({
         }
 
         const hashedPassword = await passwordHasher.hash(input.newPassword);
-        await userRepository.updatePassword(user.id, hashedPassword);
+        await unitOfWork.run(async ({ userRepository: transactionalUserRepository }) => {
+            await transactionalUserRepository.updatePassword(user.id, hashedPassword);
+        });
 
         return ok();
     }

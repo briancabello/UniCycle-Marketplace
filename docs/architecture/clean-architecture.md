@@ -42,9 +42,11 @@ Application code returns result objects and does not redirect or render views.
 Concrete technical adapters.
 
 - MySQL connection and repositories
+- MySQL unit-of-work transaction adapter
 - bcrypt password hashing
 - local filesystem listing-image storage
 - Multer upload adapter
+- MySQL-backed session storage
 - environment loading
 
 Infrastructure can depend on libraries and external systems.
@@ -74,3 +76,7 @@ This is the only place where repositories, use cases, controllers, middleware, a
 5. Keep EJS as an outer interface. Views should not drive business rules.
 6. Keep database-specific mapping inside infrastructure repositories.
 7. If a rule can be stated without mentioning HTTP or SQL, it belongs in domain or application.
+8. Multi-write workflows must use the unit-of-work adapter.
+9. HTTP form parsing and icon normalization belong in `src/interfaces/web/commands`, not inside use cases.
+10. Run `npm run check:architecture` after changing imports across layers.
+11. Use `npm test` for focused use-case coverage before broad manual testing.

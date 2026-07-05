@@ -1,0 +1,33 @@
+import { LISTING_STATUSES } from '../../../domain/listings/listingRules.js';
+
+export const toBrowseListingsQuery = (query) => {
+    const { category, search, sort, condition, minPrice, maxPrice } = query;
+    return { category, search, sort, condition, minPrice, maxPrice };
+};
+
+export const toCreateListingCommand = (body, ownerId) => ({
+    title: body.title ? body.title.trim() : null,
+    description: body.description ? body.description.trim() : null,
+    category: body.category || null,
+    price: {
+        retail: parseFloat(body.retailPrice) || 0,
+        asking: parseFloat(body.askingPrice) || 0
+    },
+    condition: body.condition || 'Good',
+    meetupLocation: body.meetupLocation ? body.meetupLocation.trim() : 'Campus Center',
+    owner: ownerId,
+    status: LISTING_STATUSES.DRAFT
+});
+
+export const toUpdateListingCommand = (body) => ({
+    title: body.title ? body.title.trim() : null,
+    description: body.description ? body.description.trim() : null,
+    category: body.category || null,
+    price: {
+        retail: parseFloat(body.retailPrice) || 0,
+        asking: parseFloat(body.askingPrice) || 0
+    },
+    condition: body.condition || null,
+    meetupLocation: body.meetupLocation ? body.meetupLocation.trim() : null,
+    status: body.status || null
+});

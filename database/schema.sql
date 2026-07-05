@@ -96,6 +96,14 @@ CREATE TABLE listing_favorites (
     CONSTRAINT fk_listing_favorites_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
+CREATE TABLE sessions (
+    sid VARCHAR(128) PRIMARY KEY,
+    expires_at DATETIME NOT NULL,
+    data TEXT NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
 CREATE INDEX idx_users_email ON users(email);
 CREATE INDEX idx_users_username ON users(username);
 CREATE INDEX idx_users_account_status ON users(account_status);
@@ -103,3 +111,4 @@ CREATE INDEX idx_categories_status ON categories(status);
 CREATE INDEX idx_listings_status_created_at ON listings(status, created_at);
 CREATE INDEX idx_listings_owner_status ON listings(owner_id, status);
 CREATE INDEX idx_listings_category_status ON listings(category_id, status);
+CREATE INDEX idx_sessions_expires_at ON sessions(expires_at);

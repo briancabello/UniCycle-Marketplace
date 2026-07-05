@@ -39,9 +39,9 @@ const categoryJoins = `
     LEFT JOIN users u ON u.id = c.created_by
 `;
 
-export const categoryRepository = {
+export const createCategoryRepository = (dbClient) => ({
     async findAllWithCounts() {
-        const [rows] = await db.query(
+        const [rows] = await dbClient.query(
             `SELECT ${categorySelect}
              FROM categories c
              ${categoryJoins}
@@ -51,7 +51,7 @@ export const categoryRepository = {
     },
 
     async findPendingCategories() {
-        const [rows] = await db.query(
+        const [rows] = await dbClient.query(
             `SELECT ${categorySelect}
              FROM categories c
              ${categoryJoins}
@@ -62,7 +62,7 @@ export const categoryRepository = {
     },
 
     async findById(id) {
-        const [rows] = await db.query(
+        const [rows] = await dbClient.query(
             `SELECT ${categorySelect}
              FROM categories c
              ${categoryJoins}
@@ -82,7 +82,7 @@ export const categoryRepository = {
             params.push(excludeId);
         }
 
-        const [rows] = await db.query(
+        const [rows] = await dbClient.query(
             `SELECT *
              FROM categories
              WHERE LOWER(name) = LOWER(?)
@@ -94,7 +94,7 @@ export const categoryRepository = {
     },
 
     async create(data) {
-        const [result] = await db.query(
+        const [result] = await dbClient.query(
             `INSERT INTO categories (
                 name,
                 description,
@@ -118,7 +118,7 @@ export const categoryRepository = {
     },
 
     async updateDirect(id, data, approvedBy = null) {
-        await db.query(
+        await dbClient.query(
             `UPDATE categories
              SET name = ?,
                  description = ?,
@@ -144,7 +144,7 @@ export const categoryRepository = {
     },
 
     async submitPendingChanges(id, data) {
-        await db.query(
+        await dbClient.query(
             `UPDATE categories
              SET pending_name = ?,
                  pending_description = ?,
@@ -161,7 +161,7 @@ export const categoryRepository = {
     },
 
     async countListings(id) {
-        const [rows] = await db.query(
+        const [rows] = await dbClient.query(
             `SELECT COUNT(*) AS total
              FROM listings
              WHERE category_id = ?`,
@@ -171,11 +171,11 @@ export const categoryRepository = {
     },
 
     async deleteById(id) {
-        await db.query('DELETE FROM categories WHERE id = ?', [id]);
+        await dbClient.query('DELETE FROM categories WHERE id = ?', [id]);
     },
 
     async updateStatus(id, status, approvedBy) {
-        await db.query(
+        await dbClient.query(
             `UPDATE categories
              SET status = ?,
                  approved_by = ?,
@@ -186,7 +186,7 @@ export const categoryRepository = {
     },
 
     async approvePendingChanges(id, approvedBy) {
-        await db.query(
+        await dbClient.query(
             `UPDATE categories
              SET name = COALESCE(pending_name, name),
                  description = COALESCE(pending_description, description),
@@ -204,7 +204,7 @@ export const categoryRepository = {
     },
 
     async rejectPendingChanges(id) {
-        await db.query(
+        await dbClient.query(
             `UPDATE categories
              SET pending_name = NULL,
                  pending_description = NULL,
@@ -214,4 +214,6 @@ export const categoryRepository = {
             [id]
         );
     }
-};
+});
+
+export const categoryRepository = createCategoryRepository(db);

@@ -93,7 +93,8 @@ export const createAdminUseCases = ({
     listingRepository,
     categoryRepository,
     marketplaceReadRepository,
-    passwordHasher
+    passwordHasher,
+    unitOfWork
 }) => ({
     async getApprovals() {
         const pendingListings = await listingRepository.getPendingListings();
@@ -107,7 +108,9 @@ export const createAdminUseCases = ({
             return fail('Listing not found.', 'LISTING_NOT_FOUND');
         }
 
-        await listingRepository.approve(id, moderatorId);
+        await unitOfWork.run(async ({ listingRepository: transactionalListingRepository }) => {
+            await transactionalListingRepository.approve(id, moderatorId);
+        });
         return ok({
             message: listing.pendingStatus === 'Pending Review'
                 ? 'Listing modification approved.'
@@ -121,7 +124,9 @@ export const createAdminUseCases = ({
             return fail('Listing not found.', 'LISTING_NOT_FOUND');
         }
 
-        await listingRepository.reject(id, moderatorId, reason);
+        await unitOfWork.run(async ({ listingRepository: transactionalListingRepository }) => {
+            await transactionalListingRepository.reject(id, moderatorId, reason);
+        });
         return ok({
             message: listing.pendingStatus === 'Pending Review'
                 ? 'Listing modification rejected. Original listing unchanged.'
@@ -135,7 +140,9 @@ export const createAdminUseCases = ({
             return fail('Category not found.', 'CATEGORY_NOT_FOUND');
         }
 
-        await categoryRepository.approvePendingChanges(id, moderatorId);
+        await unitOfWork.run(async ({ categoryRepository: transactionalCategoryRepository }) => {
+            await transactionalCategoryRepository.approvePendingChanges(id, moderatorId);
+        });
         return ok();
     },
 
@@ -146,11 +153,15 @@ export const createAdminUseCases = ({
         }
 
         if (category.status === 'Proposed') {
-            await categoryRepository.deleteById(id);
+            await unitOfWork.run(async ({ categoryRepository: transactionalCategoryRepository }) => {
+                await transactionalCategoryRepository.deleteById(id);
+            });
             return ok({ message: 'Category proposal rejected and removed.' });
         }
 
-        await categoryRepository.rejectPendingChanges(id);
+        await unitOfWork.run(async ({ categoryRepository: transactionalCategoryRepository }) => {
+            await transactionalCategoryRepository.rejectPendingChanges(id);
+        });
         return ok({ message: 'Pending changes rejected.' });
     },
 
@@ -200,9 +211,11 @@ export const createAdminUseCases = ({
         }
 
         const hashedPassword = await passwordHasher.hash(input.password);
-        await userRepository.create({
-            ...data,
-            password: hashedPassword
+        await unitOfWork.run(async ({ userRepository: transactionalUserRepository }) => {
+            await transactionalUserRepository.create({
+                ...data,
+                password: hashedPassword
+            });
         });
 
         return ok();
@@ -249,12 +262,18 @@ export const createAdminUseCases = ({
             return fail('Email or Username already registered.', 'USER_ALREADY_EXISTS');
         }
 
-        const updatedUser = await userRepository.updateByAdmin(targetUser.id, data);
+        const hashedPassword = input.password
+            ? await passwordHasher.hash(input.password)
+            : null;
+        const updatedUser = await unitOfWork.run(async ({ userRepository: transactionalUserRepository }) => {
+            const savedUser = await transactionalUserRepository.updateByAdmin(targetUser.id, data);
 
-        if (input.password) {
-            const hashedPassword = await passwordHasher.hash(input.password);
-            await userRepository.updatePassword(targetUser.id, hashedPassword);
-        }
+            if (hashedPassword) {
+                await transactionalUserRepository.updatePassword(targetUser.id, hashedPassword);
+            }
+
+            return transactionalUserRepository.findById(savedUser.id);
+        });
 
         return ok({ user: updatedUser });
     },
@@ -277,7 +296,9 @@ export const createAdminUseCases = ({
             return fail('You must keep at least one active admin account.', 'LAST_ADMIN_DENIED');
         }
 
-        await userRepository.updateRole(id, role);
+        await unitOfWork.run(async ({ userRepository: transactionalUserRepository }) => {
+            await transactionalUserRepository.updateRole(id, role);
+        });
         return ok();
     },
 
@@ -299,7 +320,9 @@ export const createAdminUseCases = ({
             return fail('You must keep at least one active admin account.', 'LAST_ADMIN_DENIED');
         }
 
-        await userRepository.updateAccountStatus(targetUser.id, accountStatus);
+        await unitOfWork.run(async ({ userRepository: transactionalUserRepository }) => {
+            await transactionalUserRepository.updateAccountStatus(targetUser.id, accountStatus);
+        });
         return ok();
     },
 
@@ -324,7 +347,9 @@ export const createAdminUseCases = ({
             return fail('User cannot be deleted because they are connected to listings or categories.', 'USER_DELETE_BLOCKED');
         }
 
-        await userRepository.deleteById(targetUser.id);
+        await unitOfWork.run(async ({ userRepository: transactionalUserRepository }) => {
+            await transactionalUserRepository.deleteById(targetUser.id);
+        });
         return ok();
     },
 

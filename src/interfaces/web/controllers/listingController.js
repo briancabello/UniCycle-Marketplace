@@ -1,17 +1,14 @@
+import {
+    toBrowseListingsQuery,
+    toCreateListingCommand,
+    toUpdateListingCommand
+} from '../commands/listingCommandMapper.js';
 import { getCurrentUser } from '../session/currentUser.js';
 
 export const createListingController = ({ listingUseCases }) => ({
     async getIndex(req, res) {
         try {
-            const { category, search, sort, condition, minPrice, maxPrice } = req.query;
-            const result = await listingUseCases.browseListings({
-                category,
-                search,
-                sort,
-                condition,
-                minPrice,
-                maxPrice
-            });
+            const result = await listingUseCases.browseListings(toBrowseListingsQuery(req.query));
 
             res.render('listings/index', {
                 title: 'Browse Listings',
@@ -68,7 +65,7 @@ export const createListingController = ({ listingUseCases }) => ({
 
     async postCreateListing(req, res) {
         try {
-            const result = await listingUseCases.createListing(req.body, req.session.userId);
+            const result = await listingUseCases.createListing(toCreateListingCommand(req.body, req.session.userId));
 
             if (!result.ok) {
                 req.flash('error_msg', result.error.message);
@@ -109,7 +106,11 @@ export const createListingController = ({ listingUseCases }) => ({
 
     async postEditListing(req, res) {
         try {
-            const result = await listingUseCases.updateListing(req.params.id, req.body, getCurrentUser(req));
+            const result = await listingUseCases.updateListing(
+                req.params.id,
+                toUpdateListingCommand(req.body),
+                getCurrentUser(req)
+            );
 
             if (!result.ok) {
                 req.flash('error_msg', result.error.message);

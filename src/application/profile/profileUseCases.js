@@ -2,7 +2,7 @@ import { ACCOUNT_STATUSES, canDeleteUser, USER_ROLES } from '../../domain/users/
 import { fail, ok } from '../../shared/result.js';
 import { isUSPhoneNumber, isUSZipCode } from '../../shared/validation/usContactValidation.js';
 
-export const createProfileUseCases = ({ userRepository, marketplaceReadRepository }) => ({
+export const createProfileUseCases = ({ userRepository, marketplaceReadRepository, unitOfWork }) => ({
     async getProfile(userId) {
         const user = await userRepository.findById(userId);
         if (!user) {
@@ -30,18 +30,20 @@ export const createProfileUseCases = ({ userRepository, marketplaceReadRepositor
             return fail('Phone Number must use US format, like (555) 555-5555.', 'INVALID_PHONE_NUMBER');
         }
 
-        const updatedUser = await userRepository.updateProfile(userId, {
-            firstName: input.firstName || user.firstName,
-            middleName: input.middleName || '',
-            lastName: input.lastName || user.lastName,
-            phoneNumber,
-            bio: input.bio || '',
-            address: {
-                street: input.address?.street || user.address.street,
-                city: input.address?.city || user.address.city,
-                state: input.address?.state || user.address.state,
-                zipCode
-            }
+        const updatedUser = await unitOfWork.run(async ({ userRepository: transactionalUserRepository }) => {
+            return transactionalUserRepository.updateProfile(userId, {
+                firstName: input.firstName || user.firstName,
+                middleName: input.middleName || '',
+                lastName: input.lastName || user.lastName,
+                phoneNumber,
+                bio: input.bio || '',
+                address: {
+                    street: input.address?.street || user.address.street,
+                    city: input.address?.city || user.address.city,
+                    state: input.address?.state || user.address.state,
+                    zipCode
+                }
+            });
         });
 
         return ok({ user: updatedUser });
@@ -76,7 +78,9 @@ export const createProfileUseCases = ({ userRepository, marketplaceReadRepositor
             return fail('Your account cannot be deleted while it is connected to listings or categories.', 'USER_DELETE_BLOCKED');
         }
 
-        await userRepository.updateAccountStatus(user.id, ACCOUNT_STATUSES.DEACTIVATED);
+        await unitOfWork.run(async ({ userRepository: transactionalUserRepository }) => {
+            await transactionalUserRepository.updateAccountStatus(user.id, ACCOUNT_STATUSES.DEACTIVATED);
+        });
         return ok();
     }
 });

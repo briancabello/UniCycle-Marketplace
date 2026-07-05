@@ -8,41 +8,6 @@ import {
 } from '../../domain/listings/listingRules.js';
 import { fail, ok } from '../../shared/result.js';
 
-const toCreateListingData = (body, userId) => ({
-    title: body.title ? body.title.trim() : null,
-    description: body.description ? body.description.trim() : null,
-    category: body.category || null,
-    price: {
-        retail: parseFloat(body.retailPrice) || 0,
-        asking: parseFloat(body.askingPrice) || 0
-    },
-    condition: body.condition || 'Good',
-    meetupLocation: body.meetupLocation ? body.meetupLocation.trim() : 'Campus Center',
-    owner: userId,
-    status: LISTING_STATUSES.DRAFT
-});
-
-const toUpdateListingData = (body) => {
-    const data = {};
-
-    if (body.title) data.title = body.title.trim();
-    if (body.description) data.description = body.description.trim();
-    if (body.category) data.category = body.category;
-    if (body.retailPrice !== undefined) {
-        data.price = data.price || {};
-        data.price.retail = parseFloat(body.retailPrice);
-    }
-    if (body.askingPrice !== undefined) {
-        data.price = data.price || {};
-        data.price.asking = parseFloat(body.askingPrice);
-    }
-    if (body.condition) data.condition = body.condition;
-    if (body.meetupLocation) data.meetupLocation = body.meetupLocation.trim();
-    if (body.status) data.status = body.status;
-
-    return data;
-};
-
 const sortOwnedListings = (listings, sort) => {
     if (sort === 'price_asc') {
         return [...listings].sort((a, b) => a.price.asking - b.price.asking);
@@ -58,7 +23,8 @@ const sortOwnedListings = (listings, sort) => {
 export const createListingUseCases = ({
     listingRepository,
     marketplaceReadRepository,
-    listingImageStorage
+    listingImageStorage,
+    unitOfWork
 }) => ({
     async browseListings(filters) {
         const listings = await marketplaceReadRepository.getActiveListings(filters);
@@ -94,19 +60,17 @@ export const createListingUseCases = ({
         return ok({ categories });
     },
 
-    async createListing(input, ownerId) {
-        const data = toCreateListingData(input, ownerId);
-
-        if (!data.title || !data.description || !data.category) {
+    async createListing(command) {
+        if (!command.title || !command.description || !command.category) {
             return fail('Please fill in all required fields.', 'INVALID_LISTING');
         }
 
-        const categoryExists = await listingRepository.findActiveCategoryById(data.category);
+        const categoryExists = await listingRepository.findActiveCategoryById(command.category);
         if (!categoryExists) {
             return fail('Invalid category selected.', 'INVALID_CATEGORY');
         }
 
-        const listing = await listingRepository.create(data);
+        const listing = await listingRepository.create(command);
         return ok({ listing });
     },
 
@@ -124,7 +88,7 @@ export const createListingUseCases = ({
         return ok({ listing, categories });
     },
 
-    async updateListing(id, input, currentUser) {
+    async updateListing(id, command, currentUser) {
         const listing = await listingRepository.findById(id);
         if (!listing) {
             return fail('Listing not found.', 'LISTING_NOT_FOUND');
@@ -134,7 +98,7 @@ export const createListingUseCases = ({
             return fail('You do not have permission to edit this listing.', 'LISTING_FORBIDDEN');
         }
 
-        const updatedListing = await listingRepository.update(id, toUpdateListingData(input));
+        const updatedListing = await listingRepository.update(id, command);
         return ok({ listing: updatedListing || listing });
     },
 
@@ -148,8 +112,11 @@ export const createListingUseCases = ({
             return fail('You do not have permission to delete this listing.', 'LISTING_FORBIDDEN');
         }
 
+        await unitOfWork.run(async ({ listingRepository: transactionalListingRepository }) => {
+            await transactionalListingRepository.deleteById(id);
+        });
+
         listingImageStorage.removeListingImages(listing.images);
-        await listingRepository.deleteById(id);
         return ok();
     },
 
@@ -180,7 +147,9 @@ export const createListingUseCases = ({
 
         if (input.submitOnly === 'true') {
             if (listing.status === LISTING_STATUSES.DRAFT && listing.images?.length > 0) {
-                await listingRepository.updateStatus(listing.id, LISTING_STATUSES.PENDING);
+                await unitOfWork.run(async ({ listingRepository: transactionalListingRepository }) => {
+                    await transactionalListingRepository.updateStatus(listing.id, LISTING_STATUSES.PENDING);
+                });
                 return ok({ submittedOnly: true });
             }
 
@@ -197,14 +166,22 @@ export const createListingUseCases = ({
             return fail(`You can upload ${slots} more image(s).`, 'IMAGE_LIMIT_EXCEEDED');
         }
 
-        const images = listingImageStorage.toListingImages(files);
-        await listingRepository.addImages(listing.id, images);
+        try {
+            const images = listingImageStorage.toListingImages(files);
 
-        if (listing.status === LISTING_STATUSES.DRAFT) {
-            await listingRepository.updateStatus(listing.id, LISTING_STATUSES.PENDING);
+            await unitOfWork.run(async ({ listingRepository: transactionalListingRepository }) => {
+                await transactionalListingRepository.addImages(listing.id, images);
+
+                if (listing.status === LISTING_STATUSES.DRAFT) {
+                    await transactionalListingRepository.updateStatus(listing.id, LISTING_STATUSES.PENDING);
+                }
+            });
+
+            return ok({ uploadedCount: images.length });
+        } catch (error) {
+            listingImageStorage.removeUploadedFiles(files);
+            throw error;
         }
-
-        return ok({ uploadedCount: images.length });
     },
 
     async deleteListingImage(listingId, imageId, currentUser) {
@@ -222,8 +199,11 @@ export const createListingUseCases = ({
             return fail('Image not found.', 'IMAGE_NOT_FOUND');
         }
 
+        await unitOfWork.run(async ({ listingRepository: transactionalListingRepository }) => {
+            await transactionalListingRepository.deleteImage(listingId, imageId);
+        });
+
         listingImageStorage.removeStoredImage(image);
-        await listingRepository.deleteImage(listingId, imageId);
         return ok();
     },
 

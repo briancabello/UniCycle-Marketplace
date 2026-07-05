@@ -1,24 +1,10 @@
 import { CATEGORY_STATUSES, getCategoryReviewStatus } from '../../domain/categories/categoryRules.js';
 import { fail, ok } from '../../shared/result.js';
 
-const toCreateCategoryData = (input) => ({
-    name: input.name ? input.name.trim() : null,
-    description: input.description ? input.description.trim() : '',
-    icon: input.icon ? input.icon.trim() : 'tag',
-    status: input.status || CATEGORY_STATUSES.PROPOSED
-});
-
-const toUpdateCategoryData = (input) => ({
-    name: input.name ? input.name.trim() : null,
-    description: input.description ? input.description.trim() : '',
-    icon: input.icon ? input.icon.trim() : '',
-    status: input.status
-});
-
 export const createCategoryUseCases = ({
     categoryRepository,
     marketplaceReadRepository,
-    normalizeIconName
+    unitOfWork
 }) => ({
     async listCategories() {
         const categories = await categoryRepository.findAllWithCounts();
@@ -40,26 +26,26 @@ export const createCategoryUseCases = ({
         return ok({ category, listings });
     },
 
-    async createCategory(input, currentUser) {
-        const data = toCreateCategoryData(input);
-        data.icon = normalizeIconName(data.icon);
-
-        if (!data.name) {
+    async createCategory(command, currentUser) {
+        if (!command.name) {
             return fail('Category Name is required.', 'INVALID_CATEGORY');
         }
 
-        const existing = await categoryRepository.findByName(data.name);
+        const existing = await categoryRepository.findByName(command.name);
         if (existing) {
-            return fail(`Category "${data.name}" already exists.`, 'CATEGORY_ALREADY_EXISTS');
+            return fail(`Category "${command.name}" already exists.`, 'CATEGORY_ALREADY_EXISTS');
         }
 
         const isAdmin = currentUser?.role === 'admin';
-        await categoryRepository.create({
-            ...data,
-            createdBy: currentUser.id,
-            status: isAdmin ? (input.status || CATEGORY_STATUSES.ACTIVE) : CATEGORY_STATUSES.PROPOSED,
-            approvedBy: isAdmin ? currentUser.id : null,
-            approvedAt: isAdmin ? new Date() : null
+
+        await unitOfWork.run(async ({ categoryRepository: transactionalCategoryRepository }) => {
+            await transactionalCategoryRepository.create({
+                ...command,
+                createdBy: currentUser.id,
+                status: isAdmin ? (command.status || CATEGORY_STATUSES.ACTIVE) : CATEGORY_STATUSES.PROPOSED,
+                approvedBy: isAdmin ? currentUser.id : null,
+                approvedAt: isAdmin ? new Date() : null
+            });
         });
 
         return ok({
@@ -78,14 +64,11 @@ export const createCategoryUseCases = ({
         return ok({ category });
     },
 
-    async updateCategory(id, input, currentUser) {
-        const data = toUpdateCategoryData(input);
-        data.icon = normalizeIconName(data.icon);
-
-        if (data.name) {
-            const existing = await categoryRepository.findByName(data.name, id);
+    async updateCategory(id, command, currentUser) {
+        if (command.name) {
+            const existing = await categoryRepository.findByName(command.name, id);
             if (existing) {
-                return fail(`Category name "${data.name}" is taken.`, 'CATEGORY_ALREADY_EXISTS');
+                return fail(`Category name "${command.name}" is taken.`, 'CATEGORY_ALREADY_EXISTS');
             }
         }
 
@@ -95,15 +78,19 @@ export const createCategoryUseCases = ({
         }
 
         if (currentUser.role === 'admin') {
-            await categoryRepository.updateDirect(id, {
-                ...data,
-                status: data.status || category.status
-            }, currentUser.id);
+            await unitOfWork.run(async ({ categoryRepository: transactionalCategoryRepository }) => {
+                await transactionalCategoryRepository.updateDirect(id, {
+                    ...command,
+                    status: command.status || category.status
+                }, currentUser.id);
+            });
 
             return ok({ message: 'Category updated successfully.' });
         }
 
-        await categoryRepository.submitPendingChanges(id, data);
+        await unitOfWork.run(async ({ categoryRepository: transactionalCategoryRepository }) => {
+            await transactionalCategoryRepository.submitPendingChanges(id, command);
+        });
         return ok({ message: 'Changes submitted for review.' });
     },
 
@@ -118,12 +105,16 @@ export const createCategoryUseCases = ({
             return fail(`Cannot delete: ${listingCount} listings use this category.`, 'CATEGORY_IN_USE');
         }
 
-        await categoryRepository.deleteById(id);
+        await unitOfWork.run(async ({ categoryRepository: transactionalCategoryRepository }) => {
+            await transactionalCategoryRepository.deleteById(id);
+        });
         return ok();
     },
 
     async updateCategoryStatus(id, status, currentUser) {
-        await categoryRepository.updateStatus(id, status, currentUser.id);
+        await unitOfWork.run(async ({ categoryRepository: transactionalCategoryRepository }) => {
+            await transactionalCategoryRepository.updateStatus(id, status, currentUser.id);
+        });
         return ok();
     },
 
@@ -133,12 +124,16 @@ export const createCategoryUseCases = ({
             return fail('Category not found.', 'CATEGORY_NOT_FOUND');
         }
 
-        await categoryRepository.approvePendingChanges(id, currentUser.id);
+        await unitOfWork.run(async ({ categoryRepository: transactionalCategoryRepository }) => {
+            await transactionalCategoryRepository.approvePendingChanges(id, currentUser.id);
+        });
         return ok();
     },
 
     async rejectPendingChanges(id) {
-        await categoryRepository.rejectPendingChanges(id);
+        await unitOfWork.run(async ({ categoryRepository: transactionalCategoryRepository }) => {
+            await transactionalCategoryRepository.rejectPendingChanges(id);
+        });
         return ok();
     }
 });

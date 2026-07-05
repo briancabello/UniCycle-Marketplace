@@ -6,6 +6,7 @@ import { createHomeUseCases } from '../application/home/homeUseCases.js';
 import { createListingUseCases } from '../application/listings/listingUseCases.js';
 import { createProfileUseCases } from '../application/profile/profileUseCases.js';
 import { bcryptPasswordHasher } from '../infrastructure/security/bcryptPasswordHasher.js';
+import { mysqlUnitOfWork } from '../infrastructure/database/mysql/mysqlUnitOfWork.js';
 import { localListingImageStorage } from '../infrastructure/storage/localListingImageStorage.js';
 import { categoryRepository } from '../infrastructure/database/mysql/repositories/categoryRepository.js';
 import { listingRepository } from '../infrastructure/database/mysql/repositories/listingRepository.js';
@@ -26,7 +27,6 @@ import { createDashboardRoutes } from '../interfaces/web/routes/dashboardRoutes.
 import { createHomeRoutes } from '../interfaces/web/routes/homeRoutes.js';
 import { createListingRoutes } from '../interfaces/web/routes/listingRoutes.js';
 import { createProfileRoutes } from '../interfaces/web/routes/profileRoutes.js';
-import { normalizeLucideIconName } from '../interfaces/web/view-helpers/lucideIcons.js';
 import { siteContent } from '../../data/siteContent.js';
 
 export const createContainer = () => {
@@ -39,28 +39,32 @@ export const createContainer = () => {
 
     const authUseCases = createAuthUseCases({
         userRepository,
-        passwordHasher: bcryptPasswordHasher
+        passwordHasher: bcryptPasswordHasher,
+        unitOfWork: mysqlUnitOfWork
     });
     const listingUseCases = createListingUseCases({
         listingRepository,
         marketplaceReadRepository,
-        listingImageStorage: localListingImageStorage
+        listingImageStorage: localListingImageStorage,
+        unitOfWork: mysqlUnitOfWork
     });
     const categoryUseCases = createCategoryUseCases({
         categoryRepository,
         marketplaceReadRepository,
-        normalizeIconName: normalizeLucideIconName
+        unitOfWork: mysqlUnitOfWork
     });
     const profileUseCases = createProfileUseCases({
         userRepository,
-        marketplaceReadRepository
+        marketplaceReadRepository,
+        unitOfWork: mysqlUnitOfWork
     });
     const adminUseCases = createAdminUseCases({
         userRepository,
         listingRepository,
         categoryRepository,
         marketplaceReadRepository,
-        passwordHasher: bcryptPasswordHasher
+        passwordHasher: bcryptPasswordHasher,
+        unitOfWork: mysqlUnitOfWork
     });
     const dashboardUseCases = createDashboardUseCases({
         userRepository,

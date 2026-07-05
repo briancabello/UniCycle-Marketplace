@@ -83,19 +83,19 @@ const buildRoleSearchWhere = ({ role, accountStatus, search } = {}) => {
     };
 };
 
-export const userRepository = {
+export const createUserRepository = (dbClient) => ({
     async findById(id) {
-        const [rows] = await db.query(`SELECT ${userColumns} FROM users WHERE id = ? LIMIT 1`, [id]);
+        const [rows] = await dbClient.query(`SELECT ${userColumns} FROM users WHERE id = ? LIMIT 1`, [id]);
         return mapUser(rows[0]);
     },
 
     async findByEmail(email) {
-        const [rows] = await db.query(`SELECT ${userColumns} FROM users WHERE email = ? LIMIT 1`, [email]);
+        const [rows] = await dbClient.query(`SELECT ${userColumns} FROM users WHERE email = ? LIMIT 1`, [email]);
         return mapUser(rows[0]);
     },
 
     async findByEmailOrUsername(email, username) {
-        const [rows] = await db.query(
+        const [rows] = await dbClient.query(
             `SELECT ${userColumns} FROM users WHERE email = ? OR username = ? LIMIT 1`,
             [email, username]
         );
@@ -103,7 +103,7 @@ export const userRepository = {
     },
 
     async findByEmailOrUsernameExceptId(email, username, id) {
-        const [rows] = await db.query(
+        const [rows] = await dbClient.query(
             `SELECT ${userColumns}
              FROM users
              WHERE (email = ? OR username = ?) AND id <> ?
@@ -114,7 +114,7 @@ export const userRepository = {
     },
 
     async findByEmailAndUsername(email, username) {
-        const [rows] = await db.query(
+        const [rows] = await dbClient.query(
             `SELECT ${userColumns} FROM users WHERE email = ? AND username = ? LIMIT 1`,
             [email, username]
         );
@@ -122,7 +122,7 @@ export const userRepository = {
     },
 
     async create(data) {
-        const [result] = await db.query(
+        const [result] = await dbClient.query(
             `INSERT INTO users (
                 first_name,
                 middle_name,
@@ -161,15 +161,15 @@ export const userRepository = {
     },
 
     async updateLastLogin(id) {
-        await db.query('UPDATE users SET last_login = NOW() WHERE id = ?', [id]);
+        await dbClient.query('UPDATE users SET last_login = NOW() WHERE id = ?', [id]);
     },
 
     async updatePassword(id, hashedPassword) {
-        await db.query('UPDATE users SET password = ? WHERE id = ?', [hashedPassword, id]);
+        await dbClient.query('UPDATE users SET password = ? WHERE id = ?', [hashedPassword, id]);
     },
 
     async updateProfile(id, data) {
-        await db.query(
+        await dbClient.query(
             `UPDATE users
              SET first_name = ?,
                  middle_name = ?,
@@ -199,17 +199,17 @@ export const userRepository = {
     },
 
     async updateRole(id, role) {
-        await db.query('UPDATE users SET role = ? WHERE id = ?', [role, id]);
+        await dbClient.query('UPDATE users SET role = ? WHERE id = ?', [role, id]);
         return this.findById(id);
     },
 
     async updateAccountStatus(id, accountStatus) {
-        await db.query('UPDATE users SET account_status = ? WHERE id = ?', [accountStatus, id]);
+        await dbClient.query('UPDATE users SET account_status = ? WHERE id = ?', [accountStatus, id]);
         return this.findById(id);
     },
 
     async updateByAdmin(id, data) {
-        await db.query(
+        await dbClient.query(
             `UPDATE users
              SET first_name = ?,
                  middle_name = ?,
@@ -249,7 +249,7 @@ export const userRepository = {
     },
 
     async getUserDeleteBlockers(id) {
-        const [rows] = await db.query(
+        const [rows] = await dbClient.query(
             `SELECT
                 (SELECT COUNT(*) FROM listings WHERE owner_id = ?) AS owned_listings,
                 (SELECT COUNT(*) FROM listings WHERE moderated_by = ?) AS moderated_listings,
@@ -268,7 +268,7 @@ export const userRepository = {
     },
 
     async deleteById(id) {
-        await db.query('DELETE FROM users WHERE id = ?', [id]);
+        await dbClient.query('DELETE FROM users WHERE id = ?', [id]);
     },
 
     async listUsers(filters = {}) {
@@ -278,7 +278,7 @@ export const userRepository = {
         if (filters.sort === 'oldest') orderBy = 'u.created_at ASC';
         if (filters.sort === 'name') orderBy = 'u.first_name ASC, u.last_name ASC';
 
-        const [rows] = await db.query(
+        const [rows] = await dbClient.query(
             `SELECT
                 u.id,
                 u.first_name,
@@ -316,22 +316,22 @@ export const userRepository = {
     },
 
     async countAll() {
-        const [rows] = await db.query('SELECT COUNT(*) AS total FROM users');
+        const [rows] = await dbClient.query('SELECT COUNT(*) AS total FROM users');
         return Number(rows[0].total || 0);
     },
 
     async countByRole(role) {
-        const [rows] = await db.query('SELECT COUNT(*) AS total FROM users WHERE role = ?', [role]);
+        const [rows] = await dbClient.query('SELECT COUNT(*) AS total FROM users WHERE role = ?', [role]);
         return Number(rows[0].total || 0);
     },
 
     async countByAccountStatus(accountStatus) {
-        const [rows] = await db.query('SELECT COUNT(*) AS total FROM users WHERE account_status = ?', [accountStatus]);
+        const [rows] = await dbClient.query('SELECT COUNT(*) AS total FROM users WHERE account_status = ?', [accountStatus]);
         return Number(rows[0].total || 0);
     },
 
     async countByRoleAndAccountStatus(role, accountStatus) {
-        const [rows] = await db.query(
+        const [rows] = await dbClient.query(
             'SELECT COUNT(*) AS total FROM users WHERE role = ? AND account_status = ?',
             [role, accountStatus]
         );
@@ -339,10 +339,12 @@ export const userRepository = {
     },
 
     async getRecentUsers(limit = 5) {
-        const [rows] = await db.query(
+        const [rows] = await dbClient.query(
             `SELECT ${userColumns} FROM users ORDER BY created_at DESC LIMIT ?`,
             [limit]
         );
         return rows.map(mapUser);
     }
-};
+});
+
+export const userRepository = createUserRepository(db);

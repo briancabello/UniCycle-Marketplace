@@ -94,9 +94,9 @@ const listingJoins = `
     )
 `;
 
-export const marketplaceReadRepository = {
+export const createMarketplaceReadRepository = (dbClient) => ({
     async getUserListings(userId) {
-        const [rows] = await db.query(
+        const [rows] = await dbClient.query(
             `SELECT ${listingSelect}
              FROM listings l
              ${listingJoins}
@@ -108,7 +108,7 @@ export const marketplaceReadRepository = {
     },
 
     async getActiveListingsForUser(userId) {
-        const [rows] = await db.query(
+        const [rows] = await dbClient.query(
             `SELECT ${listingSelect}
              FROM listings l
              ${listingJoins}
@@ -154,7 +154,7 @@ export const marketplaceReadRepository = {
         if (filters.sort === 'price_desc') orderBy = 'l.asking_price DESC';
         if (filters.sort === 'oldest') orderBy = 'l.created_at ASC';
 
-        const [rows] = await db.query(
+        const [rows] = await dbClient.query(
             `SELECT ${listingSelect}
              FROM listings l
              ${listingJoins}
@@ -166,7 +166,7 @@ export const marketplaceReadRepository = {
     },
 
     async getUserListingStats(userId) {
-        const [rows] = await db.query(
+        const [rows] = await dbClient.query(
             `SELECT
                 COUNT(*) AS total,
                 SUM(CASE WHEN status = 'Active' THEN 1 ELSE 0 END) AS active,
@@ -191,7 +191,7 @@ export const marketplaceReadRepository = {
     },
 
     async getPendingListings() {
-        const [rows] = await db.query(
+        const [rows] = await dbClient.query(
             `SELECT ${listingSelect}
              FROM listings l
              ${listingJoins}
@@ -202,7 +202,7 @@ export const marketplaceReadRepository = {
     },
 
     async getPendingCategories() {
-        const [rows] = await db.query(
+        const [rows] = await dbClient.query(
             `SELECT
                 c.*,
                 u.first_name AS creator_first_name,
@@ -216,27 +216,27 @@ export const marketplaceReadRepository = {
     },
 
     async countListingsByStatus(status) {
-        const [rows] = await db.query('SELECT COUNT(*) AS total FROM listings WHERE status = ?', [status]);
+        const [rows] = await dbClient.query('SELECT COUNT(*) AS total FROM listings WHERE status = ?', [status]);
         return Number(rows[0].total || 0);
     },
 
     async countAllListings() {
-        const [rows] = await db.query('SELECT COUNT(*) AS total FROM listings');
+        const [rows] = await dbClient.query('SELECT COUNT(*) AS total FROM listings');
         return Number(rows[0].total || 0);
     },
 
     async countCategoriesByStatus(status) {
-        const [rows] = await db.query('SELECT COUNT(*) AS total FROM categories WHERE status = ?', [status]);
+        const [rows] = await dbClient.query('SELECT COUNT(*) AS total FROM categories WHERE status = ?', [status]);
         return Number(rows[0].total || 0);
     },
 
     async countAllCategories() {
-        const [rows] = await db.query('SELECT COUNT(*) AS total FROM categories');
+        const [rows] = await dbClient.query('SELECT COUNT(*) AS total FROM categories');
         return Number(rows[0].total || 0);
     },
 
     async getFeaturedActiveListings(limit = 6) {
-        const [rows] = await db.query(
+        const [rows] = await dbClient.query(
             `SELECT ${listingSelect}
              FROM listings l
              ${listingJoins}
@@ -249,7 +249,7 @@ export const marketplaceReadRepository = {
     },
 
     async getActiveCategories(limit = 6) {
-        const [rows] = await db.query(
+        const [rows] = await dbClient.query(
             `SELECT
                 c.*,
                 u.first_name AS creator_first_name,
@@ -265,7 +265,7 @@ export const marketplaceReadRepository = {
     },
 
     async getAllActiveCategories() {
-        const [rows] = await db.query(
+        const [rows] = await dbClient.query(
             `SELECT
                 c.*,
                 u.first_name AS creator_first_name,
@@ -279,7 +279,7 @@ export const marketplaceReadRepository = {
     },
 
     async getRecentListings(limit = 5) {
-        const [rows] = await db.query(
+        const [rows] = await dbClient.query(
             `SELECT ${listingSelect}
              FROM listings l
              ${listingJoins}
@@ -289,4 +289,6 @@ export const marketplaceReadRepository = {
         );
         return rows.map(mapListing);
     }
-};
+});
+
+export const marketplaceReadRepository = createMarketplaceReadRepository(db);

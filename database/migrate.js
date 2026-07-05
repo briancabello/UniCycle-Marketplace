@@ -29,7 +29,45 @@ const indexExists = async (tableName, indexName) => {
     return Number(rows[0].total || 0) > 0;
 };
 
+const tableExists = async (tableName) => {
+    const [rows] = await db.query(
+        `SELECT COUNT(*) AS total
+         FROM INFORMATION_SCHEMA.TABLES
+         WHERE TABLE_SCHEMA = ?
+           AND TABLE_NAME = ?`,
+        [databaseName, tableName]
+    );
+
+    return Number(rows[0].total || 0) > 0;
+};
+
 try {
+    const hasSessionsTable = await tableExists('sessions');
+
+    if (!hasSessionsTable) {
+        await db.query(
+            `CREATE TABLE sessions (
+                sid VARCHAR(128) PRIMARY KEY,
+                expires_at DATETIME NOT NULL,
+                data TEXT NOT NULL,
+                created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+            )`
+        );
+        console.log('Added sessions table.');
+    } else {
+        console.log('Skipped sessions table. Table already exists.');
+    }
+
+    const hasSessionExpiryIndex = await indexExists('sessions', 'idx_sessions_expires_at');
+
+    if (!hasSessionExpiryIndex) {
+        await db.query('CREATE INDEX idx_sessions_expires_at ON sessions(expires_at)');
+        console.log('Added idx_sessions_expires_at.');
+    } else {
+        console.log('Skipped idx_sessions_expires_at. Index already exists.');
+    }
+
     const hasAccountStatus = await columnExists('users', 'account_status');
 
     if (!hasAccountStatus) {

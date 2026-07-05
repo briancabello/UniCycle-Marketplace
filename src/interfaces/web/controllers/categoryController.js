@@ -1,4 +1,8 @@
 import iconLibrary from '../../../../data/iconLibrary.js';
+import {
+    toCreateCategoryCommand,
+    toUpdateCategoryCommand
+} from '../commands/categoryCommandMapper.js';
 import { UserDTO } from '../dtos/UserDTO.js';
 import { getCurrentUser } from '../session/currentUser.js';
 import { prepareIconPickerItems } from '../view-helpers/lucideIcons.js';
@@ -62,7 +66,10 @@ export const createCategoryController = ({ categoryUseCases }) => ({
 
     async postCreate(req, res) {
         try {
-            const result = await categoryUseCases.createCategory(req.body, getCurrentUser(req));
+            const result = await categoryUseCases.createCategory(
+                toCreateCategoryCommand(req.body),
+                getCurrentUser(req)
+            );
 
             if (!result.ok) {
                 req.flash('error_msg', result.error.message);
@@ -103,7 +110,11 @@ export const createCategoryController = ({ categoryUseCases }) => ({
 
     async postEdit(req, res) {
         try {
-            const result = await categoryUseCases.updateCategory(req.params.id, req.body, getCurrentUser(req));
+            const result = await categoryUseCases.updateCategory(
+                req.params.id,
+                toUpdateCategoryCommand(req.body),
+                getCurrentUser(req)
+            );
 
             if (!result.ok) {
                 req.flash('error_msg', result.error.message);

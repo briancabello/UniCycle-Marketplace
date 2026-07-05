@@ -79,8 +79,8 @@ const listingDetailsJoins = `
     LEFT JOIN users u ON u.id = l.owner_id
 `;
 
-const getImagesForListing = async (listingId) => {
-    const [rows] = await db.query(
+const getImagesForListing = async (dbClient, listingId) => {
+    const [rows] = await dbClient.query(
         `SELECT *
          FROM listing_images
          WHERE listing_id = ?
@@ -90,9 +90,9 @@ const getImagesForListing = async (listingId) => {
     return rows.map(mapImage);
 };
 
-export const listingRepository = {
+export const createListingRepository = (dbClient) => ({
     async findActiveCategoryById(categoryId) {
-        const [rows] = await db.query(
+        const [rows] = await dbClient.query(
             `SELECT *
              FROM categories
              WHERE id = ? AND status = 'Active'
@@ -103,7 +103,7 @@ export const listingRepository = {
     },
 
     async create(data) {
-        const [result] = await db.query(
+        const [result] = await dbClient.query(
             `INSERT INTO listings (
                 title,
                 description,
@@ -132,7 +132,7 @@ export const listingRepository = {
     },
 
     async findById(id) {
-        const [rows] = await db.query(
+        const [rows] = await dbClient.query(
             `SELECT ${listingDetailsSelect}
              FROM listings l
              ${listingDetailsJoins}
@@ -143,12 +143,12 @@ export const listingRepository = {
 
         if (!rows[0]) return null;
 
-        const images = await getImagesForListing(id);
+        const images = await getImagesForListing(dbClient, id);
         return mapListing(rows[0], images);
     },
 
     async getPendingListings() {
-        const [rows] = await db.query(
+        const [rows] = await dbClient.query(
             `SELECT ${listingDetailsSelect}
              FROM listings l
              ${listingDetailsJoins}
@@ -158,14 +158,14 @@ export const listingRepository = {
 
         const listings = [];
         for (const row of rows) {
-            const images = await getImagesForListing(row.id);
+            const images = await getImagesForListing(dbClient, row.id);
             listings.push(mapListing(row, images));
         }
         return listings;
     },
 
     async getRelatedActiveListings(categoryId, listingId, limit = 4) {
-        const [rows] = await db.query(
+        const [rows] = await dbClient.query(
             `SELECT ${listingDetailsSelect}
              FROM listings l
              ${listingDetailsJoins}
@@ -179,14 +179,14 @@ export const listingRepository = {
 
         const listings = [];
         for (const row of rows) {
-            const images = await getImagesForListing(row.id);
+            const images = await getImagesForListing(dbClient, row.id);
             listings.push(mapListing(row, images));
         }
         return listings;
     },
 
     async incrementViews(id) {
-        await db.query(
+        await dbClient.query(
             `UPDATE listings
              SET views = views + 1
              WHERE id = ?`,
@@ -195,7 +195,7 @@ export const listingRepository = {
     },
 
     async update(id, data) {
-        await db.query(
+        await dbClient.query(
             `UPDATE listings
              SET title = ?,
                  description = ?,
@@ -230,7 +230,7 @@ export const listingRepository = {
             false
         ]);
 
-        await db.query(
+        await dbClient.query(
             `INSERT INTO listing_images (
                 listing_id,
                 path,
@@ -243,7 +243,7 @@ export const listingRepository = {
     },
 
     async updateStatus(id, status) {
-        await db.query(
+        await dbClient.query(
             `UPDATE listings
              SET status = ?
              WHERE id = ?`,
@@ -256,7 +256,7 @@ export const listingRepository = {
         if (!listing) return null;
 
         if (listing.pendingStatus === 'Pending Review' && listing.status === 'Active') {
-            await db.query(
+            await dbClient.query(
                 `UPDATE listings
                  SET title = COALESCE(pending_title, title),
                      description = COALESCE(pending_description, description),
@@ -279,7 +279,7 @@ export const listingRepository = {
                 [moderatorId, id]
             );
         } else {
-            await db.query(
+            await dbClient.query(
                 `UPDATE listings
                  SET status = 'Active',
                      rejection_reason = NULL,
@@ -289,7 +289,7 @@ export const listingRepository = {
                 [moderatorId, id]
             );
 
-            await db.query(
+            await dbClient.query(
                 `UPDATE listing_images
                  SET is_approved = TRUE
                  WHERE listing_id = ?`,
@@ -305,7 +305,7 @@ export const listingRepository = {
         if (!listing) return null;
 
         if (listing.pendingStatus === 'Pending Review' && listing.status === 'Active') {
-            await db.query(
+            await dbClient.query(
                 `UPDATE listings
                  SET pending_title = NULL,
                      pending_description = NULL,
@@ -321,7 +321,7 @@ export const listingRepository = {
                 [moderatorId, id]
             );
         } else {
-            await db.query(
+            await dbClient.query(
                 `UPDATE listings
                  SET status = 'Rejected',
                      rejection_reason = ?,
@@ -336,11 +336,11 @@ export const listingRepository = {
     },
 
     async deleteById(id) {
-        await db.query('DELETE FROM listings WHERE id = ?', [id]);
+        await dbClient.query('DELETE FROM listings WHERE id = ?', [id]);
     },
 
     async findImageById(listingId, imageId) {
-        const [rows] = await db.query(
+        const [rows] = await dbClient.query(
             `SELECT *
              FROM listing_images
              WHERE listing_id = ? AND id = ?
@@ -352,10 +352,12 @@ export const listingRepository = {
     },
 
     async deleteImage(listingId, imageId) {
-        await db.query(
+        await dbClient.query(
             `DELETE FROM listing_images
              WHERE listing_id = ? AND id = ?`,
             [listingId, imageId]
         );
     }
-};
+});
+
+export const listingRepository = createListingRepository(db);
