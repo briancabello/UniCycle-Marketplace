@@ -805,10 +805,10 @@
     left: 50%;
     bottom: -0.2em;
     z-index: 0;
-    width: 100vw;
+    width: calc(100vw - clamp(2rem, 5vw, 5rem));
     color: rgba(205, 209, 196, 0.05);
     font-family: "Space Grotesk", sans-serif;
-    font-size: clamp(9.5rem, 23vw, 32rem);
+    font-size: clamp(9.5rem, 20.5vw, 30rem);
     font-weight: 700;
     line-height: 0.72;
     pointer-events: none;
@@ -839,26 +839,111 @@
 }
 
 .cta-board {
+    position: relative;
     overflow: hidden;
-    padding: var(--landing-section-y) 0;
+    padding: clamp(5.5rem, 8vw, 8rem) 0 clamp(6.5rem, 9vw, 9rem);
+}
+
+.cta-board::before,
+.cta-board::after {
+    content: none;
 }
 
 .cta-shell {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: clamp(2rem, 6vw, 6rem);
-    align-items: end;
+    position: relative;
+    z-index: 1;
+    display: flex;
+    justify-content: center;
+}
+
+.cta-poster {
+    position: relative;
+    width: min(100%, 82rem);
+    overflow: visible;
+    border: 1px solid rgba(48, 50, 61, 0.2);
+    background: #fcfcf7;
+    box-shadow: none;
+    padding: clamp(3.2rem, 6vw, 5.4rem) clamp(2.5rem, 7vw, 7rem);
+    text-align: center;
+}
+
+.cta-poster::before {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+}
+
+.cta-poster::before {
+    inset: 1rem;
+    border: 1px solid rgba(48, 50, 61, 0.12);
+}
+
+.cta-poster::after {
+    content: none;
+}
+
+.cta-fold {
+    position: absolute;
+    right: 0;
+    top: 0;
+    z-index: 2;
+    width: clamp(3.8rem, 6vw, 5.4rem);
+    aspect-ratio: 1;
+    pointer-events: none;
+}
+
+.cta-fold::before,
+.cta-fold::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+
+.cta-fold::before {
+    background: #dfe2d8;
+    clip-path: polygon(100% 0, 0 0, 100% 100%);
+}
+
+.cta-fold::after {
+    background: #fffefa;
+    clip-path: polygon(100% 0, 26% 0, 100% 74%);
+    border-top: 1px solid rgba(48, 50, 61, 0.12);
+    border-right: 1px solid rgba(48, 50, 61, 0.12);
+}
+
+.cta-poster > *:not(.cta-fold) {
+    position: relative;
+    z-index: 1;
+}
+
+.cta-poster .landing-kicker {
+    justify-content: center;
+    color: var(--UC-CHARCOAL);
+}
+
+.cta-tape {
+    position: absolute;
+    left: 50%;
+    top: -0.72rem;
+    z-index: 2;
+    width: clamp(5.4rem, 9vw, 8rem);
+    height: 1.3rem;
+    border-left: 1px dashed rgba(48, 50, 61, 0.35);
+    border-right: 1px dashed rgba(48, 50, 61, 0.35);
+    background: rgba(232, 197, 71, 0.7);
+    box-shadow: none;
+    transform: translateX(-50%) rotate(-1.5deg);
 }
 
 .cta-board h2 {
-    max-width: 82rem;
-    margin: 1rem 0 1.5rem;
+    max-width: 66rem;
+    margin: clamp(1.3rem, 2.5vw, 2rem) auto clamp(1.8rem, 3vw, 2.7rem);
     color: var(--UC-GRAPHITE);
     font-family: "Space Grotesk", sans-serif;
-    font-size: clamp(4rem, 7.6vw, 8.5rem);
+    font-size: clamp(3.4rem, 5.9vw, 5.65rem);
     font-weight: 700;
     letter-spacing: 0;
-    line-height: 0.92;
+    line-height: 1.02;
     text-wrap: balance;
 }
 
@@ -877,7 +962,7 @@
 
 @media (min-width: 1200px) {
     .cta-board h2 {
-        font-size: 8.5rem;
+        font-size: 5.65rem;
     }
 }
 
@@ -885,17 +970,9 @@
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    justify-content: flex-end;
+    justify-content: center;
     gap: 0.9rem;
-    margin: 0 0 2.2rem;
-}
-
-.cta-action-row > span {
-    color: var(--UC-CHARCOAL);
-    font-family: "Space Grotesk", sans-serif;
-    font-size: 0.78rem;
-    font-weight: 600;
-    letter-spacing: 0.04em;
+    margin: 0;
 }
 
 .landing-footer {
@@ -1034,8 +1111,7 @@
 }
 
 @media (max-width: 991.98px) {
-    .hero-shell,
-    .cta-shell {
+    .hero-shell {
         grid-template-columns: 1fr;
     }
 
@@ -1101,8 +1177,8 @@
 
     .stats-watermark {
         bottom: -0.1em;
-        width: 100%;
-        font-size: clamp(7.5rem, 30vw, 13rem);
+        width: calc(100vw - 1.25rem);
+        font-size: clamp(6.8rem, 27vw, 11.5rem);
     }
 
     .landing-footer-grid {
@@ -1210,11 +1286,28 @@
 
     .board-header h2,
     .cta-board h2 {
-        font-size: clamp(3rem, 15vw, 5rem);
+        font-size: clamp(3rem, 14vw, 4.4rem);
+    }
+
+    .cta-board {
+        padding-block: var(--landing-section-y-compact);
+    }
+
+    .cta-poster {
+        padding: clamp(2.7rem, 10vw, 3.8rem) clamp(1.4rem, 7vw, 2.5rem);
+        text-align: center;
+    }
+
+    .cta-poster::before {
+        inset: 0.65rem;
+    }
+
+    .cta-fold {
+        width: 3.6rem;
     }
 
     .cta-action-row {
-        justify-content: flex-start;
+        justify-content: center;
         margin: 1.8rem 0 0;
     }
 
