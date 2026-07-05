@@ -382,15 +382,20 @@ img {
 }
 
 .upload-zone {
+    cursor: pointer;
     border-color: var(--UC-BORDER-STRONG) !important;
     background: var(--UC-BG-ELEVATED);
-    transition: border-color 0.18s ease, background-color 0.18s ease;
+    transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.18s ease;
 }
 
 .upload-zone:hover,
 .upload-zone.dragover {
     border-color: var(--UC-PRIMARY) !important;
     background: rgba(232, 197, 71, 0.13);
+}
+
+.upload-zone.dragover {
+    transform: scale(1.01);
 }
 
 .text-muted {
