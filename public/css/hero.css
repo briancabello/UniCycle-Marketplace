@@ -845,19 +845,21 @@
 
 .cta-shell {
     display: grid;
-    grid-template-columns: minmax(0, 0.9fr) minmax(18rem, 0.65fr);
-    gap: 4rem;
-    align-items: center;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: clamp(2rem, 6vw, 6rem);
+    align-items: end;
 }
 
 .cta-board h2 {
+    max-width: 82rem;
     margin: 1rem 0 1.5rem;
     color: var(--UC-GRAPHITE);
     font-family: "Space Grotesk", sans-serif;
-    font-size: clamp(4rem, 7.2vw, 8rem);
+    font-size: clamp(4rem, 7.6vw, 8.5rem);
     font-weight: 700;
     letter-spacing: 0;
-    line-height: 0.96;
+    line-height: 0.92;
+    text-wrap: balance;
 }
 
 .cta-board h2 em {
@@ -869,9 +871,13 @@
     color: var(--UC-ACCENT);
 }
 
+.cta-title em {
+    color: var(--UC-PRIMARY-DARK);
+}
+
 @media (min-width: 1200px) {
     .cta-board h2 {
-        font-size: 8rem;
+        font-size: 8.5rem;
     }
 }
 
@@ -879,7 +885,9 @@
     display: flex;
     align-items: center;
     flex-wrap: wrap;
+    justify-content: flex-end;
     gap: 0.9rem;
+    margin: 0 0 2.2rem;
 }
 
 .cta-action-row > span {
@@ -888,47 +896,6 @@
     font-size: 0.78rem;
     font-weight: 600;
     letter-spacing: 0.04em;
-}
-
-.cta-card-stack {
-    position: relative;
-    min-height: 24rem;
-}
-
-.cta-card-stack .hero-mini {
-    position: absolute;
-    width: 13.5rem;
-}
-
-.cta-card-stack .pattern-block {
-    height: 8rem;
-}
-
-.cta-card-one {
-    left: 2rem;
-    top: 7rem;
-    transform: rotate(7deg);
-}
-
-.cta-card-two {
-    right: 0;
-    top: 11rem;
-    transform: rotate(-5deg);
-}
-
-.cta-note {
-    left: auto;
-    right: 1.4rem;
-    top: 1.3rem;
-    width: 7.2rem;
-    height: 3.1rem;
-    font-size: 0.75rem;
-    font-weight: 800;
-}
-
-.cta-note::before,
-.cta-note::after {
-    content: none;
 }
 
 .landing-footer {
@@ -969,8 +936,8 @@
 .landing-footer a,
 .landing-footer span {
     color: var(--UC-CHARCOAL);
-    font-size: clamp(1rem, 1.25vw, 1.38rem);
-    line-height: 1.65;
+    font-size: 1rem;
+    line-height: 1.55;
     text-decoration: none;
 }
 
@@ -981,8 +948,10 @@
 }
 
 .footer-intro p {
-    max-width: 34rem;
+    max-width: 30rem;
     margin: 0;
+    font-size: 1rem;
+    line-height: 1.5;
 }
 
 .landing-footer-grid nav,
@@ -1000,35 +969,6 @@
     text-transform: uppercase;
 }
 
-.footer-build-row {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    margin-top: 2rem;
-}
-
-.footer-badge {
-    display: inline-flex;
-    align-items: center;
-    width: fit-content;
-    border-radius: 0.22rem;
-    background: var(--UC-PRIMARY);
-    color: var(--UC-GRAPHITE) !important;
-    box-shadow: 0 12px 22px rgba(48, 50, 61, 0.16);
-    font-size: 1.04rem !important;
-    font-weight: 800;
-    line-height: 1;
-    padding: 0.72rem 1rem;
-    transform: rotate(-3deg);
-}
-
-.footer-build-row span:not(.footer-badge) {
-    color: var(--UC-CHARCOAL);
-    font-size: 1rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-}
-
 .footer-contact a {
     color: var(--UC-GRAPHITE);
     font-weight: 600;
@@ -1036,7 +976,7 @@
 
 .landing-footer-bottom {
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-start;
     gap: 1rem;
     margin-top: clamp(4rem, 6vw, 5.3rem);
     border-top: 1px solid rgba(48, 50, 61, 0.12);
@@ -1045,11 +985,11 @@
 
 .landing-footer-bottom span {
     color: var(--UC-CHARCOAL);
-    font-size: 0.8rem;
-    font-weight: 800;
-    letter-spacing: 0.18em;
+    font-size: 0.95rem;
+    font-weight: 500;
+    letter-spacing: 0;
     line-height: 1.4;
-    text-transform: uppercase;
+    text-transform: none;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -1210,12 +1150,6 @@
         gap: 2rem;
     }
 
-    .footer-build-row {
-        align-items: flex-start;
-        flex-direction: column;
-        gap: 0.8rem;
-    }
-
     .hero-social-proof {
         align-items: center;
         flex-wrap: wrap;
@@ -1279,6 +1213,11 @@
         font-size: clamp(3rem, 15vw, 5rem);
     }
 
+    .cta-action-row {
+        justify-content: flex-start;
+        margin: 1.8rem 0 0;
+    }
+
     .category-polaroid .pattern-block,
     .listing-polaroid .pattern-block {
         height: 12rem;
@@ -1293,7 +1232,4 @@
         margin-top: 3rem;
     }
 
-    .cta-card-stack {
-        min-height: 22rem;
-    }
 }
