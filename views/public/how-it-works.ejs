@@ -1,0 +1,49 @@
+<section class="info-hero landing-section">
+    <div class="landing-shell info-hero-shell">
+        <div class="info-hero-copy">
+            <span class="landing-kicker"><%= eyebrow %></span>
+            <h1><%= headline %></h1>
+            <p><%= intro %></p>
+            <div class="hero-action-row">
+                <a href="/listings" class="btn btn-uc-main hero-primary">Browse listings <i class="bi bi-arrow-right-short"></i></a>
+                <a href="/register" class="hero-text-link">Start selling <i class="bi bi-arrow-right"></i></a>
+            </div>
+        </div>
+        <aside class="info-note-card" aria-label="UniCycle flow">
+            <span class="info-note-pin" aria-hidden="true"></span>
+            <strong>Dorm clutter &rarr; cash</strong>
+            <p>Every workflow points toward one thing: make the exchange clear before anyone meets.</p>
+        </aside>
+    </div>
+</section>
+
+<section class="info-board landing-section">
+    <div class="landing-shell">
+        <div class="board-header">
+            <span class="board-index">04</span>
+            <div>
+                <span class="landing-kicker">The flow</span>
+                <h2>From post to handoff.</h2>
+            </div>
+            <a href="/listings/create" class="board-link">List an item <i class="bi bi-arrow-right"></i></a>
+        </div>
+
+        <div class="info-step-grid">
+            <% steps.forEach((step) => { %>
+                <article class="info-step-card">
+                    <span><%= step.number %></span>
+                    <h3><%= step.title %></h3>
+                    <p><%= step.body %></p>
+                </article>
+            <% }) %>
+        </div>
+    </div>
+</section>
+
+<section class="info-strip landing-section" aria-label="UniCycle notes">
+    <div class="landing-shell info-strip-inner">
+        <% notes.forEach((note) => { %>
+            <div><i class="bi bi-check2"></i><span><%= note %></span></div>
+        <% }) %>
+    </div>
+</section>

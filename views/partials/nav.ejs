@@ -20,19 +20,16 @@
 
                 <% if (!userId) { %>
                     <li class="nav-item nav-public-item d-none d-lg-block">
-                        <a class="nav-link" href="/listings?search=Textbooks">Textbooks</a>
+                        <a class="nav-link <%= title === 'Browse Listings' ? 'active' : '' %>" href="/listings">Browse Listings</a>
                     </li>
                     <li class="nav-item nav-public-item d-none d-lg-block">
-                        <a class="nav-link" href="/listings?search=Electronics">Electronics</a>
+                        <a class="nav-link" href="/listings">Latest Listings</a>
                     </li>
                     <li class="nav-item nav-public-item d-none d-lg-block">
-                        <a class="nav-link" href="/listings?search=Dorm">Dorm</a>
+                        <a class="nav-link" href="/listings?maxPrice=25&sort=price_asc">Budget Finds</a>
                     </li>
                     <li class="nav-item nav-public-item d-none d-lg-block">
-                        <a class="nav-link" href="/listings?search=Furniture">Furniture</a>
-                    </li>
-                    <li class="nav-item nav-public-item d-none d-lg-block">
-                        <a class="nav-link" href="/listings?search=Bikes">Bikes</a>
+                        <a class="nav-link" href="/listings?condition=Like%20New">Like New</a>
                     </li>
                 <% } else { %>
                     <li class="nav-item">
@@ -134,7 +131,7 @@
                         <a class="nav-link nav-link-login" href="/login">Log In</a>
                     </li>
                     <li class="nav-item nav-action-item nav-action-join">
-                        <a class="btn btn-uc-main nav-join-campus px-4 py-2 fw-bold" href="/register">Join Campus</a>
+                        <a class="btn btn-uc-main nav-join-campus px-4 py-2 fw-bold" href="/register">Start Selling</a>
                     </li>
                 <% } %>
 

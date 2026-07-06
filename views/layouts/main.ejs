@@ -18,11 +18,11 @@
     <script src="https://unpkg.com/vue@3/dist/vue.global.js" defer></script>
 </head>
 
-<body class="d-flex flex-column min-vh-100 <%= title === 'Home' ? 'home-landing' : '' %>">
+<body class="d-flex flex-column min-vh-100 <%= ['Home', 'How It Works', 'Safety Tips'].includes(title) ? 'home-landing' : '' %>">
 
     <%- include('../partials/header') %>
 
-    <main class="app-main container flex-grow-1 <%= title === 'Home' ? 'app-main--home' : '' %>">
+    <main class="app-main container flex-grow-1 <%= ['Home', 'How It Works', 'Safety Tips'].includes(title) ? 'app-main--home' : '' %>">
         <%# Flash Messages %>
         <% if (success_msg && success_msg.length > 0) { %>
             <div class="alert alert-custom-success alert-dismissible fade show mb-4" role="alert">

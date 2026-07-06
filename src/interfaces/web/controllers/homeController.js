@@ -15,5 +15,21 @@ export const createHomeController = ({ homeUseCases }) => ({
                 user: req.user
             });
         }
+    },
+
+    getHowItWorks(req, res) {
+        const result = homeUseCases.getHowItWorksPage();
+        res.render('public/how-it-works', {
+            ...result.value,
+            user: req.user
+        });
+    },
+
+    getSafetyTips(req, res) {
+        const result = homeUseCases.getSafetyTipsPage();
+        res.render('public/safety-tips', {
+            ...result.value,
+            user: req.user
+        });
     }
 });

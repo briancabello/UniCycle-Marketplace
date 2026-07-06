@@ -4,6 +4,8 @@ export const createHomeRoutes = ({ homeController }) => {
     const router = express.Router();
 
     router.get('/', homeController.getHome);
+    router.get('/how-it-works', homeController.getHowItWorks);
+    router.get('/safety', homeController.getSafetyTips);
 
     return router;
 };

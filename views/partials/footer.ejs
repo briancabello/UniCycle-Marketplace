@@ -1,4 +1,6 @@
-<% if (title !== 'Home') { %>
+<% if (['Home', 'How It Works', 'Safety Tips'].includes(title)) { %>
+    <%- include('landing-footer') %>
+<% } else { %>
     <footer class="footer mt-auto py-4 custom-footer border-top">
         <div class="container text-center">
             <span class="footer-copy">
