@@ -7,8 +7,8 @@ const LISTING_VIEW_DEFINITIONS = {
         eyebrow: 'Campus Board',
         description: 'Search the full student board by category, condition, and price. Useful stuff, close enough to pick up between classes.',
         resultLabel: 'Active student listings',
-        emptyTitle: 'No listings match this search',
-        emptyDescription: 'Try a different keyword, category, or condition.',
+        emptyTitle: 'Nothing matched your search',
+        emptyDescription: 'Adjust the keyword, category, or condition to keep browsing.',
         icon: 'bi-grid'
     },
     latest: {
@@ -19,8 +19,8 @@ const LISTING_VIEW_DEFINITIONS = {
         eyebrow: 'Fresh Posts',
         description: 'Newly approved items from students, ordered by the most recent post. The good finds usually move first.',
         resultLabel: 'Newest posts first',
-        emptyTitle: 'No latest listings yet',
-        emptyDescription: 'Check back soon. New campus posts appear here after approval.',
+        emptyTitle: 'Fresh posts will show here',
+        emptyDescription: 'New campus listings appear here after they are approved.',
         icon: 'bi-clock-history',
         presetFilters: {}
     },
@@ -32,8 +32,8 @@ const LISTING_VIEW_DEFINITIONS = {
         eyebrow: 'Under $25',
         description: 'Low-price campus finds for quick dorm, class, and everyday needs. Small buys, easy handoffs.',
         resultLabel: 'Items at $25 or less',
-        emptyTitle: 'No budget finds right now',
-        emptyDescription: 'Try clearing filters or checking again when more students post.',
+        emptyTitle: 'Budget finds will show here',
+        emptyDescription: 'Clear filters or check again when more students post under $25.',
         icon: 'bi-cash-coin',
         presetFilters: {
             maxPrice: '25',
@@ -48,7 +48,7 @@ const LISTING_VIEW_DEFINITIONS = {
         eyebrow: 'Best Condition',
         description: 'Clean, lightly used items marked Like New by student sellers. Better than new pricing, without the mystery condition.',
         resultLabel: 'Like New listings',
-        emptyTitle: 'No Like New listings found',
+        emptyTitle: 'Like New finds will show here',
         emptyDescription: 'Clear filters or browse the full board for more options.',
         icon: 'bi-stars',
         presetFilters: {
