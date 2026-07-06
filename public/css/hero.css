@@ -286,7 +286,7 @@
 }
 
 .market-board-section {
-    padding-block: 0 clamp(2.2rem, 4vw, 3.5rem);
+    padding-block: 0 clamp(1.4rem, 2.8vw, 2.35rem);
 }
 
 .market-view-rail {
@@ -354,7 +354,7 @@
 
 .market-search-board form {
     display: grid;
-    grid-template-columns: minmax(16rem, 1.35fr) repeat(3, minmax(8.5rem, 0.68fr)) auto;
+    grid-template-columns: minmax(16rem, 1.35fr) repeat(3, minmax(8.5rem, 0.68fr)) minmax(9.6rem, 0.48fr);
     gap: 0;
 }
 
@@ -402,29 +402,27 @@
 }
 
 .market-search-actions {
-    min-width: 8.6rem;
+    display: flex !important;
+    align-items: end;
+    min-width: 9.6rem;
     border-right: 0 !important;
-    gap: 0.35rem;
+    gap: 0.45rem;
 }
 
 .market-search-actions .hero-primary {
     justify-content: center;
-    width: 100%;
+    width: auto;
     min-height: 2.15rem;
-    gap: 0.45rem;
-    padding: 0.38rem 0.68rem;
+    padding: 0.38rem 0.78rem;
     font-size: 0.82rem;
-}
-
-.market-search-actions .hero-primary i {
-    width: 1.15rem;
-    height: 1.15rem;
-    font-size: 1rem;
 }
 
 .market-search-actions .board-link {
     justify-self: center;
+    min-height: 2.15rem;
+    align-items: center;
     font-size: 0.8rem;
+    padding-bottom: 0;
 }
 
 .market-results-header {
@@ -438,13 +436,18 @@
 
 .market-results-header h2 {
     max-width: 22ch;
-    margin: 0.28rem 0 0;
+    margin: 0.22rem 0 0;
     color: var(--UC-GRAPHITE);
-    font-family: "Space Grotesk", sans-serif;
-    font-size: clamp(1.45rem, 2vw, 2.1rem);
+    font-family: "DM Sans", sans-serif;
+    font-size: 1rem;
     font-weight: 700;
     letter-spacing: 0;
-    line-height: 0.96;
+    line-height: 1.35;
+}
+
+.market-results-header .landing-kicker {
+    font-size: 0.62rem;
+    letter-spacing: 0.22em;
 }
 
 .market-filter-tags {
@@ -1664,17 +1667,17 @@
 
 .landing-footer {
     border-top: 1px solid rgba(48, 50, 61, 0.12);
-    padding: var(--landing-section-y-compact) 0;
+    padding: clamp(1.55rem, 2.6vw, 2.25rem) 0 clamp(0.9rem, 1.8vw, 1.25rem);
 }
 
 .footer-wordmark {
     color: var(--UC-GRAPHITE);
     font-family: "Space Grotesk", sans-serif;
-    font-size: clamp(5.8rem, 13.8vw, 13.75rem);
+    font-size: clamp(2rem, 3.2vw, 3.1rem);
     font-weight: 700;
     letter-spacing: 0;
-    line-height: 0.76;
-    margin-bottom: clamp(3.2rem, 5vw, 5.4rem);
+    line-height: 0.92;
+    margin-bottom: 1rem;
 }
 
 .footer-wordmark span {
@@ -1683,16 +1686,10 @@
     line-height: inherit;
 }
 
-@media (min-width: 48rem) {
-    .footer-wordmark {
-        font-size: 220px;
-    }
-}
-
 .landing-footer-grid {
     display: grid;
-    grid-template-columns: minmax(20rem, 1.38fr) minmax(8rem, 0.55fr) minmax(8rem, 0.55fr) minmax(8rem, 0.55fr) minmax(11rem, 0.6fr);
-    gap: clamp(2rem, 5vw, 5rem);
+    grid-template-columns: minmax(18rem, 1.18fr) repeat(3, minmax(8rem, 0.58fr)) minmax(11rem, 0.68fr);
+    gap: clamp(1.6rem, 4vw, 4rem);
     align-items: start;
 }
 
@@ -1752,11 +1749,12 @@
 
 .landing-footer-bottom {
     display: flex;
-    justify-content: flex-start;
+    align-items: center;
+    justify-content: space-between;
     gap: 1rem;
-    margin-top: clamp(4rem, 6vw, 5.3rem);
+    margin-top: clamp(1.35rem, 2.8vw, 2.1rem);
     border-top: 1px solid rgba(48, 50, 61, 0.12);
-    padding-top: 2.1rem;
+    padding-top: 1rem;
 }
 
 .landing-footer-bottom span {
@@ -2006,7 +2004,7 @@
     }
 
     .market-results-header h2 {
-        font-size: clamp(1.45rem, 6.4vw, 2.1rem);
+        font-size: 1rem;
     }
 
     .market-listing-card {
@@ -2053,9 +2051,9 @@
     }
 
     .footer-wordmark {
-        font-size: clamp(4.2rem, 21vw, 6.5rem);
-        line-height: 0.82;
-        margin-bottom: 2.4rem;
+        font-size: clamp(2rem, 10vw, 3.1rem);
+        line-height: 0.92;
+        margin-bottom: 1rem;
     }
 
     .landing-footer-grid {
