@@ -207,44 +207,44 @@
 
 .market-hero {
     overflow: hidden;
-    padding-block: clamp(4.8rem, 7vw, 7rem) clamp(2.6rem, 5vw, 4.5rem);
+    padding-block: clamp(1.55rem, 2.6vw, 2.6rem) clamp(0.95rem, 1.8vw, 1.45rem);
 }
 
 .market-hero-shell {
     display: grid;
-    grid-template-columns: minmax(0, 0.98fr) minmax(18rem, 0.36fr);
-    gap: clamp(2rem, 5vw, 5rem);
+    grid-template-columns: minmax(0, 1fr) minmax(11rem, 0.22fr);
+    gap: clamp(1rem, 2.2vw, 2rem);
     align-items: end;
 }
 
 .market-hero-copy h1 {
-    max-width: 12ch;
-    margin: 1.15rem 0 1.35rem;
+    max-width: 22ch;
+    margin: 0.55rem 0 0.55rem;
     color: var(--UC-GRAPHITE);
     font-family: "Space Grotesk", sans-serif;
-    font-size: clamp(4.4rem, 9.6vw, 10.5rem);
+    font-size: clamp(2rem, 3.1vw, 3.45rem);
     font-weight: 700;
     letter-spacing: 0;
-    line-height: 0.84;
+    line-height: 1;
     text-wrap: balance;
 }
 
 .market-hero-copy p {
-    max-width: 47rem;
+    max-width: 34rem;
     margin: 0;
     color: rgba(48, 50, 61, 0.74);
-    font-size: clamp(1.08rem, 1.4vw, 1.35rem);
-    line-height: 1.65;
+    font-size: 0.95rem;
+    line-height: 1.48;
 }
 
 .market-note-card {
     position: relative;
-    min-height: 18rem;
+    min-height: 8.2rem;
     border: 1px solid rgba(48, 50, 61, 0.18);
     background: var(--UC-GRAPHITE);
     color: var(--UC-PAPER);
     overflow: hidden;
-    padding: clamp(2rem, 4vw, 3.35rem);
+    padding: 1rem;
 }
 
 .market-note-card::after {
@@ -252,8 +252,8 @@
     position: absolute;
     right: -2.6rem;
     bottom: -2.8rem;
-    width: 9rem;
-    height: 9rem;
+    width: 5rem;
+    height: 5rem;
     border: 1px solid rgba(232, 197, 71, 0.45);
     border-radius: 50%;
 }
@@ -262,31 +262,31 @@
     display: block;
     color: var(--UC-PRIMARY);
     font-family: "Space Grotesk", sans-serif;
-    font-size: clamp(4rem, 8vw, 7.5rem);
+    font-size: clamp(1.8rem, 2.4vw, 2.65rem);
     font-weight: 700;
-    line-height: 0.78;
+    line-height: 0.82;
 }
 
 .market-note-card p {
-    max-width: 14rem;
-    margin: 1.25rem 0 0;
+    max-width: 11rem;
+    margin: 0.5rem 0 0;
     color: rgba(248, 247, 242, 0.82);
-    font-size: 1.1rem;
-    line-height: 1.45;
+    font-size: 0.82rem;
+    line-height: 1.35;
 }
 
 .market-note-card small {
     display: inline-block;
-    margin-top: 2.2rem;
+    margin-top: 0.7rem;
     color: rgba(248, 247, 242, 0.62);
-    font-size: 0.72rem;
+    font-size: 0.58rem;
     font-weight: 800;
     letter-spacing: 0.22em;
     text-transform: uppercase;
 }
 
 .market-board-section {
-    padding-block: 0 var(--landing-section-y);
+    padding-block: 0 clamp(2.2rem, 4vw, 3.5rem);
 }
 
 .market-view-rail {
@@ -299,12 +299,12 @@
 .market-view-rail a {
     display: grid;
     grid-template-columns: 1fr auto;
-    gap: 0.75rem;
-    min-height: 8.6rem;
+    gap: 0.55rem;
+    min-height: 3.7rem;
     border-right: 1px solid rgba(48, 50, 61, 0.16);
     border-bottom: 1px solid rgba(48, 50, 61, 0.16);
     color: var(--UC-GRAPHITE);
-    padding: clamp(1rem, 2vw, 1.45rem);
+    padding: 0.58rem 0.68rem;
     text-decoration: none;
     transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
 }
@@ -312,7 +312,7 @@
 .market-view-rail a > span {
     grid-column: 1 / -1;
     color: var(--UC-PRIMARY-DARK);
-    font-size: 0.78rem;
+    font-size: 0.56rem;
     font-weight: 800;
     letter-spacing: 0.22em;
 }
@@ -320,7 +320,7 @@
 .market-view-rail strong {
     align-self: end;
     font-family: "Space Grotesk", sans-serif;
-    font-size: clamp(1.25rem, 2vw, 1.8rem);
+    font-size: 0.95rem;
     line-height: 1;
 }
 
@@ -345,7 +345,7 @@
 }
 
 .market-search-board {
-    margin-top: clamp(1.2rem, 3vw, 2rem);
+    margin-top: 0.85rem;
     border: 1px solid rgba(48, 50, 61, 0.16);
     background:
         linear-gradient(90deg, transparent 0 calc(100% - 4rem), rgba(232, 197, 71, 0.16) calc(100% - 4rem) 100%),
@@ -354,22 +354,22 @@
 
 .market-search-board form {
     display: grid;
-    grid-template-columns: minmax(18rem, 1.4fr) repeat(3, minmax(10rem, 0.7fr)) auto;
+    grid-template-columns: minmax(16rem, 1.35fr) repeat(3, minmax(8.5rem, 0.68fr)) auto;
     gap: 0;
 }
 
 .market-search-board form > div {
     display: grid;
     align-content: end;
-    min-height: 7.2rem;
+    min-height: 3.75rem;
     border-right: 1px solid rgba(48, 50, 61, 0.16);
-    padding: 1rem;
+    padding: 0.52rem 0.62rem;
 }
 
 .market-search-board label {
-    margin-bottom: 0.55rem;
+    margin-bottom: 0.32rem;
     color: rgba(48, 50, 61, 0.65);
-    font-size: 0.72rem;
+    font-size: 0.56rem;
     font-weight: 800;
     letter-spacing: 0.2em;
     text-transform: uppercase;
@@ -378,14 +378,14 @@
 .market-search-board input,
 .market-search-board select {
     width: 100%;
-    min-height: 2.8rem;
+    min-height: 1.8rem;
     border: 0;
     border-bottom: 1px solid rgba(48, 50, 61, 0.28);
     border-radius: 0;
     background: transparent;
     color: var(--UC-GRAPHITE);
     font: inherit;
-    font-size: 1rem;
+    font-size: 0.82rem;
     font-weight: 700;
     outline: 0;
 }
@@ -402,18 +402,29 @@
 }
 
 .market-search-actions {
-    min-width: 12.5rem;
+    min-width: 8.6rem;
     border-right: 0 !important;
-    gap: 0.75rem;
+    gap: 0.35rem;
 }
 
 .market-search-actions .hero-primary {
     justify-content: center;
     width: 100%;
+    min-height: 2.15rem;
+    gap: 0.45rem;
+    padding: 0.38rem 0.68rem;
+    font-size: 0.82rem;
+}
+
+.market-search-actions .hero-primary i {
+    width: 1.15rem;
+    height: 1.15rem;
+    font-size: 1rem;
 }
 
 .market-search-actions .board-link {
     justify-self: center;
+    font-size: 0.8rem;
 }
 
 .market-results-header {
@@ -421,25 +432,25 @@
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 1rem;
     align-items: end;
-    margin-top: clamp(3.2rem, 6vw, 5.5rem);
-    margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+    margin-top: clamp(1.2rem, 2.4vw, 2rem);
+    margin-bottom: 0.85rem;
 }
 
 .market-results-header h2 {
-    max-width: 14ch;
-    margin: 0.65rem 0 0;
+    max-width: 22ch;
+    margin: 0.28rem 0 0;
     color: var(--UC-GRAPHITE);
     font-family: "Space Grotesk", sans-serif;
-    font-size: clamp(3.2rem, 6vw, 6.9rem);
+    font-size: clamp(1.45rem, 2vw, 2.1rem);
     font-weight: 700;
     letter-spacing: 0;
-    line-height: 0.86;
+    line-height: 0.96;
 }
 
 .market-filter-tags {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.65rem;
+    gap: 0.45rem;
     justify-content: flex-end;
 }
 
@@ -447,15 +458,15 @@
     border: 1px solid rgba(48, 50, 61, 0.16);
     background: rgba(255, 255, 255, 0.28);
     color: var(--UC-GRAPHITE);
-    padding: 0.7rem 0.9rem;
-    font-size: 0.82rem;
+    padding: 0.4rem 0.55rem;
+    font-size: 0.68rem;
     font-weight: 800;
 }
 
 .market-listing-board {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: clamp(1rem, 2vw, 1.5rem);
+    gap: 0.65rem;
 }
 
 .market-listing-card {
@@ -489,15 +500,15 @@
 .market-listing-card:hover,
 .market-listing-card:focus {
     border-color: rgba(48, 50, 61, 0.32);
-    box-shadow: 0 22px 42px rgba(48, 50, 61, 0.16);
+    box-shadow: 0 10px 18px rgba(48, 50, 61, 0.1);
     color: var(--UC-GRAPHITE);
-    transform: rotate(0deg) translateY(-5px);
+    transform: rotate(0deg) translateY(-3px);
 }
 
 .market-listing-media {
     position: relative;
     aspect-ratio: 4 / 3;
-    margin: 0.75rem 0.75rem 0;
+    margin: 0.48rem 0.48rem 0;
     background:
         linear-gradient(135deg, rgba(92, 128, 188, 0.28), transparent 52%),
         var(--UC-ASH-GREY);
@@ -513,12 +524,12 @@
 
 .market-listing-media span {
     position: absolute;
-    left: 0.65rem;
-    bottom: 0.65rem;
+    left: 0.5rem;
+    bottom: 0.5rem;
     background: var(--UC-GRAPHITE);
     color: var(--UC-PAPER);
-    padding: 0.42rem 0.62rem;
-    font-size: 0.72rem;
+    padding: 0.28rem 0.42rem;
+    font-size: 0.58rem;
     font-weight: 800;
 }
 
@@ -536,8 +547,8 @@
 
 .market-listing-body {
     display: grid;
-    gap: 0.85rem;
-    padding: 1rem;
+    gap: 0.4rem;
+    padding: 0.55rem;
 }
 
 .market-listing-topline,
@@ -545,35 +556,35 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 0.8rem;
+    gap: 0.6rem;
     color: rgba(48, 50, 61, 0.58);
-    font-size: 0.72rem;
+    font-size: 0.56rem;
     font-weight: 800;
     letter-spacing: 0.16em;
     text-transform: uppercase;
 }
 
 .market-listing-body h3 {
-    min-height: 2.5em;
+    min-height: 1.95em;
     margin: 0;
     color: var(--UC-GRAPHITE);
     font-family: "Space Grotesk", sans-serif;
-    font-size: clamp(1.55rem, 2vw, 2.05rem);
-    line-height: 0.98;
+    font-size: clamp(0.95rem, 1vw, 1.08rem);
+    line-height: 1.08;
     text-wrap: balance;
 }
 
 .market-listing-price {
     display: flex;
     align-items: baseline;
-    gap: 0.75rem;
+    gap: 0.55rem;
 }
 
 .market-listing-price strong {
     color: var(--UC-PRIMARY-DARK);
     font-family: "Space Grotesk", sans-serif;
-    font-size: clamp(2.3rem, 4vw, 4.2rem);
-    line-height: 0.8;
+    font-size: clamp(1.2rem, 1.5vw, 1.55rem);
+    line-height: 0.95;
 }
 
 .market-listing-price s {
@@ -583,7 +594,7 @@
 
 .market-listing-meta {
     border-top: 1px solid rgba(48, 50, 61, 0.13);
-    padding-top: 0.95rem;
+    padding-top: 0.5rem;
     letter-spacing: 0;
     text-transform: none;
 }
@@ -593,25 +604,41 @@
     justify-items: center;
     border: 1px solid rgba(48, 50, 61, 0.16);
     background: rgba(255, 255, 255, 0.28);
-    padding: clamp(3rem, 8vw, 6.5rem) 1.25rem;
+    padding: clamp(1.5rem, 3vw, 2.35rem) 1rem;
     text-align: center;
 }
 
 .market-empty-board h2 {
-    max-width: 12ch;
-    margin: 0.8rem 0 1rem;
+    max-width: 22ch;
+    margin: 0.45rem 0 0.55rem;
     color: var(--UC-GRAPHITE);
     font-family: "Space Grotesk", sans-serif;
-    font-size: clamp(3rem, 7vw, 7rem);
-    line-height: 0.86;
+    font-size: clamp(1.55rem, 2.4vw, 2.45rem);
+    line-height: 1;
 }
 
 .market-empty-board p {
     max-width: 40rem;
     margin: 0;
     color: rgba(48, 50, 61, 0.72);
-    font-size: 1.1rem;
-    line-height: 1.65;
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+
+.market-empty-board .hero-action-row {
+    margin-top: 1.2rem;
+}
+
+.market-empty-board .hero-primary {
+    min-height: 2.75rem;
+    padding: 0.6rem 1rem;
+    font-size: 0.92rem;
+}
+
+.market-empty-board .hero-primary i {
+    width: 1.25rem;
+    height: 1.25rem;
+    font-size: 1.05rem;
 }
 
 .legal-hero .info-hero-copy h1 {
@@ -1788,7 +1815,7 @@
     }
 
     .market-note-card {
-        min-height: 14rem;
+        min-height: 7.5rem;
     }
 
     .market-view-rail {
@@ -1944,11 +1971,12 @@
 
 @media (max-width: 767.98px) {
     .market-hero {
-        padding-block: var(--landing-section-y-compact) 2rem;
+        padding-block: clamp(1.7rem, 6vw, 2.45rem) 1rem;
     }
 
     .market-hero-copy h1 {
-        font-size: clamp(3.3rem, 16vw, 5.6rem);
+        font-size: clamp(1.9rem, 8vw, 2.65rem);
+        line-height: 1;
     }
 
     .market-note-card {
@@ -1962,7 +1990,7 @@
     }
 
     .market-view-rail a {
-        min-height: 6.4rem;
+        min-height: 3.55rem;
     }
 
     .market-search-board form > div,
@@ -1978,7 +2006,7 @@
     }
 
     .market-results-header h2 {
-        font-size: clamp(3rem, 15vw, 5.6rem);
+        font-size: clamp(1.45rem, 6.4vw, 2.1rem);
     }
 
     .market-listing-card {
