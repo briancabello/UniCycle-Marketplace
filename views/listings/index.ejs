@@ -1,173 +1,166 @@
-<section class="listing-browser">
-    <div class="listing-browser__hero">
-        <div class="listing-browser__copy">
-            <span class="listing-browser__eyebrow"><%= pageMeta.eyebrow %></span>
-            <h1>
-                <i class="bi <%= pageMeta.icon %>" aria-hidden="true"></i>
-                <%= pageMeta.title %>
-            </h1>
+<%
+    const activeFilterCount = ['search', 'category', 'condition', 'sort', 'minPrice', 'maxPrice']
+        .filter((key) => filters && filters[key]).length;
+%>
+
+<section class="market-hero landing-section">
+    <div class="landing-shell market-hero-shell">
+        <div class="market-hero-copy">
+            <span class="landing-kicker"><%= pageMeta.eyebrow %></span>
+            <h1><%= pageMeta.title %></h1>
             <p><%= pageMeta.description %></p>
         </div>
 
-        <% if (userId && userRole === 'student') { %>
-            <a href="/listings/create" class="btn btn-uc-main listing-browser__sell">
-                <i class="bi bi-plus-lg me-2" aria-hidden="true"></i>Sell Item
-            </a>
-        <% } %>
-    </div>
-
-    <nav class="listing-view-tabs" aria-label="Listing views">
-        <% listingViewLinks.forEach(link => { %>
-            <a class="<%= listingView === link.key ? 'is-active' : '' %>" href="<%= link.href %>">
-                <span><%= link.label %></span>
-                <i class="bi bi-arrow-right-short" aria-hidden="true"></i>
-            </a>
-        <% }) %>
-    </nav>
-
-    <div class="listing-filter-panel">
-        <form action="<%= pageMeta.path %>" method="GET" class="row g-3 align-items-end">
-            <% if (filters.minPrice) { %>
-                <input type="hidden" name="minPrice" value="<%= filters.minPrice %>">
+        <aside class="market-note-card" aria-label="Current board view">
+            <span class="info-note-pin" aria-hidden="true"></span>
+            <strong><%= listings.length %></strong>
+            <p><%= pageMeta.resultLabel %></p>
+            <% if (activeFilterCount > 0) { %>
+                <small><%= activeFilterCount %> filter<%= activeFilterCount !== 1 ? 's' : '' %> active</small>
+            <% } else { %>
+                <small>campus board open</small>
             <% } %>
-            <% if (filters.maxPrice) { %>
-                <input type="hidden" name="maxPrice" value="<%= filters.maxPrice %>">
-            <% } %>
-
-            <div class="col-lg-3 col-md-6">
-                <label class="form-label small fw-bold" for="listing-search">Search</label>
-                <input id="listing-search"
-                       type="text"
-                       name="search"
-                       class="form-control"
-                       placeholder="Desk lamp, mini fridge, books"
-                       value="<%= filters.search || '' %>">
-            </div>
-
-            <div class="col-lg-2 col-md-6">
-                <label class="form-label small fw-bold" for="listing-category">Category</label>
-                <select id="listing-category" name="category" class="form-select">
-                    <option value="">All Categories</option>
-                    <% categories.forEach(cat => { %>
-                        <option value="<%= cat._id %>" <%= String(filters.category || '') === String(cat._id) ? 'selected' : '' %>>
-                            <%= cat.name %>
-                        </option>
-                    <% }) %>
-                </select>
-            </div>
-
-            <div class="col-lg-2 col-md-6">
-                <label class="form-label small fw-bold" for="listing-condition">Condition</label>
-                <select id="listing-condition" name="condition" class="form-select">
-                    <option value="">Any Condition</option>
-                    <% ['New', 'Like New', 'Good', 'Fair', 'Poor'].forEach(c => { %>
-                        <option value="<%= c %>" <%= filters.condition === c ? 'selected' : '' %>><%= c %></option>
-                    <% }) %>
-                </select>
-            </div>
-
-            <div class="col-lg-2 col-md-6">
-                <label class="form-label small fw-bold" for="listing-sort">Sort By</label>
-                <select id="listing-sort" name="sort" class="form-select">
-                    <option value="">Newest</option>
-                    <option value="oldest" <%= filters.sort === 'oldest' ? 'selected' : '' %>>Oldest</option>
-                    <option value="price_asc" <%= filters.sort === 'price_asc' ? 'selected' : '' %>>Price: Low to High</option>
-                    <option value="price_desc" <%= filters.sort === 'price_desc' ? 'selected' : '' %>>Price: High to Low</option>
-                </select>
-            </div>
-
-            <div class="col-lg-3">
-                <div class="listing-filter-panel__actions">
-                    <button type="submit" class="btn btn-uc-main">
-                        <i class="bi bi-search me-1" aria-hidden="true"></i>Search
-                    </button>
-                    <a href="/listings" class="btn btn-outline-secondary">Clear</a>
-                </div>
-            </div>
-        </form>
+        </aside>
     </div>
+</section>
 
-    <div class="listing-results-bar">
-        <div>
-            <span><%= pageMeta.resultLabel %></span>
-            <strong><%= listings.length %> listing<%= listings.length !== 1 ? 's' : '' %></strong>
-        </div>
-        <% if (filters.maxPrice) { %>
-            <span class="listing-results-bar__chip">Up to $<%= filters.maxPrice %></span>
-        <% } %>
-        <% if (filters.condition) { %>
-            <span class="listing-results-bar__chip"><%= filters.condition %></span>
-        <% } %>
-    </div>
-
-    <% if (listings.length > 0) { %>
-        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 row-cols-xl-4 g-4">
-            <% listings.forEach(listing => { %>
-                <div class="col">
-                    <a href="/listings/<%= listing._id %>" class="text-decoration-none">
-                        <div class="ux-card listing-card h-100 p-0 hover-lift">
-                            <div class="position-relative">
-                                <img src="<%= listing.images && listing.images[0] ? listing.images[0].path : '/img/placeholder.jpg' %>"
-                                     class="w-100"
-                                     alt="<%= listing.title %>">
-
-                                <% if (listing.category) { %>
-                                    <span class="badge bg-dark bg-opacity-75 position-absolute top-0 start-0 m-2 rounded-pill">
-                                        <%- lucideIcon(listing.category.icon || 'tag', 'me-1', 14) %>
-                                        <%= listing.category.name %>
-                                    </span>
-                                <% } %>
-                            </div>
-
-                            <div class="listing-card__body">
-                                <h6 class="fw-bold text-truncate text-dark mb-2"><%= listing.title %></h6>
-
-                                <div class="d-flex justify-content-between align-items-center mb-2">
-                                    <div>
-                                        <span class="price-mark fs-5">$<%= listing.price.asking %></span>
-                                        <% if (listing.price.retail > listing.price.asking) { %>
-                                            <span class="text-muted small text-decoration-line-through ms-2">$<%= listing.price.retail %></span>
-                                        <% } %>
-                                    </div>
-
-                                    <%
-                                        const savings = listing.price.retail > 0
-                                            ? Math.round(((listing.price.retail - listing.price.asking) / listing.price.retail) * 100)
-                                            : 0;
-                                    %>
-                                    <% if (savings > 0) { %>
-                                        <span class="badge-pill badge-soft-success small">
-                                            <%= savings %>% OFF
-                                        </span>
-                                    <% } %>
-                                </div>
-
-                                <div class="d-flex justify-content-between align-items-center text-muted small">
-                                    <span>
-                                        <i class="bi bi-person-circle me-1" aria-hidden="true"></i>
-                                        <%= listing.owner ? listing.owner.firstName : 'Unknown' %>
-                                    </span>
-                                    <span>
-                                        <i class="bi bi-eye me-1" aria-hidden="true"></i><%= listing.views || 0 %>
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-                    </a>
-                </div>
+<section class="market-board-section landing-section">
+    <div class="landing-shell">
+        <nav class="market-view-rail" aria-label="Listing views">
+            <% listingViewLinks.forEach((link, index) => { %>
+                <a class="<%= listingView === link.key ? 'is-active' : '' %>" href="<%= link.href %>">
+                    <span>0<%= index + 1 %></span>
+                    <strong><%= link.label %></strong>
+                    <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </a>
             <% }) %>
+        </nav>
+
+        <div class="market-search-board">
+            <form action="<%= pageMeta.path %>" method="GET">
+                <% if (filters.minPrice) { %>
+                    <input type="hidden" name="minPrice" value="<%= filters.minPrice %>">
+                <% } %>
+                <% if (filters.maxPrice) { %>
+                    <input type="hidden" name="maxPrice" value="<%= filters.maxPrice %>">
+                <% } %>
+
+                <div class="market-search-main">
+                    <label for="listing-search">Search the board</label>
+                    <input id="listing-search"
+                           type="text"
+                           name="search"
+                           placeholder="Mini fridge, desk lamp, chem kit"
+                           value="<%= filters.search || '' %>">
+                </div>
+
+                <div>
+                    <label for="listing-category">Category</label>
+                    <select id="listing-category" name="category">
+                        <option value="">All Categories</option>
+                        <% categories.forEach(cat => { %>
+                            <option value="<%= cat._id %>" <%= String(filters.category || '') === String(cat._id) ? 'selected' : '' %>>
+                                <%= cat.name %>
+                            </option>
+                        <% }) %>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="listing-condition">Condition</label>
+                    <select id="listing-condition" name="condition">
+                        <option value="">Any Condition</option>
+                        <% ['New', 'Like New', 'Good', 'Fair', 'Poor'].forEach(c => { %>
+                            <option value="<%= c %>" <%= filters.condition === c ? 'selected' : '' %>><%= c %></option>
+                        <% }) %>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="listing-sort">Sort</label>
+                    <select id="listing-sort" name="sort">
+                        <option value="">Newest</option>
+                        <option value="oldest" <%= filters.sort === 'oldest' ? 'selected' : '' %>>Oldest</option>
+                        <option value="price_asc" <%= filters.sort === 'price_asc' ? 'selected' : '' %>>Price: Low to High</option>
+                        <option value="price_desc" <%= filters.sort === 'price_desc' ? 'selected' : '' %>>Price: High to Low</option>
+                    </select>
+                </div>
+
+                <div class="market-search-actions">
+                    <button type="submit" class="btn btn-uc-main hero-primary">Search <i class="bi bi-arrow-right-short" aria-hidden="true"></i></button>
+                    <a href="/listings" class="board-link">Clear <i class="bi bi-arrow-right"></i></a>
+                </div>
+            </form>
         </div>
-    <% } else { %>
-        <div class="listing-empty-state">
-            <i class="bi <%= pageMeta.icon %>" aria-hidden="true"></i>
-            <h2><%= pageMeta.emptyTitle %></h2>
-            <p><%= pageMeta.emptyDescription %></p>
-            <div class="d-flex flex-column flex-sm-row gap-2 justify-content-center">
-                <a href="/listings" class="btn btn-outline-secondary px-4">Browse All</a>
-                <% if (userId && userRole === 'student') { %>
-                    <a href="/listings/create" class="btn btn-uc-main px-4">Sell Item</a>
+
+        <div class="market-results-header">
+            <div>
+                <span class="landing-kicker"><%= pageMeta.resultLabel %></span>
+                <h2><%= listings.length %> campus find<%= listings.length !== 1 ? 's' : '' %>.</h2>
+            </div>
+            <div class="market-filter-tags" aria-label="Active filters">
+                <% if (filters.maxPrice) { %>
+                    <span>Up to $<%= filters.maxPrice %></span>
+                <% } %>
+                <% if (filters.condition) { %>
+                    <span><%= filters.condition %></span>
+                <% } %>
+                <% if (filters.search) { %>
+                    <span>"<%= filters.search %>"</span>
                 <% } %>
             </div>
         </div>
-    <% } %>
+
+        <% if (listings.length > 0) { %>
+            <div class="market-listing-board">
+                <% listings.forEach((listing, index) => {
+                    const retail = listing.price && listing.price.retail ? listing.price.retail : 0;
+                    const asking = listing.price && listing.price.asking ? listing.price.asking : 0;
+                    const savings = retail > asking ? Math.round(((retail - asking) / retail) * 100) : 0;
+                    const paperTone = ['blue', 'ash', 'sun', 'paper'][index % 4];
+                %>
+                    <a href="/listings/<%= listing._id %>" class="market-listing-card market-listing-card--<%= paperTone %>">
+                        <div class="market-listing-media">
+                            <img src="<%= listing.images && listing.images[0] ? listing.images[0].path : '/img/placeholder.jpg' %>"
+                                 alt="<%= listing.title %>">
+                            <span><%= listing.category ? listing.category.name : 'Campus' %></span>
+                        </div>
+                        <div class="market-listing-body">
+                            <div class="market-listing-topline">
+                                <span>Item / <%= String(index + 1).padStart(2, '0') %></span>
+                                <span><%= listing.condition || 'Good' %></span>
+                            </div>
+                            <h3><%= listing.title %></h3>
+                            <div class="market-listing-price">
+                                <strong>$<%= asking %></strong>
+                                <% if (retail > asking) { %>
+                                    <s>$<%= retail %></s>
+                                <% } %>
+                            </div>
+                            <div class="market-listing-meta">
+                                <span><%= listing.owner ? listing.owner.firstName : 'Campus seller' %></span>
+                                <% if (savings > 0) { %>
+                                    <span><%= savings %>% off</span>
+                                <% } else { %>
+                                    <span><%= listing.views || 0 %> views</span>
+                                <% } %>
+                            </div>
+                        </div>
+                    </a>
+                <% }) %>
+            </div>
+        <% } else { %>
+            <div class="market-empty-board">
+                <span class="landing-kicker">No match yet</span>
+                <h2><%= pageMeta.emptyTitle %></h2>
+                <p><%= pageMeta.emptyDescription %></p>
+                <div class="hero-action-row">
+                    <a href="/listings" class="btn btn-uc-main hero-primary">Browse all <i class="bi bi-arrow-right-short" aria-hidden="true"></i></a>
+                    <% if (userId && userRole === 'student') { %>
+                        <a href="/listings/create" class="hero-text-link">Sell an item <i class="bi bi-arrow-right"></i></a>
+                    <% } %>
+                </div>
+            </div>
+        <% } %>
+    </div>
 </section>

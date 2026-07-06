@@ -17,6 +17,7 @@ export const createListingController = ({ listingUseCases }) => {
 
             res.render('listings/index', {
                 title: pageMeta.title,
+                publicPage: 'listings',
                 pageMeta,
                 listingView: pageMeta.key,
                 listingViewLinks: getListingViewLinks(),
