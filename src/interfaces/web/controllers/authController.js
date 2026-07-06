@@ -10,7 +10,8 @@ export const createAuthController = ({ authUseCases }) => ({
         }
 
         res.render('auth/register', {
-            title: 'Join Campus'
+            title: 'Start Selling',
+            publicPage: 'auth'
         });
     },
 
@@ -20,7 +21,8 @@ export const createAuthController = ({ authUseCases }) => ({
         }
 
         res.render('auth/login', {
-            title: 'Login'
+            title: 'Login',
+            publicPage: 'auth'
         });
     },
 
@@ -69,7 +71,8 @@ export const createAuthController = ({ authUseCases }) => ({
         }
 
         res.render('auth/forgot-password', {
-            title: 'Reset Password'
+            title: 'Reset Password',
+            publicPage: 'auth'
         });
     },
 

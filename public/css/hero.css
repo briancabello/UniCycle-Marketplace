@@ -646,15 +646,39 @@
 }
 
 .legal-hero .info-hero-copy h1 {
-    max-width: 11ch;
+    max-width: 18ch;
+    margin: 0.75rem 0 0.85rem;
+    font-size: clamp(2.25rem, 4.4vw, 4.25rem);
+    line-height: 0.98;
+}
+
+.legal-hero {
+    padding-block: clamp(2.6rem, 5vw, 4.2rem);
+}
+
+.legal-hero .info-hero-copy p {
+    max-width: 42rem;
+    font-size: clamp(0.98rem, 1.05vw, 1.1rem);
+    line-height: 1.55;
+}
+
+.legal-hero .hero-action-row {
+    margin-top: 1.6rem;
+}
+
+.legal-hero .info-note-card {
+    min-height: 12rem;
+    padding: clamp(1.25rem, 2.5vw, 2rem);
 }
 
 .legal-note-card strong {
     max-width: 14rem;
+    font-size: clamp(1.45rem, 2.4vw, 2.2rem);
+    line-height: 1;
 }
 
 .legal-board {
-    padding-block: var(--landing-section-y-compact);
+    padding-block: clamp(2.6rem, 5vw, 4.4rem);
 }
 
 .legal-section-list {
@@ -2018,6 +2042,15 @@
 
     .info-hero-copy h1 {
         font-size: clamp(3.35rem, 16vw, 5.2rem);
+    }
+
+    .legal-hero .info-hero-copy h1 {
+        font-size: clamp(2.15rem, 9vw, 3.1rem);
+        line-height: 1;
+    }
+
+    .legal-hero {
+        padding-block: clamp(2.2rem, 7vw, 3.2rem);
     }
 
     .info-step-grid,

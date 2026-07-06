@@ -1,146 +1,148 @@
-<section class="auth-container d-flex align-items-center py-5">
-    <div class="container">
-        <div class="row justify-content-center">
-            <div class="col-12" style="max-width: 580px;">
-                <div class="auth-card rounded-4 shadow p-4 p-md-5">
+<section class="auth-page auth-page--register landing-section">
+    <div class="landing-shell auth-shell">
+        <div class="auth-panel auth-panel--wide">
+            <div class="auth-panel-header">
+                <span class="auth-wordmark">UniCycle<span>.</span></span>
+                <div>
+                    <span class="landing-kicker">Create account</span>
+                    <h2>Join the campus board.</h2>
+                    <p>Use real account details so trades stay accountable.</p>
+                </div>
+            </div>
 
-                    <div class="text-center mb-5">
-                        <div class="mb-3">
-                            <i class="bi bi-bicycle fs-1 auth-brand-icon"></i>
-                        </div>
-                        <h2 class="fw-bold h3 mb-1">Join the UniCycle Community</h2>
-                        <p class="text-muted small mx-auto" style="max-width: 320px;">
-                            Connect with verified students on campus to buy, sell, and trade the items you need.
-                        </p>
-                    </div>
+            <form action="/register" method="POST" class="auth-form needs-validation" id="registerForm"
+                autocomplete="off" novalidate>
 
-                        <form action="/register" method="POST" class="needs-validation" id="registerForm"
-                            autocomplete="off" novalidate>
-
-                        <div class="row g-2 mb-3">
-                            <div class="col-md-5">
-                                <label class="form-label small fw-bold text-uppercase opacity-75">First Name</label>
-                                <input type="text" name="firstName" class="form-control"
-                                    placeholder="e.g., Jane" value="<%= formData.firstName || '' %>" required>
-                                <div class="invalid-feedback">Required</div>
-                            </div>
-                            <div class="col-md-2">
-                                <label class="form-label small fw-bold text-uppercase opacity-75">M.I.</label>
-                                <input type="text" name="middleName" class="form-control" placeholder="A"
-                                    value="<%= formData.middleName || '' %>">
-                            </div>
-                            <div class="col-md-5">
-                                <label class="form-label small fw-bold text-uppercase opacity-75">Last Name</label>
-                                <input type="text" name="lastName" class="form-control" placeholder="e.g., Doe"
-                                    value="<%= formData.lastName || '' %>" required>
-                                <div class="invalid-feedback">Required</div>
-                            </div>
-                        </div>
-
-                        <div class="row g-2 mb-3">
-                            <div class="col-md-6">
-                                <label class="form-label small fw-bold text-uppercase opacity-75">Date of Birth</label>
-                                <input type="date" name="dateOfBirth" id="dateOfBirth" class="form-control"
-                                    autocomplete="bday" value="<%= formData.dateOfBirth || '' %>" required>
-                                <div class="invalid-feedback" id="dobFeedback">Select your birth date</div>
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label small fw-bold text-uppercase opacity-75">Phone Number</label>
-                                <input type="tel" name="phoneNumber" id="phoneNumber" class="form-control"
-                                    placeholder="e.g., (555) 555-5555" value="<%= formData.phoneNumber || '' %>"
-                                    pattern="\([0-9]{3}\) [0-9]{3}-[0-9]{4}" maxlength="14" required>
-                                <div class="invalid-feedback">A valid phone number is required.</div>
-                            </div>
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label small fw-bold text-uppercase opacity-75">Street Address</label>
-                            <input type="text" name="address[street]" class="form-control"
-                                placeholder="e.g., 123 University Ave"
-                                value="<%= formData.address ? formData.address.street : '' %>" required>
+                <div class="auth-form-section">
+                    <span>Student profile</span>
+                    <div class="auth-field-grid auth-field-grid--name">
+                        <div class="auth-field">
+                            <label class="form-label">First name</label>
+                            <input type="text" name="firstName" class="form-control"
+                                placeholder="e.g. Jane" value="<%= formData.firstName || '' %>" required>
                             <div class="invalid-feedback">Required</div>
                         </div>
-
-                        <div class="row g-2 mb-4">
-                            <div class="col-md-7">
-                                <label class="form-label small fw-bold text-uppercase opacity-75">City</label>
-                                <input type="text" name="address[city]" class="form-control"
-                                    placeholder="e.g., Campus City"
-                                    value="<%= formData.address ? formData.address.city : '' %>" required>
-                            </div>
-                            <div class="col-md-2">
-                                <label class="form-label small fw-bold text-uppercase opacity-75">State</label>
-                                <select name="address[state]" class="form-select px-2" required>
-                                    <option value="" disabled <%= !formData.address ? 'selected' : '' %>>ST</option>
-                                    <% states.forEach(state => { %>
-                                        <option value="<%= state %>" <%= (formData.address && formData.address.state === state) ? 'selected' : '' %>>
-                                            <%= state %>
-                                        </option>
-                                    <% }) %>
-                                </select>
-                            </div>
-                            <div class="col-md-3">
-                                <label class="form-label small fw-bold text-uppercase opacity-75">Zip Code</label>
-                                <input type="text" name="address[zipCode]" id="zipCode" class="form-control"
-                                    placeholder="e.g., 12345" autocomplete="postal-code" inputmode="numeric"
-                                    pattern="[0-9]{5}(-[0-9]{4})?" maxlength="10"
-                                    value="<%= formData.address ? formData.address.zipCode : '' %>" required>
-                                <div class="invalid-feedback">Use a US ZIP code, like 12345 or 12345-6789.</div>
-                            </div>
+                        <div class="auth-field">
+                            <label class="form-label">M.I.</label>
+                            <input type="text" name="middleName" class="form-control" placeholder="A"
+                                value="<%= formData.middleName || '' %>">
                         </div>
+                        <div class="auth-field">
+                            <label class="form-label">Last name</label>
+                            <input type="text" name="lastName" class="form-control" placeholder="e.g. Doe"
+                                value="<%= formData.lastName || '' %>" required>
+                            <div class="invalid-feedback">Required</div>
+                        </div>
+                    </div>
 
-                        <hr class="my-4 opacity-10">
+                    <div class="auth-field-grid">
+                        <div class="auth-field">
+                            <label class="form-label">Date of birth</label>
+                            <input type="date" name="dateOfBirth" id="dateOfBirth" class="form-control"
+                                autocomplete="bday" value="<%= formData.dateOfBirth || '' %>" required>
+                            <div class="invalid-feedback" id="dobFeedback">Select your birth date</div>
+                        </div>
+                        <div class="auth-field">
+                            <label class="form-label">Phone number</label>
+                            <input type="tel" name="phoneNumber" id="phoneNumber" class="form-control"
+                                placeholder="e.g. (555) 555-5555" value="<%= formData.phoneNumber || '' %>"
+                                pattern="\([0-9]{3}\) [0-9]{3}-[0-9]{4}" maxlength="14" required>
+                            <div class="invalid-feedback">A valid phone number is required.</div>
+                        </div>
+                    </div>
+                </div>
 
-                        <div class="mb-3">
-                            <label class="form-label small fw-bold text-uppercase opacity-75">Username</label>
+                <div class="auth-form-section">
+                    <span>Campus address</span>
+                    <div class="auth-field">
+                        <label class="form-label">Street address</label>
+                        <input type="text" name="address[street]" class="form-control"
+                            placeholder="e.g. 123 University Ave"
+                            value="<%= formData.address ? formData.address.street : '' %>" required>
+                        <div class="invalid-feedback">Required</div>
+                    </div>
+
+                    <div class="auth-field-grid auth-field-grid--address">
+                        <div class="auth-field">
+                            <label class="form-label">City</label>
+                            <input type="text" name="address[city]" class="form-control"
+                                placeholder="e.g. Campus City"
+                                value="<%= formData.address ? formData.address.city : '' %>" required>
+                            <div class="invalid-feedback">Required</div>
+                        </div>
+                        <div class="auth-field">
+                            <label class="form-label">State</label>
+                            <select name="address[state]" class="form-select" required>
+                                <option value="" disabled <%= !formData.address ? 'selected' : '' %>>ST</option>
+                                <% states.forEach(state => { %>
+                                    <option value="<%= state %>" <%= (formData.address && formData.address.state === state) ? 'selected' : '' %>>
+                                        <%= state %>
+                                    </option>
+                                <% }) %>
+                            </select>
+                            <div class="invalid-feedback">Required</div>
+                        </div>
+                        <div class="auth-field">
+                            <label class="form-label">Zip code</label>
+                            <input type="text" name="address[zipCode]" id="zipCode" class="form-control"
+                                placeholder="e.g. 12345" autocomplete="postal-code" inputmode="numeric"
+                                pattern="[0-9]{5}(-[0-9]{4})?" maxlength="10"
+                                value="<%= formData.address ? formData.address.zipCode : '' %>" required>
+                            <div class="invalid-feedback">Use a US ZIP code, like 12345 or 12345-6789.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="auth-form-section">
+                    <span>Login details</span>
+                    <div class="auth-field-grid">
+                        <div class="auth-field">
+                            <label class="form-label">Username</label>
                             <input type="text" name="username" class="form-control" pattern="[A-Za-z0-9_]{3,20}"
                                 autocomplete="nickname" autocapitalize="none" spellcheck="false"
-                                placeholder="e.g., unicycle_rider" value="<%= formData.username || '' %>" required>
+                                placeholder="e.g. unicycle_rider" value="<%= formData.username || '' %>" required>
                             <div class="invalid-feedback">Use 3-20 letters, numbers, or underscores.</div>
                         </div>
 
-                        <div class="mb-3">
-                            <label class="form-label small fw-bold text-uppercase opacity-75">Email Address</label>
+                        <div class="auth-field">
+                            <label class="form-label">Email address</label>
                             <input type="email" name="email" class="form-control" autocomplete="email"
-                                placeholder="e.g., student@university.edu" value="<%= formData.email || '' %>" required>
+                                placeholder="e.g. student@university.edu" value="<%= formData.email || '' %>" required>
                             <div class="invalid-feedback">Enter a valid email</div>
                         </div>
-
-                        <div class="row g-2 mb-4">
-                            <div class="col-md-6">
-                                <label class="form-label small fw-bold text-uppercase opacity-75">Password</label>
-                                <input type="password" id="password" name="password" class="form-control"
-                                    autocomplete="new-password" placeholder="••••••••" required minlength="8">
-                                <div class="invalid-feedback">Min. 8 characters</div>
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label small fw-bold text-uppercase opacity-75">Confirm Password</label>
-                                <input type="password" id="confirmPassword" name="confirmPassword"
-                                    class="form-control" autocomplete="new-password" placeholder="••••••••" required>
-                                <div class="invalid-feedback" id="confirmError">Passwords do not match</div>
-                            </div>
-                        </div>
-
-                        <button type="submit" class="btn btn-uc-main btn-static btn-lg w-100 fs-6 mb-3">
-                            Register Now
-                        </button>
-                    </form>
-
-                    <div class="text-center mb-4">
-                        <p class="x-small text-muted mb-0" style="font-size: 0.75rem;">
-                            By clicking Register, you agree to our
-                            <a href="/terms" class="text-decoration-none fw-bold text-uc-primary">Terms</a> and
-                            <a href="/privacy" class="text-decoration-none fw-bold text-uc-primary">Privacy Policy</a>.
-                        </p>
                     </div>
 
-                    <div class="text-center pt-3 border-top border-secondary border-opacity-10">
-                        <p class="small text-muted mb-0">
-                            Already have an account?
-                            <a href="/login" class="text-decoration-none fw-bold text-uc-primary">Login</a>
-                        </p>
+                    <div class="auth-field-grid">
+                        <div class="auth-field">
+                            <label class="form-label">Password</label>
+                            <input type="password" id="password" name="password" class="form-control"
+                                autocomplete="new-password" placeholder="Enter a password" required minlength="8">
+                            <div class="invalid-feedback">Min. 8 characters</div>
+                        </div>
+                        <div class="auth-field">
+                            <label class="form-label">Confirm password</label>
+                            <input type="password" id="confirmPassword" name="confirmPassword"
+                                class="form-control" autocomplete="new-password" placeholder="Repeat password" required>
+                            <div class="invalid-feedback" id="confirmError">Passwords do not match</div>
+                        </div>
                     </div>
                 </div>
+
+                <button type="submit" class="btn btn-uc-main hero-primary auth-submit">
+                    Create account
+                </button>
+            </form>
+
+            <div class="auth-terms">
+                <p>
+                    By creating an account, you agree to our
+                    <a href="/terms">Terms</a> and
+                    <a href="/privacy">Privacy Policy</a>.
+                </p>
+            </div>
+
+            <div class="auth-switch">
+                <p>Already have an account? <a href="/login">Login</a></p>
             </div>
         </div>
     </div>

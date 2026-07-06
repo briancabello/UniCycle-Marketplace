@@ -1,51 +1,40 @@
-<section class="auth-container d-flex align-items-center py-5">
-    <div class="container">
-        <div class="row justify-content-center">
-            <div class="col-12" style="max-width: 450px;">
-                <div class="auth-card rounded-4 shadow p-4 p-md-5">
-
-                    <div class="text-center mb-3">
-                        <div class="mb-3">
-                            <i class="bi bi-bicycle fs-1 auth-brand-icon"></i>
-                        </div>
-                        <h2 class="fw-bold h3 mb-1">Welcome Back</h2>
-                        <p class="text-muted small">
-                            Login to access your campus marketplace.
-                        </p>
-                    </div>
-
-                    <form action="/login" method="POST" class="needs-validation" id="loginForm" novalidate>
-                        
-                        <div class="mb-3">
-                            <label class="form-label small fw-bold text-uppercase opacity-75">Email Address</label>
-                            <input type="email" name="email" class="form-control" autocomplete="username"
-                                placeholder="e.g., student@university.edu" required>
-                            <div class="invalid-feedback">Please enter your registered email.</div>
-                        </div>
-
-                        <div class="mb-4">
-                            <div class="d-flex justify-content-between">
-                                <label class="form-label small fw-bold text-uppercase opacity-75">Password</label>
-                                <a href="/forgot-password" class="x-small text-decoration-none fw-bold text-uc-primary">Forgot?</a>
-                            </div>
-                            <input type="password" name="password" class="form-control" autocomplete="current-password"
-                                placeholder="••••••••" required>
-                            <div class="invalid-feedback">Password is required.</div>
-                        </div>
-
-                        <button type="submit" class="btn btn-uc-main btn-static btn-lg w-100 py-2 fs-6 mb-3">
-                            Login
-                        </button>
-                    </form>
-
-                    <div class="text-center pt-3 border-top border-secondary border-opacity-10">
-                        <p class="small text-muted mb-0">
-                            Don't have an account? 
-                            <a href="/register" class="text-decoration-none fw-bold text-uc-primary">Register</a>
-                        </p>
-                    </div>
-
+<section class="auth-page landing-section">
+    <div class="landing-shell auth-shell">
+        <div class="auth-panel">
+            <div class="auth-panel-header">
+                <span class="auth-wordmark">UniCycle<span>.</span></span>
+                <div>
+                    <span class="landing-kicker">Login</span>
+                    <h2>Welcome back.</h2>
+                    <p>Use the email tied to your UniCycle account.</p>
                 </div>
+            </div>
+
+            <form action="/login" method="POST" class="auth-form needs-validation" id="loginForm" novalidate>
+                <div class="auth-field">
+                    <label class="form-label">Email address</label>
+                    <input type="email" name="email" class="form-control" autocomplete="username"
+                        placeholder="e.g. student@university.edu" required>
+                    <div class="invalid-feedback">Please enter your registered email.</div>
+                </div>
+
+                <div class="auth-field">
+                    <div class="auth-label-row">
+                        <label class="form-label">Password</label>
+                        <a href="/forgot-password">Forgot?</a>
+                    </div>
+                    <input type="password" name="password" class="form-control" autocomplete="current-password"
+                        placeholder="Enter your password" required>
+                    <div class="invalid-feedback">Password is required.</div>
+                </div>
+
+                <button type="submit" class="btn btn-uc-main hero-primary auth-submit">
+                    Login
+                </button>
+            </form>
+
+            <div class="auth-switch">
+                <p>New here? <a href="/register">Start selling</a></p>
             </div>
         </div>
     </div>
