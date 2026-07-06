@@ -8,6 +8,9 @@ export const createListingRoutes = ({ listingController, authMiddleware }) => {
     const router = express.Router();
 
     router.get('/', listingController.getIndex);
+    router.get('/latest', listingController.getLatest);
+    router.get('/budget', listingController.getBudget);
+    router.get('/like-new', listingController.getLikeNew);
     router.get('/my-listings', authMiddleware.isAuthenticated, listingController.getMyListings);
     router.get('/create', authMiddleware.isAuthenticated, authMiddleware.isStudent, listingController.getCreateListing);
     router.post('/create', authMiddleware.isAuthenticated, authMiddleware.isStudent, listingController.postCreateListing);

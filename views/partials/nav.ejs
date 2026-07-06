@@ -1,4 +1,4 @@
-<nav class="navbar navbar-expand-lg sticky-top">
+<nav class="navbar navbar-expand-lg sticky-top <%= userId ? 'navbar--app' : 'navbar--public' %>">
     <div class="container">
         <a class="navbar-brand d-flex align-items-center fw-bold" href="<%= userId ? '/dashboard' : '/' %>">
             <span class="brand-mark" aria-hidden="true">u</span>
@@ -19,21 +19,21 @@
                 <% } %>
 
                 <% if (!userId) { %>
-                    <li class="nav-item nav-public-item d-none d-lg-block">
-                        <a class="nav-link <%= title === 'Browse Listings' ? 'active' : '' %>" href="/listings">Browse Listings</a>
+                    <li class="nav-item nav-public-item">
+                        <a class="nav-link <%= typeof listingView !== 'undefined' && listingView === 'browse' ? 'active' : '' %>" href="/listings">Browse Listings</a>
                     </li>
-                    <li class="nav-item nav-public-item d-none d-lg-block">
-                        <a class="nav-link" href="/listings">Latest Listings</a>
+                    <li class="nav-item nav-public-item">
+                        <a class="nav-link <%= typeof listingView !== 'undefined' && listingView === 'latest' ? 'active' : '' %>" href="/listings/latest">Latest Listings</a>
                     </li>
-                    <li class="nav-item nav-public-item d-none d-lg-block">
-                        <a class="nav-link" href="/listings?maxPrice=25&sort=price_asc">Budget Finds</a>
+                    <li class="nav-item nav-public-item">
+                        <a class="nav-link <%= typeof listingView !== 'undefined' && listingView === 'budget' ? 'active' : '' %>" href="/listings/budget">Budget Finds</a>
                     </li>
-                    <li class="nav-item nav-public-item d-none d-lg-block">
-                        <a class="nav-link" href="/listings?condition=Like%20New">Like New</a>
+                    <li class="nav-item nav-public-item">
+                        <a class="nav-link <%= typeof listingView !== 'undefined' && listingView === 'likeNew' ? 'active' : '' %>" href="/listings/like-new">Like New</a>
                     </li>
                 <% } else { %>
                     <li class="nav-item">
-                        <a class="nav-link <%= title === 'Browse Listings' ? 'active' : '' %>" href="/listings">Browse</a>
+                        <a class="nav-link <%= typeof listingView !== 'undefined' ? 'active' : '' %>" href="/listings">Browse</a>
                     </li>
                 <% } %>
 

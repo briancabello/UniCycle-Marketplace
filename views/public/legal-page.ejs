@@ -1,0 +1,43 @@
+<section class="info-hero legal-hero landing-section">
+    <div class="landing-shell info-hero-shell">
+        <div class="info-hero-copy">
+            <span class="landing-kicker"><%= eyebrow %></span>
+            <h1><%= headline %></h1>
+            <p><%= intro %></p>
+            <div class="hero-action-row">
+                <a href="/listings" class="btn btn-uc-main hero-primary">Browse listings <i class="bi bi-arrow-right-short"></i></a>
+                <a href="mailto:hey@unicycle.market" class="hero-text-link">Ask a question <i class="bi bi-arrow-right"></i></a>
+            </div>
+        </div>
+        <aside class="info-note-card legal-note-card" aria-label="Policy update">
+            <span class="info-note-pin" aria-hidden="true"></span>
+            <strong>Updated <%= updatedAt %>.</strong>
+            <p>Written for the current UniCycle student marketplace experience.</p>
+        </aside>
+    </div>
+</section>
+
+<section class="legal-board landing-section">
+    <div class="landing-shell">
+        <div class="board-header">
+            <span class="board-index">Fine</span>
+            <div>
+                <span class="landing-kicker"><%= title %></span>
+                <h2>What this means.</h2>
+            </div>
+            <a href="/safety" class="board-link">Safety tips <i class="bi bi-arrow-right"></i></a>
+        </div>
+
+        <div class="legal-section-list">
+            <% sections.forEach((section, index) => { %>
+                <article class="legal-section-item">
+                    <span><%= String(index + 1).padStart(2, '0') %></span>
+                    <div>
+                        <h3><%= section.title %></h3>
+                        <p><%= section.body %></p>
+                    </div>
+                </article>
+            <% }) %>
+        </div>
+    </div>
+</section>

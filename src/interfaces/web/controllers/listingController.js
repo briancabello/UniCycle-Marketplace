@@ -1,17 +1,25 @@
 import {
-    toBrowseListingsQuery,
     toCreateListingCommand,
     toUpdateListingCommand
 } from '../commands/listingCommandMapper.js';
 import { getCurrentUser } from '../session/currentUser.js';
+import {
+    getListingView,
+    getListingViewLinks,
+    toListingViewFilters
+} from '../view-models/listingBrowseViewModel.js';
 
-export const createListingController = ({ listingUseCases }) => ({
-    async getIndex(req, res) {
+export const createListingController = ({ listingUseCases }) => {
+    const renderBrowseView = async (req, res, viewKey = 'browse') => {
         try {
-            const result = await listingUseCases.browseListings(toBrowseListingsQuery(req.query));
+            const pageMeta = getListingView(viewKey);
+            const result = await listingUseCases.browseListings(toListingViewFilters(req.query, pageMeta.key));
 
             res.render('listings/index', {
-                title: 'Browse Listings',
+                title: pageMeta.title,
+                pageMeta,
+                listingView: pageMeta.key,
+                listingViewLinks: getListingViewLinks(),
                 listings: result.value.listings,
                 categories: result.value.categories,
                 filters: result.value.filters,
@@ -22,7 +30,24 @@ export const createListingController = ({ listingUseCases }) => ({
             req.flash('error_msg', 'Error loading listings.');
             res.redirect('/');
         }
-    },
+    };
+
+    return {
+        async getIndex(req, res) {
+            return renderBrowseView(req, res);
+        },
+
+        async getLatest(req, res) {
+            return renderBrowseView(req, res, 'latest');
+        },
+
+        async getBudget(req, res) {
+            return renderBrowseView(req, res, 'budget');
+        },
+
+        async getLikeNew(req, res) {
+            return renderBrowseView(req, res, 'likeNew');
+        },
 
     async getDetails(req, res) {
         try {
@@ -251,4 +276,5 @@ export const createListingController = ({ listingUseCases }) => ({
             res.redirect('/dashboard');
         }
     }
-});
+    };
+};

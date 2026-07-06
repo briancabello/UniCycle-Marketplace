@@ -1,10 +1,5 @@
 import { LISTING_STATUSES } from '../../../domain/listings/listingRules.js';
 
-export const toBrowseListingsQuery = (query) => {
-    const { category, search, sort, condition, minPrice, maxPrice } = query;
-    return { category, search, sort, condition, minPrice, maxPrice };
-};
-
 export const toCreateListingCommand = (body, ownerId) => ({
     title: body.title ? body.title.trim() : null,
     description: body.description ? body.description.trim() : null,

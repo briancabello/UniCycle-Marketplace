@@ -31,5 +31,29 @@ export const createHomeController = ({ homeUseCases }) => ({
             ...result.value,
             user: req.user
         });
+    },
+
+    getTerms(req, res) {
+        const result = homeUseCases.getLegalPage('terms');
+        res.render('public/legal-page', {
+            ...result.value,
+            user: req.user
+        });
+    },
+
+    getPrivacy(req, res) {
+        const result = homeUseCases.getLegalPage('privacy');
+        res.render('public/legal-page', {
+            ...result.value,
+            user: req.user
+        });
+    },
+
+    getCookies(req, res) {
+        const result = homeUseCases.getLegalPage('cookies');
+        res.render('public/legal-page', {
+            ...result.value,
+            user: req.user
+        });
     }
 });

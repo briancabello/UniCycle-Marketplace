@@ -1,5 +1,99 @@
 import { ok } from '../../shared/result.js';
 
+const legalPages = {
+    terms: {
+        title: 'Terms',
+        eyebrow: 'Fine Print',
+        headline: 'Terms for using UniCycle.',
+        intro: 'UniCycle is a student marketplace for campus handoffs. These terms explain the basic rules for listings, accounts, trades, and platform use.',
+        updatedAt: 'July 2026',
+        sections: [
+            {
+                title: 'Use the marketplace honestly',
+                body: 'Post real items, use accurate photos, describe condition clearly, and keep prices and meetup details understandable. Do not post illegal, unsafe, counterfeit, restricted, or misleading items.'
+            },
+            {
+                title: 'Accounts are your responsibility',
+                body: 'Keep your login details private and use information you are allowed to share. You are responsible for activity tied to your account and for keeping your profile details current.'
+            },
+            {
+                title: 'Student trades happen between users',
+                body: 'UniCycle helps students discover listings and coordinate campus handoffs. Buyers and sellers are responsible for checking items, agreeing on price, choosing payment, and completing the exchange.'
+            },
+            {
+                title: 'Listings can be reviewed or removed',
+                body: 'We may review, hide, reject, or remove listings that appear unsafe, inaccurate, spammy, off-topic, or against these terms. We may also limit accounts that misuse the board.'
+            },
+            {
+                title: 'No platform fees',
+                body: 'UniCycle does not charge platform fees for student trades. Any payment for an item is handled directly between buyer and seller.'
+            },
+            {
+                title: 'Use common sense at meetups',
+                body: 'Meet in visible campus locations, inspect items before paying, and walk away from rushed or unclear trades. Safety guidance is part of using the marketplace responsibly.'
+            }
+        ]
+    },
+    privacy: {
+        title: 'Privacy',
+        eyebrow: 'Your Data',
+        headline: 'Privacy in plain language.',
+        intro: 'UniCycle only needs enough information to run student accounts, listings, messages, moderation, and basic marketplace safety.',
+        updatedAt: 'July 2026',
+        sections: [
+            {
+                title: 'Information you provide',
+                body: 'We collect account details, profile information, listing content, uploaded images, categories, prices, item condition, and contact details you choose to share.'
+            },
+            {
+                title: 'Information created by use',
+                body: 'We may store activity such as listing views, listing status, session data, moderation actions, timestamps, and basic request information needed to keep the app working.'
+            },
+            {
+                title: 'How information is used',
+                body: 'We use information to show listings, manage accounts, support moderation, protect the board from misuse, improve reliability, and help students complete campus trades.'
+            },
+            {
+                title: 'What is visible to others',
+                body: 'Public listings can show item details, images, price, condition, category, seller profile information, and other details needed for buyers to evaluate the item.'
+            },
+            {
+                title: 'What we do not sell',
+                body: 'UniCycle does not sell student personal information. The project is built around a no platform fee marketplace model.'
+            },
+            {
+                title: 'Your choices',
+                body: 'You can update profile details, edit listings, remove images, mark listings unavailable, or contact us if something should be corrected or removed.'
+            }
+        ]
+    },
+    cookies: {
+        title: 'Cookies',
+        eyebrow: 'Browser Storage',
+        headline: 'Cookies that keep the app usable.',
+        intro: 'UniCycle uses essential cookies and local browser storage to keep sessions, preferences, and basic app behavior working.',
+        updatedAt: 'July 2026',
+        sections: [
+            {
+                title: 'Essential session cookies',
+                body: 'Session cookies keep you logged in, protect account routes, and help the server remember your current visit. The app cannot work properly without them.'
+            },
+            {
+                title: 'Preference storage',
+                body: 'The interface may store choices such as theme preference in your browser so the app feels consistent when you return.'
+            },
+            {
+                title: 'No ad tracking cookies',
+                body: 'UniCycle does not rely on advertising cookies or cross-site ad tracking for the marketplace experience.'
+            },
+            {
+                title: 'Managing cookies',
+                body: 'You can clear or block cookies in your browser settings. If you block essential cookies, login and account features may stop working.'
+            }
+        ]
+    }
+};
+
 export const createHomeUseCases = ({ marketplaceReadRepository, siteContent }) => ({
     async getLandingPage() {
         const featuredListings = await marketplaceReadRepository.getFeaturedActiveListings(6);
@@ -97,6 +191,13 @@ export const createHomeUseCases = ({ marketplaceReadRepository, siteContent }) =
                 'Payment complete',
                 'Listing marked sold'
             ]
+        });
+    },
+
+    getLegalPage(pageKey) {
+        return ok({
+            publicPage: 'legal',
+            ...legalPages[pageKey]
         });
     }
 });

@@ -1,4 +1,6 @@
-<% if (['Home', 'How It Works', 'Safety Tips'].includes(title)) { %>
+<% const useLandingFooter = !userId && (['Home', 'How It Works', 'Safety Tips'].includes(title) || typeof listingView !== 'undefined' || typeof publicPage !== 'undefined'); %>
+
+<% if (useLandingFooter) { %>
     <%- include('landing-footer') %>
 <% } else { %>
     <footer class="footer mt-auto py-4 custom-footer border-top">

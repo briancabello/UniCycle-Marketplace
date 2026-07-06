@@ -205,6 +205,56 @@
     font-weight: 700;
 }
 
+.legal-hero .info-hero-copy h1 {
+    max-width: 11ch;
+}
+
+.legal-note-card strong {
+    max-width: 14rem;
+}
+
+.legal-board {
+    padding-block: var(--landing-section-y-compact);
+}
+
+.legal-section-list {
+    display: grid;
+    margin-top: clamp(2rem, 4vw, 4rem);
+    border-top: 1px solid rgba(48, 50, 61, 0.16);
+}
+
+.legal-section-item {
+    display: grid;
+    grid-template-columns: minmax(4rem, 0.18fr) minmax(0, 1fr);
+    gap: clamp(1.4rem, 3vw, 3.2rem);
+    border-bottom: 1px solid rgba(48, 50, 61, 0.16);
+    padding-block: clamp(1.45rem, 3vw, 2.6rem);
+}
+
+.legal-section-item > span {
+    color: var(--UC-PRIMARY-DARK);
+    font-family: "DM Sans", sans-serif;
+    font-size: 0.82rem;
+    font-weight: 800;
+    letter-spacing: 0.2em;
+}
+
+.legal-section-item h3 {
+    margin: 0 0 0.75rem;
+    color: var(--UC-GRAPHITE);
+    font-family: "Space Grotesk", sans-serif;
+    font-size: clamp(1.65rem, 2.8vw, 3rem);
+    line-height: 1;
+}
+
+.legal-section-item p {
+    max-width: 66rem;
+    margin: 0;
+    color: rgba(48, 50, 61, 0.72);
+    font-size: clamp(1rem, 1.2vw, 1.15rem);
+    line-height: 1.7;
+}
+
 :root {
     --landing-section-y: clamp(5rem, 7vw, 7rem);
     --landing-section-y-compact: clamp(4rem, 6vw, 5.5rem);
@@ -1222,14 +1272,13 @@
 .landing-footer a {
     width: fit-content;
     padding-bottom: 0.12rem;
-    transition: color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+    transition: color 0.18s ease, box-shadow 0.18s ease;
 }
 
 .landing-footer a:hover,
 .landing-footer a:focus {
     color: var(--UC-GRAPHITE);
     box-shadow: inset 0 -2px 0 var(--UC-PRIMARY);
-    transform: translateX(0.18rem);
 }
 
 .landing-footer .footer-wordmark span {
@@ -1351,6 +1400,10 @@
         grid-template-columns: 1fr;
     }
 
+    .legal-section-item {
+        grid-template-columns: minmax(3rem, 0.16fr) minmax(0, 1fr);
+    }
+
     .hero-shell {
         grid-template-columns: 1fr;
     }
@@ -1455,6 +1508,11 @@
     .info-step-card,
     .safety-tip-card {
         min-height: auto;
+    }
+
+    .legal-section-item {
+        grid-template-columns: 1fr;
+        gap: 0.85rem;
     }
 
     .landing-shell {
