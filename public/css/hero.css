@@ -347,14 +347,12 @@
 .market-search-board {
     margin-top: 0.85rem;
     border: 1px solid rgba(48, 50, 61, 0.16);
-    background:
-        linear-gradient(90deg, transparent 0 calc(100% - 4rem), rgba(232, 197, 71, 0.16) calc(100% - 4rem) 100%),
-        rgba(255, 255, 255, 0.28);
+    background: rgba(255, 255, 255, 0.28);
 }
 
 .market-search-board form {
     display: grid;
-    grid-template-columns: minmax(16rem, 1.35fr) repeat(3, minmax(8.5rem, 0.68fr)) minmax(9.6rem, 0.48fr);
+    grid-template-columns: minmax(16rem, 1.35fr) repeat(3, minmax(8.5rem, 0.68fr)) minmax(8.75rem, 0.4fr);
     gap: 0;
 }
 
@@ -398,22 +396,23 @@
 
 .market-search-board input::placeholder {
     color: rgba(48, 50, 61, 0.45);
-    font-weight: 600;
+    font-weight: 400;
 }
 
 .market-search-actions {
     display: flex !important;
-    align-items: end;
-    min-width: 9.6rem;
+    align-items: center;
+    justify-content: center;
+    min-width: 8.75rem;
     border-right: 0 !important;
-    gap: 0.45rem;
+    gap: 0.5rem;
 }
 
 .market-search-actions .hero-primary {
     justify-content: center;
     width: auto;
     min-height: 2.15rem;
-    padding: 0.38rem 0.78rem;
+    padding: 0.38rem 0.85rem;
     font-size: 0.82rem;
 }
 
@@ -421,7 +420,9 @@
     justify-self: center;
     min-height: 2.15rem;
     align-items: center;
+    color: rgba(48, 50, 61, 0.72);
     font-size: 0.8rem;
+    font-weight: 600;
     padding-bottom: 0;
 }
 
