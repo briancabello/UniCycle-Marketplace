@@ -49,7 +49,7 @@
 .uc-alert {
     border-radius: var(--UC-RADIUS-MD);
     border: 1px solid var(--UC-BORDER);
-    box-shadow: var(--UC-SHADOW-SOFT);
+    box-shadow: none !important;
 }
 
 .alert-custom-success {

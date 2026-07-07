@@ -103,12 +103,17 @@
 }
 
 .navbar-nav .nav-link.active {
-    background: rgba(232, 197, 71, 0.16);
-    color: var(--UC-PRIMARY-DARK) !important;
+    background: var(--UC-GRAPHITE) !important;
+    color: #ffffff !important;
+}
+
+[data-bs-theme="dark"] .navbar-nav .nav-link.active {
+    background: #ffffff !important;
+    color: var(--UC-GRAPHITE) !important;
 }
 
 .nav-link-sell {
-    color: var(--UC-PRIMARY-DARK) !important;
+    color: var(--UC-TEXT-MAIN) !important;
 }
 
 .nav-link-sell i {
@@ -118,7 +123,8 @@
     width: 1.65rem;
     height: 1.65rem;
     border-radius: 0.45rem;
-    background: rgba(232, 197, 71, 0.16);
+    background: var(--UC-SURFACE-2) !important;
+    color: var(--UC-TEXT-MAIN) !important;
 }
 
 .navbar--public .nav-link-login {
@@ -193,9 +199,9 @@
 }
 
 #theme-toggle:hover {
-    border-color: var(--UC-PRIMARY) !important;
-    background: rgba(232, 197, 71, 0.16);
-    color: var(--UC-PRIMARY-DARK);
+    border-color: var(--UC-BORDER-STRONG) !important;
+    background: var(--UC-SURFACE-2) !important;
+    color: var(--UC-TEXT-MAIN) !important;
 }
 
 .navbar--public #theme-toggle {

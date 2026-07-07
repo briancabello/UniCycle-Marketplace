@@ -211,9 +211,9 @@
 
 .form-control:focus,
 .form-select:focus {
-    border-color: var(--UC-PRIMARY) !important;
+    border-color: var(--UC-BORDER-STRONG) !important;
     background-color: var(--UC-BG-ELEVATED) !important;
-    box-shadow: 0 0 0 0.24rem rgba(232, 197, 71, 0.2) !important;
+    box-shadow: none !important;
     color: var(--UC-TEXT-MAIN);
 }
 
@@ -244,8 +244,8 @@
 }
 
 .input-group-merged:focus-within {
-    border-color: var(--UC-PRIMARY);
-    box-shadow: 0 0 0 0.24rem rgba(232, 197, 71, 0.2);
+    border-color: var(--UC-BORDER-STRONG) !important;
+    box-shadow: none !important;
 }
 
 .input-group-merged .form-control {

@@ -1,5 +1,8 @@
 export const createHomeController = ({ homeUseCases }) => ({
     async getHome(req, res) {
+        if (req.session && req.session.userId) {
+            return res.redirect('/dashboard');
+        }
         try {
             const result = await homeUseCases.getLandingPage();
 

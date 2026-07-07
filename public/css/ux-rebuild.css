@@ -510,7 +510,7 @@ input[type="reset"] {
     border-color: var(--UC-BORDER);
     background: var(--UC-BG-ELEVATED);
     color: var(--UC-TEXT-MAIN);
-    box-shadow: var(--UC-SHADOW-SOFT);
+    box-shadow: none !important;
 }
 
 .modal-header,
