@@ -644,3 +644,121 @@ small,
         animation-iteration-count: 1 !important;
     }
 }
+
+/* Portal Sidebar & Layout (Real Tool UX) */
+.portal-body {
+    background-color: var(--UC-BG-BODY);
+    color: var(--UC-TEXT-MAIN);
+    overflow-x: hidden;
+}
+
+@media (min-width: 992px) {
+    .portal-layout {
+        display: grid;
+        grid-template-columns: 260px 1fr;
+        min-height: 100vh;
+    }
+    
+    .portal-sidebar {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        background: var(--UC-BG-CARD);
+        border-right: 1px solid var(--UC-BORDER);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 1.75rem;
+        z-index: 1020;
+    }
+}
+
+/* Offcanvas adaptation for mobile */
+@media (max-width: 991.98px) {
+    .portal-sidebar {
+        width: 280px;
+        background: var(--UC-BG-CARD);
+        border-right: 1px solid var(--UC-BORDER);
+        padding: 1.5rem;
+    }
+}
+
+.portal-content-wrapper {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 100vh;
+}
+
+.portal-header {
+    height: 64px;
+    background: var(--UC-BG-CARD);
+    border-bottom: 1px solid var(--UC-BORDER);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 1.5rem;
+    position: sticky;
+    top: 0;
+    z-index: 1010;
+}
+
+@media (min-width: 992px) {
+    .portal-header {
+        padding: 0 2.5rem;
+    }
+}
+
+.portal-main {
+    padding: 1.5rem;
+    background: var(--UC-BG-BODY);
+}
+
+@media (min-width: 992px) {
+    .portal-main {
+        padding: 2.5rem;
+    }
+}
+
+/* Sidebar Nav Items Styling */
+.portal-nav-list .nav-link {
+    color: var(--UC-TEXT-MUTED);
+    font-size: 0.9rem;
+    font-weight: 500;
+    padding: 0.65rem 1rem;
+    border-radius: var(--UC-RADIUS-SM);
+    transition: all 0.15s ease;
+}
+
+.portal-nav-list .nav-link:hover {
+    color: var(--UC-TEXT-MAIN);
+    background: var(--UC-BG-BODY);
+}
+
+.portal-nav-list .nav-link.active {
+    color: var(--UC-TEXT-MAIN) !important;
+    background: var(--UC-PRIMARY) !important;
+}
+
+[data-bs-theme="dark"] .portal-nav-list .nav-link.active {
+    color: var(--UC-BG-BODY) !important; /* contrast compliance in dark mode */
+}
+
+.brand-mark {
+    width: 28px;
+    height: 28px;
+    background: var(--UC-PRIMARY);
+    color: var(--UC-BG-BODY);
+    font-weight: 800;
+    border-radius: var(--UC-RADIUS-SM);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 0.5rem;
+}
+
+.custom-footer {
+    background: var(--UC-BG-CARD);
+    border-top: 1px solid var(--UC-BORDER) !important;
+    color: var(--UC-TEXT-MUTED);
+}

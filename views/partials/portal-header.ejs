@@ -1,0 +1,22 @@
+<header class="portal-header">
+    <div class="d-flex align-items-center">
+        <!-- Mobile Sidebar Toggler -->
+        <button class="btn btn-uc-subtle d-lg-none me-3 p-1 px-2" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu" aria-controls="sidebarMenu" aria-label="Toggle navigation menu">
+            <i class="bi bi-list fs-4" style="line-height: 1;"></i>
+        </button>
+
+        <!-- Monospace Breadcrumb -->
+        <div class="portal-breadcrumb font-monospace small d-flex align-items-center text-muted">
+            <span class="d-none d-sm-inline">WORKSPACE</span>
+            <span class="mx-2 d-none d-sm-inline">/</span>
+            <span class="text-main fw-bold"><%= title.toUpperCase() %></span>
+        </div>
+    </div>
+
+    <div class="d-flex align-items-center gap-2">
+        <!-- Theme Toggle -->
+        <button id="theme-toggle" class="btn border-0 p-2" type="button" aria-label="Switch to dark mode" aria-pressed="false">
+            <i class="bi bi-sun-fill fs-5" id="theme-icon"></i>
+        </button>
+    </div>
+</header>

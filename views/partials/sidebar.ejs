@@ -1,0 +1,104 @@
+<div class="offcanvas-lg offcanvas-start portal-sidebar" tabindex="-1" id="sidebarMenu" aria-labelledby="sidebarMenuLabel">
+    <div class="d-flex flex-column h-100 w-100 justify-content-between">
+        
+        <!-- Header / Brand -->
+        <div>
+            <div class="d-flex align-items-center justify-content-between mb-4 border-bottom pb-3">
+                <a class="navbar-brand d-flex align-items-center fw-bold text-decoration-none" href="/dashboard">
+                    <span class="brand-mark" aria-hidden="true">u</span>
+                    <span class="fs-4 text-main">UniCycle</span>
+                </a>
+                <button type="button" class="btn-close d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#sidebarMenu" aria-label="Close"></button>
+            </div>
+
+            <!-- Navigation Links -->
+            <ul class="nav flex-column gap-1 portal-nav-list">
+                <li class="nav-item">
+                    <a class="nav-link d-flex align-items-center gap-3 <%= title === 'My Dashboard' || title === 'Admin Panel' ? 'active' : '' %>" href="/dashboard">
+                        <i class="bi bi-house-door fs-5"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                
+                <li class="nav-item">
+                    <a class="nav-link d-flex align-items-center gap-3 <%= typeof listingView !== 'undefined' && listingView === 'browse' ? 'active' : '' %>" href="/listings">
+                        <i class="bi bi-shop fs-5"></i>
+                        <span>Browse Items</span>
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link d-flex align-items-center gap-3 <%= title.includes('Category') ? 'active' : '' %>" href="/categories">
+                        <i class="bi bi-tags fs-5"></i>
+                        <span>Categories</span>
+                    </a>
+                </li>
+
+                <!-- Student specific links -->
+                <% if (userRole === 'student') { %>
+                    <li class="nav-item">
+                        <a class="nav-link d-flex align-items-center gap-3 <%= title === 'Sell an Item' ? 'active' : '' %>" href="/listings/create">
+                            <i class="bi bi-plus-square fs-5 text-uc-primary"></i>
+                            <span class="fw-bold">Sell Item</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link d-flex align-items-center gap-3 <%= title === 'My Listings' ? 'active' : '' %>" href="/listings/my-listings">
+                            <i class="bi bi-tag fs-5"></i>
+                            <span>My Listings</span>
+                        </a>
+                    </li>
+                <% } %>
+
+                <!-- Admin specific links -->
+                <% if (userRole === 'admin') { %>
+                    <li class="nav-item">
+                        <a class="nav-link d-flex align-items-center gap-3 <%= title === 'Pending Approvals' ? 'active' : '' %>" href="/admin/approvals">
+                            <i class="bi bi-clipboard-check fs-5 text-warning"></i>
+                            <span class="fw-bold text-warning">Approvals</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link d-flex align-items-center gap-3 <%= title === 'Manage Users' ? 'active' : '' %>" href="/admin/users">
+                            <i class="bi bi-people fs-5"></i>
+                            <span>Manage Users</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link d-flex align-items-center gap-3 <%= title === 'System Statistics' ? 'active' : '' %>" href="/admin/stats">
+                            <i class="bi bi-graph-up fs-5"></i>
+                            <span>Statistics</span>
+                        </a>
+                    </li>
+                <% } %>
+
+                <li class="nav-item border-top mt-2 pt-2">
+                    <a class="nav-link d-flex align-items-center gap-3 <%= title === 'Profile' ? 'active' : '' %>" href="/profile">
+                        <i class="bi bi-person fs-5"></i>
+                        <span>Profile Settings</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Footer Session info -->
+        <div class="border-top pt-3 mt-4">
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <div class="rounded-circle d-flex align-items-center justify-content-center" 
+                     style="width: 38px; height: 38px; background: var(--UC-BG-BODY); border: 1px solid var(--UC-BORDER);">
+                    <i class="bi bi-person text-muted"></i>
+                </div>
+                <div class="flex-grow-1 overflow-hidden">
+                    <div class="fw-bold text-truncate small"><%= userName %></div>
+                    <div class="text-muted text-uppercase x-small font-monospace"><%= userRole %></div>
+                </div>
+            </div>
+            
+            <a href="/logout" class="btn btn-uc-subtle text-danger w-100 d-flex align-items-center justify-content-center gap-2">
+                <i class="bi bi-box-arrow-right"></i>
+                <span>Logout</span>
+            </a>
+        </div>
+
+    </div>
+</div>

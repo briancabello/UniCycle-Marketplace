@@ -22,33 +22,66 @@
     <script src="https://unpkg.com/vue@3/dist/vue.global.js" defer></script>
 </head>
 
-<body class="d-flex flex-column min-vh-100 <%= useLandingMain ? 'home-landing' : '' %>">
+<body class="min-vh-100 <%= useLandingMain ? 'home-landing' : '' %> <%= userId ? 'portal-body' : 'd-flex flex-column' %>">
     <a href="#main-content" class="skip-link">Skip to content</a>
 
-    <%- include('../partials/header') %>
+    <% if (userId) { %>
+        <div class="portal-layout">
+            <%- include('../partials/sidebar') %>
+            
+            <div class="portal-content-wrapper">
+                <%- include('../partials/portal-header') %>
+                
+                <main id="main-content" class="portal-main flex-grow-1">
+                    <%# Flash Messages %>
+                    <% if (success_msg && success_msg.length > 0) { %>
+                        <div class="alert alert-custom-success alert-dismissible fade show mb-4" role="alert">
+                            <i class="bi bi-check-circle-fill me-2"></i>
+                            <span class="fw-medium"><%= success_msg %></span>
+                            <button type="button" class="btn-close btn-close-compact" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    <% } %>
 
-    <main id="main-content" class="app-main container flex-grow-1 <%= useLandingMain ? 'app-main--home' : '' %>">
-        <%# Flash Messages %>
-        <% if (success_msg && success_msg.length > 0) { %>
-            <div class="alert alert-custom-success alert-dismissible fade show mb-4" role="alert">
-                <i class="bi bi-check-circle-fill me-2"></i>
-                <span class="fw-medium"><%= success_msg %></span>
-                <button type="button" class="btn-close btn-close-compact" data-bs-dismiss="alert" aria-label="Close"></button>
+                    <% if (error_msg && error_msg.length > 0) { %>
+                        <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
+                            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                            <span class="fw-medium"><%= error_msg %></span>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    <% } %>
+
+                    <%- body %>
+                </main>
+                
+                <%- include('../partials/footer') %>
             </div>
-        <% } %>
+        </div>
+    <% } else { %>
+        <%- include('../partials/header') %>
 
-        <% if (error_msg && error_msg.length > 0) { %>
-            <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
-                <i class="bi bi-exclamation-triangle-fill me-2"></i>
-                <span class="fw-medium"><%= error_msg %></span>
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
-        <% } %>
+        <main id="main-content" class="app-main container flex-grow-1 <%= useLandingMain ? 'app-main--home' : '' %>">
+            <%# Flash Messages %>
+            <% if (success_msg && success_msg.length > 0) { %>
+                <div class="alert alert-custom-success alert-dismissible fade show mb-4" role="alert">
+                    <i class="bi bi-check-circle-fill me-2"></i>
+                    <span class="fw-medium"><%= success_msg %></span>
+                    <button type="button" class="btn-close btn-close-compact" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            <% } %>
 
-        <%- body %>
-    </main>
+            <% if (error_msg && error_msg.length > 0) { %>
+                <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    <span class="fw-medium"><%= error_msg %></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            <% } %>
 
-    <%- include('../partials/footer') %>
+            <%- body %>
+        </main>
+
+        <%- include('../partials/footer') %>
+    <% } %>
     
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" defer></script>
