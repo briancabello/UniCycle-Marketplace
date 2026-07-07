@@ -15,7 +15,7 @@
                 <div class="flex-grow-1">
                     <h5 class="fw-bold mb-1"><%= listing.title %></h5>
                     <div class="d-flex align-items-center gap-3">
-                        <span class="badge <%= listing.status === 'Draft' ? 'bg-secondary' : listing.status === 'Pending' ? 'bg-warning text-dark' : 'bg-success' %>">
+                        <span class="status-chip <%= listing.status === 'Draft' ? 'status-inactive' : listing.status === 'Pending' ? 'status-pending' : 'status-active' %>">
                             <%= listing.status %>
                         </span>
                         <span class="price-mark">$<%= listing.price.asking %></span>
@@ -48,7 +48,7 @@
                                     <i class="bi bi-x"></i>
                                 </button>
                                 <% if (idx === 0) { %>
-                                    <span class="badge bg-primary position-absolute bottom-0 start-0 m-1 small">Primary</span>
+                                    <span class="status-chip status-active position-absolute bottom-0 start-0 m-1">Primary</span>
                                 <% } %>
                             </div>
                         </div>
@@ -112,7 +112,7 @@
 
                     <!-- Submit -->
                     <div class="d-flex gap-2 flex-wrap">
-                        <a href="/listings/my-listings" class="btn btn-outline-secondary px-4">
+                        <a href="/listings/my-listings" class="btn btn-uc-subtle px-4">
                             <i class="bi bi-arrow-left me-1"></i>Back
                         </a>
                         <button type="submit" class="btn btn-uc-main flex-grow-1" id="submitBtn">
@@ -136,7 +136,7 @@
                         </button>
                     </form>
                 <% } else { %>
-                    <a href="/listings/<%= listing._id %>" class="btn btn-outline-primary">
+                    <a href="/listings/<%= listing._id %>" class="btn btn-uc-subtle">
                         <i class="bi bi-eye me-2"></i>View Listing
                     </a>
                 <% } %>
@@ -171,10 +171,10 @@
                 </div>
             </div>
             <div class="modal-footer border-0 pt-0">
-                <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">
+                <button type="button" class="btn btn-uc-subtle px-4" data-bs-dismiss="modal">
                     Cancel
                 </button>
-                <button type="button" class="btn btn-danger rounded-pill px-4" id="confirmDeleteImageBtn">
+                <button type="button" class="btn btn-danger px-4" id="confirmDeleteImageBtn">
                     <i class="bi bi-trash me-2"></i>Delete Image
                 </button>
             </div>
@@ -272,7 +272,7 @@
                 col.innerHTML = `
                     <div class="position-relative">
                         <img src="${e.target.result}" class="w-100 rounded shadow-sm" style="height: 100px; object-fit: cover;" alt="Preview">
-                        ${idx === 0 && <%= listing.images ? listing.images.length : 0 %> === 0 ? '<span class="badge bg-success position-absolute bottom-0 start-0 m-1 small">Primary</span>' : ''}
+                        ${idx === 0 && <%= listing.images ? listing.images.length : 0 %> === 0 ? '<span class="status-chip status-active position-absolute bottom-0 start-0 m-1">Primary</span>' : ''}
                     </div>
                     <p class="small text-muted text-truncate mt-1 mb-0">${file.name}</p>
                 `;

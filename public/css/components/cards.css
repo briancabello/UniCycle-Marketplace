@@ -117,3 +117,31 @@
     padding-top: 0.85rem;
     border-top: 1px solid var(--UC-BORDER);
 }
+
+/* Premium List Groups inside cards */
+.list-group {
+    --bs-list-group-bg: transparent;
+    --bs-list-group-color: var(--UC-TEXT-MAIN);
+    --bs-list-group-border-color: var(--UC-BORDER);
+}
+
+.list-group-item {
+    border-color: var(--UC-BORDER);
+    padding: 1rem 0;
+    background: transparent;
+    color: var(--UC-TEXT-MAIN);
+    transition: background-color 0.18s ease;
+}
+
+.list-group-item:first-child {
+    padding-top: 0;
+}
+
+.list-group-item:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+.list-group-item:hover {
+    background: var(--UC-SURFACE);
+}

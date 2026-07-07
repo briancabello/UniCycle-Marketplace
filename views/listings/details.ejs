@@ -12,18 +12,18 @@
                 
                 <!-- Thumbnails -->
                 <% if (listing.images.length > 1) { %>
-                    <div class="d-flex gap-2 p-3 bg-light">
+                    <div class="d-flex gap-2 p-3" style="background: var(--UC-BG-ELEVATED); border-top: 1px solid var(--UC-BORDER);">
                         <% listing.images.forEach((img, idx) => { %>
                             <img src="<%= img.path %>" 
-                                 class="rounded thumbnail-img <%= idx === 0 ? 'border border-2 border-primary' : '' %>"
-                                 style="width: 60px; height: 60px; object-fit: cover; cursor: pointer;"
+                                 class="rounded thumbnail-img"
+                                 style="width: 60px; height: 60px; object-fit: cover; cursor: pointer; border: 2px solid <%= idx === 0 ? 'var(--UC-PRIMARY)' : 'transparent' %>;"
                                  onclick="changeMainImage(this, '<%= img.path %>')"
                                  alt="Thumbnail <%= idx + 1 %>">
                         <% }) %>
                     </div>
                 <% } %>
             <% } else { %>
-                <div class="d-flex align-items-center justify-content-center bg-light" style="height: 400px;">
+                <div class="d-flex align-items-center justify-content-center" style="height: 400px; background: var(--UC-BG-ELEVATED);">
                     <div class="text-center text-muted">
                         <i class="bi bi-image display-1 opacity-25"></i>
                         <p class="mt-2">No images available</p>
@@ -51,12 +51,12 @@
         </nav>
 
         <!-- Title & Status -->
-        <div class="d-flex justify-content-between align-items-start mb-3">
+        <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
             <h1 class="h2 fw-bold mb-0"><%= listing.title %></h1>
-            <span class="badge rounded-pill 
-                <%= listing.status === 'Active' ? 'bg-success' : '' %>
-                <%= listing.status === 'Pending' ? 'bg-warning text-dark' : '' %>
-                <%= listing.status === 'Sold' ? 'bg-info' : '' %>">
+            <span class="status-chip 
+                <%= listing.status === 'Active' ? 'status-active' : '' %>
+                <%= listing.status === 'Pending' ? 'status-pending' : '' %>
+                <%= listing.status === 'Sold' ? 'status-active' : '' %>">
                 <%= listing.status %>
             </span>
         </div>
@@ -73,7 +73,7 @@
                 <% 
                     const savings = Math.round(((listing.price.retail - listing.price.asking) / listing.price.retail) * 100);
                 %>
-                <span class="badge bg-success ms-2 fs-6">
+                <span class="status-chip status-active ms-2 fs-6">
                     Save <%= savings %>%
                 </span>
             <% } %>
@@ -106,8 +106,8 @@
         <!-- Seller Info -->
         <div class="ux-card mb-4">
             <div class="d-flex align-items-center">
-                <div class="rounded-circle bg-light d-flex align-items-center justify-content-center me-3"
-                     style="width: 50px; height: 50px;">
+                <div class="rounded-circle d-flex align-items-center justify-content-center me-3"
+                     style="width: 50px; height: 50px; background: var(--UC-BG-ELEVATED); border: 1px solid var(--UC-BORDER);">
                     <i class="bi bi-person fs-4 text-muted"></i>
                 </div>
                 <div class="flex-grow-1">
@@ -118,7 +118,7 @@
                         Member since <%= new Date(listing.owner.createdAt).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) %>
                     </small>
                 </div>
-                <a href="/profile/user/<%= listing.owner._id %>" class="btn btn-outline-secondary btn-sm rounded-pill">
+                <a href="/profile/user/<%= listing.owner._id %>" class="btn btn-uc-subtle btn-sm">
                     View Profile
                 </a>
             </div>
@@ -127,13 +127,13 @@
         <!-- Actions -->
         <% if (isOwner) { %>
             <div class="d-flex gap-2 mb-4">
-                <a href="/listings/edit/<%= listing._id %>" class="btn btn-outline-primary flex-grow-1">
+                <a href="/listings/edit/<%= listing._id %>" class="btn btn-uc-subtle flex-grow-1">
                     <i class="bi bi-pencil me-2"></i>Edit Listing
                 </a>
                 <% if (listing.status === 'Active') { %>
                     <form action="/listings/status/<%= listing._id %>" method="POST" class="flex-grow-1">
                         <input type="hidden" name="status" value="Sold">
-                        <button type="submit" class="btn btn-success w-100">
+                        <button type="submit" class="btn btn-uc-main w-100">
                             <i class="bi bi-check-circle me-2"></i>Mark as Sold
                         </button>
                     </form>
@@ -142,7 +142,7 @@
         <% } else if (listing.status === 'Active') { %>
             <div class="d-grid gap-2 mb-4">
                 <a href="mailto:<%= listing.owner.email %>?subject=Interested in: <%= listing.title %>" 
-                   class="btn btn-uc-main btn-lg rounded-pill">
+                   class="btn btn-uc-main btn-lg">
                     <i class="bi bi-envelope me-2"></i>Contact Seller
                 </a>
                 <small class="text-center text-muted">
@@ -174,7 +174,7 @@
                              style="height: 120px; object-fit: cover;"
                              alt="<%= item.title %>">
                         <div class="p-2">
-                            <h6 class="small fw-bold text-truncate text-dark mb-1"><%= item.title %></h6>
+                            <h6 class="small fw-bold text-truncate mb-1"><%= item.title %></h6>
                             <span class="fw-bold small" style="color: var(--UC-PRIMARY);">$<%= item.price.asking %></span>
                         </div>
                     </div>
@@ -189,8 +189,8 @@
     function changeMainImage(thumb, src) {
         document.getElementById('mainImage').src = src;
         document.querySelectorAll('.thumbnail-img').forEach(img => {
-            img.classList.remove('border', 'border-2', 'border-primary');
+            img.style.borderColor = 'transparent';
         });
-        thumb.classList.add('border', 'border-2', 'border-primary');
+        thumb.style.borderColor = 'var(--UC-PRIMARY)';
     }
 </script>

@@ -13,27 +13,51 @@
 <!-- Stats Cards -->
 <div class="row g-3 mb-4">
     <div class="col-6 col-lg-3">
-        <div class="ux-card text-center py-3">
-            <div class="fs-2 fw-bold" style="color: var(--UC-PRIMARY);"><%= stats.active %></div>
-            <div class="small text-muted">Active</div>
+        <div class="ux-card d-flex align-items-center gap-3">
+            <div class="rounded-circle d-flex align-items-center justify-content-center bg-opacity-10 text-success" 
+                 style="width: 48px; height: 48px; background: rgba(92, 128, 188, 0.1);">
+                <i class="bi bi-play-circle fs-4"></i>
+            </div>
+            <div>
+                <div class="fs-4 fw-bold text-success"><%= stats.active %></div>
+                <div class="small text-muted fw-semibold">Active</div>
+            </div>
         </div>
     </div>
     <div class="col-6 col-lg-3">
-        <div class="ux-card text-center py-3">
-            <div class="fs-2 fw-bold text-warning"><%= stats.pending %></div>
-            <div class="small text-muted">Pending</div>
+        <div class="ux-card d-flex align-items-center gap-3">
+            <div class="rounded-circle d-flex align-items-center justify-content-center bg-opacity-10 text-warning" 
+                 style="width: 48px; height: 48px; background: rgba(210, 162, 44, 0.1);">
+                <i class="bi bi-clock-history fs-4"></i>
+            </div>
+            <div>
+                <div class="fs-4 fw-bold text-warning"><%= stats.pending %></div>
+                <div class="small text-muted fw-semibold">Pending</div>
+            </div>
         </div>
     </div>
     <div class="col-6 col-lg-3">
-        <div class="ux-card text-center py-3">
-            <div class="fs-2 fw-bold text-info"><%= stats.drafts %></div>
-            <div class="small text-muted">Drafts</div>
+        <div class="ux-card d-flex align-items-center gap-3">
+            <div class="rounded-circle d-flex align-items-center justify-content-center bg-opacity-10 text-secondary" 
+                 style="width: 48px; height: 48px; background: var(--UC-SURFACE);">
+                <i class="bi bi-file-earmark-text fs-4"></i>
+            </div>
+            <div>
+                <div class="fs-4 fw-bold text-muted"><%= stats.drafts %></div>
+                <div class="small text-muted fw-semibold">Drafts</div>
+            </div>
         </div>
     </div>
     <div class="col-6 col-lg-3">
-        <div class="ux-card text-center py-3">
-            <div class="fs-2 fw-bold text-success"><%= stats.sold %></div>
-            <div class="small text-muted">Sold</div>
+        <div class="ux-card d-flex align-items-center gap-3">
+            <div class="rounded-circle d-flex align-items-center justify-content-center bg-opacity-10 text-info" 
+                 style="width: 48px; height: 48px; background: rgba(92, 128, 188, 0.14);">
+                <i class="bi bi-cash fs-4"></i>
+            </div>
+            <div>
+                <div class="fs-4 fw-bold text-info"><%= stats.sold %></div>
+                <div class="small text-muted fw-semibold">Sold</div>
+            </div>
         </div>
     </div>
 </div>
@@ -58,12 +82,12 @@
                              style="height: 180px; object-fit: cover;"
                              alt="<%= item.title %>">
                         
-                        <span class="badge position-absolute top-0 end-0 m-3 rounded-pill 
-                            <%= item.status === 'Active' ? 'bg-success' : '' %>
-                            <%= item.status === 'Pending' ? 'bg-warning text-dark' : '' %>
-                            <%= item.status === 'Draft' ? 'bg-secondary' : '' %>
-                            <%= item.status === 'Sold' ? 'bg-info' : '' %>
-                            <%= item.status === 'Rejected' ? 'bg-danger' : '' %>">
+                        <span class="status-chip position-absolute top-0 end-0 m-3
+                            <%= item.status === 'Active' ? 'status-active' : '' %>
+                            <%= item.status === 'Pending' ? 'status-pending' : '' %>
+                            <%= item.status === 'Draft' ? 'status-inactive' : '' %>
+                            <%= item.status === 'Sold' ? 'status-approved' : '' %>
+                            <%= item.status === 'Rejected' ? 'status-rejected' : '' %>">
                             <%= item.status %>
                         </span>
                     </div>
@@ -93,7 +117,7 @@
                         
                         <!-- Action Buttons -->
                         <div class="d-flex gap-2">
-                            <a href="/listings/<%= item._id %>" class="btn btn-sm btn-outline-secondary flex-grow-1">
+                            <a href="/listings/<%= item._id %>" class="btn btn-sm btn-uc-subtle flex-grow-1">
                                 <i class="bi bi-eye me-1"></i>View
                             </a>
                             
@@ -102,7 +126,7 @@
                                     <i class="bi bi-camera me-1"></i>Add Photos
                                 </a>
                             <% } else { %>
-                                <a href="/listings/edit/<%= item._id %>" class="btn btn-sm btn-outline-primary flex-grow-1">
+                                <a href="/listings/edit/<%= item._id %>" class="btn btn-sm btn-uc-subtle flex-grow-1">
                                     <i class="bi bi-pencil me-1"></i>Edit
                                 </a>
                             <% } %>

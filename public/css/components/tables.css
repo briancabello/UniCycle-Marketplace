@@ -1,17 +1,35 @@
 
 .table {
     --bs-table-bg: transparent;
+    --bs-table-striped-bg: var(--UC-SURFACE);
+    --bs-table-hover-bg: var(--UC-SURFACE);
     --bs-table-color: var(--UC-TEXT-MAIN);
     --bs-table-border-color: var(--UC-BORDER);
     margin-bottom: 0;
+    width: 100%;
+    vertical-align: middle;
 }
 
 .table thead th {
-    border-bottom-color: var(--UC-BORDER-STRONG);
+    border-bottom: 2px solid var(--UC-BORDER-STRONG);
     color: var(--UC-TEXT-MUTED);
-    font-size: 0.78rem;
-    font-weight: 800;
+    font-family: var(--UC-FONT-MONO, monospace);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    padding: 1rem 0.75rem;
     text-transform: uppercase;
+}
+
+.table tbody td {
+    padding: 1.15rem 0.75rem;
+    color: var(--UC-TEXT-MAIN);
+    border-bottom: 1px solid var(--UC-BORDER);
+    transition: background-color 0.18s ease;
+}
+
+.table tbody tr:hover td {
+    background-color: var(--UC-SURFACE);
 }
 
 .modal-content,
@@ -21,4 +39,17 @@
     background: var(--UC-BG-ELEVATED);
     color: var(--UC-TEXT-MAIN);
     box-shadow: var(--UC-SHADOW);
+}
+
+.dropdown-item {
+    padding: 0.65rem 1.25rem;
+    font-weight: 600;
+    color: var(--UC-TEXT-MAIN);
+    transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.dropdown-item:hover,
+.dropdown-item:focus {
+    background: var(--UC-SURFACE);
+    color: var(--UC-TEXT-MAIN);
 }
