@@ -1,0 +1,24 @@
+
+.table {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--UC-TEXT-MAIN);
+    --bs-table-border-color: var(--UC-BORDER);
+    margin-bottom: 0;
+}
+
+.table thead th {
+    border-bottom-color: var(--UC-BORDER-STRONG);
+    color: var(--UC-TEXT-MUTED);
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.modal-content,
+.dropdown-menu {
+    border: 1px solid var(--UC-BORDER);
+    border-radius: var(--UC-RADIUS-MD);
+    background: var(--UC-BG-ELEVATED);
+    color: var(--UC-TEXT-MAIN);
+    box-shadow: var(--UC-SHADOW);
+}

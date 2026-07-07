@@ -75,28 +75,31 @@
     --UC-INK: #f2f3ee;
     --UC-INK-SOFT: #d7dbcf;
     --UC-PAPER: var(--UC-GRAPHITE);
-    --UC-PAPER-DEEP: #282a34;
-    --UC-GREEN: #87a6d4;
+    --UC-PAPER-DEEP: #23252d;
+    --UC-GREEN: #7da2db;
     --UC-GREEN-DARK: #aec3e7;
     --UC-ORANGE: var(--UC-TUSCAN-SUN);
-    --UC-ORANGE-DARK: #f0d66d;
+    --UC-ORANGE-DARK: #fcd85c;
     --UC-AMBER: var(--UC-TUSCAN-SUN);
-    --UC-RED: #e0877e;
-    --UC-TEAL: #87a6d4;
+    --UC-RED: #e07a72;
+    --UC-TEAL: #7da2db;
 
-    --UC-BG-BODY: #30323d;
-    --UC-BG-CARD: rgba(77, 80, 97, 0.7);
-    --UC-BG-ELEVATED: #393b48;
-    --UC-SURFACE: rgba(205, 209, 196, 0.09);
-    --UC-SURFACE-2: rgba(205, 209, 196, 0.14);
+    /* Authoritative elevation lighting: body (darkest) -> card (lighter) -> elevated/modal (lightest) */
+    --UC-BG-BODY: #30323d;                /* Graphite: Level 0 surface base */
+    --UC-BG-CARD: #3a3d4a;                /* Solid hybrid: Level 1 surface card (prevents background content bleed) */
+    --UC-BG-ELEVATED: #4d5061;            /* Charcoal: Level 2 surface dropdowns/modals */
+    
+    --UC-SURFACE: rgba(205, 209, 196, 0.08);
+    --UC-SURFACE-2: rgba(205, 209, 196, 0.16);
     --UC-TEXT-MAIN: #f2f3ee;
-    --UC-TEXT-MUTED: rgba(242, 243, 238, 0.73);
-    --UC-TEXT-SOFT: rgba(242, 243, 238, 0.56);
-    --UC-BORDER: rgba(205, 209, 196, 0.17);
-    --UC-BORDER-STRONG: rgba(205, 209, 196, 0.28);
+    --UC-TEXT-MUTED: #cdd1c4;             /* Ash Grey: Palette-anchored muted descriptions */
+    --UC-TEXT-SOFT: #8d90a0;              /* Muted slate: Secondary/timestamp items */
+    
+    --UC-BORDER: rgba(205, 209, 196, 0.13);       /* Subtle Ash Grey outline */
+    --UC-BORDER-STRONG: rgba(205, 209, 196, 0.24);/* Active/focus outlines */
     --UC-GLASS-BG: rgba(48, 50, 61, 0.88);
-    --UC-SHADOW: 0 20px 58px rgba(0, 0, 0, 0.34);
-    --UC-SHADOW-SOFT: 0 10px 30px rgba(0, 0, 0, 0.24);
+    --UC-SHADOW: 0 20px 58px rgba(0, 0, 0, 0.38);
+    --UC-SHADOW-SOFT: 0 10px 30px rgba(0, 0, 0, 0.28);
 
     --bs-body-bg: var(--UC-BG-BODY);
     --bs-body-color: var(--UC-TEXT-MAIN);

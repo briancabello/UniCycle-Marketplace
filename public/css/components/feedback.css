@@ -1,0 +1,45 @@
+
+.empty-state {
+    padding: clamp(2rem, 6vw, 4rem) 1.5rem;
+    text-align: center;
+}
+
+.empty-state i {
+    color: var(--UC-TEXT-SOFT);
+}
+
+.error-code {
+    color: var(--UC-PRIMARY-DARK);
+    font-size: clamp(7rem, 22vw, 11rem);
+    font-weight: 800;
+    line-height: 0.88;
+}
+
+.auth-brand-icon {
+    color: var(--UC-PRIMARY-DARK);
+}
+
+.preview-thumb {
+    aspect-ratio: 1 / 1;
+    border-radius: var(--UC-RADIUS-SM);
+    object-fit: cover;
+    width: 100%;
+}
+
+.upload-zone {
+    cursor: pointer;
+    border-color: var(--UC-BORDER-STRONG) !important;
+    background: var(--UC-BG-ELEVATED);
+    transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.18s ease;
+}
+
+.upload-zone:hover,
+.upload-zone.dragover {
+    border-color: var(--UC-PRIMARY) !important;
+    background: rgba(232, 197, 71, 0.13);
+}
+
+.upload-zone.dragover {
+    transform: scale(1.01);
+}
+

@@ -1,0 +1,119 @@
+
+.ux-card,
+.uc-card,
+.category-card,
+.card {
+    border: 1px solid var(--UC-BORDER) !important;
+    border-radius: var(--UC-RADIUS-MD);
+    background: var(--UC-BG-CARD);
+    color: var(--UC-TEXT-MAIN);
+    box-shadow: var(--UC-SHADOW-SOFT);
+}
+
+.ux-card,
+.uc-card,
+.category-card {
+    padding: 1.5rem;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.hover-lift:hover {
+    border-color: rgba(232, 197, 71, 0.5) !important;
+    box-shadow: var(--UC-SHADOW) !important;
+    cursor: pointer;
+    transform: translateY(-4px);
+}
+
+.border-dashed {
+    border-style: dashed !important;
+}
+
+.icon-box,
+.avatar-tile {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    border-radius: var(--UC-RADIUS-SM);
+    background: rgba(92, 128, 188, 0.14);
+    color: var(--UC-ACCENT);
+}
+
+.hover-lift:hover .icon-box {
+    background: rgba(232, 197, 71, 0.18);
+    color: var(--UC-PRIMARY);
+}
+
+.arrow-icon {
+    color: var(--UC-TEXT-MUTED);
+    transition: color 0.18s ease, transform 0.18s ease;
+}
+
+.hover-lift:hover .arrow-icon {
+    color: var(--UC-PRIMARY);
+    transform: translateX(4px);
+}
+
+.section-heading,
+.uc-page-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.uc-page-kicker,
+.campus-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    width: fit-content;
+    border: 1px solid rgba(232, 197, 71, 0.38);
+    border-radius: 999px;
+    background: rgba(232, 197, 71, 0.13);
+    color: var(--UC-PRIMARY-DARK);
+    font-size: 0.78rem;
+    font-weight: 800;
+    line-height: 1;
+    padding: 0.48rem 0.75rem;
+    text-transform: uppercase;
+}
+
+.price-mark {
+    color: var(--UC-PRIMARY-DARK);
+    font-weight: 800;
+}
+
+.listing-card {
+    overflow: hidden;
+}
+
+.listing-card h6.text-dark {
+    color: var(--UC-TEXT-MAIN) !important;
+}
+
+.listing-card__media,
+.listing-card .position-relative:first-child {
+    aspect-ratio: 4 / 3;
+    background: var(--UC-SURFACE);
+    overflow: hidden;
+}
+
+.listing-card__media img,
+.listing-card .position-relative:first-child img {
+    width: 100%;
+    height: 100% !important;
+    object-fit: cover;
+}
+
+.listing-card__body {
+    padding: 1rem;
+}
+
+.listing-owner {
+    margin-top: 0.85rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--UC-BORDER);
+}

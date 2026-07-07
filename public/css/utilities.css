@@ -1,0 +1,47 @@
+.text-muted {
+    color: var(--UC-TEXT-MUTED) !important;
+}
+
+.text-dark,
+.text-uc-main {
+    color: var(--UC-TEXT-MAIN) !important;
+}
+
+.text-uc-primary {
+    color: var(--UC-PRIMARY) !important;
+}
+
+.bg-light {
+    background-color: var(--UC-SURFACE) !important;
+}
+
+.shadow,
+.shadow-sm {
+    box-shadow: var(--UC-SHADOW-SOFT) !important;
+}
+
+.x-small {
+    font-size: 0.75rem;
+}
+
+.cursor-pointer {
+    cursor: pointer;
+}
+
+@media (max-width: 767.98px) {
+    main,
+    .app-main {
+        padding-top: 1rem;
+    }
+
+    .section-heading,
+    .uc-page-header {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .section-heading .btn,
+    .uc-page-header .btn {
+        width: 100%;
+    }
+}

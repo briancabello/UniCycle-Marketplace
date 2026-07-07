@@ -1,0 +1,440 @@
+.market-hero {
+    overflow: hidden;
+    padding-block: clamp(1.55rem, 2.6vw, 2.6rem) clamp(0.95rem, 1.8vw, 1.45rem);
+}
+
+.market-hero-shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(11rem, 0.22fr);
+    gap: clamp(1rem, 2.2vw, 2rem);
+    align-items: end;
+}
+
+.market-hero-copy h1 {
+    max-width: 22ch;
+    margin: 0.55rem 0 0.55rem;
+    color: var(--UC-GRAPHITE);
+    font-family: "Space Grotesk", sans-serif;
+    font-size: clamp(2rem, 3.1vw, 3.45rem);
+    font-weight: 700;
+    letter-spacing: 0;
+    line-height: 1;
+    text-wrap: balance;
+}
+
+.market-hero-copy p {
+    max-width: 34rem;
+    margin: 0;
+    color: rgba(48, 50, 61, 0.74);
+    font-size: 0.95rem;
+    line-height: 1.48;
+}
+
+.market-note-card {
+    position: relative;
+    min-height: 8.2rem;
+    border: 1px solid rgba(48, 50, 61, 0.18);
+    background: var(--UC-GRAPHITE);
+    color: var(--UC-PAPER);
+    overflow: hidden;
+    padding: 1rem;
+}
+
+.market-note-card::after {
+    content: "";
+    position: absolute;
+    right: -2.6rem;
+    bottom: -2.8rem;
+    width: 5rem;
+    height: 5rem;
+    border: 1px solid rgba(232, 197, 71, 0.45);
+    border-radius: 50%;
+}
+
+.market-note-card strong {
+    display: block;
+    color: var(--UC-PRIMARY);
+    font-family: "Space Grotesk", sans-serif;
+    font-size: clamp(1.8rem, 2.4vw, 2.65rem);
+    font-weight: 700;
+    line-height: 0.82;
+}
+
+.market-note-card p {
+    max-width: 11rem;
+    margin: 0.5rem 0 0;
+    color: rgba(248, 247, 242, 0.82);
+    font-size: 0.82rem;
+    line-height: 1.35;
+}
+
+.market-note-card small {
+    display: inline-block;
+    margin-top: 0.7rem;
+    color: rgba(248, 247, 242, 0.62);
+    font-size: 0.58rem;
+    font-weight: 800;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+}
+
+.market-board-section {
+    padding-block: 0 clamp(1.4rem, 2.8vw, 2.35rem);
+}
+
+.market-view-rail {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-top: 1px solid rgba(48, 50, 61, 0.16);
+    border-left: 1px solid rgba(48, 50, 61, 0.16);
+}
+
+.market-view-rail a {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.55rem;
+    min-height: 3.7rem;
+    border-right: 1px solid rgba(48, 50, 61, 0.16);
+    border-bottom: 1px solid rgba(48, 50, 61, 0.16);
+    color: var(--UC-GRAPHITE);
+    padding: 0.58rem 0.68rem;
+    text-decoration: none;
+    transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.market-view-rail a > span {
+    grid-column: 1 / -1;
+    color: var(--UC-PRIMARY-DARK);
+    font-size: 0.56rem;
+    font-weight: 800;
+    letter-spacing: 0.22em;
+}
+
+.market-view-rail strong {
+    align-self: end;
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 0.95rem;
+    line-height: 1;
+}
+
+.market-view-rail i {
+    align-self: end;
+    color: currentColor;
+    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.market-view-rail a:hover,
+.market-view-rail a:focus,
+.market-view-rail a.is-active {
+    background: rgba(232, 197, 71, 0.15);
+    box-shadow: inset 0 -3px 0 var(--UC-PRIMARY);
+    color: var(--UC-GRAPHITE);
+}
+
+.market-view-rail a:hover i,
+.market-view-rail a:focus i,
+.market-view-rail a.is-active i {
+    transform: translateX(4px);
+}
+
+.market-search-board {
+    margin-top: 0.85rem;
+    border: 1px solid rgba(48, 50, 61, 0.16);
+    background: rgba(255, 255, 255, 0.28);
+}
+
+.market-search-board form {
+    display: grid;
+    grid-template-columns: minmax(16rem, 1.35fr) repeat(3, minmax(8.5rem, 0.68fr)) minmax(8.75rem, 0.4fr);
+    gap: 0;
+}
+
+.market-search-board form > div {
+    display: grid;
+    align-content: end;
+    min-height: 3.75rem;
+    border-right: 1px solid rgba(48, 50, 61, 0.16);
+    padding: 0.52rem 0.62rem;
+}
+
+.market-search-board label {
+    margin-bottom: 0.32rem;
+    color: rgba(48, 50, 61, 0.65);
+    font-size: 0.56rem;
+    font-weight: 800;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+}
+
+.market-search-board input,
+.market-search-board select {
+    width: 100%;
+    min-height: 1.8rem;
+    border: 0;
+    border-bottom: 1px solid rgba(48, 50, 61, 0.28);
+    border-radius: 0;
+    background: transparent;
+    color: var(--UC-GRAPHITE);
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 700;
+    outline: 0;
+}
+
+.market-search-board input:focus,
+.market-search-board select:focus {
+    border-bottom-color: var(--UC-PRIMARY-DARK);
+    box-shadow: inset 0 -2px 0 var(--UC-PRIMARY);
+}
+
+.market-search-board input::placeholder {
+    color: rgba(48, 50, 61, 0.45);
+    font-weight: 400;
+}
+
+.market-search-actions {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    min-width: 8.75rem;
+    border-right: 0 !important;
+    gap: 0.5rem;
+}
+
+.market-search-actions .hero-primary {
+    justify-content: center;
+    width: auto;
+    min-height: 2.15rem;
+    padding: 0.38rem 0.85rem;
+    font-size: 0.82rem;
+}
+
+.market-search-actions .board-link {
+    justify-self: center;
+    min-height: 2.15rem;
+    align-items: center;
+    color: rgba(48, 50, 61, 0.72);
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding-bottom: 0;
+}
+
+.market-results-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 1rem;
+    align-items: end;
+    margin-top: clamp(1.2rem, 2.4vw, 2rem);
+    margin-bottom: 0.85rem;
+}
+
+.market-results-header h2 {
+    max-width: 22ch;
+    margin: 0.22rem 0 0;
+    color: var(--UC-GRAPHITE);
+    font-family: "DM Sans", sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0;
+    line-height: 1.35;
+}
+
+.market-results-header .landing-kicker {
+    font-size: 0.62rem;
+    letter-spacing: 0.22em;
+}
+
+.market-filter-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    justify-content: flex-end;
+}
+
+.market-filter-tags span {
+    border: 1px solid rgba(48, 50, 61, 0.16);
+    background: rgba(255, 255, 255, 0.28);
+    color: var(--UC-GRAPHITE);
+    padding: 0.4rem 0.55rem;
+    font-size: 0.68rem;
+    font-weight: 800;
+}
+
+.market-listing-board {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.65rem;
+}
+
+.market-listing-card {
+    position: relative;
+    display: grid;
+    min-height: 100%;
+    border: 1px solid rgba(48, 50, 61, 0.18);
+    background: #fcfcf7;
+    color: var(--UC-GRAPHITE);
+    text-decoration: none;
+    transform: rotate(var(--tilt, 0deg));
+    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease;
+}
+
+.market-listing-card:nth-child(4n + 1) {
+    --tilt: -0.45deg;
+}
+
+.market-listing-card:nth-child(4n + 2) {
+    --tilt: 0.35deg;
+}
+
+.market-listing-card:nth-child(4n + 3) {
+    --tilt: -0.2deg;
+}
+
+.market-listing-card:nth-child(4n) {
+    --tilt: 0.5deg;
+}
+
+.market-listing-card:hover,
+.market-listing-card:focus {
+    border-color: rgba(48, 50, 61, 0.32);
+    box-shadow: 0 10px 18px rgba(48, 50, 61, 0.1);
+    color: var(--UC-GRAPHITE);
+    transform: rotate(0deg) translateY(-3px);
+}
+
+.market-listing-media {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    margin: 0.48rem 0.48rem 0;
+    background:
+        linear-gradient(135deg, rgba(92, 128, 188, 0.28), transparent 52%),
+        var(--UC-ASH-GREY);
+    overflow: hidden;
+}
+
+.market-listing-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    mix-blend-mode: multiply;
+}
+
+.market-listing-media span {
+    position: absolute;
+    left: 0.5rem;
+    bottom: 0.5rem;
+    background: var(--UC-GRAPHITE);
+    color: var(--UC-PAPER);
+    padding: 0.28rem 0.42rem;
+    font-size: 0.58rem;
+    font-weight: 800;
+}
+
+.market-listing-card--sun .market-listing-media {
+    background: rgba(232, 197, 71, 0.38);
+}
+
+.market-listing-card--ash .market-listing-media {
+    background: rgba(205, 209, 196, 0.7);
+}
+
+.market-listing-card--blue .market-listing-media {
+    background: rgba(92, 128, 188, 0.28);
+}
+
+.market-listing-body {
+    display: grid;
+    gap: 0.4rem;
+    padding: 0.55rem;
+}
+
+.market-listing-topline,
+.market-listing-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    color: rgba(48, 50, 61, 0.58);
+    font-size: 0.56rem;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+
+.market-listing-body h3 {
+    min-height: 1.95em;
+    margin: 0;
+    color: var(--UC-GRAPHITE);
+    font-family: "Space Grotesk", sans-serif;
+    font-size: clamp(0.95rem, 1vw, 1.08rem);
+    line-height: 1.08;
+    text-wrap: balance;
+}
+
+.market-listing-price {
+    display: flex;
+    align-items: baseline;
+    gap: 0.55rem;
+}
+
+.market-listing-price strong {
+    color: var(--UC-PRIMARY-DARK);
+    font-family: "Space Grotesk", sans-serif;
+    font-size: clamp(1.2rem, 1.5vw, 1.55rem);
+    line-height: 0.95;
+}
+
+.market-listing-price s {
+    color: rgba(48, 50, 61, 0.48);
+    font-weight: 800;
+}
+
+.market-listing-meta {
+    border-top: 1px solid rgba(48, 50, 61, 0.13);
+    padding-top: 0.5rem;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.market-empty-board {
+    display: grid;
+    justify-items: center;
+    border: 1px solid rgba(48, 50, 61, 0.16);
+    background: rgba(255, 255, 255, 0.28);
+    padding: clamp(1.5rem, 3vw, 2.35rem) 1rem;
+    text-align: center;
+}
+
+.market-empty-board h2 {
+    max-width: 22ch;
+    margin: 0.45rem 0 0.55rem;
+    color: var(--UC-GRAPHITE);
+    font-family: "Space Grotesk", sans-serif;
+    font-size: clamp(1.55rem, 2.4vw, 2.45rem);
+    line-height: 1;
+}
+
+.market-empty-board p {
+    max-width: 40rem;
+    margin: 0;
+    color: rgba(48, 50, 61, 0.72);
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+
+.market-empty-board .hero-action-row {
+    margin-top: 1.2rem;
+}
+
+.market-empty-board .hero-primary {
+    min-height: 2.75rem;
+    padding: 0.6rem 1rem;
+    font-size: 0.92rem;
+}
+
+.market-empty-board .hero-primary i {
+    width: 1.25rem;
+    height: 1.25rem;
+    font-size: 1.05rem;
+}
+
