@@ -1,6 +1,6 @@
 <div id="create-listing-app" class="row justify-content-center">
     <div class="col-lg-8">
-        
+
         <div class="text-center mb-5">
             <h1 class="fw-bold">Sell an Item</h1>
             <p class="text-muted">Turn your unused items into cash. Safe and campus-verified.</p>
@@ -12,10 +12,10 @@
                     <i class="bi bi-exclamation-triangle-fill"></i>
                     <span>Please fill in all required fields before continuing.</span>
                 </div>
-                
+
                 <!-- Step 1: Category -->
                 <div class="mb-4">
-                    <label class="form-label fw-bold small text-uppercase text-muted">Step 1: Choose Category</label>
+                    <div class="form-label fw-bold small text-uppercase text-muted">Step 1: Choose Category</div>
                     <div class="row g-3">
                         <% if (categories && categories.length > 0) { %>
                             <% categories.forEach(cat => { %>
@@ -40,21 +40,23 @@
 
                 <!-- Step 2: Details -->
                 <div class="mb-4">
-                    <label class="form-label fw-bold small text-uppercase text-muted">Step 2: Item Details</label>
+                    <div class="form-label fw-bold small text-uppercase text-muted">Step 2: Item Details</div>
                     <div class="mb-3">
-                        <input type="text" name="title" class="form-control form-control-lg fw-bold" 
-                               placeholder="What are you selling? (e.g., Calculus Textbook 8th Ed)" 
+                        <label for="listingTitle" class="visually-hidden">Item title</label>
+                        <input type="text" id="listingTitle" name="title" class="form-control form-control-lg fw-bold"
+                               placeholder="What are you selling? (e.g., Calculus Textbook 8th Ed)"
                                v-model="form.title" required maxlength="100">
                     </div>
                     <div class="mb-3">
-                        <textarea name="description" class="form-control" rows="4" 
+                        <label for="listingDescription" class="visually-hidden">Item description</label>
+                        <textarea id="listingDescription" name="description" class="form-control" rows="4"
                                   placeholder="Describe the condition, edition, any defects, and why you're selling..."
                                   v-model="form.description" required maxlength="2000"></textarea>
                     </div>
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <label class="form-label small text-muted">Condition</label>
-                            <select name="condition" class="form-select" v-model="form.condition">
+                            <label class="form-label small text-muted" for="listingCondition">Condition</label>
+                            <select id="listingCondition" name="condition" class="form-select" v-model="form.condition">
                                 <option value="New">New (sealed/unused)</option>
                                 <option value="Like New">Like New (minimal use)</option>
                                 <option value="Good" selected>Good (normal wear)</option>
@@ -63,8 +65,8 @@
                             </select>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label small text-muted">Meetup Location</label>
-                            <input type="text" name="meetupLocation" class="form-control" 
+                            <label class="form-label small text-muted" for="listingMeetupLocation">Meetup Location</label>
+                            <input type="text" id="listingMeetupLocation" name="meetupLocation" class="form-control"
                                    placeholder="e.g., Student Union, Library"
                                    v-model="form.meetupLocation">
                         </div>
@@ -73,25 +75,25 @@
 
                 <!-- Step 3: Pricing -->
                 <div class="mb-5">
-                    <label class="form-label fw-bold small text-uppercase text-muted">Step 3: Pricing</label>
+                    <div class="form-label fw-bold small text-uppercase text-muted">Step 3: Pricing</div>
                     <div class="row g-3 align-items-center">
                         <div class="col-md-5">
-                            <label class="small text-muted mb-1">Retail Price (New)</label>
+                            <label class="small text-muted mb-1" for="listingRetailPrice">Retail Price (New)</label>
                             <div class="input-group">
                                 <span class="input-group-text border-0 bg-light">$</span>
-                                <input type="number" name="retailPrice" class="form-control bg-light border-0" 
+                                <input type="number" id="listingRetailPrice" name="retailPrice" class="form-control bg-light border-0"
                                        v-model.number="form.retail" placeholder="0.00" step="0.01" min="0" required>
                             </div>
                         </div>
                         <div class="col-md-5">
-                            <label class="small text-muted mb-1">Your Asking Price</label>
+                            <label class="small text-muted mb-1" for="listingAskingPrice">Your Asking Price</label>
                             <div class="input-group">
                                 <span class="input-group-text border-0 fw-bold text-uc-main">$</span>
-                                <input type="number" name="askingPrice" class="form-control fw-bold border-0" 
+                                <input type="number" id="listingAskingPrice" name="askingPrice" class="form-control fw-bold border-0"
                                        v-model.number="form.asking" placeholder="0.00" step="0.01" min="0" required>
                             </div>
                         </div>
-                        
+
                         <div class="col-md-2 text-center" v-if="savingsPercentage > 0">
                             <span class="badge badge-soft-success px-3 py-2">
                                 {{ savingsPercentage }}% OFF
@@ -110,7 +112,7 @@
                         <i class="bi bi-arrow-right-circle me-2"></i> Create Draft & Upload Photos
                     </button>
                     <p class="text-center text-muted x-small mt-2">
-                        Your item will be saved as a <strong>Draft</strong> until you upload images. 
+                        Your item will be saved as a <strong>Draft</strong> until you upload images.
                     </p>
                 </div>
 
@@ -156,7 +158,7 @@
                 return Math.round(savings);
             },
             isValid() {
-                return this.form.category && this.form.title && this.form.description && 
+                return this.form.category && this.form.title && this.form.description &&
                        this.form.asking !== null && this.form.asking >= 0;
             }
         },

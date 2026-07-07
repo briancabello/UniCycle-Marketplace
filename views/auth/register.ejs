@@ -16,19 +16,19 @@
                     <span>Student profile</span>
                     <div class="auth-field-grid auth-field-grid--name">
                         <div class="auth-field">
-                            <label class="form-label">First name</label>
-                            <input type="text" name="firstName" class="form-control"
+                            <label class="form-label" for="firstName">First name</label>
+                            <input type="text" id="firstName" name="firstName" class="form-control"
                                 placeholder="e.g. Jane" value="<%= formData.firstName || '' %>" required>
                             <div class="invalid-feedback">Required</div>
                         </div>
                         <div class="auth-field">
-                            <label class="form-label">M.I.</label>
-                            <input type="text" name="middleName" class="form-control" placeholder="A"
+                            <label class="form-label" for="middleName">M.I.</label>
+                            <input type="text" id="middleName" name="middleName" class="form-control" placeholder="A"
                                 value="<%= formData.middleName || '' %>">
                         </div>
                         <div class="auth-field">
-                            <label class="form-label">Last name</label>
-                            <input type="text" name="lastName" class="form-control" placeholder="e.g. Doe"
+                            <label class="form-label" for="lastName">Last name</label>
+                            <input type="text" id="lastName" name="lastName" class="form-control" placeholder="e.g. Doe"
                                 value="<%= formData.lastName || '' %>" required>
                             <div class="invalid-feedback">Required</div>
                         </div>
@@ -36,13 +36,13 @@
 
                     <div class="auth-field-grid">
                         <div class="auth-field">
-                            <label class="form-label">Date of birth</label>
+                            <label class="form-label" for="dateOfBirth">Date of birth</label>
                             <input type="date" name="dateOfBirth" id="dateOfBirth" class="form-control"
                                 autocomplete="bday" value="<%= formData.dateOfBirth || '' %>" required>
                             <div class="invalid-feedback" id="dobFeedback">Select your birth date</div>
                         </div>
                         <div class="auth-field">
-                            <label class="form-label">Phone number</label>
+                            <label class="form-label" for="phoneNumber">Phone number</label>
                             <input type="tel" name="phoneNumber" id="phoneNumber" class="form-control"
                                 placeholder="e.g. (555) 555-5555" value="<%= formData.phoneNumber || '' %>"
                                 pattern="\([0-9]{3}\) [0-9]{3}-[0-9]{4}" maxlength="14" required>
@@ -54,8 +54,8 @@
                 <div class="auth-form-section">
                     <span>Campus address</span>
                     <div class="auth-field">
-                        <label class="form-label">Street address</label>
-                        <input type="text" name="address[street]" class="form-control"
+                        <label class="form-label" for="streetAddress">Street address</label>
+                        <input type="text" id="streetAddress" name="address[street]" class="form-control"
                             placeholder="e.g. 123 University Ave"
                             value="<%= formData.address ? formData.address.street : '' %>" required>
                         <div class="invalid-feedback">Required</div>
@@ -63,15 +63,15 @@
 
                     <div class="auth-field-grid auth-field-grid--address">
                         <div class="auth-field">
-                            <label class="form-label">City</label>
-                            <input type="text" name="address[city]" class="form-control"
+                            <label class="form-label" for="city">City</label>
+                            <input type="text" id="city" name="address[city]" class="form-control"
                                 placeholder="e.g. Campus City"
                                 value="<%= formData.address ? formData.address.city : '' %>" required>
                             <div class="invalid-feedback">Required</div>
                         </div>
                         <div class="auth-field">
-                            <label class="form-label">State</label>
-                            <select name="address[state]" class="form-select" required>
+                            <label class="form-label" for="state">State</label>
+                            <select id="state" name="address[state]" class="form-select" required>
                                 <option value="" disabled <%= !formData.address ? 'selected' : '' %>>ST</option>
                                 <% states.forEach(state => { %>
                                     <option value="<%= state %>" <%= (formData.address && formData.address.state === state) ? 'selected' : '' %>>
@@ -82,7 +82,7 @@
                             <div class="invalid-feedback">Required</div>
                         </div>
                         <div class="auth-field">
-                            <label class="form-label">Zip code</label>
+                            <label class="form-label" for="zipCode">Zip code</label>
                             <input type="text" name="address[zipCode]" id="zipCode" class="form-control"
                                 placeholder="e.g. 12345" autocomplete="postal-code" inputmode="numeric"
                                 pattern="[0-9]{5}(-[0-9]{4})?" maxlength="10"
@@ -96,16 +96,16 @@
                     <span>Login details</span>
                     <div class="auth-field-grid">
                         <div class="auth-field">
-                            <label class="form-label">Username</label>
-                            <input type="text" name="username" class="form-control" pattern="[A-Za-z0-9_]{3,20}"
+                            <label class="form-label" for="username">Username</label>
+                            <input type="text" id="username" name="username" class="form-control" pattern="[A-Za-z0-9_]{3,20}"
                                 autocomplete="nickname" autocapitalize="none" spellcheck="false"
                                 placeholder="e.g. unicycle_rider" value="<%= formData.username || '' %>" required>
                             <div class="invalid-feedback">Use 3-20 letters, numbers, or underscores.</div>
                         </div>
 
                         <div class="auth-field">
-                            <label class="form-label">Email address</label>
-                            <input type="email" name="email" class="form-control" autocomplete="email"
+                            <label class="form-label" for="email">Email address</label>
+                            <input type="email" id="email" name="email" class="form-control" autocomplete="email"
                                 placeholder="e.g. student@university.edu" value="<%= formData.email || '' %>" required>
                             <div class="invalid-feedback">Enter a valid email</div>
                         </div>
@@ -113,13 +113,13 @@
 
                     <div class="auth-field-grid">
                         <div class="auth-field">
-                            <label class="form-label">Password</label>
+                            <label class="form-label" for="password">Password</label>
                             <input type="password" id="password" name="password" class="form-control"
                                 autocomplete="new-password" placeholder="Enter a password" required minlength="8">
                             <div class="invalid-feedback">Min. 8 characters</div>
                         </div>
                         <div class="auth-field">
-                            <label class="form-label">Confirm password</label>
+                            <label class="form-label" for="confirmPassword">Confirm password</label>
                             <input type="password" id="confirmPassword" name="confirmPassword"
                                 class="form-control" autocomplete="new-password" placeholder="Repeat password" required>
                             <div class="invalid-feedback" id="confirmError">Passwords do not match</div>

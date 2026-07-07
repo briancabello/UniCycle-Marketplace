@@ -1,6 +1,6 @@
 <div class="row justify-content-center">
     <div class="col-lg-8">
-        
+
         <div class="d-flex justify-content-between align-items-center mb-4">
             <div>
                 <h2 class="fw-bold mb-1">Edit Profile</h2>
@@ -13,29 +13,29 @@
 
         <div class="ux-card">
             <form action="/profile/edit" method="POST" class="needs-validation" novalidate>
-                
+
                 <!-- Name -->
                 <div class="row g-3 mb-4">
                     <div class="col-md-5">
-                        <label class="form-label fw-bold">First Name</label>
-                        <input type="text" name="firstName" class="form-control" 
+                        <label class="form-label fw-bold" for="profileFirstName">First Name</label>
+                        <input type="text" id="profileFirstName" name="firstName" class="form-control"
                                value="<%= formData.firstName %>" required>
                     </div>
                     <div class="col-md-2">
-                        <label class="form-label fw-bold">M.I.</label>
-                        <input type="text" name="middleName" class="form-control" 
+                        <label class="form-label fw-bold" for="profileMiddleName">M.I.</label>
+                        <input type="text" id="profileMiddleName" name="middleName" class="form-control"
                                value="<%= formData.middleName || '' %>">
                     </div>
                     <div class="col-md-5">
-                        <label class="form-label fw-bold">Last Name</label>
-                        <input type="text" name="lastName" class="form-control" 
+                        <label class="form-label fw-bold" for="profileLastName">Last Name</label>
+                        <input type="text" id="profileLastName" name="lastName" class="form-control"
                                value="<%= formData.lastName %>" required>
                     </div>
                 </div>
 
                 <!-- Phone -->
                 <div class="mb-4">
-                    <label class="form-label fw-bold">Phone Number</label>
+                    <label class="form-label fw-bold" for="phoneNumber">Phone Number</label>
                     <input type="tel" name="phoneNumber" id="phoneNumber" class="form-control"
                            value="<%= formData.phoneNumber %>" required
                            placeholder="e.g., (555) 555-5555"
@@ -45,8 +45,8 @@
 
                 <!-- Bio -->
                 <div class="mb-4">
-                    <label class="form-label fw-bold">Bio (Optional)</label>
-                    <textarea name="bio" class="form-control" rows="3" 
+                    <label class="form-label fw-bold" for="profileBio">Bio (Optional)</label>
+                    <textarea id="profileBio" name="bio" class="form-control" rows="3"
                               placeholder="Tell others about yourself..."><%= formData.bio || '' %></textarea>
                 </div>
 
@@ -54,29 +54,29 @@
 
                 <!-- Address -->
                 <h6 class="fw-bold text-muted mb-3">Address</h6>
-                
+
                 <div class="mb-3">
-                    <label class="form-label">Street Address</label>
-                    <input type="text" name="address[street]" class="form-control" 
+                    <label class="form-label" for="profileStreet">Street Address</label>
+                    <input type="text" id="profileStreet" name="address[street]" class="form-control"
                            value="<%= formData.address ? formData.address.street : '' %>" required>
                 </div>
 
                 <div class="row g-3 mb-4">
                     <div class="col-md-6">
-                        <label class="form-label">City</label>
-                        <input type="text" name="address[city]" class="form-control" 
+                        <label class="form-label" for="profileCity">City</label>
+                        <input type="text" id="profileCity" name="address[city]" class="form-control"
                                value="<%= formData.address ? formData.address.city : '' %>" required>
                     </div>
                     <div class="col-md-3">
-                        <label class="form-label">State</label>
-                        <select name="address[state]" class="form-select" required>
+                        <label class="form-label" for="profileState">State</label>
+                        <select id="profileState" name="address[state]" class="form-select" required>
                             <% states.forEach(state => { %>
                                 <option value="<%= state %>" <%= (formData.address && formData.address.state === state) ? 'selected' : '' %>><%= state %></option>
                             <% }) %>
                         </select>
                     </div>
                     <div class="col-md-3">
-                        <label class="form-label">Zip Code</label>
+                        <label class="form-label" for="zipCode">Zip Code</label>
                         <input type="text" name="address[zipCode]" id="zipCode" class="form-control"
                                autocomplete="postal-code" inputmode="numeric"
                                pattern="[0-9]{5}(-[0-9]{4})?" maxlength="10"

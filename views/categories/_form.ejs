@@ -6,7 +6,8 @@
         <button type="button" 
                 class="avatar-picker-btn" 
                 data-bs-toggle="modal" 
-                data-bs-target="#iconPickerModal">
+                data-bs-target="#iconPickerModal"
+                aria-label="Choose category icon">
             
             <div id="triggerIconDisplay">
                 <%- lucideIcon(category.icon || 'tag', '', 56) %>
@@ -100,6 +101,7 @@
                             type="text" 
                             id="iconSearch" 
                             class="form-control" 
+                            aria-label="Filter category icons"
                             placeholder="Filter icons (e.g. book, tech, dorm)..."
                         >
                     </div>

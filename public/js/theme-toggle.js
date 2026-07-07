@@ -15,21 +15,32 @@ htmlElement.setAttribute('data-bs-theme', initialTheme);
 
 // Function to update icon state
 function updateIcon(theme) {
+    if (!themeToggle || !themeIcon) return;
     if (theme === 'dark') {
         themeIcon.classList.replace('bi-sun-fill', 'bi-moon-stars-fill');
+        themeToggle.setAttribute('aria-label', 'Switch to light mode');
+        themeToggle.setAttribute('aria-pressed', 'true');
     } else {
         themeIcon.classList.replace('bi-moon-stars-fill', 'bi-sun-fill');
+        themeToggle.setAttribute('aria-label', 'Switch to dark mode');
+        themeToggle.setAttribute('aria-pressed', 'false');
     }
 }
 
-updateIcon(initialTheme);
+if (themeIcon) {
+    updateIcon(initialTheme);
+}
 
 // 3. Click Event Listener
-themeToggle.addEventListener('click', () => {
-    const currentTheme = htmlElement.getAttribute('data-bs-theme');
-    const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+if (themeToggle) {
+    themeToggle.addEventListener('click', () => {
+        const currentTheme = htmlElement.getAttribute('data-bs-theme');
+        const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
 
-    htmlElement.setAttribute('data-bs-theme', newTheme);
-    localStorage.setItem('theme', newTheme);
-    updateIcon(newTheme);
-});
+        htmlElement.setAttribute('data-bs-theme', newTheme);
+        localStorage.setItem('theme', newTheme);
+        if (themeIcon) {
+            updateIcon(newTheme);
+        }
+    });
+}

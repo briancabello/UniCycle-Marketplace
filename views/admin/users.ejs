@@ -19,22 +19,22 @@
 <div class="ux-card mb-4">
     <form action="/admin/users" method="GET" class="row g-3 align-items-end">
         <div class="col-md-3">
-            <label class="form-label small fw-bold">Search</label>
-            <input type="text" name="search" class="form-control" 
-                   placeholder="Name, email, or username..." 
+            <label class="form-label small fw-bold" for="adminUserSearch">Search</label>
+            <input type="text" id="adminUserSearch" name="search" class="form-control"
+                   placeholder="Name, email, or username..."
                    value="<%= filters.search || '' %>">
         </div>
         <div class="col-md-2">
-            <label class="form-label small fw-bold">Role</label>
-            <select name="role" class="form-select">
+            <label class="form-label small fw-bold" for="adminUserRole">Role</label>
+            <select id="adminUserRole" name="role" class="form-select">
                 <option value="">All Roles</option>
                 <option value="student" <%= filters.role === 'student' ? 'selected' : '' %>>Students</option>
                 <option value="admin" <%= filters.role === 'admin' ? 'selected' : '' %>>Admins</option>
             </select>
         </div>
         <div class="col-md-2">
-            <label class="form-label small fw-bold">Status</label>
-            <select name="accountStatus" class="form-select">
+            <label class="form-label small fw-bold" for="adminUserStatus">Status</label>
+            <select id="adminUserStatus" name="accountStatus" class="form-select">
                 <option value="">All Statuses</option>
                 <option value="Active" <%= filters.accountStatus === 'Active' ? 'selected' : '' %>>Active</option>
                 <option value="Blocked" <%= filters.accountStatus === 'Blocked' ? 'selected' : '' %>>Blocked</option>
@@ -42,8 +42,8 @@
             </select>
         </div>
         <div class="col-md-3">
-            <label class="form-label small fw-bold">Sort By</label>
-            <select name="sort" class="form-select">
+            <label class="form-label small fw-bold" for="adminUserSort">Sort By</label>
+            <select id="adminUserSort" name="sort" class="form-select">
                 <option value="">Newest First</option>
                 <option value="oldest" <%= filters.sort === 'oldest' ? 'selected' : '' %>>Oldest First</option>
                 <option value="name" <%= filters.sort === 'name' ? 'selected' : '' %>>Name (A-Z)</option>
@@ -123,8 +123,8 @@
                         </td>
                         <td class="text-end pe-4">
                             <div class="dropdown">
-                                <button class="btn btn-sm btn-outline-secondary dropdown-toggle" 
-                                        type="button" 
+                                <button class="btn btn-sm btn-outline-secondary dropdown-toggle"
+                                        type="button"
                                         data-bs-toggle="dropdown">
                                     Actions
                                 </button>

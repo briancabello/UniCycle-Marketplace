@@ -16,16 +16,18 @@
 
     <!-- Custom CSS -->
     <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/ux-rebuild.css">
 
     <!-- Vue.js -->
     <script src="https://unpkg.com/vue@3/dist/vue.global.js" defer></script>
 </head>
 
 <body class="d-flex flex-column min-vh-100 <%= useLandingMain ? 'home-landing' : '' %>">
+    <a href="#main-content" class="skip-link">Skip to content</a>
 
     <%- include('../partials/header') %>
 
-    <main class="app-main container flex-grow-1 <%= useLandingMain ? 'app-main--home' : '' %>">
+    <main id="main-content" class="app-main container flex-grow-1 <%= useLandingMain ? 'app-main--home' : '' %>">
         <%# Flash Messages %>
         <% if (success_msg && success_msg.length > 0) { %>
             <div class="alert alert-custom-success alert-dismissible fade show mb-4" role="alert">

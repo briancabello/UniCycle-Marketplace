@@ -11,18 +11,18 @@
 
             <form action="/login" method="POST" class="auth-form needs-validation" id="loginForm" novalidate>
                 <div class="auth-field">
-                    <label class="form-label">Email address</label>
-                    <input type="email" name="email" class="form-control" autocomplete="username"
+                    <label class="form-label" for="loginEmail">Email address</label>
+                    <input type="email" id="loginEmail" name="email" class="form-control" autocomplete="username"
                         placeholder="e.g. student@university.edu" required>
                     <div class="invalid-feedback">Please enter your registered email.</div>
                 </div>
 
                 <div class="auth-field">
                     <div class="auth-label-row">
-                        <label class="form-label">Password</label>
+                        <label class="form-label" for="loginPassword">Password</label>
                         <a href="/forgot-password">Forgot?</a>
                     </div>
-                    <input type="password" name="password" class="form-control" autocomplete="current-password"
+                    <input type="password" id="loginPassword" name="password" class="form-control" autocomplete="current-password"
                         placeholder="Enter your password" required>
                     <div class="invalid-feedback">Password is required.</div>
                 </div>
