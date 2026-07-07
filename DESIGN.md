@@ -1,0 +1,689 @@
+# UniCycle Design System
+
+Date: 2026-07-07
+
+## 1. Product and Design Intent
+
+UniCycle helps students list unused campus items, browse affordable finds, message sellers, and complete local handoffs. Admins use the same product to moderate listings, categories, users, and support requests.
+
+The design must prioritize:
+
+- Trust and accountability in student-to-student exchanges.
+- Fast browsing and clear item comparison.
+- Low-friction listing creation.
+- Visible moderation status.
+- Accessible forms, navigation, and feedback.
+
+The design must avoid:
+
+- Generic SaaS dashboard styling.
+- Decorative gradients, glows, and glassmorphism.
+- Marketplace screens that hide item details behind visual polish.
+- Admin screens that feel like marketing pages.
+- New visual patterns that are not documented.
+
+## 2. Brand Personality
+
+- Friendly, not childish.
+- Campus-rooted, not generic ecommerce.
+- Practical, not plain.
+- Accountable, not intimidating.
+- Expressive in public pages, not chaotic.
+- Efficient in portal pages, not visually dense.
+- Refined through restraint, not decorative effects.
+
+## 3. Visual Direction
+
+Alignment:
+
+- Public pages may use large editorial compositions, but section content remains structured and readable.
+- Portal pages use left-aligned content, compact headers, and clear row/card grouping.
+
+Interface density:
+
+- Public discovery pages can be spacious.
+- Authenticated workflow pages should be denser and task-led.
+
+Surface treatment:
+
+- Use flat borders and subtle surface shifts.
+- Portal screens use no shadows.
+- Public board cards may use posted-paper cues only when the metaphor is explicit.
+
+Content hierarchy:
+
+- One clear page title per screen.
+- One dominant action per page section.
+- Status, price, listing title, and next action outrank decoration.
+
+Accent strategy:
+
+- Tuscan Sun is the primary brand/action accent.
+- Glaucous is secondary information.
+- Danger, warning, success, and info colors are semantic, not decorative.
+
+Borders and corners:
+
+- Borders separate surfaces.
+- Standard controls use `--UC-RADIUS-SM`.
+- Cards and panels use `--UC-RADIUS-MD`.
+- Pills are restricted to badges, tags, compact icon controls, and named public CTA moments.
+
+## 4. Core Design Principles
+
+1. Clarity before decoration.
+   Every visual treatment must help a student browse, sell, message, or moderate.
+
+2. Workflow before novelty.
+   Portal screens should optimize decisions and actions, not visual drama.
+
+3. Public board, portal desk.
+   Public pages may use paper, tape, pins, and oversized type. Portal pages stay flat, compact, and operational.
+
+4. Semantic color before decorative color.
+   Colors must map to action, status, hierarchy, or brand identity.
+
+5. Borders before shadows.
+   Use borders and surface shifts for hierarchy. Shadows are prohibited in portal screens.
+
+6. Reuse before variation.
+   Use existing tokens and components before adding another class, style, or variant.
+
+7. Accessible by default.
+   Focus, labels, contrast, keyboard paths, and non-color indicators are required.
+
+8. Mobile behavior is designed.
+   Mobile layouts must reorder and stack by content priority, not merely shrink desktop grids.
+
+## 5. Explicit Anti-Patterns
+
+- Do not add gradients unless approved for a named public pattern block.
+- Do not add glow effects.
+- Do not use glassmorphism or blurred floating cards.
+- Do not use pill-shaped buttons by default.
+- Do not place every workflow section inside a card.
+- Do not use shadows as the default separation method.
+- Do not introduce arbitrary colors.
+- Do not create a new component variant when an existing variant works.
+- Do not use decorative icons that communicate no meaning.
+- Do not center large amounts of workflow content.
+- Do not hide important actions only on hover.
+- Do not add animation without a functional purpose.
+- Do not use placeholder marketing language in product screens.
+- Do not create oversized heroes in authenticated workflow pages.
+- Do not edit routes, form names, auth behavior, or data shapes for visual cleanup.
+
+## 6. Colour Tokens
+
+Use tokens from `public/css/tokens.css`.
+
+Core semantic tokens:
+
+- `--UC-BG-BODY`: page background.
+- `--UC-BG-CARD`: standard panel/card surface.
+- `--UC-BG-ELEVATED`: input, modal, dropdown, and inset surface.
+- `--UC-SURFACE`: quiet grouped surface.
+- `--UC-SURFACE-2`: stronger grouped surface or hover surface.
+- `--UC-TEXT-MAIN`: primary text.
+- `--UC-TEXT-MUTED`: supporting text.
+- `--UC-TEXT-SOFT`: metadata, placeholders, disabled hints.
+- `--UC-BORDER`: standard border.
+- `--UC-BORDER-STRONG`: selected, hover, or emphasized border.
+- `--UC-PRIMARY`: primary action and brand accent.
+- `--UC-PRIMARY-DARK`: primary accent text.
+- `--UC-ACCENT`: secondary information accent.
+- `--UC-SUCCESS`: success/approved/active state.
+- `--UC-WARNING`: pending/caution state.
+- `--UC-DANGER`: error/reject/destructive state.
+- `--UC-INFO`: informational state.
+- `--UC-FOCUS-RING`: keyboard focus outline.
+
+Interactive states:
+
+- Default: use component background and border tokens.
+- Hover: use `--UC-SURFACE-2` or `--UC-BORDER-STRONG`.
+- Active: preserve readable text and avoid scale jumps in workflow screens.
+- Focus: use `--UC-FOCUS-RING`; do not remove outlines.
+- Disabled: use `--UC-CONTROL-DISABLED-BG`, `--UC-CONTROL-DISABLED-TEXT`, and reduced opacity.
+- Selected: use `--UC-PRIMARY` only when selection needs brand emphasis.
+- Destructive: use `--UC-DANGER`.
+- Success: use `--UC-SUCCESS`.
+- Warning: use `--UC-WARNING`.
+- Error: use `--UC-DANGER` plus text explanation.
+- Informational: use `--UC-INFO`.
+
+Developers and agents must not introduce arbitrary color values inside components.
+
+## 7. Typography Tokens
+
+- Display: `--UC-TYPE-DISPLAY`, Space Grotesk, public heroes only.
+- Page title: `--UC-TYPE-PAGE`, Space Grotesk, route-level titles.
+- Section heading: `--UC-TYPE-SECTION`, Space Grotesk or DM Sans, grouped content.
+- Component heading: `--UC-TYPE-COMPONENT`, DM Sans or Space Grotesk, cards/panels.
+- Body text: `--UC-TYPE-BODY`, DM Sans.
+- Supporting text: `--UC-TYPE-SUPPORT`, DM Sans.
+- Label text: `--UC-TYPE-LABEL`, uppercase only for compact labels.
+- Metadata: `--UC-TYPE-META`, monospace or small DM Sans.
+- Captions: `--UC-TYPE-CAPTION`.
+- Button text: `--UC-TYPE-BUTTON`, 700 weight.
+- Input text: normal body scale with 500 weight.
+- Error messages: small, 700, danger color.
+- Code/monospaced: `--UC-FONT-MONO`.
+
+## 8. Spacing and Sizing
+
+Base unit: `--UC-SPACE-2` equals `0.5rem`.
+
+Use the documented scale:
+
+- `--UC-SPACE-1`: 0.25rem.
+- `--UC-SPACE-2`: 0.5rem.
+- `--UC-SPACE-3`: 0.75rem.
+- `--UC-SPACE-4`: 1rem.
+- `--UC-SPACE-5`: 1.5rem.
+- `--UC-SPACE-6`: 2rem.
+- `--UC-SPACE-7`: 3rem.
+- `--UC-SPACE-8`: 4rem.
+
+Rules:
+
+- Page padding: portal pages use 1.5rem mobile and 2.5rem desktop.
+- Section spacing: portal sections use 1rem to 1.5rem; public sections use clamp tokens.
+- Component gaps: use Bootstrap spacing utilities only when they map to the same scale.
+- Form spacing: field groups use 0.75rem to 1rem gaps.
+- Button height: standard `--UC-CONTROL-HEIGHT` of 2.75rem.
+- Input height: standard `--UC-CONTROL-HEIGHT-LG` of 2.9rem for forms.
+- Table density: 0.75rem to 1.15rem cell padding.
+- Navigation: portal header 64px, sidebar width 260px desktop.
+- Modal width: Bootstrap defaults are acceptable unless a specific workflow requires more.
+- Touch targets: minimum 44px.
+- Main content width: portal non-home content maxes near 1180px; public landing shell maxes 1360px.
+- Readable text width: body text near 60 to 70 characters.
+
+Do not add arbitrary spacing values without documenting why.
+
+## 9. Shapes, Borders, and Elevation
+
+Radius:
+
+- `--UC-RADIUS-SM`: 8px for buttons, inputs, icon tiles, and small controls.
+- `--UC-RADIUS-MD`: 12px for cards, modals, dropdowns, and panels.
+- `--UC-RADIUS-LG`: 16px for rare large composed panels.
+- `--UC-RADIUS-PILL`: allowed for badges, chips, tags, theme icon buttons, and named public CTAs only.
+
+Borders:
+
+- Width is usually 1px.
+- Use `--UC-BORDER` for standard separation.
+- Use `--UC-BORDER-STRONG` for selected or hover states.
+
+Elevation:
+
+- Portal elevation is border-first and shadow-free.
+- Public paper effects may use documented paper surfaces and optional paper motion.
+- Dropdowns and modals use elevated surfaces, not heavy shadows.
+
+## 10. Layout System
+
+Application shell:
+
+- Public pages use `navbar--public`, `app-main--home`, `landing-shell`, and public page CSS.
+- Authenticated pages use `portal-layout`, `portal-sidebar`, `portal-header`, and `portal-main`.
+
+Header:
+
+- Public header supports browsing and auth entry.
+- Portal header shows workspace context and theme toggle.
+
+Sidebar:
+
+- Desktop: sticky left sidebar.
+- Mobile: Bootstrap offcanvas.
+
+Main content:
+
+- Portal pages use compact section headers and task-first layouts.
+- Public pages may use full-width bands with constrained inner content.
+
+Grids:
+
+- Public marketplace cards can use board grids and paper card patterns.
+- Portal dashboards use Bootstrap rows only until purpose-built list/table components replace generic card grids.
+
+Full-width exceptions:
+
+- Landing hero, trust rail, board sections, and CTA board.
+
+Detail pages:
+
+- Listing detail pages should preserve image inspection, price, seller context, and action visibility.
+
+Form layouts:
+
+- Labels above fields.
+- Two-column only when fields are short and related.
+- Stack on mobile.
+
+Dashboard layouts:
+
+- Metrics first only when they inform immediate work.
+- Moderation queues and listings should favor scanable rows/lists.
+
+## 11. Responsive Behaviour
+
+Breakpoints follow Bootstrap conventions:
+
+- Small: below 576px.
+- Medium: below 768px.
+- Large/tablet: below 992px.
+- Desktop: 992px and above.
+
+Rules:
+
+- Mobile-first behavior must stack by content priority.
+- Sidebar collapses to offcanvas below 992px.
+- Public board grids collapse from multi-column to two-column and then one-column.
+- Tables should use responsive wrappers rather than squeezed columns.
+- Forms stack on mobile.
+- Modals must fit mobile viewport and keep actions reachable.
+- Drawers/offcanvas must trap focus through Bootstrap behavior.
+- Touch targets stay at least 44px.
+- Do not hide primary actions on mobile.
+- Decorative public elements may be simplified or removed on mobile if content remains clear.
+
+## 12. Navigation Patterns
+
+Primary navigation:
+
+- Public: Browse Listings, Latest Listings, Budget Finds, Like New, auth actions.
+- Portal: Dashboard, Marketplace, Sell Item, My Listings, Messages, admin links, Profile Settings.
+
+Secondary navigation:
+
+- Listing view rail is used for public marketplace browsing modes.
+- Dropdowns are allowed for profile/account and category actions.
+
+Breadcrumbs:
+
+- Portal header uses compact workspace breadcrumb text.
+
+Tabs:
+
+- Bootstrap tabs are allowed for admin split workflows but should not use pill styling unless converted to a segmented control.
+
+Back navigation:
+
+- Detail and edit pages should include a clear return path.
+
+Active states:
+
+- Use background or underline plus text color, not color alone.
+
+Mobile navigation:
+
+- Public nav collapses into Bootstrap collapse.
+- Portal nav uses offcanvas sidebar.
+
+## 13. Component Specifications
+
+Buttons:
+
+- Purpose: trigger actions or navigate to clear destinations.
+- Variants: `.btn-uc-main`, `.btn-uc-subtle`, `.btn-uc-outline`, `.btn-danger`.
+- Height: at least `--UC-CONTROL-HEIGHT`.
+- Radius: `--UC-RADIUS-SM`.
+- States: default, hover, focus, active, disabled.
+- Prohibited: arbitrary gradient buttons, generic shadow buttons, pill buttons except documented exceptions.
+
+Links:
+
+- Purpose: navigation or low-emphasis action.
+- Use visible underline or bottom rule on hover/focus for public board links.
+- Do not use vague link labels.
+
+Inputs and textareas:
+
+- Purpose: collect explicit user data.
+- Labels are required.
+- Placeholder text is an example only.
+- Background: `--UC-BG-ELEVATED`.
+- Focus: border plus visible focus ring.
+
+Select controls:
+
+- Use native selects unless a workflow truly needs custom behavior.
+- Keep labels visible.
+
+Checkboxes/radios:
+
+- Use clear label text and minimum touch target.
+- Category radio cards may use `category-select-btn`.
+
+Switches:
+
+- Only use for binary settings where on/off is obvious.
+
+Search fields:
+
+- Label as search, keep clear/reset action visible when filtered.
+
+Cards:
+
+- Purpose: group related content.
+- Portal cards are flat panels.
+- Public paper cards are allowed only in board contexts.
+- Do not nest cards inside cards.
+
+Tables:
+
+- Purpose: dense operational data.
+- Header labels use metadata style.
+- Hover row background uses surface token.
+
+Lists:
+
+- Use lists for repeated operational items when cards add too much visual weight.
+
+Tabs:
+
+- Use for sibling views within the same workflow.
+- Active state must be clear without color alone.
+
+Badges and status indicators:
+
+- Radius may be pill.
+- Text label is required.
+- Use semantic status tokens.
+
+Alerts and toasts:
+
+- Alerts must state what happened and what to do next.
+- Success messages should be calm, no exclamation marks.
+
+Modals and dialogs:
+
+- Use for confirmation, rejection reason, or focused interruptive tasks.
+- Keep title, body, close button, and action order clear.
+
+Drawers:
+
+- Use offcanvas for mobile portal navigation.
+
+Dropdown menus:
+
+- Use elevated surface and border.
+- Each item needs a clear label.
+
+Tooltips:
+
+- Use only when an icon-only action cannot carry visible text.
+
+Pagination:
+
+- Use compact controls with accessible labels.
+
+Breadcrumbs:
+
+- Use for workspace context and deep detail flows.
+
+Navigation:
+
+- Keep active states visible and stable.
+
+Empty states:
+
+- State what is empty and provide the next useful action.
+
+Loading states and skeletons:
+
+- Match the shape of content where possible.
+- Avoid decorative spinners when a skeleton is more informative.
+
+Error states:
+
+- Explain what happened and how to recover.
+
+## 14. Forms and Validation
+
+- Labels sit above fields.
+- Required fields rely on validation and label context; add visible required indicators if ambiguity appears.
+- Helper text sits below the relevant field.
+- Placeholders never replace labels.
+- Client validation may run on submit or field input depending on workflow.
+- Errors appear directly below the relevant field.
+- Success feedback appears near the completed action.
+- Disabled fields must look disabled and remain readable.
+- Read-only fields must be visually distinct from editable fields.
+- Group long forms into titled sections.
+- Destructive submissions require confirmation or clear context.
+- Keyboard interaction must follow natural DOM order.
+- Use `aria-describedby` when adding custom helper/error text in future work.
+
+## 15. Application States
+
+Required patterns:
+
+- Initial loading: skeleton or quiet loading message near the content area.
+- Background loading: keep existing content visible and disable conflicting actions.
+- Empty results: explain the filter/result state and offer clear next action.
+- First-use empty state: show how to create the first listing or message.
+- Network failure: state the failure and provide retry path.
+- Validation failure: inline error near field plus summary when needed.
+- Permission failure: explain access limitation without exposing internals.
+- Not found: route-specific explanation and navigation back to a safe page.
+- Successful completion: calm confirmation, no exclamation marks.
+- Disabled actions: clear disabled state and supporting reason when needed.
+- Partial data: show what is available and mark missing pieces.
+- Offline behavior: not currently implemented; do not imply offline support.
+- Destructive confirmations: modal or explicit confirmation with destructive styling.
+
+## 16. Content and Microcopy
+
+Voice:
+
+- Direct, student-centered, and specific.
+- Use sentence case for headings and labels.
+- Avoid hype words and vague marketing.
+
+Button labels:
+
+- Prefer specific actions: `Save profile`, `Create account`, `Sell item`, `Reject listing`.
+- Avoid `Submit`, `Continue`, `Click here`, and `Yes` unless context is completely clear.
+
+Error messages:
+
+- Say what failed and how to correct it.
+- Avoid `Oops`.
+
+Empty-state wording:
+
+- Explain the state and next action in one short paragraph.
+
+Terminology:
+
+- Use `listing`, `seller`, `buyer`, `campus`, `meetup`, `status`, `category`, and `moderation` consistently.
+
+## 17. Icons and Imagery
+
+Approved icon sources:
+
+- Existing Bootstrap Icons for portal/navigation.
+- Existing Lucide helper for public board/category visuals.
+
+Icon rules:
+
+- Default icon size: 18px to 24px.
+- Use one visual style within a component group.
+- Standalone icons should use an icon tile when repeated.
+- Decorative icons must be removed if they add no meaning.
+
+Imagery:
+
+- Listing images use 4:3 or fixed thumbnails with `object-fit: cover`.
+- Detail pages should preserve item inspection.
+- Placeholder image: `/img/placeholder.jpg`.
+- Public pattern blocks are acceptable only where they support the board metaphor.
+
+## 18. Motion and Interaction
+
+Durations:
+
+- Standard transition: `--UC-MOTION-FAST` at 0.18s.
+- Public paper motion: `--UC-MOTION-SLOW` at 0.35s where already established.
+
+Easing:
+
+- Use `--UC-EASE-STANDARD` for most controls.
+- Use `--UC-EASE-OUT` for public paper-card movement.
+
+Approved animated properties:
+
+- Transform, opacity, background-color, border-color, color.
+
+Hover feedback:
+
+- Border or surface shift in portal.
+- Underline/bottom-rule or subtle paper movement in public board contexts.
+
+Focus feedback:
+
+- Always visible through `--UC-FOCUS-RING`.
+
+Reduced motion:
+
+- `prefers-reduced-motion: reduce` must disable transitions and animations.
+
+Prohibited:
+
+- Bounce effects, continuous loops, animated glows, layout-jumping transitions.
+
+## 19. Accessibility Requirements
+
+Target WCAG 2.2 AA where applicable.
+
+- Text contrast must meet AA.
+- Keyboard focus must be visible.
+- Focus order must follow the visual workflow.
+- Use semantic HTML: nav, main, section, article, table, form, button.
+- Interactive controls need accessible names.
+- Inputs need associated labels.
+- Errors should be associated with fields in future form improvements.
+- Navigation must be keyboard usable.
+- Touch targets minimum 44px.
+- Respect reduced-motion preferences.
+- Use screen-reader announcements for future async success/error messages.
+- Maintain logical heading hierarchy.
+- Use landmark regions.
+- Bootstrap modal behavior must retain focus management.
+- Do not use color as the only status indicator.
+
+## 20. Do and Don't Rules
+
+### Do
+
+- Use Tuscan Sun for meaningful action and selected states.
+- Use neutral surfaces for most containers.
+- Use one clear page title.
+- Reuse layout and component classes.
+- Use borders and spacing to communicate grouping.
+- Keep important actions visible.
+- Use semantic tokens.
+- Preserve keyboard focus.
+- Keep public board motifs on public pages.
+- Keep portal screens compact and operational.
+
+### Don't
+
+- Do not add arbitrary gradients.
+- Do not add new shadows without assigning an approved role.
+- Do not place every section inside a card.
+- Do not use more than one primary action in the same action group.
+- Do not use decorative icons without meaning.
+- Do not introduce one-off spacing or color values.
+- Do not hide essential information on mobile.
+- Do not remove labels in favor of placeholders.
+- Do not make admin/student pages look like marketing landing pages.
+
+## 21. Agent Implementation Rules
+
+- Read `BrandGuidelines.md` and `DESIGN.md` before modifying interface code.
+- Reuse existing components and tokens before creating new ones.
+- Do not add arbitrary colors, spacing, shadows, radii, or typography values.
+- Do not introduce new visual patterns without documenting them.
+- Preserve accessibility requirements.
+- Preserve responsive behavior.
+- Preserve existing functionality.
+- Use semantic component and token names.
+- Update documentation when a legitimate new pattern is introduced.
+- Add a design-drift entry when correcting a recurring design mistake.
+- Do not interpret "make it modern" as permission to add gradients, oversized cards, glows, glassmorphism, or excessive rounding.
+- Do not change routes, form field names, auth behavior, database schema, or API contracts for styling work.
+
+## 22. Design Review Checklist
+
+- Brand consistency: Pass when palette, typography, and campus-board/portal split are preserved.
+- Colour-token usage: Pass when repeated colors use tokens.
+- Typography: Pass when display, page, section, body, label, and metadata styles match tokens.
+- Spacing: Pass when values use the project scale or Bootstrap equivalents.
+- Layout: Pass when sections use documented shells and content widths.
+- Responsiveness: Pass when mobile order and touch targets are intentional.
+- Component reuse: Pass when new visuals reuse existing classes.
+- Interaction states: Pass when hover, focus, active, disabled, selected, and error states exist where relevant.
+- Accessibility: Pass when labels, focus, contrast, and semantics are preserved.
+- Forms: Pass when labels are visible or intentionally visually hidden with clear context.
+- Loading states: Pass when major async areas have a pattern.
+- Empty states: Pass when empty content explains next action.
+- Error states: Pass when recovery is clear.
+- Content quality: Pass when labels are specific and jargon is avoided.
+- Mobile usability: Pass when controls remain reachable and readable.
+- Visual hierarchy: Pass when important status/actions are identifiable without color alone.
+- AI-generic anti-patterns: Pass when gradients, glows, generic cards, and arbitrary icons are absent or justified.
+- Functional regression: Pass when routes, forms, and business logic are unchanged.
+
+## 23. Design Drift Log
+
+Use `DESIGN_DRIFT_LOG.md`.
+
+Each entry must include:
+
+- Date.
+- Component or page.
+- Observed inconsistency.
+- Root cause.
+- Correction.
+- Rule added or updated.
+- Files affected.
+
+## 24. Agent Quick Reference
+
+- Primary color: `--UC-PRIMARY` Tuscan Sun.
+- Background colors: `--UC-BG-BODY`, `--UC-BG-CARD`, `--UC-BG-ELEVATED`.
+- Text colors: `--UC-TEXT-MAIN`, `--UC-TEXT-MUTED`, `--UC-TEXT-SOFT`.
+- Font families: DM Sans body, Space Grotesk display/brand, system monospace metadata.
+- Main spacing unit: 0.5rem.
+- Standard button height: `--UC-CONTROL-HEIGHT`, 2.75rem.
+- Standard input height: `--UC-CONTROL-HEIGHT-LG`, 2.9rem.
+- Standard component radius: `--UC-RADIUS-SM` for controls, `--UC-RADIUS-MD` for panels.
+- Standard card treatment: border, card surface, no shadow in portal.
+- Standard border: 1px solid `--UC-BORDER`.
+- Shadow policy: none in portal; public paper effects only when documented.
+- Focus ring: `--UC-FOCUS-RING`, visible outline.
+- Main layout width: 1180px portal, 1360px public landing shell.
+- Key accessibility requirements: visible focus, labels, non-color statuses, 44px touch targets, reduced motion.
+- Most important prohibitions: arbitrary colors, default pills, decorative gradients, glows, glassmorphism, untracked new variants.
+
+## 25. Framework and CSS Tokens
+
+The technical source of truth is `public/css/tokens.css`.
+
+Current CSS architecture:
+
+- `public/css/style.css`: single entry point.
+- `public/css/tokens.css`: source of truth for colors, type, spacing, motion, focus, controls, status, radius, and compatibility tokens.
+- `public/css/base.css`: base HTML/body/focus rules.
+- `public/css/components/`: reusable buttons, cards, badges, forms, feedback, and tables.
+- `public/css/layout/`: nav and footer.
+- `public/css/pages/`: page-specific public, marketplace, info, legal, messaging, and responsive rules.
+- `public/css/ux-rebuild.css`: temporary compatibility layer that consumes tokens and should shrink over time.
+
+Do not maintain separate competing token systems. If a new token is needed, add it to `tokens.css`, document it here, and update `DESIGN_DRIFT_LOG.md` if it corrects a drift issue.

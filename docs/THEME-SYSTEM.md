@@ -2,6 +2,8 @@
 
 This document outlines the light and dark theme foundation, color tokens, and elevation design standards built around the custom UniCycle color palette.
 
+For the full product design contract, use the root `BrandGuidelines.md` and `DESIGN.md`. The technical source of truth for implemented tokens is `public/css/tokens.css`; this file is a theme overview, not a competing token system.
+
 ---
 
 ## 1. Core Color Palette
@@ -63,7 +65,7 @@ Do not write raw hex colors inside EJS templates or stylesheets. Always utilize 
 
 ## 4. CSS Token Mapping File
 
-All tokens are defined inside [tokens.css](file:///Users/braiibraii/source/repos/Development%20Workspace/_Side%20Projects/UniCycle%20Marketplace%20v2%20MySQL%20with%20Clean%20Architecture/public/css/tokens.css). Make sure to query them using:
+All tokens are defined inside `public/css/tokens.css`. Make sure to query them using:
 ```css
 .example-class {
     background: var(--UC-BG-CARD);

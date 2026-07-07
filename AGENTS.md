@@ -1,0 +1,90 @@
+# UniCycle AI Agent Instructions
+
+This is the single shared instruction file for AI coding assistants working in this repository.
+
+Tool-specific notes may live in `docs/ai/`, but shared conventions must stay here. Do not create duplicate root files such as `CLAUDE.md`, `GEMINI.md`, lowercase `agents.md`, `.cursorrules`, or copied prompt dumps unless a tool strictly requires a pointer file. If a tool requires its own file, keep it short and point back to this file.
+
+## Project Context
+
+UniCycle Marketplace V2 is a campus-only marketplace built with Express, EJS, MySQL, Bootstrap, and a Clean Architecture structure.
+
+Core layers:
+
+- `src/domain/`: business rules and constants.
+- `src/application/`: use cases and workflow orchestration.
+- `src/infrastructure/`: MySQL, transactions, sessions, bcrypt, Multer, and file storage.
+- `src/interfaces/web/`: Express controllers, routes, middleware, command mappers, DTOs, view models, and EJS adapters.
+- `src/composition/`: dependency wiring.
+- `src/shared/`: result, validation, and shared error helpers.
+
+Read these documents before related work:
+
+- Architecture: `docs/architecture/clean-architecture.md`
+- Design system: `DESIGN.md`
+- Brand foundation: `BrandGuidelines.md`
+- Current design audit: `DESIGN_AUDIT.md`
+- Design drift log: `DESIGN_DRIFT_LOG.md`
+- Theme overview: `docs/THEME-SYSTEM.md`
+
+## Working Rules
+
+- Inspect the real files before changing code.
+- Keep changes small, focused, and reviewable.
+- Preserve existing routes, form field names, controller behavior, auth behavior, database contracts, and EJS render contracts unless the task explicitly asks for a behavior change.
+- Do not rewrite architecture for a small fix.
+- Do not introduce new libraries, services, schema changes, migrations, or major patterns without explaining the impact first.
+- Do not touch unrelated dirty-worktree changes.
+- Do not paste raw prompts, private notes, credentials, private URLs, environment variables, or personal data into project documentation.
+
+## Architecture Rules
+
+- Controllers do not import repositories directly.
+- Routes do not contain business logic.
+- Domain and application layers do not import Express, EJS, MySQL, bcrypt, Multer, sessions, flash, `fs`, or `path`.
+- Multi-write workflows use the MySQL unit-of-work adapter.
+- HTTP form parsing and command mapping stay in `src/interfaces/web/commands`.
+- Database-specific mapping stays in infrastructure repositories.
+- Keep server/client boundaries clear. EJS templates should not absorb application logic that belongs in controllers, use cases, command mappers, DTOs, or view models.
+
+## UI and Design Rules
+
+- Follow `DESIGN.md` and `BrandGuidelines.md` before editing interface code.
+- `public/css/tokens.css` is the source of truth for design tokens.
+- `public/css/style.css` is the main stylesheet entry point.
+- Keep public pages in the campus bulletin-board direction and authenticated workspace pages in the flat operational direction.
+- Use semantic tokens for colors, spacing, radius, motion, focus, controls, and status states.
+- Do not introduce arbitrary colors, gradients, glows, glassmorphism, decorative shadows, or default pill buttons.
+- Portal screens should use borders and surface shifts, not shadows.
+- Preserve visible focus states, labels, validation feedback, touch targets, and responsive behavior.
+- Update `DESIGN.md` and `DESIGN_DRIFT_LOG.md` when a legitimate new visual pattern is introduced.
+
+## Assistant Instruction File Structure
+
+The intended structure is:
+
+```text
+AGENTS.md
+docs/
+  ai/
+    claude.md
+    gemini.md
+    codex.md
+```
+
+Rules:
+
+- `AGENTS.md` is the single source of truth.
+- `docs/ai/*.md` files are short tool-specific notes only.
+- Do not duplicate the full shared instructions in tool-specific files.
+- Do not create root-level `CLAUDE.md`, `GEMINI.md`, or duplicate `agents.md` files unless a tool cannot function without them. If required, make the root file a short pointer to `AGENTS.md` and the related `docs/ai/` note.
+
+## Verification
+
+Use targeted verification first:
+
+- `npm run check:architecture` for architecture-boundary changes.
+- `npm test` for application/use-case behavior changes.
+- Compile touched EJS templates when editing views.
+- Use `git diff --check` before finishing.
+
+Do not run database migrations, full test suites, dependency installs, or other high-impact commands unless the task needs them or the user approves.
