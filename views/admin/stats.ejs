@@ -1,7 +1,7 @@
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
         <h2 class="fw-bold mb-0">
-            <i class="bi bi-graph-up me-2 text-uc-primary"></i>System Statistics
+            <i class="bi bi-graph-up me-2"></i>System Statistics
         </h2>
         <p class="text-muted small mb-0">Overview of marketplace activity.</p>
     </div>
@@ -17,19 +17,19 @@
         <div class="ux-card h-100 d-flex flex-column justify-content-between">
             <div>
                 <h6 class="fw-bold text-muted mb-4">
-                    <i class="bi bi-people me-2 text-primary"></i>User Accounts
+                    <i class="bi bi-people me-2"></i>User Accounts
                 </h6>
                 <div class="row text-center g-2 mb-4">
                     <div class="col-4">
-                        <div class="fs-3 fw-bold price-mark"><%= stats.users.total %></div>
+                        <div class="fs-3 fw-bold"><%= stats.users.total %></div>
                         <small class="text-muted fw-semibold d-block">Total</small>
                     </div>
                     <div class="col-4">
-                        <div class="fs-3 fw-bold text-success"><%= stats.users.students %></div>
+                        <div class="fs-3 fw-bold"><%= stats.users.students %></div>
                         <small class="text-muted fw-semibold d-block">Students</small>
                     </div>
                     <div class="col-4">
-                        <div class="fs-3 fw-bold text-warning"><%= stats.users.admins %></div>
+                        <div class="fs-3 fw-bold"><%= stats.users.admins %></div>
                         <small class="text-muted fw-semibold d-block">Admins</small>
                     </div>
                 </div>
@@ -49,19 +49,19 @@
         <div class="ux-card h-100 d-flex flex-column justify-content-between">
             <div>
                 <h6 class="fw-bold text-muted mb-4">
-                    <i class="bi bi-box me-2 text-success"></i>Marketplace Listings
+                    <i class="bi bi-box me-2"></i>Marketplace Listings
                 </h6>
                 <div class="row text-center g-2 mb-4">
                     <div class="col-4">
-                        <div class="fs-3 fw-bold text-success"><%= stats.listings.active %></div>
+                        <div class="fs-3 fw-bold"><%= stats.listings.active %></div>
                         <small class="text-muted fw-semibold d-block">Active</small>
                     </div>
                     <div class="col-4">
-                        <div class="fs-3 fw-bold text-warning"><%= stats.listings.pending %></div>
+                        <div class="fs-3 fw-bold"><%= stats.listings.pending %></div>
                         <small class="text-muted fw-semibold d-block">Pending</small>
                     </div>
                     <div class="col-4">
-                        <div class="fs-3 fw-bold text-info"><%= stats.listings.sold %></div>
+                        <div class="fs-3 fw-bold"><%= stats.listings.sold %></div>
                         <small class="text-muted fw-semibold d-block">Sold</small>
                     </div>
                 </div>
@@ -80,19 +80,19 @@
         <div class="ux-card h-100 d-flex flex-column justify-content-between">
             <div>
                 <h6 class="fw-bold text-muted mb-4">
-                    <i class="bi bi-tags me-2 text-info"></i>Product Categories
+                    <i class="bi bi-tags me-2"></i>Product Categories
                 </h6>
                 <div class="row text-center g-2 mb-4">
                     <div class="col-4">
-                        <div class="fs-3 fw-bold price-mark"><%= stats.categories.total %></div>
+                        <div class="fs-3 fw-bold"><%= stats.categories.total %></div>
                         <small class="text-muted fw-semibold d-block">Total</small>
                     </div>
                     <div class="col-4">
-                        <div class="fs-3 fw-bold text-success"><%= stats.categories.active %></div>
+                        <div class="fs-3 fw-bold"><%= stats.categories.active %></div>
                         <small class="text-muted fw-semibold d-block">Active</small>
                     </div>
                     <div class="col-4">
-                        <div class="fs-3 fw-bold text-warning"><%= stats.categories.proposed %></div>
+                        <div class="fs-3 fw-bold"><%= stats.categories.proposed %></div>
                         <small class="text-muted fw-semibold d-block">Proposed</small>
                     </div>
                 </div>

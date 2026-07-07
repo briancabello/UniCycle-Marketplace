@@ -7,21 +7,20 @@
     border-radius: var(--UC-RADIUS-MD);
     background: var(--UC-BG-CARD);
     color: var(--UC-TEXT-MAIN);
-    box-shadow: var(--UC-SHADOW-SOFT);
+    box-shadow: none !important;
 }
 
 .ux-card,
 .uc-card,
 .category-card {
     padding: 1.5rem;
-    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    transition: border-color 0.18s ease, background-color 0.18s ease;
 }
 
 .hover-lift:hover {
-    border-color: rgba(232, 197, 71, 0.5) !important;
-    box-shadow: var(--UC-SHADOW) !important;
+    border-color: var(--UC-BORDER-STRONG) !important;
+    box-shadow: none !important;
     cursor: pointer;
-    transform: translateY(-4px);
 }
 
 .border-dashed {

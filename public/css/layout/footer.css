@@ -26,5 +26,5 @@
 }
 
 .brand-orange {
-    color: var(--UC-PRIMARY-DARK);
+    color: inherit;
 }

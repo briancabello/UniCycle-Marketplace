@@ -37,6 +37,7 @@
     /* Semantic tokens */
     --UC-PRIMARY: var(--UC-ORANGE);
     --UC-PRIMARY-DARK: var(--UC-ORANGE-DARK);
+    --UC-TEXT-PRIMARY: var(--tuscan-ink); /* Deep gold ink for light theme contrast compliance */
     --UC-ACCENT: var(--UC-GREEN);
     --UC-ACCENT-DARK: var(--UC-GREEN-DARK);
     --UC-SUCCESS: var(--UC-GREEN);
@@ -55,8 +56,8 @@
     --UC-BORDER: rgba(48, 50, 61, 0.13);
     --UC-BORDER-STRONG: rgba(48, 50, 61, 0.24);
     --UC-GLASS-BG: rgba(245, 246, 241, 0.9);
-    --UC-SHADOW: 0 20px 52px rgba(48, 50, 61, 0.16);
-    --UC-SHADOW-SOFT: 0 10px 28px rgba(48, 50, 61, 0.1);
+    --UC-SHADOW: none;
+    --UC-SHADOW-SOFT: none;
     --UC-RADIUS-SM: 8px;
     --UC-RADIUS-MD: 12px;
     --UC-RADIUS-LG: 16px;
@@ -80,6 +81,7 @@
     --UC-GREEN-DARK: #aec3e7;
     --UC-ORANGE: var(--UC-TUSCAN-SUN);
     --UC-ORANGE-DARK: #fcd85c;
+    --UC-TEXT-PRIMARY: var(--UC-PRIMARY); /* Vibrant gold for dark theme contrast */
     --UC-AMBER: var(--UC-TUSCAN-SUN);
     --UC-RED: #e07a72;
     --UC-TEAL: #7da2db;
@@ -98,8 +100,8 @@
     --UC-BORDER: rgba(205, 209, 196, 0.13);       /* Subtle Ash Grey outline */
     --UC-BORDER-STRONG: rgba(205, 209, 196, 0.24);/* Active/focus outlines */
     --UC-GLASS-BG: rgba(48, 50, 61, 0.88);
-    --UC-SHADOW: 0 20px 58px rgba(0, 0, 0, 0.38);
-    --UC-SHADOW-SOFT: 0 10px 30px rgba(0, 0, 0, 0.28);
+    --UC-SHADOW: none;
+    --UC-SHADOW-SOFT: none;
 
     --bs-body-bg: var(--UC-BG-BODY);
     --bs-body-color: var(--UC-TEXT-MAIN);

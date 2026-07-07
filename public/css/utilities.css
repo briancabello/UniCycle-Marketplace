@@ -8,7 +8,7 @@
 }
 
 .text-uc-primary {
-    color: var(--UC-PRIMARY) !important;
+    color: var(--UC-TEXT-PRIMARY) !important;
 }
 
 .bg-light {

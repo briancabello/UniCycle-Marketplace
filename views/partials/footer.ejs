@@ -3,11 +3,24 @@
 <% if (useLandingFooter) { %>
     <%- include('landing-footer') %>
 <% } else { %>
-    <footer class="footer mt-auto py-4 custom-footer border-top">
-        <div class="container text-center">
-            <span class="footer-copy">
-                &copy; <%= new Date().getFullYear() %> <span class="brand-orange">UniCycle</span> - Campus Marketplace
-            </span>
-        </div>
-    </footer>
+    <% if (userId) { %>
+        <!-- Portal Footer: Quiet, left-aligned, professional metadata layout -->
+        <footer class="portal-footer py-3 mt-auto">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <span class="portal-footer-copy">
+                    &copy; <%= new Date().getFullYear() %> unicycle. campus marketplace.
+                </span>
+                <span class="x-small font-monospace text-uppercase text-muted opacity-75">v2.0.0-stable</span>
+            </div>
+        </footer>
+    <% } else { %>
+        <!-- Standard Compact Footer for general public views (no highlights) -->
+        <footer class="footer mt-auto py-4 custom-footer border-top">
+            <div class="container text-center">
+                <span class="footer-copy">
+                    &copy; <%= new Date().getFullYear() %> UniCycle - Campus Marketplace
+                </span>
+            </div>
+        </footer>
+    <% } %>
 <% } %>
