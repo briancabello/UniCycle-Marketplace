@@ -29,14 +29,7 @@
                 <li class="nav-item">
                     <a class="nav-link d-flex align-items-center gap-3 <%= typeof listingView !== 'undefined' && listingView === 'browse' ? 'active' : '' %>" href="/listings">
                         <i class="bi bi-shop fs-5"></i>
-                        <span>Browse Items</span>
-                    </a>
-                </li>
-
-                <li class="nav-item">
-                    <a class="nav-link d-flex align-items-center gap-3 <%= title.includes('Category') ? 'active' : '' %>" href="/categories">
-                        <i class="bi bi-tags fs-5"></i>
-                        <span>Categories</span>
+                        <span>Marketplace</span>
                     </a>
                 </li>
 
@@ -59,9 +52,15 @@
                 <!-- Admin specific links -->
                 <% if (userRole === 'admin') { %>
                     <li class="nav-item">
+                        <a class="nav-link d-flex align-items-center gap-3 <%= title.includes('Category') ? 'active' : '' %>" href="/categories">
+                            <i class="bi bi-tags fs-5"></i>
+                            <span>Categories</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
                         <a class="nav-link d-flex align-items-center gap-3 <%= title === 'Pending Approvals' ? 'active' : '' %>" href="/admin/approvals">
                             <i class="bi bi-clipboard-check fs-5"></i>
-                            <span>Approvals</span>
+                            <span>Listing Approvals</span>
                         </a>
                     </li>
                     <li class="nav-item">
@@ -73,7 +72,7 @@
                     <li class="nav-item">
                         <a class="nav-link d-flex align-items-center gap-3 <%= title === 'System Statistics' ? 'active' : '' %>" href="/admin/stats">
                             <i class="bi bi-graph-up fs-5"></i>
-                            <span>Statistics</span>
+                            <span>Analytics</span>
                         </a>
                     </li>
                 <% } %>

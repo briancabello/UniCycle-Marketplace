@@ -62,7 +62,21 @@ body {
     background: var(--UC-NAV-BG) !important;
 }
 
-.navbar--public .nav-public-item .nav-link,
+.navbar--public .nav-public-item .nav-link {
+    color: var(--UC-TEXT-MUTED) !important;
+    border-radius: 0 !important;
+    padding: 0.35rem 0.05rem 0.12rem 0.05rem !important;
+    transition: color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.navbar--public .nav-public-item .nav-link:hover,
+.navbar--public .nav-public-item .nav-link:focus,
+.navbar--public .nav-public-item .nav-link.active {
+    background: transparent !important;
+    color: var(--UC-TEXT-MAIN) !important;
+    box-shadow: inset 0 -2px 0 var(--UC-PRIMARY) !important;
+}
+
 .navbar--public .nav-link-login,
 .navbar-brand,
 .footer-wordmark,
@@ -351,7 +365,6 @@ body {
     color: rgba(248, 248, 243, 0.78) !important;
 }
 
-.landing-footer a,
 .board-link,
 .hero-text-link,
 .auth-label-row a,
@@ -370,6 +383,7 @@ body {
 
 .landing-footer a {
     display: inline-flex;
+    align-items: center;
 }
 
 .btn,
@@ -419,7 +433,6 @@ input[type="reset"] {
     min-height: 2.75rem;
 }
 
-.navbar--public .nav-public-item .nav-link,
 .navbar--public .nav-link-login,
 .navbar--public .nav-join-campus {
     min-height: 2.75rem;
@@ -832,4 +845,26 @@ small,
 
 .portal-footer span {
     font-family: var(--bs-body-font-family);
+}
+
+/* Public Footer Details Cleanup */
+.footer-wordmark span {
+    color: var(--UC-PRIMARY) !important;
+}
+
+.landing-footer a {
+    font-size: 0.88rem !important;
+    font-weight: 500 !important;
+}
+
+.landing-footer a:hover,
+.landing-footer a:focus {
+    color: var(--UC-TEXT-MAIN) !important;
+    box-shadow: inset 0 -2px 0 var(--UC-PRIMARY) !important;
+}
+
+.landing-footer-bottom span {
+    font-size: 0.82rem !important;
+    font-weight: 500 !important;
+    color: var(--UC-TEXT-MUTED) !important;
 }

@@ -37,6 +37,10 @@ const validateRegistrationInput = (data) => {
         return 'Please fill in all required fields.';
     }
 
+    if (!data.email.endsWith('.edu')) {
+        return 'Registration is restricted to verified student emails ending in .edu.';
+    }
+
     if (!isUSZipCode(data.address.zipCode)) {
         return 'Zip Code must be a valid US format, like 12345 or 12345-6789.';
     }
