@@ -76,6 +76,7 @@ export const createExpressApp = () => {
     app.use('/', container.routes.authRoutes);
     app.use('/dashboard', container.authMiddleware.isAuthenticated, container.routes.dashboardRoutes);
     app.use('/listings', container.routes.listingRoutes);
+    app.use('/', container.routes.messageRoutes);
     app.use('/admin', container.routes.adminRoutes);
     app.use('/categories', container.routes.categoryRoutes);
     app.use('/profile', container.routes.profileRoutes);

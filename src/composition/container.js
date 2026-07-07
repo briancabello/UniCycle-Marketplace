@@ -4,6 +4,7 @@ import { createCategoryUseCases } from '../application/categories/categoryUseCas
 import { createDashboardUseCases } from '../application/dashboard/dashboardUseCases.js';
 import { createHomeUseCases } from '../application/home/homeUseCases.js';
 import { createListingUseCases } from '../application/listings/listingUseCases.js';
+import { createMessagingUseCases } from '../application/messaging/messagingUseCases.js';
 import { createProfileUseCases } from '../application/profile/profileUseCases.js';
 import { bcryptPasswordHasher } from '../infrastructure/security/bcryptPasswordHasher.js';
 import { mysqlUnitOfWork } from '../infrastructure/database/mysql/mysqlUnitOfWork.js';
@@ -11,6 +12,7 @@ import { localListingImageStorage } from '../infrastructure/storage/localListing
 import { categoryRepository } from '../infrastructure/database/mysql/repositories/categoryRepository.js';
 import { listingRepository } from '../infrastructure/database/mysql/repositories/listingRepository.js';
 import { marketplaceReadRepository } from '../infrastructure/database/mysql/repositories/marketplaceReadRepository.js';
+import { messagingRepository } from '../infrastructure/database/mysql/repositories/messagingRepository.js';
 import { userRepository } from '../infrastructure/database/mysql/repositories/userRepository.js';
 import { createAdminController } from '../interfaces/web/controllers/adminController.js';
 import { createAuthController } from '../interfaces/web/controllers/authController.js';
@@ -18,6 +20,7 @@ import { createCategoryController } from '../interfaces/web/controllers/category
 import { createDashboardController } from '../interfaces/web/controllers/dashboardController.js';
 import { createHomeController } from '../interfaces/web/controllers/homeController.js';
 import { createListingController } from '../interfaces/web/controllers/listingController.js';
+import { createMessageController } from '../interfaces/web/controllers/messageController.js';
 import { createProfileController } from '../interfaces/web/controllers/profileController.js';
 import { createAuthMiddleware } from '../interfaces/web/middleware/authMiddleware.js';
 import { createAdminRoutes } from '../interfaces/web/routes/adminRoutes.js';
@@ -26,6 +29,7 @@ import { createCategoryRoutes } from '../interfaces/web/routes/categoryRoutes.js
 import { createDashboardRoutes } from '../interfaces/web/routes/dashboardRoutes.js';
 import { createHomeRoutes } from '../interfaces/web/routes/homeRoutes.js';
 import { createListingRoutes } from '../interfaces/web/routes/listingRoutes.js';
+import { createMessageRoutes } from '../interfaces/web/routes/messageRoutes.js';
 import { createProfileRoutes } from '../interfaces/web/routes/profileRoutes.js';
 import { siteContent } from '../../data/siteContent.js';
 
@@ -34,6 +38,7 @@ export const createContainer = () => {
         categoryRepository,
         listingRepository,
         marketplaceReadRepository,
+        messagingRepository,
         userRepository
     };
 
@@ -74,6 +79,11 @@ export const createContainer = () => {
         marketplaceReadRepository,
         siteContent
     });
+    const messagingUseCases = createMessagingUseCases({
+        messagingRepository,
+        listingRepository,
+        unitOfWork: mysqlUnitOfWork
+    });
 
     const useCases = {
         adminUseCases,
@@ -82,6 +92,7 @@ export const createContainer = () => {
         dashboardUseCases,
         homeUseCases,
         listingUseCases,
+        messagingUseCases,
         profileUseCases
     };
 
@@ -94,6 +105,7 @@ export const createContainer = () => {
         dashboardController: createDashboardController({ dashboardUseCases }),
         homeController: createHomeController({ homeUseCases }),
         listingController: createListingController({ listingUseCases }),
+        messageController: createMessageController({ messagingUseCases }),
         profileController: createProfileController({ profileUseCases, authUseCases })
     };
 
@@ -117,6 +129,10 @@ export const createContainer = () => {
         }),
         listingRoutes: createListingRoutes({
             listingController: controllers.listingController,
+            authMiddleware
+        }),
+        messageRoutes: createMessageRoutes({
+            messageController: controllers.messageController,
             authMiddleware
         }),
         profileRoutes: createProfileRoutes({

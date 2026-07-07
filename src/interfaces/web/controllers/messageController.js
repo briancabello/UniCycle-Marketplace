@@ -1,0 +1,147 @@
+import {
+    toInquiryCommand,
+    toMessageCommand,
+    toSupportUpdateCommand
+} from '../commands/messageCommandMapper.js';
+import { getCurrentUser, preserveSafeFormData } from '../session/currentUser.js';
+
+export const createMessageController = ({ messagingUseCases }) => ({
+    getContact(req, res) {
+        res.render('public/contact', {
+            title: 'Contact',
+            publicPage: 'contact',
+            formData: res.locals.formData || {
+                email: req.user?.email || ''
+            },
+            user: req.user || null
+        });
+    },
+
+    async postContact(req, res) {
+        try {
+            const result = await messagingUseCases.submitInquiry(
+                toInquiryCommand(req.body, getCurrentUser(req), req.user)
+            );
+
+            if (!result.ok) {
+                req.flash('error_msg', result.error.message);
+                preserveSafeFormData(req);
+                return res.redirect('/contact');
+            }
+
+            req.flash('success_msg', 'Your message was sent. An admin can now review it.');
+            res.redirect('/contact');
+        } catch (error) {
+            console.error('Contact Inquiry Error:', error);
+            req.flash('error_msg', 'Error sending your message. Please try again.');
+            preserveSafeFormData(req);
+            res.redirect('/contact');
+        }
+    },
+
+    async postStartThread(req, res) {
+        try {
+            const result = await messagingUseCases.startListingThread(req.params.listingId, getCurrentUser(req));
+
+            if (!result.ok) {
+                req.flash('error_msg', result.error.message);
+                return res.redirect(`/listings/${req.params.listingId}`);
+            }
+
+            res.redirect(`/dashboard/messages?thread=${result.value.thread.id}`);
+        } catch (error) {
+            console.error('Start Message Thread Error:', error);
+            req.flash('error_msg', 'Error opening the message thread.');
+            res.redirect(`/listings/${req.params.listingId}`);
+        }
+    },
+
+    async getStudentMessages(req, res) {
+        try {
+            const result = await messagingUseCases.getStudentInbox(getCurrentUser(req), req.query.thread || null);
+
+            if (!result.ok) {
+                req.flash('error_msg', result.error.message);
+                return res.redirect('/dashboard/messages');
+            }
+
+            res.render('student/messages/index', {
+                title: 'Messages',
+                threads: result.value.threads,
+                activeThread: result.value.activeThread,
+                messages: result.value.messages,
+                user: getCurrentUser(req)
+            });
+        } catch (error) {
+            console.error('Student Messages Error:', error);
+            req.flash('error_msg', 'Error loading messages.');
+            res.redirect('/dashboard');
+        }
+    },
+
+    async postSendMessage(req, res) {
+        try {
+            const result = await messagingUseCases.sendMessage(
+                req.params.threadId,
+                toMessageCommand(req.body),
+                getCurrentUser(req)
+            );
+
+            if (!result.ok) {
+                req.flash('error_msg', result.error.message);
+            }
+
+            res.redirect(`/dashboard/messages?thread=${req.params.threadId}`);
+        } catch (error) {
+            console.error('Send Message Error:', error);
+            req.flash('error_msg', 'Error sending message.');
+            res.redirect(`/dashboard/messages?thread=${req.params.threadId}`);
+        }
+    },
+
+    async getAdminSupport(req, res) {
+        try {
+            const filters = {
+                status: req.query.status || '',
+                search: req.query.search ? req.query.search.trim() : ''
+            };
+            const result = await messagingUseCases.listSupportInquiries(filters);
+
+            if (!result.ok) {
+                req.flash('error_msg', result.error.message);
+                return res.redirect('/admin/support');
+            }
+
+            res.render('admin/messages/support', {
+                title: 'Support',
+                inquiries: result.value.inquiries,
+                filters: result.value.filters,
+                user: getCurrentUser(req)
+            });
+        } catch (error) {
+            console.error('Admin Support Error:', error);
+            req.flash('error_msg', 'Error loading support inquiries.');
+            res.redirect('/dashboard');
+        }
+    },
+
+    async postUpdateInquiry(req, res) {
+        try {
+            const result = await messagingUseCases.updateInquiry(
+                req.params.id,
+                toSupportUpdateCommand(req.body),
+                getCurrentUser(req)
+            );
+
+            req.flash(
+                result.ok ? 'success_msg' : 'error_msg',
+                result.ok ? 'Inquiry updated.' : result.error.message
+            );
+        } catch (error) {
+            console.error('Update Inquiry Error:', error);
+            req.flash('error_msg', 'Error updating inquiry.');
+        }
+
+        res.redirect('/admin/support');
+    }
+});

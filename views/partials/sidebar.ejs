@@ -47,6 +47,12 @@
                             <span>My Listings</span>
                         </a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link d-flex align-items-center gap-3 <%= title === 'Messages' ? 'active' : '' %>" href="/dashboard/messages">
+                            <i class="bi bi-chat-dots fs-5"></i>
+                            <span>Messages</span>
+                        </a>
+                    </li>
                 <% } %>
 
                 <!-- Admin specific links -->
@@ -73,6 +79,12 @@
                         <a class="nav-link d-flex align-items-center gap-3 <%= title === 'System Statistics' ? 'active' : '' %>" href="/admin/stats">
                             <i class="bi bi-graph-up fs-5"></i>
                             <span>Analytics</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link d-flex align-items-center gap-3 <%= title === 'Support' ? 'active' : '' %>" href="/admin/support">
+                            <i class="bi bi-life-preserver fs-5"></i>
+                            <span>Support</span>
                         </a>
                     </li>
                 <% } %>

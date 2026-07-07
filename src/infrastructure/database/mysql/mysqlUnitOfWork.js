@@ -2,12 +2,14 @@ import { db } from './mysqlConnection.js';
 import { createCategoryRepository } from './repositories/categoryRepository.js';
 import { createListingRepository } from './repositories/listingRepository.js';
 import { createMarketplaceReadRepository } from './repositories/marketplaceReadRepository.js';
+import { createMessagingRepository } from './repositories/messagingRepository.js';
 import { createUserRepository } from './repositories/userRepository.js';
 
 const createRepositories = (dbClient) => ({
     categoryRepository: createCategoryRepository(dbClient),
     listingRepository: createListingRepository(dbClient),
     marketplaceReadRepository: createMarketplaceReadRepository(dbClient),
+    messagingRepository: createMessagingRepository(dbClient),
     userRepository: createUserRepository(dbClient)
 });
 

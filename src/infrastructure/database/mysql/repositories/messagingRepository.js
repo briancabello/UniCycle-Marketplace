@@ -1,0 +1,360 @@
+import { db } from '../mysqlConnection.js';
+
+const mapInquiry = (row) => ({
+    _id: row.id,
+    id: row.id,
+    email: row.email,
+    subject: row.subject,
+    message: row.message,
+    inquiryType: row.inquiry_type,
+    status: row.status,
+    userId: row.user_id,
+    adminNote: row.admin_note || '',
+    resolvedBy: row.resolved_by,
+    resolvedAt: row.resolved_at,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+    user: row.user_id ? {
+        _id: row.user_id,
+        id: row.user_id,
+        firstName: row.user_first_name,
+        lastName: row.user_last_name
+    } : null,
+    resolvedByUser: row.resolved_by ? {
+        _id: row.resolved_by,
+        id: row.resolved_by,
+        firstName: row.resolver_first_name,
+        lastName: row.resolver_last_name
+    } : null
+});
+
+const mapThread = (row) => ({
+    _id: row.id,
+    id: row.id,
+    listingId: row.listing_id,
+    buyerId: row.buyer_id,
+    sellerId: row.seller_id,
+    status: row.status,
+    lastMessageAt: row.last_message_at,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+    unreadCount: Number(row.unread_count || 0),
+    listing: {
+        _id: row.listing_id,
+        id: row.listing_id,
+        title: row.listing_title,
+        status: row.listing_status,
+        image: row.listing_image_path || '/img/placeholder.jpg'
+    },
+    buyer: {
+        _id: row.buyer_id,
+        id: row.buyer_id,
+        firstName: row.buyer_first_name,
+        lastName: row.buyer_last_name
+    },
+    seller: {
+        _id: row.seller_id,
+        id: row.seller_id,
+        firstName: row.seller_first_name,
+        lastName: row.seller_last_name
+    },
+    lastMessage: row.last_message_id ? {
+        _id: row.last_message_id,
+        id: row.last_message_id,
+        body: row.last_message_body,
+        senderId: row.last_message_sender_id,
+        createdAt: row.last_message_created_at
+    } : null
+});
+
+const mapMessage = (row) => ({
+    _id: row.id,
+    id: row.id,
+    threadId: row.thread_id,
+    senderId: row.sender_id,
+    recipientId: row.recipient_id,
+    body: row.body,
+    readAt: row.read_at,
+    createdAt: row.created_at,
+    sender: {
+        _id: row.sender_id,
+        id: row.sender_id,
+        firstName: row.sender_first_name,
+        lastName: row.sender_last_name
+    }
+});
+
+const inquirySelect = `
+    i.*,
+    u.first_name AS user_first_name,
+    u.last_name AS user_last_name,
+    r.first_name AS resolver_first_name,
+    r.last_name AS resolver_last_name
+`;
+
+const inquiryJoins = `
+    LEFT JOIN users u ON u.id = i.user_id
+    LEFT JOIN users r ON r.id = i.resolved_by
+`;
+
+const threadSelect = `
+    mt.*,
+    l.title AS listing_title,
+    l.status AS listing_status,
+    img.path AS listing_image_path,
+    buyer.first_name AS buyer_first_name,
+    buyer.last_name AS buyer_last_name,
+    seller.first_name AS seller_first_name,
+    seller.last_name AS seller_last_name,
+    last_msg.id AS last_message_id,
+    last_msg.body AS last_message_body,
+    last_msg.sender_id AS last_message_sender_id,
+    last_msg.created_at AS last_message_created_at
+`;
+
+const threadJoins = `
+    INNER JOIN listings l ON l.id = mt.listing_id
+    INNER JOIN users buyer ON buyer.id = mt.buyer_id
+    INNER JOIN users seller ON seller.id = mt.seller_id
+    LEFT JOIN listing_images img ON img.id = (
+        SELECT li.id FROM listing_images li
+        WHERE li.listing_id = l.id
+        ORDER BY li.uploaded_at ASC
+        LIMIT 1
+    )
+    LEFT JOIN messages last_msg ON last_msg.id = (
+        SELECT m.id FROM messages m
+        WHERE m.thread_id = mt.id
+        ORDER BY m.created_at DESC, m.id DESC
+        LIMIT 1
+    )
+`;
+
+const getThreadById = async (dbClient, threadId) => {
+    const [rows] = await dbClient.query(
+        `SELECT ${threadSelect}, 0 AS unread_count
+         FROM message_threads mt
+         ${threadJoins}
+         WHERE mt.id = ?
+         LIMIT 1`,
+        [threadId]
+    );
+    return rows[0] ? mapThread(rows[0]) : null;
+};
+
+export const createMessagingRepository = (dbClient) => ({
+    async createInquiry(data) {
+        const [result] = await dbClient.query(
+            `INSERT INTO inquiries (
+                email,
+                subject,
+                message,
+                inquiry_type,
+                status,
+                user_id
+             ) VALUES (?, ?, ?, ?, ?, ?)`,
+            [
+                data.email,
+                data.subject,
+                data.message,
+                data.inquiryType,
+                data.status,
+                data.userId
+            ]
+        );
+
+        const [rows] = await dbClient.query(
+            `SELECT ${inquirySelect}
+             FROM inquiries i
+             ${inquiryJoins}
+             WHERE i.id = ?
+             LIMIT 1`,
+            [result.insertId]
+        );
+        return mapInquiry(rows[0]);
+    },
+
+    async listInquiries(filters = {}) {
+        const where = [];
+        const params = [];
+
+        if (filters.status) {
+            where.push('i.status = ?');
+            params.push(filters.status);
+        }
+
+        if (filters.search) {
+            where.push('(i.email LIKE ? OR i.subject LIKE ? OR i.message LIKE ?)');
+            const keyword = `%${filters.search}%`;
+            params.push(keyword, keyword, keyword);
+        }
+
+        const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : '';
+
+        const [rows] = await dbClient.query(
+            `SELECT ${inquirySelect}
+             FROM inquiries i
+             ${inquiryJoins}
+             ${whereSql}
+             ORDER BY
+                FIELD(i.status, 'Unresolved', 'In Progress', 'Resolved'),
+                i.created_at DESC`,
+            params
+        );
+        return rows.map(mapInquiry);
+    },
+
+    async updateInquiry(id, data) {
+        await dbClient.query(
+            `UPDATE inquiries
+             SET status = ?,
+                 admin_note = ?,
+                 resolved_by = ?,
+                 resolved_at = CASE WHEN ? = 'Resolved' THEN COALESCE(resolved_at, NOW()) ELSE NULL END
+             WHERE id = ?`,
+            [
+                data.status,
+                data.adminNote,
+                data.resolvedBy,
+                data.status,
+                id
+            ]
+        );
+
+        const [rows] = await dbClient.query(
+            `SELECT ${inquirySelect}
+             FROM inquiries i
+             ${inquiryJoins}
+             WHERE i.id = ?
+             LIMIT 1`,
+            [id]
+        );
+        return rows[0] ? mapInquiry(rows[0]) : null;
+    },
+
+    async findOrCreateThread(data) {
+        await dbClient.query(
+            `INSERT INTO message_threads (
+                listing_id,
+                buyer_id,
+                seller_id,
+                status,
+                last_message_at
+             ) VALUES (?, ?, ?, 'Open', NOW())
+             ON DUPLICATE KEY UPDATE updated_at = CURRENT_TIMESTAMP`,
+            [data.listingId, data.buyerId, data.sellerId]
+        );
+
+        const [rows] = await dbClient.query(
+            `SELECT ${threadSelect}, 0 AS unread_count
+             FROM message_threads mt
+             ${threadJoins}
+             WHERE mt.listing_id = ? AND mt.buyer_id = ? AND mt.seller_id = ?
+             LIMIT 1`,
+            [data.listingId, data.buyerId, data.sellerId]
+        );
+        return mapThread(rows[0]);
+    },
+
+    async findThreadForUser(threadId, userId) {
+        const [rows] = await dbClient.query(
+            `SELECT ${threadSelect},
+                    (
+                        SELECT COUNT(*)
+                        FROM messages unread
+                        WHERE unread.thread_id = mt.id
+                          AND unread.recipient_id = ?
+                          AND unread.read_at IS NULL
+                    ) AS unread_count
+             FROM message_threads mt
+             ${threadJoins}
+             WHERE mt.id = ?
+               AND (mt.buyer_id = ? OR mt.seller_id = ?)
+             LIMIT 1`,
+            [userId, threadId, userId, userId]
+        );
+        return rows[0] ? mapThread(rows[0]) : null;
+    },
+
+    async listThreadsForUser(userId) {
+        const [rows] = await dbClient.query(
+            `SELECT ${threadSelect},
+                    (
+                        SELECT COUNT(*)
+                        FROM messages unread
+                        WHERE unread.thread_id = mt.id
+                          AND unread.recipient_id = ?
+                          AND unread.read_at IS NULL
+                    ) AS unread_count
+             FROM message_threads mt
+             ${threadJoins}
+             WHERE mt.buyer_id = ? OR mt.seller_id = ?
+             ORDER BY COALESCE(mt.last_message_at, mt.created_at) DESC, mt.id DESC`,
+            [userId, userId, userId]
+        );
+        return rows.map(mapThread);
+    },
+
+    async listMessagesForThread(threadId) {
+        const [rows] = await dbClient.query(
+            `SELECT
+                m.*,
+                sender.first_name AS sender_first_name,
+                sender.last_name AS sender_last_name
+             FROM messages m
+             INNER JOIN users sender ON sender.id = m.sender_id
+             WHERE m.thread_id = ?
+             ORDER BY m.created_at ASC, m.id ASC`,
+            [threadId]
+        );
+        return rows.map(mapMessage);
+    },
+
+    async createMessage(data) {
+        const [result] = await dbClient.query(
+            `INSERT INTO messages (
+                thread_id,
+                sender_id,
+                recipient_id,
+                body
+             ) VALUES (?, ?, ?, ?)`,
+            [data.threadId, data.senderId, data.recipientId, data.body]
+        );
+
+        const [rows] = await dbClient.query(
+            `SELECT
+                m.*,
+                sender.first_name AS sender_first_name,
+                sender.last_name AS sender_last_name
+             FROM messages m
+             INNER JOIN users sender ON sender.id = m.sender_id
+             WHERE m.id = ?
+             LIMIT 1`,
+            [result.insertId]
+        );
+        return mapMessage(rows[0]);
+    },
+
+    async touchThread(threadId) {
+        await dbClient.query(
+            `UPDATE message_threads
+             SET last_message_at = NOW()
+             WHERE id = ?`,
+            [threadId]
+        );
+        return getThreadById(dbClient, threadId);
+    },
+
+    async markThreadRead(threadId, userId) {
+        await dbClient.query(
+            `UPDATE messages
+             SET read_at = COALESCE(read_at, NOW())
+             WHERE thread_id = ?
+               AND recipient_id = ?
+               AND read_at IS NULL`,
+            [threadId, userId]
+        );
+    }
+});
+
+export const messagingRepository = createMessagingRepository(db);

@@ -89,6 +89,96 @@ try {
         console.log('Skipped idx_users_account_status. Index already exists.');
     }
 
+    const hasInquiriesTable = await tableExists('inquiries');
+
+    if (!hasInquiriesTable) {
+        await db.query(
+            `CREATE TABLE inquiries (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                email VARCHAR(120) NOT NULL,
+                subject VARCHAR(120) NOT NULL,
+                message TEXT NOT NULL,
+                inquiry_type ENUM('General Info', 'Technical Support') NOT NULL DEFAULT 'General Info',
+                status ENUM('Unresolved', 'In Progress', 'Resolved') NOT NULL DEFAULT 'Unresolved',
+                user_id INT NULL,
+                admin_note VARCHAR(1000) NOT NULL DEFAULT '',
+                resolved_by INT NULL,
+                resolved_at DATETIME NULL,
+                created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                CONSTRAINT fk_inquiries_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL,
+                CONSTRAINT fk_inquiries_resolved_by FOREIGN KEY (resolved_by) REFERENCES users(id) ON DELETE SET NULL
+            )`
+        );
+        console.log('Added inquiries table.');
+    } else {
+        console.log('Skipped inquiries table. Table already exists.');
+    }
+
+    const hasMessageThreadsTable = await tableExists('message_threads');
+
+    if (!hasMessageThreadsTable) {
+        await db.query(
+            `CREATE TABLE message_threads (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                listing_id INT NOT NULL,
+                buyer_id INT NOT NULL,
+                seller_id INT NOT NULL,
+                status ENUM('Open', 'Archived') NOT NULL DEFAULT 'Open',
+                last_message_at DATETIME NULL,
+                created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                CONSTRAINT uq_message_threads_listing_buyer_seller UNIQUE (listing_id, buyer_id, seller_id),
+                CONSTRAINT fk_message_threads_listing FOREIGN KEY (listing_id) REFERENCES listings(id) ON DELETE CASCADE,
+                CONSTRAINT fk_message_threads_buyer FOREIGN KEY (buyer_id) REFERENCES users(id) ON DELETE CASCADE,
+                CONSTRAINT fk_message_threads_seller FOREIGN KEY (seller_id) REFERENCES users(id) ON DELETE CASCADE,
+                CONSTRAINT chk_message_threads_not_self CHECK (buyer_id <> seller_id)
+            )`
+        );
+        console.log('Added message_threads table.');
+    } else {
+        console.log('Skipped message_threads table. Table already exists.');
+    }
+
+    const hasMessagesTable = await tableExists('messages');
+
+    if (!hasMessagesTable) {
+        await db.query(
+            `CREATE TABLE messages (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                thread_id INT NOT NULL,
+                sender_id INT NOT NULL,
+                recipient_id INT NOT NULL,
+                body TEXT NOT NULL,
+                read_at DATETIME NULL,
+                created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                CONSTRAINT fk_messages_thread FOREIGN KEY (thread_id) REFERENCES message_threads(id) ON DELETE CASCADE,
+                CONSTRAINT fk_messages_sender FOREIGN KEY (sender_id) REFERENCES users(id) ON DELETE CASCADE,
+                CONSTRAINT fk_messages_recipient FOREIGN KEY (recipient_id) REFERENCES users(id) ON DELETE CASCADE
+            )`
+        );
+        console.log('Added messages table.');
+    } else {
+        console.log('Skipped messages table. Table already exists.');
+    }
+
+    const supportIndexes = [
+        ['inquiries', 'idx_inquiries_status_created_at', 'CREATE INDEX idx_inquiries_status_created_at ON inquiries(status, created_at)'],
+        ['message_threads', 'idx_message_threads_buyer_last', 'CREATE INDEX idx_message_threads_buyer_last ON message_threads(buyer_id, last_message_at)'],
+        ['message_threads', 'idx_message_threads_seller_last', 'CREATE INDEX idx_message_threads_seller_last ON message_threads(seller_id, last_message_at)'],
+        ['messages', 'idx_messages_thread_created_at', 'CREATE INDEX idx_messages_thread_created_at ON messages(thread_id, created_at)'],
+        ['messages', 'idx_messages_recipient_read', 'CREATE INDEX idx_messages_recipient_read ON messages(recipient_id, read_at)']
+    ];
+
+    for (const [tableName, indexName, statement] of supportIndexes) {
+        if (await tableExists(tableName) && !(await indexExists(tableName, indexName))) {
+            await db.query(statement);
+            console.log(`Added ${indexName}.`);
+        } else {
+            console.log(`Skipped ${indexName}. Index already exists or table is missing.`);
+        }
+    }
+
     console.log('Database migrations complete.');
 } catch (error) {
     console.error(`Database migration failed: ${error.message}`);

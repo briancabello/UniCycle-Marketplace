@@ -1,0 +1,118 @@
+<%
+    const statusOptions = ['Unresolved', 'In Progress', 'Resolved'];
+    const statusClass = (status) => {
+        if (status === 'Resolved') return 'status-active';
+        if (status === 'In Progress') return 'status-pending';
+        return 'status-rejected';
+    };
+%>
+
+<div class="uc-page-header">
+    <div>
+        <h2 class="fw-bold mb-0">
+            <i class="bi bi-life-preserver me-2"></i>Support
+        </h2>
+        <p class="text-muted small mb-0">Track public inquiries and internal resolution notes.</p>
+    </div>
+    <a href="/dashboard" class="btn btn-uc-subtle px-4">
+        <i class="bi bi-arrow-left me-2"></i>Back
+    </a>
+</div>
+
+<div class="ux-card mb-4">
+    <form action="/admin/support" method="GET" class="row g-3 align-items-end">
+        <div class="col-md-5">
+            <label class="form-label" for="supportSearch">Search</label>
+            <input id="supportSearch"
+                   type="text"
+                   name="search"
+                   class="form-control"
+                   value="<%= filters.search || '' %>"
+                   placeholder="Email, subject, or message">
+        </div>
+        <div class="col-md-4">
+            <label class="form-label" for="supportStatus">Status</label>
+            <select id="supportStatus" name="status" class="form-select">
+                <option value="">All Statuses</option>
+                <% statusOptions.forEach(option => { %>
+                    <option value="<%= option %>" <%= filters.status === option ? 'selected' : '' %>><%= option %></option>
+                <% }) %>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <button type="submit" class="btn btn-uc-main w-100">
+                <i class="bi bi-search me-1"></i>Filter
+            </button>
+        </div>
+    </form>
+</div>
+
+<div class="support-board">
+    <% if (inquiries.length > 0) { %>
+        <% inquiries.forEach(inquiry => { %>
+            <details class="support-ticket" <%= inquiry.status !== 'Resolved' ? 'open' : '' %>>
+                <summary>
+                    <span class="support-ticket-main">
+                        <span class="status-chip <%= statusClass(inquiry.status) %>"><%= inquiry.status %></span>
+                        <strong><%= inquiry.subject %></strong>
+                        <small><%= inquiry.email %></small>
+                    </span>
+                    <span class="support-ticket-meta">
+                        <span><%= inquiry.inquiryType %></span>
+                        <time datetime="<%= new Date(inquiry.createdAt).toISOString() %>"><%= formatDate(inquiry.createdAt) %></time>
+                    </span>
+                </summary>
+
+                <div class="support-ticket-body">
+                    <div class="support-message">
+                        <span class="font-monospace small text-muted">REQUEST</span>
+                        <p><%= inquiry.message %></p>
+                        <% if (inquiry.user) { %>
+                            <small>Linked user: <%= inquiry.user.firstName %> <%= inquiry.user.lastName %></small>
+                        <% } %>
+                    </div>
+
+                    <form action="/admin/support/<%= inquiry.id %>" method="POST" class="support-resolution">
+                        <div>
+                            <label class="form-label" for="status-<%= inquiry.id %>">Status</label>
+                            <select id="status-<%= inquiry.id %>" name="status" class="form-select">
+                                <% statusOptions.forEach(option => { %>
+                                    <option value="<%= option %>" <%= inquiry.status === option ? 'selected' : '' %>><%= option %></option>
+                                <% }) %>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="form-label" for="note-<%= inquiry.id %>">Internal Note</label>
+                            <textarea id="note-<%= inquiry.id %>"
+                                      name="adminNote"
+                                      class="form-control"
+                                      rows="4"
+                                      maxlength="1000"
+                                      placeholder="Add resolution context for admins."><%= inquiry.adminNote || '' %></textarea>
+                        </div>
+
+                        <div class="support-resolution-actions">
+                            <% if (inquiry.resolvedByUser) { %>
+                                <span class="font-monospace small text-muted">
+                                    RESOLVED BY <%= inquiry.resolvedByUser.firstName %> <%= inquiry.resolvedByUser.lastName %>
+                                </span>
+                            <% } else { %>
+                                <span class="font-monospace small text-muted">INTERNAL ONLY</span>
+                            <% } %>
+                            <button type="submit" class="btn btn-uc-main">
+                                <i class="bi bi-check2 me-2"></i>Update
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </details>
+        <% }) %>
+    <% } else { %>
+        <div class="ux-card text-center py-5">
+            <i class="bi bi-check-circle text-muted fs-1 mb-3"></i>
+            <h5 class="fw-bold text-muted">No support inquiries found.</h5>
+            <p class="text-muted mb-0">Try clearing filters or check back after new contact submissions.</p>
+        </div>
+    <% } %>
+</div>

@@ -1,0 +1,126 @@
+<%
+    const activePeer = activeThread
+        ? (String(activeThread.buyerId) === String(userId) ? activeThread.seller : activeThread.buyer)
+        : null;
+%>
+
+<div class="uc-page-header">
+    <div>
+        <h2 class="fw-bold mb-0">
+            <i class="bi bi-chat-dots me-2"></i>Messages
+        </h2>
+        <p class="text-muted small mb-0">Keep buyer and seller conversations tied to each campus listing.</p>
+    </div>
+    <a href="/listings" class="btn btn-uc-subtle px-4">
+        <i class="bi bi-shop me-2"></i>Browse Listings
+    </a>
+</div>
+
+<section class="message-workspace" aria-label="Student messages">
+    <aside class="thread-list-panel">
+        <div class="thread-list-header">
+            <span class="font-monospace small text-muted">THREADS</span>
+            <strong><%= threads.length %></strong>
+        </div>
+
+        <% if (threads.length > 0) { %>
+            <div class="thread-list">
+                <% threads.forEach(thread => {
+                    const peer = String(thread.buyerId) === String(userId) ? thread.seller : thread.buyer;
+                    const isActive = activeThread && String(activeThread.id) === String(thread.id);
+                %>
+                    <a href="/dashboard/messages?thread=<%= thread.id %>"
+                       class="thread-item <%= isActive ? 'is-active' : '' %>">
+                        <img src="<%= thread.listing.image %>" alt="<%= thread.listing.title %>">
+                        <span class="thread-item-copy">
+                            <span class="thread-item-topline">
+                                <strong><%= peer.firstName %> <%= peer.lastName %></strong>
+                                <% if (thread.unreadCount > 0) { %>
+                                    <span class="message-count"><%= thread.unreadCount %></span>
+                                <% } %>
+                            </span>
+                            <span class="thread-item-title"><%= thread.listing.title %></span>
+                            <span class="thread-item-preview">
+                                <%= thread.lastMessage ? thread.lastMessage.body : 'Thread opened. Send the first note.' %>
+                            </span>
+                        </span>
+                    </a>
+                <% }) %>
+            </div>
+        <% } else { %>
+            <div class="message-empty">
+                <i class="bi bi-inbox"></i>
+                <h3>No message threads yet.</h3>
+                <p>Open an active listing and message the seller to start a thread.</p>
+                <a href="/listings" class="btn btn-uc-main btn-sm">Browse Listings</a>
+            </div>
+        <% } %>
+    </aside>
+
+    <section class="conversation-panel">
+        <% if (activeThread) { %>
+            <header class="conversation-header">
+                <div class="conversation-listing">
+                    <img src="<%= activeThread.listing.image %>" alt="<%= activeThread.listing.title %>">
+                    <div>
+                        <span class="font-monospace small text-muted">LISTING / <%= activeThread.listing.status.toUpperCase() %></span>
+                        <h3><%= activeThread.listing.title %></h3>
+                    </div>
+                </div>
+                <a href="/listings/<%= activeThread.listingId %>" class="btn btn-uc-subtle btn-sm">
+                    <i class="bi bi-eye me-1"></i>View
+                </a>
+            </header>
+
+            <div class="conversation-meta">
+                <span>With <strong><%= activePeer.firstName %> <%= activePeer.lastName %></strong></span>
+                <span>Opened <%= formatDate(activeThread.createdAt) %></span>
+            </div>
+
+            <div class="message-stream" aria-live="polite">
+                <% if (messages.length > 0) { %>
+                    <% messages.forEach(message => {
+                        const isMine = String(message.senderId) === String(userId);
+                    %>
+                        <article class="message-bubble <%= isMine ? 'message-bubble--mine' : 'message-bubble--theirs' %>">
+                            <div class="message-bubble-meta">
+                                <span><%= isMine ? 'You' : message.sender.firstName %></span>
+                                <time datetime="<%= new Date(message.createdAt).toISOString() %>"><%= formatDateTime(message.createdAt) %></time>
+                            </div>
+                            <p><%= message.body %></p>
+                        </article>
+                    <% }) %>
+                <% } else { %>
+                    <div class="message-empty message-empty--stream">
+                        <i class="bi bi-chat-square-text"></i>
+                        <h3>Start the conversation.</h3>
+                        <p>Ask a specific question about pickup, condition, or availability.</p>
+                    </div>
+                <% } %>
+            </div>
+
+            <form action="/dashboard/messages/<%= activeThread.id %>" method="POST" class="message-compose">
+                <label class="form-label" for="messageBody">Reply</label>
+                <textarea id="messageBody"
+                          name="body"
+                          class="form-control"
+                          rows="3"
+                          maxlength="1500"
+                          required
+                          placeholder="Write a clear campus handoff message."></textarea>
+                <div class="message-compose-actions">
+                    <span class="font-monospace small text-muted">MAX 1500</span>
+                    <button type="submit" class="btn btn-uc-main">
+                        <i class="bi bi-send me-2"></i>Send
+                    </button>
+                </div>
+            </form>
+        <% } else { %>
+            <div class="conversation-empty">
+                <i class="bi bi-chat-left-dots"></i>
+                <h3>Select a listing conversation.</h3>
+                <p>Your buyer and seller messages will appear here once a thread exists.</p>
+            </div>
+        <% } %>
+    </section>
+</section>

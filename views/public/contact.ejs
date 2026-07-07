@@ -1,0 +1,77 @@
+<section class="contact-page">
+    <div class="contact-hero">
+        <span class="landing-kicker">Campus desk</span>
+        <h1>Ask about a listing, account, or support issue.</h1>
+        <p>Send a focused note to the UniCycle admin queue. Keep transaction details in the marketplace, and use this form for help or general questions.</p>
+    </div>
+
+    <div class="contact-grid">
+        <aside class="contact-note-panel" aria-label="Contact notes">
+            <div>
+                <span class="contact-note-index">01</span>
+                <h2>What to include</h2>
+                <p>Share the email we can use to identify the request, a short subject, and the listing or account context if it matters.</p>
+            </div>
+            <div class="contact-note-list">
+                <span><i class="bi bi-envelope"></i> Public inquiries</span>
+                <span><i class="bi bi-tools"></i> Technical support</span>
+                <span><i class="bi bi-shield-check"></i> Safety questions</span>
+            </div>
+        </aside>
+
+        <form action="/contact" method="POST" class="contact-form-panel">
+            <div>
+                <label class="form-label" for="contactEmail">Email</label>
+                <input id="contactEmail"
+                       type="email"
+                       name="email"
+                       class="form-control"
+                       maxlength="120"
+                       required
+                       value="<%= formData.email || '' %>"
+                       placeholder="you@example.com">
+            </div>
+
+            <div>
+                <label class="form-label" for="contactSubject">Subject</label>
+                <input id="contactSubject"
+                       type="text"
+                       name="subject"
+                       class="form-control"
+                       maxlength="120"
+                       required
+                       value="<%= formData.subject || '' %>"
+                       placeholder="Question about my account">
+            </div>
+
+            <div class="contact-checkbox">
+                <input id="technicalSupport"
+                       type="checkbox"
+                       name="technicalSupport"
+                       <%= formData.technicalSupport === 'on' || formData.inquiryType === 'technical' ? 'checked' : '' %>>
+                <label for="technicalSupport">
+                    <strong>This is technical support</strong>
+                    <span>Use this for login, listing upload, or account access issues.</span>
+                </label>
+            </div>
+
+            <div>
+                <label class="form-label" for="contactMessage">Message</label>
+                <textarea id="contactMessage"
+                          name="message"
+                          class="form-control"
+                          rows="7"
+                          maxlength="2000"
+                          required
+                          placeholder="Write the issue or question clearly."><%= formData.message || '' %></textarea>
+            </div>
+
+            <div class="contact-form-actions">
+                <button type="submit" class="btn btn-uc-main">
+                    <i class="bi bi-send me-2"></i>Send Inquiry
+                </button>
+                <a href="/safety" class="board-link">Safety tips <i class="bi bi-arrow-right"></i></a>
+            </div>
+        </form>
+    </div>
+</section>
