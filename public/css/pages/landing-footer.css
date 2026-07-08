@@ -108,15 +108,8 @@
 .landing-footer-copy {
     display: flex;
     align-items: center;
-    gap: 0.55rem;
+    gap: 0.4rem;
     flex-wrap: wrap;
-}
-
-/* Muted dot divider so the two credit phrases read as one intentional line
-   rather than two spans separated by an awkward gap. */
-.footer-copy-sep {
-    color: color-mix(in srgb, var(--UC-CHARCOAL) 45%, transparent);
-    user-select: none;
 }
 
 .footer-theme-toggle {
@@ -141,12 +134,9 @@
    in dark. Driven purely by the data-bs-theme attribute the toggle JS sets. */
 .uc-toggle {
     position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: space-between;
-    width: 3.6rem;
-    height: 2rem;
-    padding: 0 0.5rem;
+    display: inline-block;
+    width: 4rem;
+    height: 2.1rem;
     background: var(--UC-GRAPHITE);
     border-radius: var(--UC-RADIUS-PILL);
     box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
@@ -157,29 +147,34 @@
     background: color-mix(in srgb, var(--UC-GRAPHITE) 88%, #000);
 }
 
+/* Icons sit absolutely in each half so they stay centred in their side and
+   never clip against the pill edge or the sliding thumb. */
 .uc-toggle-ic {
-    width: 0.95rem;
-    height: 0.95rem;
+    position: absolute;
+    top: 50%;
+    width: 1.2rem;
+    height: 1.2rem;
+    transform: translateY(-50%);
     z-index: 1;
     transition: opacity var(--UC-MOTION-FAST) var(--UC-EASE-STANDARD);
 }
 
 /* Light mode: sun lit, moon dimmed under the thumb. */
 .uc-toggle-sun {
+    right: 0.6rem;
     color: var(--tuscan);
     opacity: 1;
-    filter: drop-shadow(0 0 3px color-mix(in srgb, var(--tuscan) 55%, transparent));
 }
 
 .uc-toggle-moon {
+    left: 0.6rem;
     color: var(--paper);
-    opacity: 0.28;
+    opacity: 0.3;
 }
 
 /* Dark mode: moon lit, sun dimmed under the thumb. */
 [data-bs-theme="dark"] .uc-toggle-sun {
-    opacity: 0.28;
-    filter: none;
+    opacity: 0.3;
 }
 
 [data-bs-theme="dark"] .uc-toggle-moon {
@@ -188,8 +183,8 @@
 
 .uc-toggle-thumb {
     position: absolute;
-    top: 0.25rem;
-    left: 0.25rem;
+    top: 0.3rem;
+    left: 0.3rem;
     width: 1.5rem;
     height: 1.5rem;
     background: var(--paper);
@@ -205,7 +200,7 @@
 }
 
 [data-bs-theme="dark"] .uc-toggle-thumb {
-    transform: translateX(1.6rem);
+    transform: translateX(1.9rem);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -327,7 +327,7 @@ input[type="reset"] {
     min-height: 2.75rem;
 }
 
-#theme-toggle {
+.portal-header #theme-toggle {
     min-width: 2.75rem;
 }
 

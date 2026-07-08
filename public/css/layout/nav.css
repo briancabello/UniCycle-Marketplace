@@ -188,7 +188,10 @@
     margin: 0.35rem 0;
 }
 
-#theme-toggle {
+/* Scoped to the portal header. The public/landing theme toggle lives in the
+   footer and is styled by .footer-theme-toggle; leaving these unscoped let the
+   ID (with !important) override the footer pill and draw a circle around it. */
+.portal-header #theme-toggle {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -201,14 +204,10 @@
     transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease;
 }
 
-#theme-toggle:hover {
+.portal-header #theme-toggle:hover {
     border-color: var(--UC-BORDER-STRONG) !important;
     background: var(--UC-SURFACE-2) !important;
     color: var(--UC-TEXT-MAIN) !important;
-}
-
-.navbar--public #theme-toggle {
-    display: inline-flex;
 }
 
 @media (max-width: 991.98px) {
@@ -225,7 +224,6 @@
     }
 
     .navbar-nav .nav-link,
-    #theme-toggle,
     .navbar .btn {
         justify-content: center;
         width: 100%;
@@ -287,17 +285,3 @@
     }
 }
 
-/* Quiet the theme toggle in the public nav so the right group reads as
-   utility · link · primary CTA instead of three competing controls. */
-.navbar--public #theme-toggle {
-    background: transparent;
-    border: 0;
-    color: var(--UC-TEXT-MUTED);
-}
-
-.navbar--public #theme-toggle:hover,
-.navbar--public #theme-toggle:focus {
-    color: var(--UC-TEXT-MAIN);
-    background: var(--UC-SURFACE);
-    border-radius: var(--UC-RADIUS-PILL);
-}
