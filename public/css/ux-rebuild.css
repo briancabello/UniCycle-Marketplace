@@ -271,7 +271,7 @@ body {
 }
 
 .steps-grid article {
-    background: rgba(205, 209, 196, 0.08);
+    background: color-mix(in srgb, var(--UC-ASH-GREY) 8%, transparent);
 }
 
 .steps-grid h3,

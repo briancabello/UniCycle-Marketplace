@@ -37,14 +37,14 @@
 .legal-section-list {
     display: grid;
     margin-top: clamp(2rem, 4vw, 4rem);
-    border-top: 1px solid rgba(48, 50, 61, 0.16);
+    border-top: 1px solid color-mix(in srgb, var(--UC-GRAPHITE) 16%, transparent);
 }
 
 .legal-section-item {
     display: grid;
     grid-template-columns: minmax(4rem, 0.18fr) minmax(0, 1fr);
     gap: clamp(1.4rem, 3vw, 3.2rem);
-    border-bottom: 1px solid rgba(48, 50, 61, 0.16);
+    border-bottom: 1px solid color-mix(in srgb, var(--UC-GRAPHITE) 16%, transparent);
     padding-block: clamp(1.45rem, 3vw, 2.6rem);
 }
 
@@ -67,7 +67,7 @@
 .legal-section-item p {
     max-width: 66rem;
     margin: 0;
-    color: rgba(48, 50, 61, 0.72);
+    color: color-mix(in srgb, var(--UC-GRAPHITE) 72%, transparent);
     font-size: clamp(1rem, 1.2vw, 1.15rem);
     line-height: 1.7;
 }

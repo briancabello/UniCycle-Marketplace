@@ -74,6 +74,25 @@ Portal page titles use `uc-page-header` + `<h2 class="fw-bold mb-0">`. Approve a
 Files affected:
 `views/admin/*`, `views/student/dashboard.ejs`, `views/profile/*`, `views/listings/*`, `views/categories/*`, `views/partials/reject-modal.ejs`, `public/css/utilities.css`, `public/css/components/cards.css`, controllers (flash copy only), `views/layouts/main.ejs` (Vue scoped to create page).
 
+## Raw palette alphas scattered across page CSS
+
+Date: 2026-07-08
+
+Observed:
+97 raw `rgba(...)` values across page/component/layout CSS were alpha variants of the four palette colors (Graphite, Tuscan Sun, Glaucous, Ash Grey), making color usage impossible to audit against the palette.
+
+Root cause:
+No documented way to express "palette color at N% opacity," so authors hardcoded rgba values.
+
+Correction:
+All 97 converted mechanically to `color-mix(in srgb, var(--UC-<PALETTE>) N%, transparent)` — computationally identical values (the palette tokens are constant across themes). Raw palette rgba now exists only in `tokens.css`.
+
+Permanent rule:
+Semi-transparent palette colors use `color-mix` with the constant palette tokens. Raw palette `rgba(...)` is permitted only in `tokens.css`.
+
+Files affected:
+`public/css/pages/*.css`, `public/css/components/*.css`, `public/css/layout/nav.css`, `public/css/ux-rebuild.css`, `public/css/base.css`, `DESIGN.md`.
+
 ## Dark-mode rules living in the override layer
 
 Date: 2026-07-08

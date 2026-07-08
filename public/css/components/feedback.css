@@ -36,7 +36,7 @@
 .upload-zone:hover,
 .upload-zone.dragover {
     border-color: var(--UC-PRIMARY) !important;
-    background: rgba(232, 197, 71, 0.13);
+    background: color-mix(in srgb, var(--UC-TUSCAN-SUN) 13%, transparent);
 }
 
 .upload-zone.dragover {

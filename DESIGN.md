@@ -703,3 +703,9 @@ Current CSS architecture:
 - `public/css/ux-rebuild.css`: temporary compatibility layer that consumes tokens and should shrink over time.
 
 Do not maintain separate competing token systems. If a new token is needed, add it to `tokens.css`, document it here, and update `DESIGN_DRIFT_LOG.md` if it corrects a drift issue.
+
+Palette transparency rule:
+
+- Semi-transparent palette colors use `color-mix(in srgb, var(--UC-<PALETTE>) N%, transparent)` with the constant palette tokens (`--UC-GRAPHITE`, `--UC-TUSCAN-SUN`, `--UC-GLAUCOUS`, `--UC-ASH-GREY`).
+- Raw `rgba(...)` palette values are permitted only inside `tokens.css` (token definitions).
+- Do not use theme-flipping semantic tokens inside `color-mix` unless the flip is intended.

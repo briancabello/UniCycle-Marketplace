@@ -48,7 +48,7 @@ img {
 }
 
 ::selection {
-    background: rgba(232, 197, 71, 0.32);
+    background: color-mix(in srgb, var(--UC-TUSCAN-SUN) 32%, transparent);
 }
 
 :focus-visible {

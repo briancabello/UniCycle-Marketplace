@@ -60,7 +60,7 @@
     font-size: 1rem;
     font-weight: 800;
     line-height: 0;
-    box-shadow: 0 10px 22px rgba(48, 50, 61, 0.16);
+    box-shadow: 0 10px 22px color-mix(in srgb, var(--UC-GRAPHITE) 16%, transparent);
 }
 
 .brand-mark::before {
@@ -239,7 +239,7 @@
     .navbar--public .nav-public-item .nav-link {
         justify-content: space-between;
         border-radius: 0;
-        color: rgba(48, 50, 61, 0.86);
+        color: color-mix(in srgb, var(--UC-GRAPHITE) 86%, transparent);
         font-weight: 500;
     }
 
@@ -256,7 +256,7 @@
     .navbar--public .nav-public-item .nav-link {
         min-height: 2rem;
         border-radius: 0;
-        color: rgba(48, 50, 61, 0.65);
+        color: color-mix(in srgb, var(--UC-GRAPHITE) 65%, transparent);
         font-size: 0.88rem;
         font-weight: 500;
         padding: 0.35rem 0.05rem !important;

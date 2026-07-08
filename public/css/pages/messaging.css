@@ -235,9 +235,9 @@
 }
 
 .message-count {
-    border: 1px solid rgba(232, 197, 71, 0.5);
+    border: 1px solid color-mix(in srgb, var(--UC-TUSCAN-SUN) 50%, transparent);
     border-radius: 999px;
-    background: rgba(232, 197, 71, 0.16);
+    background: color-mix(in srgb, var(--UC-TUSCAN-SUN) 16%, transparent);
     color: var(--UC-PRIMARY-DARK);
     font-family: var(--UC-FONT-MONO, monospace);
     font-size: 0.72rem;
@@ -294,8 +294,8 @@
 
 .message-bubble--mine {
     align-self: flex-end;
-    border-color: rgba(232, 197, 71, 0.46);
-    background: rgba(232, 197, 71, 0.11);
+    border-color: color-mix(in srgb, var(--UC-TUSCAN-SUN) 46%, transparent);
+    background: color-mix(in srgb, var(--UC-TUSCAN-SUN) 11%, transparent);
 }
 
 .message-bubble--theirs {

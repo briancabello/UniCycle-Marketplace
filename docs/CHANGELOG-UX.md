@@ -3,6 +3,20 @@
 Running log of the portal/admin UX rebuild. Newest first.
 Companion docs: `docs/UX-REBUILD-PLAN.md`, `docs/ADMIN-FINALIZATION-PLAN.md`, `DESIGN_DRIFT_LOG.md`.
 
+## 2026-07-08 — Session 6: Public track — palette alpha consolidation
+
+- Public views audited: **zero** inline styles or prohibited utilities remained
+  (the consistency pass had already covered markup). The real work was CSS-level.
+- **97 raw `rgba(...)` palette-alpha values converted** to
+  `color-mix(in srgb, var(--UC-<PALETTE>) N%, transparent)` across pages,
+  components, layout, base, and the compat layer. Exactly value-preserving:
+  the four palette tokens are constant across light/dark themes.
+- Chose `color-mix` over new alpha tokens to avoid a 15-token sprawl; rule added
+  to DESIGN.md §25 and the drift log. Raw palette rgba now lives only in
+  `tokens.css`. (Requires evergreen browsers — `color-mix` baseline 2023.)
+- Non-palette values (whites/creams, one off-palette blue) left untouched for
+  the visual-QA session.
+
 ## 2026-07-08 — Session 5: Users area task-led pass + public CSS finding
 
 ### Student dashboard (task-led rebuild)

@@ -35,12 +35,12 @@
     width: 3.25rem;
     height: 3.25rem;
     border-radius: var(--UC-RADIUS-SM);
-    background: rgba(92, 128, 188, 0.14);
+    background: color-mix(in srgb, var(--UC-GLAUCOUS) 14%, transparent);
     color: var(--UC-ACCENT);
 }
 
 .hover-lift:hover .icon-box {
-    background: rgba(232, 197, 71, 0.18);
+    background: color-mix(in srgb, var(--UC-TUSCAN-SUN) 18%, transparent);
     color: var(--UC-PRIMARY);
 }
 
@@ -69,9 +69,9 @@
     align-items: center;
     gap: 0.4rem;
     width: fit-content;
-    border: 1px solid rgba(232, 197, 71, 0.38);
+    border: 1px solid color-mix(in srgb, var(--UC-TUSCAN-SUN) 38%, transparent);
     border-radius: 999px;
-    background: rgba(232, 197, 71, 0.13);
+    background: color-mix(in srgb, var(--UC-TUSCAN-SUN) 13%, transparent);
     color: var(--UC-PRIMARY-DARK);
     font-size: 0.78rem;
     font-weight: 800;

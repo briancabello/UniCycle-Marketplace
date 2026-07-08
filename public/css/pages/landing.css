@@ -151,7 +151,7 @@
 
 .board-link {
     border-radius: 0;
-    color: rgba(48, 50, 61, 0.86);
+    color: color-mix(in srgb, var(--UC-GRAPHITE) 86%, transparent);
     font-size: 0.95rem;
     font-weight: 500;
     padding-bottom: 0.2rem;
@@ -169,7 +169,7 @@
 
 .hero-text-link {
     border-radius: 0;
-    color: rgba(48, 50, 61, 0.86);
+    color: color-mix(in srgb, var(--UC-GRAPHITE) 86%, transparent);
     font-size: 0.95rem;
     font-weight: 500;
     padding-bottom: 0.2rem;
@@ -245,11 +245,11 @@
 .paper-card {
     position: relative;
     display: block;
-    border: 1px solid rgba(48, 50, 61, 0.17);
+    border: 1px solid color-mix(in srgb, var(--UC-GRAPHITE) 17%, transparent);
     border-radius: 0;
     background: #fcfcf7;
     color: var(--UC-GRAPHITE);
-    box-shadow: 0 20px 34px rgba(48, 50, 61, 0.14);
+    box-shadow: 0 20px 34px color-mix(in srgb, var(--UC-GRAPHITE) 14%, transparent);
     text-decoration: none;
     transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 350ms cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -260,27 +260,27 @@
     left: 10%;
     width: 4.6rem;
     height: 1.05rem;
-    border-left: 1px dashed rgba(48, 50, 61, 0.35);
-    border-right: 1px dashed rgba(48, 50, 61, 0.35);
-    background: rgba(232, 197, 71, 0.62);
-    box-shadow: 0 1px 0 rgba(48, 50, 61, 0.08);
+    border-left: 1px dashed color-mix(in srgb, var(--UC-GRAPHITE) 35%, transparent);
+    border-right: 1px dashed color-mix(in srgb, var(--UC-GRAPHITE) 35%, transparent);
+    background: color-mix(in srgb, var(--UC-TUSCAN-SUN) 62%, transparent);
+    box-shadow: 0 1px 0 color-mix(in srgb, var(--UC-GRAPHITE) 8%, transparent);
 }
 
 .pattern-block {
     background-color: var(--UC-ASH-GREY);
-    background-image: repeating-linear-gradient(135deg, rgba(48, 50, 61, 0.09) 0 2px, transparent 2px 12px);
+    background-image: repeating-linear-gradient(135deg, color-mix(in srgb, var(--UC-GRAPHITE) 9%, transparent) 0 2px, transparent 2px 12px);
 }
 
 .pattern-blue {
-    background-color: rgba(92, 128, 188, 0.34);
+    background-color: color-mix(in srgb, var(--UC-GLAUCOUS) 34%, transparent);
 }
 
 .pattern-sun {
-    background-color: rgba(232, 197, 71, 0.38);
+    background-color: color-mix(in srgb, var(--UC-TUSCAN-SUN) 38%, transparent);
 }
 
 .pattern-ash {
-    background-color: rgba(205, 209, 196, 0.72);
+    background-color: color-mix(in srgb, var(--UC-ASH-GREY) 72%, transparent);
 }
 
 .hero-mini {
@@ -335,7 +335,7 @@
     height: 7rem;
     background: var(--UC-PRIMARY);
     color: var(--UC-GRAPHITE);
-    box-shadow: 0 14px 24px rgba(48, 50, 61, 0.16);
+    box-shadow: 0 14px 24px color-mix(in srgb, var(--UC-GRAPHITE) 16%, transparent);
     font-family: "Space Grotesk", sans-serif;
     text-align: center;
     text-transform: uppercase;
@@ -411,7 +411,7 @@
 }
 
 .board-section--listings {
-    background: rgba(205, 209, 196, 0.42);
+    background: color-mix(in srgb, var(--UC-ASH-GREY) 42%, transparent);
 }
 
 .board-header {
@@ -419,7 +419,7 @@
     grid-template-columns: 6rem minmax(0, 1fr) auto;
     gap: 1.7rem;
     align-items: end;
-    border-bottom: 1px solid rgba(48, 50, 61, 0.18);
+    border-bottom: 1px solid color-mix(in srgb, var(--UC-GRAPHITE) 18%, transparent);
     padding-bottom: 1.25rem;
 }
 
@@ -678,7 +678,7 @@
     border-radius: 0.24rem;
     background: var(--UC-PRIMARY);
     color: var(--UC-GRAPHITE);
-    box-shadow: 0 8px 14px rgba(48, 50, 61, 0.18);
+    box-shadow: 0 8px 14px color-mix(in srgb, var(--UC-GRAPHITE) 18%, transparent);
     font-weight: 800;
     padding: 0.45rem 0.62rem;
 }
@@ -689,7 +689,7 @@
     justify-content: space-between;
     gap: 1rem;
     margin: 0;
-    border-top: 1px dashed rgba(48, 50, 61, 0.18);
+    border-top: 1px dashed color-mix(in srgb, var(--UC-GRAPHITE) 18%, transparent);
     padding-top: 0.6rem;
     color: var(--UC-CHARCOAL);
     font-size: 0.78rem;
@@ -732,8 +732,8 @@
 .steps-grid article {
     position: relative;
     min-height: 17rem;
-    border: 1px solid rgba(205, 209, 196, 0.24);
-    background: rgba(205, 209, 196, 0.06);
+    border: 1px solid color-mix(in srgb, var(--UC-ASH-GREY) 24%, transparent);
+    background: color-mix(in srgb, var(--UC-ASH-GREY) 6%, transparent);
     padding: 1.7rem;
 }
 
@@ -790,7 +790,7 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 1.5rem;
     margin-top: 8rem;
-    border-top: 1px solid rgba(205, 209, 196, 0.22);
+    border-top: 1px solid color-mix(in srgb, var(--UC-ASH-GREY) 22%, transparent);
     padding: 2.8rem 0 0;
 }
 
@@ -800,7 +800,7 @@
     bottom: -0.2em;
     z-index: 0;
     width: calc(100vw - clamp(2rem, 5vw, 5rem));
-    color: rgba(205, 209, 196, 0.05);
+    color: color-mix(in srgb, var(--UC-ASH-GREY) 5%, transparent);
     font-family: "Space Grotesk", sans-serif;
     font-size: clamp(9.5rem, 20.5vw, 30rem);
     font-weight: 700;
@@ -854,7 +854,7 @@
     position: relative;
     width: min(100%, 82rem);
     overflow: visible;
-    border: 1px solid rgba(48, 50, 61, 0.2);
+    border: 1px solid color-mix(in srgb, var(--UC-GRAPHITE) 20%, transparent);
     background: #fcfcf7;
     box-shadow: none;
     padding: clamp(3.2rem, 6vw, 5.4rem) clamp(2.5rem, 7vw, 7rem);
@@ -869,7 +869,7 @@
 
 .cta-poster::before {
     inset: 1rem;
-    border: 1px solid rgba(48, 50, 61, 0.12);
+    border: 1px solid color-mix(in srgb, var(--UC-GRAPHITE) 12%, transparent);
 }
 
 .cta-poster::after {
@@ -901,8 +901,8 @@
 .cta-fold::after {
     background: #fffefa;
     clip-path: polygon(100% 0, 26% 0, 100% 74%);
-    border-top: 1px solid rgba(48, 50, 61, 0.12);
-    border-right: 1px solid rgba(48, 50, 61, 0.12);
+    border-top: 1px solid color-mix(in srgb, var(--UC-GRAPHITE) 12%, transparent);
+    border-right: 1px solid color-mix(in srgb, var(--UC-GRAPHITE) 12%, transparent);
 }
 
 .cta-poster > *:not(.cta-fold) {
@@ -922,9 +922,9 @@
     z-index: 2;
     width: clamp(5.4rem, 9vw, 8rem);
     height: 1.3rem;
-    border-left: 1px dashed rgba(48, 50, 61, 0.35);
-    border-right: 1px dashed rgba(48, 50, 61, 0.35);
-    background: rgba(232, 197, 71, 0.7);
+    border-left: 1px dashed color-mix(in srgb, var(--UC-GRAPHITE) 35%, transparent);
+    border-right: 1px dashed color-mix(in srgb, var(--UC-GRAPHITE) 35%, transparent);
+    background: color-mix(in srgb, var(--UC-TUSCAN-SUN) 70%, transparent);
     box-shadow: none;
     transform: translateX(-50%) rotate(-1.5deg);
 }

@@ -1,7 +1,7 @@
 @media (prefers-reduced-motion: no-preference) {
     .paper-card:hover {
         transform: rotate(0deg) translateY(-4px);
-        box-shadow: 0 24px 42px rgba(48, 50, 61, 0.2);
+        box-shadow: 0 24px 42px color-mix(in srgb, var(--UC-GRAPHITE) 20%, transparent);
     }
 
     .hero-primary i,
@@ -63,7 +63,7 @@
 
     .market-search-board form > div {
         border-right: 0;
-        border-bottom: 1px solid rgba(48, 50, 61, 0.16);
+        border-bottom: 1px solid color-mix(in srgb, var(--UC-GRAPHITE) 16%, transparent);
     }
 
     .market-search-actions {
@@ -97,7 +97,7 @@
 
     .info-strip-inner div {
         border-right: 0;
-        border-bottom: 1px solid rgba(48, 50, 61, 0.16);
+        border-bottom: 1px solid color-mix(in srgb, var(--UC-GRAPHITE) 16%, transparent);
     }
 
     .info-strip-inner div:last-child {
@@ -228,7 +228,7 @@
     .market-search-board form > div:nth-child(even) {
         min-height: auto;
         border-right: 0;
-        border-bottom: 1px solid rgba(48, 50, 61, 0.16);
+        border-bottom: 1px solid color-mix(in srgb, var(--UC-GRAPHITE) 16%, transparent);
     }
 
     .market-search-actions {

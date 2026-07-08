@@ -13,7 +13,7 @@
 }
 
 .auth-panel {
-    border: 1px solid rgba(48, 50, 61, 0.16);
+    border: 1px solid color-mix(in srgb, var(--UC-GRAPHITE) 16%, transparent);
     background: rgba(255, 255, 255, 0.28);
     padding: clamp(1.15rem, 2.2vw, 1.6rem);
 }
@@ -56,7 +56,7 @@
 .auth-panel-header p {
     max-width: 35rem;
     margin: 0;
-    color: rgba(48, 50, 61, 0.72);
+    color: color-mix(in srgb, var(--UC-GRAPHITE) 72%, transparent);
     font-size: 0.9rem;
     line-height: 1.5;
 }
@@ -68,7 +68,7 @@
 }
 
 .auth-form-section {
-    border-top: 1px solid rgba(48, 50, 61, 0.12);
+    border-top: 1px solid color-mix(in srgb, var(--UC-GRAPHITE) 12%, transparent);
     padding-top: 1rem;
 }
 
@@ -148,7 +148,7 @@
 }
 
 .auth-terms {
-    border-top: 1px solid rgba(48, 50, 61, 0.12);
+    border-top: 1px solid color-mix(in srgb, var(--UC-GRAPHITE) 12%, transparent);
 }
 
 .auth-switch {
@@ -159,7 +159,7 @@
 .auth-terms p,
 .auth-switch p {
     margin: 0;
-    color: rgba(48, 50, 61, 0.72);
+    color: color-mix(in srgb, var(--UC-GRAPHITE) 72%, transparent);
     font-size: 0.78rem;
     line-height: 1.5;
     text-align: center;
@@ -296,14 +296,14 @@
 .icon-option-btn:hover,
 .category-select-btn:hover {
     border-color: var(--UC-PRIMARY) !important;
-    background: rgba(232, 197, 71, 0.13);
+    background: color-mix(in srgb, var(--UC-TUSCAN-SUN) 13%, transparent);
     color: var(--UC-TEXT-MAIN);
     transform: translateY(-2px);
 }
 
 .btn-check:checked + .category-select-btn {
     border-color: var(--UC-PRIMARY) !important;
-    background: rgba(232, 197, 71, 0.18) !important;
+    background: color-mix(in srgb, var(--UC-TUSCAN-SUN) 18%, transparent) !important;
     color: var(--UC-TEXT-MAIN) !important;
 }
 
