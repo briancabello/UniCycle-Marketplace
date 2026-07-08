@@ -1,12 +1,12 @@
 <div class="container py-4">
     
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <a href="/categories" class="btn btn-light rounded-pill px-3 fw-bold text-muted">
-            <i class="bi bi-arrow-left me-1"></i> Back to List
+        <a href="/categories" class="btn btn-uc-subtle px-4">
+            <i class="bi bi-arrow-left me-1" aria-hidden="true"></i> Back to List
         </a>
-        
-        <a href="/categories/edit/<%= category._id %>" class="btn btn-uc-main rounded-pill px-4 shadow-sm">
-            <i class="bi bi-pencil me-2"></i>
+
+        <a href="/categories/edit/<%= category._id %>" class="btn btn-uc-main px-4">
+            <i class="bi bi-pencil me-2" aria-hidden="true"></i>
             <%= user.role === 'admin' ? 'Edit Category' : 'Suggest Edit' %>
         </a>
     </div>
@@ -16,8 +16,7 @@
         <div class="col-lg-4">
             <div class="ux-card text-center h-100">
                 <div class="mb-4 d-flex justify-content-center">
-                    <div class="rounded-circle d-flex align-items-center justify-content-center" 
-                         style="width: 120px; height: 120px; background-color: rgba(241, 158, 59, 0.1); color: var(--UC-PRIMARY);">
+                    <div class="portal-user-avatar portal-user-avatar--xl">
                         <%- lucideIcon(category.icon || 'tag', '', 64) %>
                     </div>
                 </div>
@@ -59,18 +58,17 @@
             <div class="d-flex align-items-center justify-content-between mb-3">
                 <h2 class="h5 fw-bold mb-0">Recent Listings</h2>
                 <% if (listings.length > 0) { %>
-                    <a href="/listings?category=<%= category._id %>" class="text-decoration-none small fw-bold" style="color: var(--UC-PRIMARY);">
-                        View All <i class="bi bi-arrow-right"></i>
+                    <a href="/listings?category=<%= category._id %>" class="text-decoration-none small fw-bold text-uc-primary">
+                        View All <i class="bi bi-arrow-right" aria-hidden="true"></i>
                     </a>
                 <% } %>
             </div>
 
             <% if (listings.length === 0) { %>
                 <div class="ux-card text-center py-5">
-                    <i class="bi bi-inbox display-4 text-muted opacity-25 mb-3"></i>
-                    <h5 class="fw-bold text-muted">No items yet</h5>
-                    <p class="text-muted small mb-3">Be the first to list something in <%= category.name %>!</p>
-                    <a href="/listings/create" class="btn btn-sm btn-outline-secondary rounded-pill">
+                    <h5 class="fw-bold">No items yet</h5>
+                    <p class="text-muted small mb-3">Be the first to list something in <%= category.name %>.</p>
+                    <a href="/listings/create" class="btn btn-sm btn-uc-main">
                         Sell Item
                     </a>
                 </div>
@@ -82,9 +80,9 @@
                             <a href="/listings/<%= item._id %>" class="text-decoration-none">
                                 <div class="ux-card p-3 h-100 hover-lift">
                                     <div class="d-flex align-items-center">
-                                        <div class="rounded bg-light me-3 d-flex align-items-center justify-content-center text-muted" style="width: 60px; height: 60px;">
+                                        <div class="review-thumb-empty me-3">
                                             <% if (item.images && item.images[0]) { %>
-                                                <img src="<%= item.images[0].path %>" class="w-100 h-100 rounded" style="object-fit: cover;">
+                                                <img src="<%= item.images[0].path %>" class="listing-thumb h-100 rounded" alt="<%= item.title %>">
                                             <% } else { %>
                                                 <i class="bi bi-image"></i>
                                             <% } %>

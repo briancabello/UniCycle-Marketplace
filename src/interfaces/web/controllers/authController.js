@@ -36,7 +36,7 @@ export const createAuthController = ({ authUseCases }) => ({
                 return res.redirect('/register');
             }
 
-            req.flash('success_msg', 'Account created! You can now login.');
+            req.flash('success_msg', 'Account created. You can now log in.');
             res.redirect('/login');
         } catch (error) {
             console.error('Registration Error:', error);
@@ -56,7 +56,7 @@ export const createAuthController = ({ authUseCases }) => ({
             }
 
             syncSessionUser(req, result.value.user);
-            req.flash('success_msg', 'Welcome back!');
+            req.flash('success_msg', 'Welcome back.');
             res.redirect('/dashboard');
         } catch (error) {
             console.error('Login Error:', error);

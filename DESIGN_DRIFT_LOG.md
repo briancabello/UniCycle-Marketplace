@@ -55,6 +55,25 @@ Pill shapes are permitted only for badges, tags, compact icon controls, and name
 Files affected:
 `public/css/components/buttons.css`, `DESIGN.md`.
 
+## Two-generation template split (portal consistency pass)
+
+Date: 2026-07-08
+
+Observed:
+Roughly half the portal views predated the design system: 4 competing page-header patterns, mixed h1/h2 route titles, raw Bootstrap button/badge variants (`btn-success`, `btn-warning`, `btn-outline-secondary`, `badge bg-*`), `rounded-pill` on buttons, decorative heading icons, and inline styles (worst: `admin/approvals.ejs`).
+
+Root cause:
+Views written before `DESIGN.md`, `tokens.css`, and the `uc-page-header`/`btn-uc-*`/`status-chip` vocabulary existed were never migrated.
+
+Correction:
+All portal views migrated to `uc-page-header` with `h2` titles, `btn-uc-main`/`btn-uc-subtle`/`btn-danger` buttons, `status-chip` statuses, and shared utility classes replacing inline styles. The duplicated admin reject modal became a shared partial (`views/partials/reject-modal.ejs`) with a required reason field. New documented classes: `.diff-panel(--current|--pending)`, `.diff-changed`, `.listing-thumb--review`, `.listing-thumb--grid`, `.review-thumb-empty`, `.text-clamp-2`, `.text-preline`, `.listing-gallery-*`, `.thumb-remove-btn`, `.portal-user-avatar--xl`.
+
+Permanent rule:
+Portal page titles use `uc-page-header` + `<h2 class="fw-bold mb-0">`. Approve actions use `btn-uc-main`; destructive actions use `btn-danger` with confirmation. No raw Bootstrap color-button variants, `badge bg-*`, or `rounded-pill` buttons in portal views. Rejection always requires a reason via the shared partial.
+
+Files affected:
+`views/admin/*`, `views/student/dashboard.ejs`, `views/profile/*`, `views/listings/*`, `views/categories/*`, `views/partials/reject-modal.ejs`, `public/css/utilities.css`, `public/css/components/cards.css`, controllers (flash copy only), `views/layouts/main.ejs` (Vue scoped to create page).
+
 ## Decorative dashboard metric pattern
 
 Observed:

@@ -3,6 +3,7 @@
     border-radius: var(--UC-RADIUS-SM);
     font-weight: 700;
     letter-spacing: 0;
+    min-height: var(--UC-CONTROL-HEIGHT);
 }
 
 .btn.rounded-pill,
@@ -15,7 +16,7 @@
     background: var(--UC-PRIMARY);
     color: var(--UC-GRAPHITE);
     box-shadow: none !important;
-    transition: background-color 0.18s ease, border-color 0.18s ease;
+    transition: background-color var(--UC-MOTION-FAST) var(--UC-EASE-STANDARD), border-color var(--UC-MOTION-FAST) var(--UC-EASE-STANDARD);
 }
 
 .btn-uc-main:hover,
@@ -36,7 +37,7 @@
     background: var(--UC-SURFACE);
     color: var(--UC-TEXT-MAIN) !important;
     box-shadow: none;
-    transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+    transition: border-color var(--UC-MOTION-FAST) var(--UC-EASE-STANDARD), background-color var(--UC-MOTION-FAST) var(--UC-EASE-STANDARD), color var(--UC-MOTION-FAST) var(--UC-EASE-STANDARD);
 }
 
 .btn-uc-subtle:hover,

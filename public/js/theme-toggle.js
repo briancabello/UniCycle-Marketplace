@@ -17,11 +17,13 @@ htmlElement.setAttribute('data-bs-theme', initialTheme);
 function updateIcon(theme) {
     if (!themeToggle || !themeIcon) return;
     if (theme === 'dark') {
-        themeIcon.classList.replace('bi-sun-fill', 'bi-moon-stars-fill');
+        themeIcon.classList.remove('bi-sun-fill');
+        themeIcon.classList.add('bi-moon-stars-fill');
         themeToggle.setAttribute('aria-label', 'Switch to light mode');
         themeToggle.setAttribute('aria-pressed', 'true');
     } else {
-        themeIcon.classList.replace('bi-moon-stars-fill', 'bi-sun-fill');
+        themeIcon.classList.remove('bi-moon-stars-fill');
+        themeIcon.classList.add('bi-sun-fill');
         themeToggle.setAttribute('aria-label', 'Switch to dark mode');
         themeToggle.setAttribute('aria-pressed', 'false');
     }

@@ -1,12 +1,10 @@
-<div class="d-flex justify-content-between align-items-center mb-4">
+<div class="uc-page-header">
     <div>
-        <h2 class="fw-bold mb-0">
-            <i class="bi bi-graph-up me-2"></i>System Statistics
-        </h2>
+        <h2 class="fw-bold mb-0">System Statistics</h2>
         <p class="text-muted small mb-0">Overview of marketplace activity.</p>
     </div>
     <a href="/dashboard" class="btn btn-uc-subtle px-4">
-        <i class="bi bi-arrow-left me-2"></i>Back
+        <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Back
     </a>
 </div>
 
@@ -16,9 +14,7 @@
     <div class="col-lg-4">
         <div class="ux-card h-100 d-flex flex-column justify-content-between">
             <div>
-                <h6 class="fw-bold text-muted mb-4">
-                    <i class="bi bi-people me-2"></i>User Accounts
-                </h6>
+                <h6 class="fw-bold text-muted mb-4">User Accounts</h6>
                 <div class="row text-center g-2 mb-4">
                     <div class="col-4">
                         <div class="fs-3 fw-bold"><%= stats.users.total %></div>
@@ -48,9 +44,7 @@
     <div class="col-lg-4">
         <div class="ux-card h-100 d-flex flex-column justify-content-between">
             <div>
-                <h6 class="fw-bold text-muted mb-4">
-                    <i class="bi bi-box me-2"></i>Marketplace Listings
-                </h6>
+                <h6 class="fw-bold text-muted mb-4">Marketplace Listings</h6>
                 <div class="row text-center g-2 mb-4">
                     <div class="col-4">
                         <div class="fs-3 fw-bold"><%= stats.listings.active %></div>
@@ -79,9 +73,7 @@
     <div class="col-lg-4">
         <div class="ux-card h-100 d-flex flex-column justify-content-between">
             <div>
-                <h6 class="fw-bold text-muted mb-4">
-                    <i class="bi bi-tags me-2"></i>Product Categories
-                </h6>
+                <h6 class="fw-bold text-muted mb-4">Product Categories</h6>
                 <div class="row text-center g-2 mb-4">
                     <div class="col-4">
                         <div class="fs-3 fw-bold"><%= stats.categories.total %></div>
@@ -110,9 +102,7 @@
     <!-- Recent Listings -->
     <div class="col-lg-6">
         <div class="ux-card">
-            <h6 class="fw-bold mb-3">
-                <i class="bi bi-clock-history me-2"></i>Recent Listings
-            </h6>
+            <h6 class="fw-bold mb-3">Recent Listings</h6>
             
             <% if (recentListings.length > 0) { %>
                 <div class="list-group list-group-flush">
@@ -143,18 +133,15 @@
     <!-- Recent Users -->
     <div class="col-lg-6">
         <div class="ux-card">
-            <h6 class="fw-bold mb-3">
-                <i class="bi bi-person-plus me-2"></i>New Users
-            </h6>
+            <h6 class="fw-bold mb-3">New Users</h6>
             
             <% if (recentUsers.length > 0) { %>
                 <div class="list-group list-group-flush">
                     <% recentUsers.forEach(u => { %>
                         <div class="list-group-item px-0 d-flex justify-content-between align-items-center">
                             <div class="d-flex align-items-center">
-                                <div class="rounded-circle bg-light d-flex align-items-center justify-content-center me-3"
-                                     style="width: 36px; height: 36px;">
-                                    <i class="bi bi-person text-muted"></i>
+                                <div class="portal-user-avatar me-3">
+                                    <i class="bi bi-person" aria-hidden="true"></i>
                                 </div>
                                 <div>
                                     <div class="fw-medium"><%= u.firstName %> <%= u.lastName %></div>

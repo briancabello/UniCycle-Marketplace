@@ -85,6 +85,28 @@
     font-weight: 800;
 }
 
+/* Moderation diff panels: current vs requested comparison (admin review) */
+.diff-panel {
+    height: 100%;
+    padding: 1rem;
+    border: 1px solid var(--UC-BORDER);
+    border-radius: var(--UC-RADIUS-MD);
+}
+
+.diff-panel--current {
+    background: var(--UC-SURFACE);
+}
+
+.diff-panel--pending {
+    background: var(--UC-STATE-WARNING-BG);
+    border-color: var(--UC-WARNING);
+}
+
+.diff-changed {
+    color: var(--UC-PRIMARY-DARK);
+    font-weight: 700;
+}
+
 .listing-card {
     overflow: hidden;
 }

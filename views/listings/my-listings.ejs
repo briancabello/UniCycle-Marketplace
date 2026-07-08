@@ -1,8 +1,6 @@
 <div class="uc-page-header">
     <div>
-        <h2 class="fw-bold mb-0">
-            <i class="bi bi-tag me-2 text-uc-primary"></i>My Listings
-        </h2>
+        <h2 class="fw-bold mb-0">My Listings</h2>
         <p class="text-muted small mb-0">Manage all your marketplace items.</p>
     </div>
     <a href="/listings/create" class="btn btn-uc-main px-4">
@@ -14,31 +12,31 @@
 <div class="row g-3 mb-4">
     <div class="col">
         <div class="ux-card d-flex align-items-center gap-2 py-3 justify-content-center">
-            <div class="fs-5 fw-bold price-mark"><%= stats.total %></div>
+            <div class="fs-5 fw-bold"><%= stats.total %></div>
             <div class="small text-muted fw-semibold">Total</div>
         </div>
     </div>
     <div class="col">
         <div class="ux-card d-flex align-items-center gap-2 py-3 justify-content-center">
-            <div class="fs-5 fw-bold text-success"><%= stats.active %></div>
+            <div class="fs-5 fw-bold"><%= stats.active %></div>
             <div class="small text-muted fw-semibold">Active</div>
         </div>
     </div>
     <div class="col">
         <div class="ux-card d-flex align-items-center gap-2 py-3 justify-content-center">
-            <div class="fs-5 fw-bold text-warning"><%= stats.pending %></div>
+            <div class="fs-5 fw-bold"><%= stats.pending %></div>
             <div class="small text-muted fw-semibold">Pending</div>
         </div>
     </div>
     <div class="col">
         <div class="ux-card d-flex align-items-center gap-2 py-3 justify-content-center">
-            <div class="fs-5 fw-bold text-muted"><%= stats.drafts %></div>
+            <div class="fs-5 fw-bold"><%= stats.drafts %></div>
             <div class="small text-muted fw-semibold">Drafts</div>
         </div>
     </div>
     <div class="col">
         <div class="ux-card d-flex align-items-center gap-2 py-3 justify-content-center">
-            <div class="fs-5 fw-bold text-info"><%= stats.sold %></div>
+            <div class="fs-5 fw-bold"><%= stats.sold %></div>
             <div class="small text-muted fw-semibold">Sold</div>
         </div>
     </div>
@@ -129,8 +127,8 @@
                             <% } else if (item.status === 'Active') { %>
                                 <form action="/listings/status/<%= item._id %>" method="POST" class="flex-grow-1">
                                     <input type="hidden" name="status" value="Sold">
-                                    <button type="submit" class="btn btn-sm btn-success w-100">
-                                        <i class="bi bi-check me-1"></i>Mark Sold
+                                    <button type="submit" class="btn btn-sm btn-uc-main w-100">
+                                        <i class="bi bi-check me-1" aria-hidden="true"></i>Mark Sold
                                     </button>
                                 </form>
                             <% } else { %>
@@ -150,17 +148,16 @@
     </div>
 <% } else { %>
     <div class="ux-card text-center py-5">
-        <i class="bi bi-inbox display-4 text-muted mb-3"></i>
         <h5 class="fw-bold">No listings found</h5>
         <p class="text-muted mb-4">
             <% if (filters.status) { %>
                 No listings with status "<%= filters.status %>".
             <% } else { %>
-                Start selling to see your listings here!
+                List an item to see it here.
             <% } %>
         </p>
         <% if (filters.status) { %>
-            <a href="/listings/my-listings" class="btn btn-outline-secondary px-4">Clear Filter</a>
+            <a href="/listings/my-listings" class="btn btn-uc-subtle px-4">Clear Filter</a>
         <% } else { %>
             <a href="/listings/create" class="btn btn-uc-main px-4">
                 <i class="bi bi-plus-lg me-2"></i>Create First Listing

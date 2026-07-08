@@ -194,13 +194,13 @@
 .form-control,
 .form-select {
     align-self: start;
-    min-height: 2.85rem;
-    border: 1px solid var(--UC-BORDER);
+    min-height: var(--UC-CONTROL-HEIGHT-LG);
+    border: 1px solid var(--UC-CONTROL-BORDER);
     border-radius: var(--UC-RADIUS-SM);
-    background-color: var(--UC-BG-ELEVATED);
+    background-color: var(--UC-CONTROL-BG);
     color: var(--UC-TEXT-MAIN);
     font-weight: 500;
-    transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+    transition: border-color var(--UC-MOTION-FAST) var(--UC-EASE-STANDARD), box-shadow var(--UC-MOTION-FAST) var(--UC-EASE-STANDARD), background-color var(--UC-MOTION-FAST) var(--UC-EASE-STANDARD);
 }
 
 .form-control::placeholder {
@@ -211,8 +211,8 @@
 
 .form-control:focus,
 .form-select:focus {
-    border-color: var(--UC-BORDER-STRONG) !important;
-    background-color: var(--UC-BG-ELEVATED) !important;
+    border-color: var(--UC-CONTROL-BORDER-FOCUS) !important;
+    background-color: var(--UC-CONTROL-BG) !important;
     box-shadow: none !important;
     color: var(--UC-TEXT-MAIN);
 }
@@ -236,15 +236,15 @@
     display: flex;
     align-items: center;
     width: 100%;
-    border: 1px solid var(--UC-BORDER);
+    border: 1px solid var(--UC-CONTROL-BORDER);
     border-radius: var(--UC-RADIUS-SM);
-    background: var(--UC-BG-ELEVATED);
+    background: var(--UC-CONTROL-BG);
     overflow: hidden;
     transition: border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
 .input-group-merged:focus-within {
-    border-color: var(--UC-BORDER-STRONG) !important;
+    border-color: var(--UC-CONTROL-BORDER-FOCUS) !important;
     box-shadow: none !important;
 }
 
@@ -282,9 +282,9 @@
     width: 100%;
     border: 1px solid var(--UC-BORDER) !important;
     border-radius: var(--UC-RADIUS-MD);
-    background: var(--UC-BG-ELEVATED);
+    background: var(--UC-CONTROL-BG);
     color: var(--UC-TEXT-MAIN);
-    transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.18s ease;
+    transition: border-color var(--UC-MOTION-FAST) var(--UC-EASE-STANDARD), background-color var(--UC-MOTION-FAST) var(--UC-EASE-STANDARD), transform var(--UC-MOTION-FAST) var(--UC-EASE-STANDARD);
 }
 
 .icon-option-btn {

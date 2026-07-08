@@ -21,19 +21,19 @@
 .status-active,
 .status-approved,
 .status-published {
-    background: rgba(92, 128, 188, 0.16) !important;
+    background: var(--UC-STATE-SUCCESS-BG) !important;
     color: var(--UC-ACCENT-DARK) !important;
 }
 
 .badge-soft-warning,
 .status-pending,
 .status-inactive {
-    background: rgba(210, 162, 44, 0.18) !important;
-    color: #7c5b09 !important;
+    background: var(--UC-STATE-WARNING-BG) !important;
+    color: var(--UC-PRIMARY-DARK) !important;
 }
 
 .badge-soft-info {
-    background: rgba(92, 128, 188, 0.15) !important;
+    background: var(--UC-STATE-INFO-BG) !important;
     color: var(--UC-INFO) !important;
 }
 
@@ -41,7 +41,7 @@
 .status-suspended,
 .status-archived,
 .status-deleted {
-    background: rgba(185, 74, 63, 0.14) !important;
+    background: var(--UC-STATE-DANGER-BG) !important;
     color: var(--UC-DANGER) !important;
 }
 
@@ -55,8 +55,8 @@
 .alert-custom-success {
     display: flex;
     align-items: center;
-    border-color: rgba(92, 128, 188, 0.24) !important;
-    background: rgba(92, 128, 188, 0.14) !important;
+    border-color: var(--UC-BORDER-STRONG) !important;
+    background: var(--UC-STATE-SUCCESS-BG) !important;
     color: var(--UC-ACCENT-DARK) !important;
     padding: 0.8rem 3rem 0.8rem 1rem;
     position: relative;

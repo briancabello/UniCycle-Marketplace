@@ -128,18 +128,21 @@
 }
 
 .navbar--public .nav-link-login {
-    justify-content: center;
-    min-height: 2.45rem;
-    border: 1px solid rgba(48, 50, 61, 0.2);
-    border-radius: 999px;
-    color: var(--UC-GRAPHITE) !important;
-    padding-inline: 1.1rem !important;
+    color: var(--UC-TEXT-MUTED) !important;
+    font-weight: 500;
+    font-size: 0.88rem;
+    border: none !important;
+    background: transparent !important;
+    padding: 0 !important;
+    min-height: 0 !important;
+    transition: color 0.18s ease;
 }
 
 .navbar--public .nav-link-login:hover,
 .navbar--public .nav-link-login:focus {
-    background: var(--UC-GRAPHITE);
-    color: var(--UC-PAPER) !important;
+    color: var(--UC-TEXT-MAIN) !important;
+    background: transparent !important;
+    border: none !important;
 }
 
 .navbar--public .nav-join-campus {
@@ -192,7 +195,7 @@
     width: 2.55rem;
     height: 2.55rem;
     border: 1px solid var(--UC-BORDER) !important;
-    border-radius: var(--UC-RADIUS-SM);
+    border-radius: 50% !important;
     color: var(--UC-TEXT-MAIN);
     background: var(--UC-SURFACE);
     transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease;
@@ -205,7 +208,7 @@
 }
 
 .navbar--public #theme-toggle {
-    display: none;
+    display: inline-flex;
 }
 
 @media (max-width: 991.98px) {
@@ -250,25 +253,6 @@
 }
 
 @media (min-width: 992px) {
-    .navbar--public .navbar-collapse {
-        position: absolute;
-        inset: 0;
-        display: flex !important;
-        align-items: center;
-        pointer-events: none;
-    }
-
-    .navbar--public .navbar-nav {
-        position: relative;
-        justify-content: center;
-        width: 100%;
-        height: 100%;
-        margin-left: 0 !important;
-        gap: clamp(1.2rem, 2.4vw, 2.05rem) !important;
-        padding-inline: 10rem;
-        pointer-events: none;
-    }
-
     .navbar--public .nav-public-item .nav-link {
         min-height: 2rem;
         border-radius: 0;
@@ -276,13 +260,7 @@
         font-size: 0.88rem;
         font-weight: 500;
         padding: 0.35rem 0.05rem !important;
-        pointer-events: auto;
         transition: color 0.18s ease, box-shadow 0.18s ease;
-    }
-
-    .navbar--public .nav-public-item {
-        position: relative;
-        left: 1.4rem;
     }
 
     .navbar--public .nav-public-item .nav-link:hover,
@@ -291,20 +269,5 @@
         background: transparent;
         color: var(--UC-GRAPHITE) !important;
         box-shadow: inset 0 -2px 0 var(--UC-PRIMARY);
-    }
-
-    .navbar--public .nav-action-item {
-        position: absolute;
-        top: 50%;
-        transform: translateY(-50%);
-        pointer-events: auto;
-    }
-
-    .navbar--public .nav-action-login {
-        right: 9.65rem;
-    }
-
-    .navbar--public .nav-action-join {
-        right: 0;
     }
 }

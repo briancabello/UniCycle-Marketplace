@@ -16,34 +16,14 @@
         </button>
 
         <div class="collapse navbar-collapse" id="navbarNav">
-            <ul class="navbar-nav ms-auto align-items-center gap-lg-2">
-                
-                <% if (userId) { %>
+            <% if (userId) { %>
+                <ul class="navbar-nav ms-auto align-items-center gap-lg-2">
                     <li class="nav-item">
                         <a class="nav-link <%= title === 'My Dashboard' || title === 'Admin Panel' ? 'active' : '' %>" href="/dashboard">Dashboard</a>
                     </li>
-                <% } %>
-
-                <% if (!userId) { %>
-                    <li class="nav-item nav-public-item">
-                        <a class="nav-link <%= typeof listingView !== 'undefined' && listingView === 'browse' ? 'active' : '' %>" href="/listings">Browse Listings</a>
-                    </li>
-                    <li class="nav-item nav-public-item">
-                        <a class="nav-link <%= typeof listingView !== 'undefined' && listingView === 'latest' ? 'active' : '' %>" href="/listings/latest">Latest Listings</a>
-                    </li>
-                    <li class="nav-item nav-public-item">
-                        <a class="nav-link <%= typeof listingView !== 'undefined' && listingView === 'budget' ? 'active' : '' %>" href="/listings/budget">Budget Finds</a>
-                    </li>
-                    <li class="nav-item nav-public-item">
-                        <a class="nav-link <%= typeof listingView !== 'undefined' && listingView === 'likeNew' ? 'active' : '' %>" href="/listings/like-new">Like New</a>
-                    </li>
-                <% } else { %>
                     <li class="nav-item">
                         <a class="nav-link <%= typeof listingView !== 'undefined' ? 'active' : '' %>" href="/listings">Marketplace</a>
                     </li>
-                <% } %>
-
-                <% if (userId) { %>
 
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle d-flex align-items-center <%= title.includes('Category') ? 'active' : '' %>" href="#" role="button" data-bs-toggle="dropdown">
@@ -132,21 +112,38 @@
                         </ul>
                     </li>
 
-                <% } else { %>
-                    <li class="nav-item nav-action-item nav-action-login me-lg-1">
-                        <a class="nav-link nav-link-login" href="/login">Log In</a>
+                    <li class="nav-item d-none d-lg-block">
+                        <button id="theme-toggle" class="btn border-0 p-2" type="button" aria-label="Switch to dark mode" aria-pressed="false">
+                            <i class="bi bi-sun-fill fs-5" id="theme-icon"></i>
+                        </button>
                     </li>
-                    <li class="nav-item nav-action-item nav-action-join">
-                        <a class="btn btn-uc-main nav-join-campus px-4 py-2 fw-bold" href="/register">Start Selling</a>
+                </ul>
+            <% } else { %>
+                <!-- Public Nav Links (Centered) -->
+                <ul class="navbar-nav mx-auto align-items-center gap-lg-3">
+                    <li class="nav-item nav-public-item">
+                        <a class="nav-link <%= typeof listingView !== 'undefined' && listingView === 'browse' ? 'active' : '' %>" href="/listings">Browse Listings</a>
                     </li>
-                <% } %>
+                    <li class="nav-item nav-public-item">
+                        <a class="nav-link <%= typeof listingView !== 'undefined' && listingView === 'latest' ? 'active' : '' %>" href="/listings/latest">Latest Listings</a>
+                    </li>
+                    <li class="nav-item nav-public-item">
+                        <a class="nav-link <%= typeof listingView !== 'undefined' && listingView === 'budget' ? 'active' : '' %>" href="/listings/budget">Budget Finds</a>
+                    </li>
+                    <li class="nav-item nav-public-item">
+                        <a class="nav-link <%= typeof listingView !== 'undefined' && listingView === 'likeNew' ? 'active' : '' %>" href="/listings/like-new">Like New</a>
+                    </li>
+                </ul>
 
-                <li class="nav-item d-none d-lg-block">
-                    <button id="theme-toggle" class="btn border-0 p-2" type="button" aria-label="Switch to dark mode" aria-pressed="false">
+                <!-- Public Actions (Far Right) -->
+                <div class="d-flex align-items-center gap-3 ms-auto">
+                    <button id="theme-toggle" class="btn border-0 p-2 d-none d-lg-block" type="button" aria-label="Switch to dark mode" aria-pressed="false">
                         <i class="bi bi-sun-fill fs-5" id="theme-icon"></i>
                     </button>
-                </li>
-            </ul>
+                    <a class="nav-link nav-link-login p-0" href="/login">Log In</a>
+                    <a class="btn btn-uc-main nav-join-campus px-4 py-2 fw-bold" href="/register">Start Selling</a>
+                </div>
+            <% } %>
         </div>
     </div>
 </nav>

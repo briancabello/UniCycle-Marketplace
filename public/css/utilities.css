@@ -28,6 +28,140 @@
     cursor: pointer;
 }
 
+.metric-icon,
+.portal-user-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--UC-BORDER);
+    background: var(--UC-SURFACE);
+    color: var(--UC-TEXT-MUTED);
+    flex: 0 0 auto;
+}
+
+.metric-icon {
+    width: 3rem;
+    height: 3rem;
+    border-radius: var(--UC-RADIUS-SM);
+}
+
+.icon-box--lg {
+    width: 3.125rem;
+    height: 3.125rem;
+}
+
+.portal-user-avatar {
+    width: 2.375rem;
+    height: 2.375rem;
+    border-radius: var(--UC-RADIUS-PILL);
+}
+
+.portal-user-avatar--xl {
+    width: 6.25rem;
+    height: 6.25rem;
+}
+
+.portal-menu-icon {
+    line-height: 1;
+}
+
+.listing-thumb {
+    width: 100%;
+    object-fit: cover;
+}
+
+.listing-thumb--card {
+    height: 11.25rem;
+}
+
+.listing-thumb--queue {
+    width: 5rem;
+    height: 5rem;
+}
+
+.listing-thumb--grid {
+    height: 6.25rem;
+    border-radius: var(--UC-RADIUS-SM);
+}
+
+.thumb-remove-btn {
+    width: 1.5rem;
+    height: 1.5rem;
+    line-height: 1;
+    padding: 0;
+}
+
+.listing-thumb--review {
+    width: 6.25rem;
+    height: 6.25rem;
+    border-radius: var(--UC-RADIUS-SM);
+    flex: 0 0 auto;
+}
+
+.review-thumb-empty {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 6.25rem;
+    height: 6.25rem;
+    border: 1px solid var(--UC-BORDER);
+    border-radius: var(--UC-RADIUS-SM);
+    background: var(--UC-SURFACE);
+    color: var(--UC-TEXT-MUTED);
+    flex: 0 0 auto;
+}
+
+.uc-form-shell {
+    max-width: 50rem;
+}
+
+/* Listing detail gallery */
+.listing-gallery-main {
+    width: 100%;
+    height: 25rem;
+    object-fit: cover;
+}
+
+.listing-gallery-strip {
+    background: var(--UC-BG-ELEVATED);
+    border-top: 1px solid var(--UC-BORDER);
+}
+
+.listing-gallery-thumb {
+    width: 3.75rem;
+    height: 3.75rem;
+    object-fit: cover;
+    cursor: pointer;
+    border: 2px solid transparent;
+    border-radius: var(--UC-RADIUS-SM);
+}
+
+.listing-gallery-thumb.is-active {
+    border-color: var(--UC-PRIMARY);
+}
+
+.listing-gallery-empty {
+    height: 25rem;
+    background: var(--UC-BG-ELEVATED);
+}
+
+.text-preline {
+    white-space: pre-line;
+}
+
+.text-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.price-text {
+    color: var(--UC-TEXT-PRIMARY);
+    font-weight: 800;
+}
+
 @media (max-width: 767.98px) {
     main,
     .app-main {

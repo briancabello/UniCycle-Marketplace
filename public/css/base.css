@@ -12,8 +12,8 @@ body {
     min-height: 100vh;
     background: var(--UC-BG-BODY);
     color: var(--UC-TEXT-MAIN);
-    font-family: "DM Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    font-size: 1rem;
+    font-family: var(--UC-FONT-BODY);
+    font-size: var(--UC-TYPE-BODY);
     letter-spacing: 0;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
@@ -52,7 +52,7 @@ img {
 }
 
 :focus-visible {
-    outline: 3px solid rgba(232, 197, 71, 0.44);
+    outline: 3px solid var(--UC-FOCUS-RING);
     outline-offset: 3px;
 }
 

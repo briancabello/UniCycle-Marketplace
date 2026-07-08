@@ -1,0 +1,31 @@
+<%#
+    Shared listing rejection modal (admin moderation).
+    Required locals:
+      modalId      - unique id suffix (listing id)
+      action       - form POST action
+      heading      - modal title text
+      rejectLabel  - noun for the reject button, e.g. "listing" or "modification"
+%>
+<div class="modal fade" id="rejectModal<%= modalId %>" tabindex="-1"
+     aria-labelledby="rejectModalLabel<%= modalId %>" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form action="<%= action %>" method="POST">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="rejectModalLabel<%= modalId %>"><%= heading %></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <label class="form-label" for="rejectReason<%= modalId %>">Rejection reason</label>
+                    <textarea id="rejectReason<%= modalId %>" name="reason" class="form-control" rows="4" required
+                              placeholder="Explain what needs to change before this can be approved."></textarea>
+                    <small class="text-muted">This message is shown to the seller.</small>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-uc-subtle" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-danger">Reject <%= rejectLabel %></button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

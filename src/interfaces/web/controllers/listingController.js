@@ -99,7 +99,7 @@ export const createListingController = ({ listingUseCases }) => {
                 return res.redirect('/listings/create');
             }
 
-            req.flash('success_msg', 'Item draft created! Now upload your images.');
+            req.flash('success_msg', 'Item draft created. Now upload your images.');
             res.redirect(`/listings/upload/${result.value.listing._id}`);
         } catch (error) {
             console.error('Create Listing Error:', error);

@@ -404,6 +404,12 @@ Modals and dialogs:
 
 - Use for confirmation, rejection reason, or focused interruptive tasks.
 - Keep title, body, close button, and action order clear.
+- Listing rejection uses the shared partial `views/partials/reject-modal.ejs`; the reason field is required.
+
+Moderation diff panels:
+
+- `.diff-panel--current` (quiet surface) and `.diff-panel--pending` (warning surface, warning border) compare current vs requested changes side by side in admin review.
+- Changed fields inside the pending panel use `.diff-changed` (`--UC-PRIMARY-DARK`, weight 700), never `text-warning`.
 
 Drawers:
 

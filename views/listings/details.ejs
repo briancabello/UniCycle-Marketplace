@@ -4,28 +4,26 @@
         <div class="ux-card p-0 overflow-hidden">
             <% if (listing.images && listing.images.length > 0) { %>
                 <!-- Main Image -->
-                <img src="<%= listing.images[0].path %>" 
+                <img src="<%= listing.images[0].path %>"
                      id="mainImage"
-                     class="w-100" 
-                     style="height: 400px; object-fit: cover;"
+                     class="listing-gallery-main"
                      alt="<%= listing.title %>">
-                
+
                 <!-- Thumbnails -->
                 <% if (listing.images.length > 1) { %>
-                    <div class="d-flex gap-2 p-3" style="background: var(--UC-BG-ELEVATED); border-top: 1px solid var(--UC-BORDER);">
+                    <div class="d-flex gap-2 p-3 listing-gallery-strip">
                         <% listing.images.forEach((img, idx) => { %>
-                            <img src="<%= img.path %>" 
-                                 class="rounded thumbnail-img"
-                                 style="width: 60px; height: 60px; object-fit: cover; cursor: pointer; border: 2px solid <%= idx === 0 ? 'var(--UC-PRIMARY)' : 'transparent' %>;"
+                            <img src="<%= img.path %>"
+                                 class="listing-gallery-thumb thumbnail-img <%= idx === 0 ? 'is-active' : '' %>"
                                  onclick="changeMainImage(this, '<%= img.path %>')"
                                  alt="Thumbnail <%= idx + 1 %>">
                         <% }) %>
                     </div>
                 <% } %>
             <% } else { %>
-                <div class="d-flex align-items-center justify-content-center" style="height: 400px; background: var(--UC-BG-ELEVATED);">
+                <div class="d-flex align-items-center justify-content-center listing-gallery-empty">
                     <div class="text-center text-muted">
-                        <i class="bi bi-image display-1 opacity-25"></i>
+                        <i class="bi bi-image display-1 opacity-25" aria-hidden="true"></i>
                         <p class="mt-2">No images available</p>
                     </div>
                 </div>
@@ -63,7 +61,7 @@
 
         <!-- Price -->
         <div class="mb-4">
-            <span class="display-5 fw-bold" style="color: var(--UC-PRIMARY);">
+            <span class="display-5 price-text">
                 $<%= listing.price.asking %>
             </span>
             <% if (listing.price.retail > listing.price.asking) { %>
@@ -100,15 +98,14 @@
         <!-- Description -->
         <div class="mb-4">
             <h6 class="fw-bold text-muted mb-2">Description</h6>
-            <p class="mb-0" style="white-space: pre-line;"><%= listing.description %></p>
+            <p class="mb-0 text-preline"><%= listing.description %></p>
         </div>
 
         <!-- Seller Info -->
         <div class="ux-card mb-4">
             <div class="d-flex align-items-center">
-                <div class="rounded-circle d-flex align-items-center justify-content-center me-3"
-                     style="width: 50px; height: 50px; background: var(--UC-BG-ELEVATED); border: 1px solid var(--UC-BORDER);">
-                    <i class="bi bi-person fs-4 text-muted"></i>
+                <div class="portal-user-avatar me-3">
+                    <i class="bi bi-person fs-4" aria-hidden="true"></i>
                 </div>
                 <div class="flex-grow-1">
                     <div class="fw-bold">
@@ -170,13 +167,12 @@
             <div class="col">
                 <a href="/listings/<%= item._id %>" class="text-decoration-none">
                     <div class="ux-card p-0 overflow-hidden hover-lift h-100">
-                        <img src="<%= item.images && item.images[0] ? item.images[0].path : '/img/placeholder.jpg' %>" 
-                             class="w-100" 
-                             style="height: 120px; object-fit: cover;"
+                        <img src="<%= item.images && item.images[0] ? item.images[0].path : '/img/placeholder.jpg' %>"
+                             class="listing-thumb listing-thumb--grid"
                              alt="<%= item.title %>">
                         <div class="p-2">
                             <h6 class="small fw-bold text-truncate mb-1"><%= item.title %></h6>
-                            <span class="fw-bold small" style="color: var(--UC-PRIMARY);">$<%= item.price.asking %></span>
+                            <span class="price-mark small">$<%= item.price.asking %></span>
                         </div>
                     </div>
                 </a>
@@ -190,8 +186,8 @@
     function changeMainImage(thumb, src) {
         document.getElementById('mainImage').src = src;
         document.querySelectorAll('.thumbnail-img').forEach(img => {
-            img.style.borderColor = 'transparent';
+            img.classList.remove('is-active');
         });
-        thumb.style.borderColor = 'var(--UC-PRIMARY)';
+        thumb.classList.add('is-active');
     }
 </script>
