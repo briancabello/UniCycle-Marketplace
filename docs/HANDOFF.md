@@ -102,3 +102,4 @@ git diff --check
 - `mysql2`: use `.query` (not `.execute`) — the codebase relies on it.
 - The Vue CDN script lives in `views/listings/create.ejs` only (not the layout).
 - Session 9 (public nav + font roles) is logged in CHANGELOG-UX.md; heading role rule lives in base.css; remaining font QA note: Space Grotesk max weight 700.
+- Footer fix (Session 9b): .landing-footer strong gets margin-bottom 0.6rem so column labels separate from link groups (grid gap 0.45rem alone felt uniform). User confirmed nav renders correctly via screenshot.

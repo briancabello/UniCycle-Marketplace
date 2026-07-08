@@ -73,6 +73,9 @@
     font-weight: 800;
     letter-spacing: 0.34em;
     text-transform: uppercase;
+    /* Separate the column label from its link group (grid gap alone made
+       label and links read as one evenly-spaced block). */
+    margin-bottom: 0.6rem;
 }
 
 .footer-contact a {
