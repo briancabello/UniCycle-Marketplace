@@ -472,55 +472,25 @@ input[type="reset"] {
     letter-spacing: 0;
 }
 
-.bg-primary,
-.bg-info {
-    background: var(--UC-ACCENT) !important;
-    color: #fff !important;
-}
-
-.bg-warning,
+/* Only the badge + button variants actually used in templates remain.
+   Removed dead overrides: .bg-primary/.bg-info/.bg-warning/.bg-success/
+   .bg-danger/.bg-secondary and all .btn-outline-* / .btn-success — zero
+   template usage (verified via grep across views/ + public/js/). */
 .badge-soft-warning {
     background: var(--UC-PRIMARY) !important;
     color: var(--UC-GRAPHITE) !important;
 }
 
-.bg-success,
-.badge-soft-success,
-.btn-success {
+.badge-soft-success {
     background: var(--UC-SUCCESS) !important;
     border-color: var(--UC-SUCCESS) !important;
     color: #fff !important;
 }
 
-.bg-danger,
-.btn-danger,
-.btn-outline-danger:hover,
-.btn-outline-danger:focus {
+.btn-danger {
     background: var(--UC-DANGER) !important;
     border-color: var(--UC-DANGER) !important;
     color: #fff !important;
-}
-
-.bg-secondary {
-    background: var(--UC-SURFACE-2) !important;
-    color: var(--UC-TEXT-MAIN) !important;
-}
-
-.btn-outline-secondary,
-.btn-outline-primary,
-.btn-outline-danger {
-    border-color: var(--UC-BORDER-STRONG) !important;
-    color: var(--UC-TEXT-MAIN) !important;
-    background: transparent;
-}
-
-.btn-outline-secondary:hover,
-.btn-outline-secondary:focus,
-.btn-outline-primary:hover,
-.btn-outline-primary:focus {
-    border-color: var(--UC-ACCENT) !important;
-    background: var(--UC-SURFACE);
-    color: var(--UC-TEXT-MAIN) !important;
 }
 
 .btn:disabled,
