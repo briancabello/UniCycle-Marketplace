@@ -4,7 +4,8 @@ html {
 }
 
 body {
-    overflow-x: hidden;
+    /* clip (not hidden): overflow-x hidden on body breaks position:sticky */
+    overflow-x: clip;
 }
 
 .skip-link {

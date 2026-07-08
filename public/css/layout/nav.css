@@ -271,3 +271,33 @@
         box-shadow: inset 0 -2px 0 var(--UC-PRIMARY);
     }
 }
+
+/* True-center the public nav links at wide viewports (mx-auto centers between
+   unequal flanks: brand vs toggle+auth, pushing links off true center). */
+@media (min-width: 1200px) {
+    .navbar--public .container {
+        position: relative;
+    }
+
+    .navbar--public .navbar-nav {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+    }
+}
+
+/* Quiet the theme toggle in the public nav so the right group reads as
+   utility · link · primary CTA instead of three competing controls. */
+.navbar--public #theme-toggle {
+    background: transparent;
+    border: 0;
+    color: var(--UC-TEXT-MUTED);
+}
+
+.navbar--public #theme-toggle:hover,
+.navbar--public #theme-toggle:focus {
+    color: var(--UC-TEXT-MAIN);
+    background: var(--UC-SURFACE);
+    border-radius: var(--UC-RADIUS-PILL);
+}

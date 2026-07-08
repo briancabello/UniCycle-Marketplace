@@ -102,3 +102,121 @@
     text-transform: none;
 }
 
+
+/* Bottom row: copyright group left, theme toggle right. The toggle sits on the
+   footer background ("embedded") with a border so it still reads as a control. */
+.landing-footer-copy {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    flex-wrap: wrap;
+}
+
+/* Muted dot divider so the two credit phrases read as one intentional line
+   rather than two spans separated by an awkward gap. */
+.footer-copy-sep {
+    color: color-mix(in srgb, var(--UC-CHARCOAL) 45%, transparent);
+    user-select: none;
+}
+
+.footer-theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    border-radius: var(--UC-RADIUS-PILL);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.footer-theme-toggle:focus-visible {
+    outline: 3px solid var(--UC-FOCUS-RING);
+    outline-offset: 3px;
+    border-radius: var(--UC-RADIUS-PILL);
+}
+
+/* Tactile theme switch: graphite track, paper thumb that slides between a
+   moon (left) and a sun (right). Thumb sits left in light mode, slides right
+   in dark. Driven purely by the data-bs-theme attribute the toggle JS sets. */
+.uc-toggle {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 3.6rem;
+    height: 2rem;
+    padding: 0 0.5rem;
+    background: var(--UC-GRAPHITE);
+    border-radius: var(--UC-RADIUS-PILL);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+    transition: background var(--UC-MOTION-FAST) var(--UC-EASE-STANDARD);
+}
+
+.footer-theme-toggle:hover .uc-toggle {
+    background: color-mix(in srgb, var(--UC-GRAPHITE) 88%, #000);
+}
+
+.uc-toggle-ic {
+    width: 0.95rem;
+    height: 0.95rem;
+    z-index: 1;
+    transition: opacity var(--UC-MOTION-FAST) var(--UC-EASE-STANDARD);
+}
+
+/* Light mode: sun lit, moon dimmed under the thumb. */
+.uc-toggle-sun {
+    color: var(--tuscan);
+    opacity: 1;
+    filter: drop-shadow(0 0 3px color-mix(in srgb, var(--tuscan) 55%, transparent));
+}
+
+.uc-toggle-moon {
+    color: var(--paper);
+    opacity: 0.28;
+}
+
+/* Dark mode: moon lit, sun dimmed under the thumb. */
+[data-bs-theme="dark"] .uc-toggle-sun {
+    opacity: 0.28;
+    filter: none;
+}
+
+[data-bs-theme="dark"] .uc-toggle-moon {
+    opacity: 1;
+}
+
+.uc-toggle-thumb {
+    position: absolute;
+    top: 0.25rem;
+    left: 0.25rem;
+    width: 1.5rem;
+    height: 1.5rem;
+    background: var(--paper);
+    border-radius: var(--UC-RADIUS-PILL);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(0, 0, 0, 0.06);
+    transform: translateX(0);
+    transition: transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
+    z-index: 2;
+}
+
+.footer-theme-toggle:active .uc-toggle-thumb {
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+[data-bs-theme="dark"] .uc-toggle-thumb {
+    transform: translateX(1.6rem);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .uc-toggle-thumb {
+        transition: none;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .landing-footer-bottom {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
