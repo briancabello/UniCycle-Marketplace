@@ -12,7 +12,8 @@
         "check:architecture": "node scripts/checkArchitecture.js",
         "test": "node --test",
         "db:migrate": "node database/migrate.js",
-        "db:seed:admin": "node database/seedAdmin.js"
+        "db:seed:admin": "node database/seedAdmin.js",
+        "db:seed:demo": "node database/seedDemo.js"
     },
     "dependencies": {
         "bcryptjs": "^3.0.3",

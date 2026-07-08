@@ -35,6 +35,9 @@ export const globalVariables = (req, res, next) => {
     res.locals.lucideIcon = renderLucideIcon;
     res.locals.lucideIconName = normalizeLucideIconName;
 
+    // Route-based navigation state: templates match on path, never on page titles.
+    res.locals.currentPath = req.originalUrl.split('?')[0];
+
     next();
 };
 

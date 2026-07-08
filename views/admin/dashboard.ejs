@@ -10,56 +10,64 @@
     <% } %>
 </div>
 
-<!-- Quick Stats -->
+<!-- Work tiles: every number links to where the work happens -->
 <div class="row g-3 mb-4">
     <div class="col-6 col-lg-3">
-        <div class="ux-card d-flex align-items-center gap-3">
-            <div class="metric-icon">
-                <i class="bi bi-people fs-4"></i>
+        <a href="/admin/approvals" class="text-decoration-none">
+            <div class="ux-card hover-lift h-100 d-flex align-items-center justify-content-between gap-2">
+                <div>
+                    <div class="fs-4 fw-bold text-uc-main"><%= stats.pendingListings %></div>
+                    <div class="small text-muted fw-semibold">Pending listings</div>
+                </div>
+                <% if (stats.pendingListings > 0) { %>
+                    <span class="status-chip status-pending">Review</span>
+                <% } else { %>
+                    <i class="bi bi-chevron-right arrow-icon" aria-hidden="true"></i>
+                <% } %>
             </div>
-            <div>
-                <div class="fs-4 fw-bold"><%= stats.totalUsers %></div>
-                <div class="small text-muted fw-semibold">Total Users</div>
-            </div>
-        </div>
+        </a>
     </div>
     <div class="col-6 col-lg-3">
-        <div class="ux-card d-flex align-items-center gap-3">
-            <div class="metric-icon">
-                <i class="bi bi-box fs-4"></i>
+        <a href="/admin/approvals" class="text-decoration-none">
+            <div class="ux-card hover-lift h-100 d-flex align-items-center justify-content-between gap-2">
+                <div>
+                    <div class="fs-4 fw-bold text-uc-main"><%= stats.pendingCategories %></div>
+                    <div class="small text-muted fw-semibold">Category proposals</div>
+                </div>
+                <% if (stats.pendingCategories > 0) { %>
+                    <span class="status-chip status-pending">Review</span>
+                <% } else { %>
+                    <i class="bi bi-chevron-right arrow-icon" aria-hidden="true"></i>
+                <% } %>
             </div>
-            <div>
-                <div class="fs-4 fw-bold"><%= stats.totalListings %></div>
-                <div class="small text-muted fw-semibold">Active Listings</div>
-            </div>
-        </div>
+        </a>
     </div>
     <div class="col-6 col-lg-3">
-        <div class="ux-card d-flex align-items-center gap-3">
-            <div class="metric-icon">
-                <i class="bi bi-clock-history fs-4"></i>
+        <a href="/admin/users" class="text-decoration-none">
+            <div class="ux-card hover-lift h-100 d-flex align-items-center justify-content-between gap-2">
+                <div>
+                    <div class="fs-4 fw-bold text-uc-main"><%= stats.totalUsers %></div>
+                    <div class="small text-muted fw-semibold">Total users</div>
+                </div>
+                <i class="bi bi-chevron-right arrow-icon" aria-hidden="true"></i>
             </div>
-            <div>
-                <div class="fs-4 fw-bold"><%= stats.pendingListings %></div>
-                <div class="small text-muted fw-semibold">Pending Listings</div>
-            </div>
-        </div>
+        </a>
     </div>
     <div class="col-6 col-lg-3">
-        <div class="ux-card d-flex align-items-center gap-3">
-            <div class="metric-icon">
-                <i class="bi bi-lightbulb fs-4"></i>
+        <a href="/listings" class="text-decoration-none">
+            <div class="ux-card hover-lift h-100 d-flex align-items-center justify-content-between gap-2">
+                <div>
+                    <div class="fs-4 fw-bold text-uc-main"><%= stats.totalListings %></div>
+                    <div class="small text-muted fw-semibold">Active listings</div>
+                </div>
+                <i class="bi bi-chevron-right arrow-icon" aria-hidden="true"></i>
             </div>
-            <div>
-                <div class="fs-4 fw-bold"><%= stats.pendingCategories %></div>
-                <div class="small text-muted fw-semibold">Proposals</div>
-            </div>
-        </div>
+        </a>
     </div>
 </div>
 
 <div class="row g-4">
-    <!-- Pending Listings -->
+    <!-- Moderation Queue -->
     <div class="col-lg-8">
         <div class="d-flex justify-content-between align-items-center mb-3">
             <h5 class="fw-bold mb-0">Moderation Queue</h5>
@@ -67,66 +75,66 @@
         </div>
 
         <% if (queue.length > 0) { %>
-            <% queue.forEach(item => { %>
-                <% const isEditRequest = item.pendingStatus === 'Pending Review' && item.status === 'Active'; %>
-                <div class="ux-card mb-3">
-                    <div class="d-flex align-items-center gap-3">
-                        <img src="<%= item.images && item.images[0] ? item.images[0].path : '/img/placeholder.jpg' %>" 
-                             class="rounded listing-thumb listing-thumb--queue"
-                             alt="<%= item.title %>">
-                        
-                        <div class="flex-grow-1">
-                            <div class="d-flex align-items-center gap-2 mb-1">
-                                <h6 class="fw-bold mb-0"><%= item.pendingTitle || item.title %></h6>
-                                <% if (isEditRequest) { %>
-                                    <span class="status-chip status-active">Edit</span>
-                                <% } else { %>
-                                    <span class="status-chip status-pending">New</span>
-                                <% } %>
-                            </div>
-                            <p class="text-muted small mb-1">
-                                <i class="bi bi-person me-1"></i>
-                                <%= item.owner ? item.owner.firstName + ' ' + item.owner.lastName : 'Unknown' %>
-                                <span class="mx-2">•</span>
-                                <i class="bi bi-tag me-1"></i>
-                                <%= item.category ? item.category.name : 'No Category' %>
-                            </p>
-                            <div class="d-flex align-items-center gap-2">
-                                <span class="price-mark">
-                                    $<%= item.pendingPrice && item.pendingPrice.asking ? item.pendingPrice.asking : item.price.asking %>
-                                </span>
-                                <span class="text-muted small">(<%= item.images ? item.images.length : 0 %> images)</span>
-                            </div>
-                        </div>
-                        
-                        <div class="d-flex gap-2">
-                            <a href="/listings/<%= item._id %>" class="btn btn-sm btn-uc-subtle"
-                               title="Preview" aria-label="Preview <%= item.title %>">
-                                <i class="bi bi-eye" aria-hidden="true"></i>
-                            </a>
-                            <form action="/admin/approve/<%= item._id %>" method="POST" class="d-inline">
-                                <button type="submit" class="btn btn-sm btn-uc-main"
-                                        title="Approve" aria-label="Approve <%= item.title %>">
-                                    <i class="bi bi-check-lg" aria-hidden="true"></i>
-                                </button>
-                            </form>
-                            <button type="button" class="btn btn-sm btn-danger"
-                                    data-bs-toggle="modal"
-                                    data-bs-target="#rejectModal<%= item._id %>"
-                                    title="Reject" aria-label="Reject <%= item.title %>">
-                                <i class="bi bi-x-lg" aria-hidden="true"></i>
-                            </button>
-                        </div>
-                    </div>
-                </div>
+            <div class="ux-card">
+                <div class="list-group list-group-flush">
+                    <% queue.forEach(item => { %>
+                        <% const isEditRequest = item.pendingStatus === 'Pending Review' && item.status === 'Active'; %>
+                        <div class="list-group-item d-flex align-items-center gap-3">
+                            <img src="<%= item.images && item.images[0] ? item.images[0].path : '/img/placeholder.jpg' %>"
+                                 class="rounded listing-thumb listing-thumb--queue"
+                                 alt="<%= item.title %>">
 
-                <%- include('../partials/reject-modal', {
-                    modalId: item._id,
-                    action: '/admin/reject/' + item._id,
-                    heading: isEditRequest ? 'Reject modification' : 'Reject listing',
-                    rejectLabel: isEditRequest ? 'modification' : 'listing'
-                }) %>
-            <% }) %>
+                            <div class="flex-grow-1 min-w-0">
+                                <div class="d-flex align-items-center gap-2 mb-1">
+                                    <h6 class="fw-bold mb-0 text-truncate"><%= item.pendingTitle || item.title %></h6>
+                                    <% if (isEditRequest) { %>
+                                        <span class="status-chip badge-soft-info">Edit</span>
+                                    <% } else { %>
+                                        <span class="status-chip status-pending">New</span>
+                                    <% } %>
+                                </div>
+                                <p class="text-muted small mb-1 text-truncate">
+                                    <%= item.owner ? item.owner.firstName + ' ' + item.owner.lastName : 'Unknown' %>
+                                    <span class="mx-1">&bull;</span>
+                                    <%= item.category ? item.category.name : 'No Category' %>
+                                </p>
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="price-mark">
+                                        $<%= item.pendingPrice && item.pendingPrice.asking ? item.pendingPrice.asking : item.price.asking %>
+                                    </span>
+                                    <span class="text-muted small font-monospace"><%= item.images ? item.images.length : 0 %> photos</span>
+                                </div>
+                            </div>
+
+                            <div class="d-flex gap-2 flex-shrink-0">
+                                <a href="/listings/<%= item._id %>" class="btn btn-sm btn-uc-subtle"
+                                   title="Preview" aria-label="Preview <%= item.title %>">
+                                    <i class="bi bi-eye" aria-hidden="true"></i>
+                                </a>
+                                <form action="/admin/approve/<%= item._id %>" method="POST" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-uc-main"
+                                            title="Approve" aria-label="Approve <%= item.title %>">
+                                        <i class="bi bi-check-lg" aria-hidden="true"></i>
+                                    </button>
+                                </form>
+                                <button type="button" class="btn btn-sm btn-danger"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#rejectModal<%= item._id %>"
+                                        title="Reject" aria-label="Reject <%= item.title %>">
+                                    <i class="bi bi-x-lg" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <%- include('../partials/reject-modal', {
+                            modalId: item._id,
+                            action: '/admin/reject/' + item._id,
+                            heading: isEditRequest ? 'Reject modification' : 'Reject listing',
+                            rejectLabel: isEditRequest ? 'modification' : 'listing'
+                        }) %>
+                    <% }) %>
+                </div>
+            </div>
         <% } else { %>
             <div class="ux-card text-center py-5">
                 <h6 class="fw-bold">Moderation queue is empty</h6>
@@ -135,7 +143,7 @@
         <% } %>
     </div>
 
-    <!-- Pending Categories -->
+    <!-- Pending Categories + Quick Actions -->
     <div class="col-lg-4">
         <div class="d-flex justify-content-between align-items-center mb-3">
             <h5 class="fw-bold mb-0">Category Proposals</h5>
@@ -149,14 +157,14 @@
                         <div class="icon-box icon-box--lg">
                             <%- lucideIcon(cat.pendingIcon || cat.icon || 'tag', '', 24) %>
                         </div>
-                        
-                        <div class="flex-grow-1">
-                            <h6 class="fw-bold mb-0">
+
+                        <div class="flex-grow-1 min-w-0">
+                            <h6 class="fw-bold mb-0 text-truncate">
                                 <%= cat.pendingName || cat.name %>
                                 <% if (cat.status === 'Proposed') { %>
                                     <span class="status-chip status-pending ms-1">New</span>
                                 <% } else if (cat.pendingStatus === 'Pending Review') { %>
-                                    <span class="status-chip status-active ms-1">Edit</span>
+                                    <span class="status-chip badge-soft-info ms-1">Edit</span>
                                 <% } %>
                             </h6>
                             <small class="text-muted">
@@ -164,7 +172,7 @@
                             </small>
                         </div>
                     </div>
-                    
+
                     <div class="d-flex gap-2 mt-3">
                         <form action="/admin/category/approve/<%= cat._id %>" method="POST" class="flex-grow-1">
                             <button type="submit" class="btn btn-sm btn-uc-main w-100">
@@ -196,13 +204,16 @@
             <h6 class="fw-bold text-muted mb-3">Quick Actions</h6>
             <div class="d-grid gap-2">
                 <a href="/admin/users" class="btn btn-uc-subtle text-start">
-                    <i class="bi bi-people me-2"></i>Manage Users
+                    <i class="bi bi-people me-2" aria-hidden="true"></i>Manage Users
                 </a>
                 <a href="/admin/stats" class="btn btn-uc-subtle text-start">
-                    <i class="bi bi-graph-up me-2"></i>View Statistics
+                    <i class="bi bi-graph-up me-2" aria-hidden="true"></i>View Analytics
                 </a>
                 <a href="/categories" class="btn btn-uc-subtle text-start">
-                    <i class="bi bi-tags me-2"></i>Manage Categories
+                    <i class="bi bi-tags me-2" aria-hidden="true"></i>Manage Categories
+                </a>
+                <a href="/admin/support" class="btn btn-uc-subtle text-start">
+                    <i class="bi bi-life-preserver me-2" aria-hidden="true"></i>Support Inbox
                 </a>
             </div>
         </div>

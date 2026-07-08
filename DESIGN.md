@@ -408,6 +408,14 @@ Modals and dialogs:
 - Keep title, body, close button, and action order clear.
 - Listing rejection uses the shared partial `views/partials/reject-modal.ejs`; the reason field is required.
 
+Moderation triage (split-pane):
+
+- Admin listing review uses a vertical queue list (left) plus a review detail pane (right).
+- Queue rows are Bootstrap list-tabs (`data-bs-toggle="list"`) so arrow keys and tab/tabpanel ARIA work without custom JS.
+- Active row: `--UC-SURFACE-2` background plus a 3px `--UC-PRIMARY` left rule. No shadows.
+- The detail pane is the review surface: descriptions are shown in full, never clamped.
+- Styles live in `public/css/pages/admin.css` (`.triage-list`, `.triage-detail`).
+
 Moderation diff panels:
 
 - `.diff-panel--current` (quiet surface) and `.diff-panel--pending` (warning surface, warning border) compare current vs requested changes side by side in admin review.

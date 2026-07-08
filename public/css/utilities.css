@@ -28,6 +28,10 @@
     cursor: pointer;
 }
 
+.min-w-0 {
+    min-width: 0;
+}
+
 .metric-icon,
 .portal-user-avatar {
     display: inline-flex;
@@ -63,6 +67,18 @@
 
 .portal-menu-icon {
     line-height: 1;
+}
+
+.portal-nav-label {
+    list-style: none;
+    margin: 0.85rem 0 0.2rem;
+    padding: 0 0.9rem;
+    color: var(--UC-TEXT-SOFT);
+    font-family: var(--UC-FONT-MONO);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
 }
 
 .listing-thumb {

@@ -64,6 +64,28 @@ Out of scope: student dashboard, marketplace, messaging (Users track), public pa
 4. Pagination (#1) — after a short design brief on the query contract.
 5. Full QA checklist (#5) → fix list → done.
 
+## Panel rebuild order (added 2026-07-08, "premium operational" pass)
+
+"Premium" per DESIGN.md = calm operations desk (Linear/Stripe-grade), not
+marketing polish. Anti-AI-generic = task-led layouts, real information density,
+purposeful color, zero decorative icons/cards.
+
+1. ~~Sidebar navigation~~ — done (grouped sections, path-based active states).
+2. ~~Admin Dashboard~~ — done (work tiles + scanable queue rows).
+3. **Listing Approvals** — split-pane triage: queue list left, full review detail
+   right (replaces one-giant-card-per-item scrolling). Keyboard next/prev.
+4. **Manage Users** — row density pass, filter bar as toolbar, bulk-safe action
+   grouping, empty/filtered states.
+5. **Analytics** — replace stat-card grid with trend-aware summaries (needs new
+   read queries: signups/listings per week — brief first, data contract change).
+6. **Categories** — merge admin table + moderation cues; inline status toggles.
+7. **Support** — triage flow polish on the existing expandable-row pattern
+   (`.interface-design/system.md` support rules apply).
+8. **Profile Settings** — shared with students; lowest admin-specific value, last.
+
+Each panel: one session-sized slice, changelog entry, drift-log entry if a new
+pattern is introduced, tests where behavior is touched.
+
 ## Definition of done
 
 - Every admin route renders correctly in light and dark, desktop and mobile.

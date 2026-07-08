@@ -25,168 +25,195 @@
 </ul>
 
 <div class="tab-content">
-    <!-- Listings Tab -->
+    <!-- Listings Tab: split-pane triage -->
     <div class="tab-pane fade show active" id="listings-tab" role="tabpanel">
         <% if (pendingListings.length > 0) { %>
             <div class="row g-4">
-                <% pendingListings.forEach(item => { %>
-                    <% const isNewSubmission = item.status === 'Pending'; %>
-                    <% const isEditRequest = item.pendingStatus === 'Pending Review' && item.status === 'Active'; %>
+                <!-- Queue list -->
+                <div class="col-lg-5 col-xl-4">
+                    <div class="ux-card p-0 overflow-hidden">
+                        <div class="list-group list-group-flush triage-list" role="tablist" aria-orientation="vertical" aria-label="Pending listings queue">
+                            <% pendingListings.forEach((item, idx) => { %>
+                                <% const isEditRequest = item.pendingStatus === 'Pending Review' && item.status === 'Active'; %>
+                                <a class="list-group-item-action <%= idx === 0 ? 'active' : '' %>"
+                                   id="queue-item-<%= item._id %>"
+                                   data-bs-toggle="list"
+                                   href="#review-<%= item._id %>"
+                                   role="tab"
+                                   aria-controls="review-<%= item._id %>">
+                                    <img src="<%= (isEditRequest && item.pendingImages && item.pendingImages[0]) ? item.pendingImages[0].path : (item.images && item.images[0] ? item.images[0].path : '/img/placeholder.jpg') %>"
+                                         class="rounded listing-thumb listing-thumb--queue"
+                                         alt="">
+                                    <span class="flex-grow-1 min-w-0">
+                                        <span class="d-flex align-items-center gap-2">
+                                            <span class="fw-bold text-truncate"><%= item.pendingTitle || item.title %></span>
+                                            <% if (isEditRequest) { %>
+                                                <span class="status-chip badge-soft-info flex-shrink-0">Edit</span>
+                                            <% } else { %>
+                                                <span class="status-chip status-pending flex-shrink-0">New</span>
+                                            <% } %>
+                                        </span>
+                                        <span class="d-block small text-muted text-truncate">
+                                            <%= item.owner ? item.owner.firstName + ' ' + item.owner.lastName : 'Unknown' %>
+                                            <span class="mx-1">&bull;</span>
+                                            <span class="price-mark">$<%= item.pendingPrice && item.pendingPrice.asking ? item.pendingPrice.asking : item.price.asking %></span>
+                                        </span>
+                                    </span>
+                                </a>
+                            <% }) %>
+                        </div>
+                    </div>
+                    <p class="text-muted x-small font-monospace mt-2 mb-0 d-none d-lg-block">
+                        Use arrow keys to move through the queue.
+                    </p>
+                </div>
 
-                    <div class="col-12">
-                        <div class="ux-card">
-                            <!-- Header -->
-                            <div class="d-flex justify-content-between align-items-start mb-3">
-                                <div>
-                                    <% if (isNewSubmission) { %>
-                                        <span class="status-chip status-pending mb-2">New listing submission</span>
-                                    <% } else if (isEditRequest) { %>
-                                        <span class="status-chip badge-soft-info mb-2">Modification request</span>
-                                    <% } %>
-                                    <div class="small text-muted">
-                                        <i class="bi bi-person me-1" aria-hidden="true"></i>
-                                        <%= item.owner ? item.owner.firstName + ' ' + item.owner.lastName : 'Unknown' %>
-                                        <span class="mx-2">&bull;</span>
-                                        <i class="bi bi-envelope me-1" aria-hidden="true"></i>
-                                        <%= item.owner ? item.owner.email : '' %>
+                <!-- Review detail -->
+                <div class="col-lg-7 col-xl-8">
+                    <div class="tab-content">
+                        <% pendingListings.forEach((item, idx) => { %>
+                            <% const isEditRequest = item.pendingStatus === 'Pending Review' && item.status === 'Active'; %>
+                            <div class="tab-pane fade <%= idx === 0 ? 'show active' : '' %>"
+                                 id="review-<%= item._id %>"
+                                 role="tabpanel"
+                                 aria-labelledby="queue-item-<%= item._id %>">
+                                <div class="ux-card triage-detail">
+                                    <!-- Detail header -->
+                                    <div class="d-flex justify-content-between align-items-start gap-3 flex-wrap mb-3 border-bottom pb-3">
+                                        <div class="min-w-0">
+                                            <% if (isEditRequest) { %>
+                                                <span class="status-chip badge-soft-info mb-2">Modification request</span>
+                                            <% } else { %>
+                                                <span class="status-chip status-pending mb-2">New listing submission</span>
+                                            <% } %>
+                                            <h5 class="fw-bold mb-1 text-truncate"><%= item.pendingTitle || item.title %></h5>
+                                            <div class="small text-muted">
+                                                <%= item.owner ? item.owner.firstName + ' ' + item.owner.lastName : 'Unknown' %>
+                                                <span class="mx-1">&bull;</span>
+                                                <%= item.owner ? item.owner.email : '' %>
+                                            </div>
+                                        </div>
+                                        <div class="d-flex gap-2 flex-shrink-0">
+                                            <a href="/listings/<%= item._id %>" class="btn btn-sm btn-uc-subtle" target="_blank">
+                                                <i class="bi bi-eye me-1" aria-hidden="true"></i>Preview
+                                            </a>
+                                            <form action="/admin/approve/<%= item._id %>" method="POST" class="d-inline">
+                                                <button type="submit" class="btn btn-sm btn-uc-main">
+                                                    <i class="bi bi-check-lg me-1" aria-hidden="true"></i>Approve
+                                                </button>
+                                            </form>
+                                            <button type="button" class="btn btn-sm btn-danger"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#rejectModal<%= item._id %>">
+                                                <i class="bi bi-x-lg me-1" aria-hidden="true"></i>Reject
+                                            </button>
+                                        </div>
                                     </div>
-                                </div>
-                                <div class="d-flex gap-2">
-                                    <a href="/listings/<%= item._id %>" class="btn btn-sm btn-uc-subtle" target="_blank">
-                                        <i class="bi bi-eye me-1" aria-hidden="true"></i>Preview
-                                    </a>
-                                    <form action="/admin/approve/<%= item._id %>" method="POST" class="d-inline">
-                                        <button type="submit" class="btn btn-sm btn-uc-main">
-                                            <i class="bi bi-check-lg me-1" aria-hidden="true"></i>Approve
-                                        </button>
-                                    </form>
-                                    <button type="button" class="btn btn-sm btn-danger"
-                                            data-bs-toggle="modal"
-                                            data-bs-target="#rejectModal<%= item._id %>">
-                                        <i class="bi bi-x-lg me-1" aria-hidden="true"></i>Reject
-                                    </button>
+
+                                    <% if (isEditRequest) { %>
+                                        <!-- Comparison view -->
+                                        <div class="row g-3">
+                                            <div class="col-md-6">
+                                                <div class="diff-panel diff-panel--current">
+                                                    <div class="small text-muted fw-bold mb-3">CURRENT VERSION</div>
+                                                    <div class="d-flex gap-3">
+                                                        <img src="<%= item.images && item.images[0] ? item.images[0].path : '/img/placeholder.jpg' %>"
+                                                             class="listing-thumb listing-thumb--review"
+                                                             alt="Current listing photo">
+                                                        <div class="flex-grow-1 min-w-0">
+                                                            <h6 class="fw-bold mb-1"><%= item.title %></h6>
+                                                            <p class="small text-muted mb-1">
+                                                                <i class="bi bi-tag me-1" aria-hidden="true"></i><%= item.category ? item.category.name : 'No category' %>
+                                                            </p>
+                                                            <p class="small text-muted mb-1"><%= item.condition %> &bull; <%= item.meetupLocation %></p>
+                                                            <span class="price-mark">$<%= item.price.asking %></span>
+                                                            <span class="text-muted small ms-2">Retail: $<%= item.price.retail %></span>
+                                                        </div>
+                                                    </div>
+                                                    <p class="small text-muted mt-2 mb-0 text-preline"><%= item.description %></p>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="diff-panel diff-panel--pending">
+                                                    <div class="small diff-changed mb-3">REQUESTED CHANGES</div>
+                                                    <div class="d-flex gap-3">
+                                                        <% if (item.pendingImages && item.pendingImages.length > 0) { %>
+                                                            <img src="<%= item.pendingImages[0].path %>"
+                                                                 class="listing-thumb listing-thumb--review"
+                                                                 alt="Requested listing photo">
+                                                        <% } else { %>
+                                                            <div class="review-thumb-empty">
+                                                                <span class="small">No change</span>
+                                                            </div>
+                                                        <% } %>
+                                                        <div class="flex-grow-1 min-w-0">
+                                                            <h6 class="fw-bold mb-1 <%= item.pendingTitle && item.pendingTitle !== item.title ? 'diff-changed' : '' %>">
+                                                                <%= item.pendingTitle || item.title %>
+                                                                <% if (item.pendingTitle && item.pendingTitle !== item.title) { %><i class="bi bi-pencil-fill small" aria-hidden="true"></i><% } %>
+                                                            </h6>
+                                                            <p class="small mb-1 <%= item.pendingCategory ? 'diff-changed' : 'text-muted' %>">
+                                                                <i class="bi bi-tag me-1" aria-hidden="true"></i>
+                                                                <%= item.pendingCategory ? item.pendingCategory.name : (item.category ? item.category.name : 'No category') %>
+                                                            </p>
+                                                            <p class="small mb-1 <%= (item.pendingCondition || item.pendingMeetupLocation) ? 'diff-changed' : 'text-muted' %>">
+                                                                <%= item.pendingCondition || item.condition %> &bull; <%= item.pendingMeetupLocation || item.meetupLocation %>
+                                                            </p>
+                                                            <span class="price-mark <%= item.pendingPrice && item.pendingPrice.asking !== item.price.asking ? 'diff-changed' : '' %>">
+                                                                $<%= item.pendingPrice && item.pendingPrice.asking ? item.pendingPrice.asking : item.price.asking %>
+                                                            </span>
+                                                            <span class="text-muted small ms-2">
+                                                                Retail: $<%= item.pendingPrice && item.pendingPrice.retail ? item.pendingPrice.retail : item.price.retail %>
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                    <p class="small mt-2 mb-0 text-preline <%= item.pendingDescription && item.pendingDescription !== item.description ? 'diff-changed' : 'text-muted' %>">
+                                                        <%= item.pendingDescription || item.description %>
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    <% } else { %>
+                                        <!-- New submission view -->
+                                        <div class="row g-4">
+                                            <div class="col-md-5">
+                                                <img src="<%= item.images && item.images[0] ? item.images[0].path : '/img/placeholder.jpg' %>"
+                                                     class="listing-thumb listing-thumb--card rounded"
+                                                     alt="<%= item.title %>">
+                                                <div class="text-muted small font-monospace mt-2">
+                                                    <%= item.images ? item.images.length : 0 %> photo<%= (item.images && item.images.length === 1) ? '' : 's' %> submitted
+                                                </div>
+                                            </div>
+                                            <div class="col-md-7">
+                                                <div class="d-flex align-items-baseline gap-2 mb-2">
+                                                    <span class="fs-4 price-mark">$<%= item.price.asking %></span>
+                                                    <span class="text-muted text-decoration-line-through">$<%= item.price.retail %></span>
+                                                </div>
+                                                <p class="text-muted small mb-3">
+                                                    <i class="bi bi-tag me-1" aria-hidden="true"></i>
+                                                    <%= item.category ? item.category.name : 'Uncategorized' %>
+                                                    <span class="mx-2">&bull;</span>
+                                                    <%= item.condition %>
+                                                    <span class="mx-2">&bull;</span>
+                                                    <i class="bi bi-geo-alt me-1" aria-hidden="true"></i>
+                                                    <%= item.meetupLocation %>
+                                                </p>
+                                                <h6 class="fw-bold text-muted mb-2">Description</h6>
+                                                <p class="small mb-0 text-preline"><%= item.description %></p>
+                                            </div>
+                                        </div>
+                                    <% } %>
                                 </div>
                             </div>
 
-                            <% if (isEditRequest) { %>
-                                <!-- Comparison View for Edit Requests -->
-                                <div class="row g-3">
-                                    <!-- Current (Unchanged) -->
-                                    <div class="col-md-6">
-                                        <div class="diff-panel diff-panel--current">
-                                            <div class="small text-muted fw-bold mb-3">CURRENT VERSION</div>
-                                            <div class="d-flex gap-3">
-                                                <img src="<%= item.images && item.images[0] ? item.images[0].path : '/img/placeholder.jpg' %>"
-                                                     class="listing-thumb listing-thumb--review"
-                                                     alt="Current listing photo">
-                                                <div class="flex-grow-1">
-                                                    <h6 class="fw-bold mb-1"><%= item.title %></h6>
-                                                    <p class="small text-muted mb-1">
-                                                        <i class="bi bi-tag me-1" aria-hidden="true"></i><%= item.category ? item.category.name : 'No category' %>
-                                                    </p>
-                                                    <p class="small text-muted mb-1"><%= item.condition %> &bull; <%= item.meetupLocation %></p>
-                                                    <span class="price-mark">$<%= item.price.asking %></span>
-                                                    <span class="text-muted small ms-2">Retail: $<%= item.price.retail %></span>
-                                                </div>
-                                            </div>
-                                            <p class="small text-muted mt-2 mb-0 text-clamp-2">
-                                                <%= item.description %>
-                                            </p>
-                                        </div>
-                                    </div>
-
-                                    <!-- Pending (Requested Changes) -->
-                                    <div class="col-md-6">
-                                        <div class="diff-panel diff-panel--pending">
-                                            <div class="small diff-changed mb-3">REQUESTED CHANGES</div>
-                                            <div class="d-flex gap-3">
-                                                <% if (item.pendingImages && item.pendingImages.length > 0) { %>
-                                                    <img src="<%= item.pendingImages[0].path %>"
-                                                         class="listing-thumb listing-thumb--review"
-                                                         alt="Requested listing photo">
-                                                <% } else { %>
-                                                    <div class="review-thumb-empty">
-                                                        <span class="small">No change</span>
-                                                    </div>
-                                                <% } %>
-                                                <div class="flex-grow-1">
-                                                    <h6 class="fw-bold mb-1 <%= item.pendingTitle && item.pendingTitle !== item.title ? 'diff-changed' : '' %>">
-                                                        <%= item.pendingTitle || item.title %>
-                                                        <% if (item.pendingTitle && item.pendingTitle !== item.title) { %><i class="bi bi-pencil-fill small" aria-hidden="true"></i><% } %>
-                                                    </h6>
-                                                    <p class="small mb-1 <%= item.pendingCategory ? 'diff-changed' : 'text-muted' %>">
-                                                        <i class="bi bi-tag me-1" aria-hidden="true"></i>
-                                                        <%= item.pendingCategory ? item.pendingCategory.name : (item.category ? item.category.name : 'No category') %>
-                                                    </p>
-                                                    <p class="small mb-1 <%= (item.pendingCondition || item.pendingMeetupLocation) ? 'diff-changed' : 'text-muted' %>">
-                                                        <%= item.pendingCondition || item.condition %> &bull; <%= item.pendingMeetupLocation || item.meetupLocation %>
-                                                    </p>
-                                                    <span class="price-mark <%= item.pendingPrice && item.pendingPrice.asking !== item.price.asking ? 'diff-changed' : '' %>">
-                                                        $<%= item.pendingPrice && item.pendingPrice.asking ? item.pendingPrice.asking : item.price.asking %>
-                                                    </span>
-                                                    <span class="text-muted small ms-2">
-                                                        Retail: $<%= item.pendingPrice && item.pendingPrice.retail ? item.pendingPrice.retail : item.price.retail %>
-                                                    </span>
-                                                </div>
-                                            </div>
-                                            <p class="small mt-2 mb-0 text-clamp-2 <%= item.pendingDescription && item.pendingDescription !== item.description ? 'diff-changed' : 'text-muted' %>">
-                                                <%= item.pendingDescription || item.description %>
-                                            </p>
-                                        </div>
-                                    </div>
-                                </div>
-                            <% } else { %>
-                                <!-- New Submission View -->
-                                <div class="row g-0">
-                                    <div class="col-md-3">
-                                        <img src="<%= item.images && item.images[0] ? item.images[0].path : '/img/placeholder.jpg' %>"
-                                             class="listing-thumb listing-thumb--card rounded-start"
-                                             alt="<%= item.title %>">
-                                    </div>
-                                    <div class="col-md-9">
-                                        <div class="ps-md-4">
-                                            <h5 class="fw-bold mb-2"><%= item.title %></h5>
-
-                                            <p class="text-muted small mb-2">
-                                                <i class="bi bi-tag me-1" aria-hidden="true"></i>
-                                                <%= item.category ? item.category.name : 'Uncategorized' %>
-                                                <span class="mx-2">&bull;</span>
-                                                <i class="bi bi-star me-1" aria-hidden="true"></i>
-                                                <%= item.condition %>
-                                                <span class="mx-2">&bull;</span>
-                                                <i class="bi bi-geo-alt me-1" aria-hidden="true"></i>
-                                                <%= item.meetupLocation %>
-                                            </p>
-
-                                            <p class="small mb-3 text-clamp-2">
-                                                <%= item.description %>
-                                            </p>
-
-                                            <div class="d-flex justify-content-between align-items-center">
-                                                <div>
-                                                    <span class="fs-5 price-mark">$<%= item.price.asking %></span>
-                                                    <span class="text-muted text-decoration-line-through ms-2">
-                                                        $<%= item.price.retail %>
-                                                    </span>
-                                                </div>
-                                                <span class="text-muted small">
-                                                    <%= item.images ? item.images.length : 0 %> images
-                                                </span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            <% } %>
-                        </div>
+                            <%- include('../partials/reject-modal', {
+                                modalId: item._id,
+                                action: '/admin/reject/' + item._id,
+                                heading: 'Reject: ' + (item.pendingTitle || item.title),
+                                rejectLabel: isEditRequest ? 'modification' : 'listing'
+                            }) %>
+                        <% }) %>
                     </div>
-
-                    <%- include('../partials/reject-modal', {
-                        modalId: item._id,
-                        action: '/admin/reject/' + item._id,
-                        heading: 'Reject: ' + item.title,
-                        rejectLabel: isEditRequest ? 'modification' : 'listing'
-                    }) %>
-                <% }) %>
+                </div>
             </div>
         <% } else { %>
             <div class="ux-card text-center py-5">
@@ -227,7 +254,6 @@
                             <% if (isEditRequest) { %>
                                 <!-- Comparison View for Edit Requests -->
                                 <div class="row g-3 mb-3">
-                                    <!-- Current (Unchanged) -->
                                     <div class="col-6">
                                         <div class="diff-panel diff-panel--current">
                                             <div class="small text-muted fw-bold mb-2">CURRENT</div>
@@ -238,7 +264,6 @@
                                             </small>
                                         </div>
                                     </div>
-                                    <!-- Pending (Requested Changes) -->
                                     <div class="col-6">
                                         <div class="diff-panel diff-panel--pending">
                                             <div class="small diff-changed mb-2">REQUESTED</div>
