@@ -103,7 +103,7 @@ export const createContainer = () => {
         profileUseCases
     };
 
-    const authMiddleware = createAuthMiddleware({ userRepository });
+    const authMiddleware = createAuthMiddleware({ userRepository, messagingRepository });
 
     const controllers = {
         adminController: createAdminController({ adminUseCases }),

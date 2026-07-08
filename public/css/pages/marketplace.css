@@ -438,3 +438,44 @@
     font-size: 1.05rem;
 }
 
+
+/* Save-for-later button over marketplace paper cards.
+   The card itself is a link, so the button is a positioned sibling (no nested
+   interactive elements). Tokens only; 44px touch target. */
+.market-listing-wrap {
+    display: block;
+    position: relative;
+}
+
+.market-save-form {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    z-index: 2;
+}
+
+.market-save-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--UC-BORDER-STRONG);
+    border-radius: var(--UC-RADIUS-PILL);
+    background: var(--UC-BG-ELEVATED);
+    color: var(--UC-TEXT-MUTED);
+    transition: color var(--UC-MOTION-FAST) var(--UC-EASE-STANDARD),
+        border-color var(--UC-MOTION-FAST) var(--UC-EASE-STANDARD);
+}
+
+.market-save-btn:hover,
+.market-save-btn:focus {
+    color: var(--UC-PRIMARY-DARK);
+    border-color: var(--UC-PRIMARY);
+}
+
+.market-save-btn.is-saved {
+    color: var(--UC-PRIMARY-DARK);
+    background: var(--UC-STATE-WARNING-BG);
+    border-color: var(--UC-PRIMARY);
+}

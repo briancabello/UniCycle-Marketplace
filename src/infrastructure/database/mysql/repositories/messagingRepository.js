@@ -143,6 +143,14 @@ const getThreadById = async (dbClient, threadId) => {
 };
 
 export const createMessagingRepository = (dbClient) => ({
+    async countUnreadForUser(userId) {
+        const [rows] = await dbClient.query(
+            'SELECT COUNT(*) AS total FROM messages WHERE recipient_id = ? AND read_at IS NULL',
+            [userId]
+        );
+        return Number(rows[0].total || 0);
+    },
+
     async createInquiry(data) {
         const [result] = await dbClient.query(
             `INSERT INTO inquiries (

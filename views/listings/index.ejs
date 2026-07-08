@@ -118,35 +118,51 @@
                     const asking = listing.price && listing.price.asking ? listing.price.asking : 0;
                     const savings = retail > asking ? Math.round(((retail - asking) / retail) * 100) : 0;
                     const paperTone = ['blue', 'ash', 'sun', 'paper'][index % 4];
+                    const listingOwnerId = listing.owner ? String(listing.owner._id || listing.owner.id || '') : '';
+                    const canSaveCard = Boolean(user && user.role === 'student'
+                        && String(user._id || user.id) !== listingOwnerId);
+                    const isSavedCard = canSaveCard && typeof favoriteIds !== 'undefined'
+                        && favoriteIds.includes(String(listing._id));
                 %>
-                    <a href="/listings/<%= listing._id %>" class="market-listing-card market-listing-card--<%= paperTone %>">
-                        <div class="market-listing-media">
-                            <img src="<%= listing.images && listing.images[0] ? listing.images[0].path : '/img/placeholder.jpg' %>"
-                                 alt="<%= listing.title %>">
-                            <span><%= listing.category ? listing.category.name : 'Campus' %></span>
-                        </div>
-                        <div class="market-listing-body">
-                            <div class="market-listing-topline">
-                                <span>Item / <%= String(index + 1).padStart(2, '0') %></span>
-                                <span><%= listing.condition || 'Good' %></span>
+                    <div class="market-listing-wrap">
+                        <a href="/listings/<%= listing._id %>" class="market-listing-card market-listing-card--<%= paperTone %>">
+                            <div class="market-listing-media">
+                                <img src="<%= listing.images && listing.images[0] ? listing.images[0].path : '/img/placeholder.jpg' %>"
+                                     alt="<%= listing.title %>">
+                                <span><%= listing.category ? listing.category.name : 'Campus' %></span>
                             </div>
-                            <h3><%= listing.title %></h3>
-                            <div class="market-listing-price">
-                                <strong>$<%= asking %></strong>
-                                <% if (retail > asking) { %>
-                                    <s>$<%= retail %></s>
-                                <% } %>
+                            <div class="market-listing-body">
+                                <div class="market-listing-topline">
+                                    <span>Item / <%= String(index + 1).padStart(2, '0') %></span>
+                                    <span><%= listing.condition || 'Good' %></span>
+                                </div>
+                                <h3><%= listing.title %></h3>
+                                <div class="market-listing-price">
+                                    <strong>$<%= asking %></strong>
+                                    <% if (retail > asking) { %>
+                                        <s>$<%= retail %></s>
+                                    <% } %>
+                                </div>
+                                <div class="market-listing-meta">
+                                    <span><%= listing.owner ? listing.owner.firstName : 'Campus seller' %></span>
+                                    <% if (savings > 0) { %>
+                                        <span><%= savings %>% off</span>
+                                    <% } else { %>
+                                        <span><%= listing.views || 0 %> views</span>
+                                    <% } %>
+                                </div>
                             </div>
-                            <div class="market-listing-meta">
-                                <span><%= listing.owner ? listing.owner.firstName : 'Campus seller' %></span>
-                                <% if (savings > 0) { %>
-                                    <span><%= savings %>% off</span>
-                                <% } else { %>
-                                    <span><%= listing.views || 0 %> views</span>
-                                <% } %>
-                            </div>
-                        </div>
-                    </a>
+                        </a>
+                        <% if (canSaveCard) { %>
+                            <form action="/listings/favorite/<%= listing._id %>" method="POST" class="market-save-form">
+                                <button type="submit" class="market-save-btn <%= isSavedCard ? 'is-saved' : '' %>"
+                                        title="<%= isSavedCard ? 'Remove from saved items' : 'Save for later' %>"
+                                        aria-label="<%= isSavedCard ? 'Remove ' + listing.title + ' from saved items' : 'Save ' + listing.title + ' for later' %>">
+                                    <i class="bi <%= isSavedCard ? 'bi-bookmark-fill' : 'bi-bookmark' %>" aria-hidden="true"></i>
+                                </button>
+                            </form>
+                        <% } %>
+                    </div>
                 <% }) %>
             </div>
         <% } else { %>

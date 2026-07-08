@@ -68,6 +68,9 @@
                         <a class="nav-link d-flex align-items-center gap-3 <%= navActive('/dashboard/messages') %>" href="/dashboard/messages">
                             <i class="bi bi-chat-dots fs-5" aria-hidden="true"></i>
                             <span>Messages</span>
+                            <% if (typeof unreadMessages !== 'undefined' && unreadMessages > 0) { %>
+                                <span class="badge-pill badge-soft-warning ms-auto"><%= unreadMessages %></span>
+                            <% } %>
                         </a>
                     </li>
                 <% } %>

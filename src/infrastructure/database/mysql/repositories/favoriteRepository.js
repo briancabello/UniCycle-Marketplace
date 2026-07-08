@@ -36,6 +36,14 @@ export const createFavoriteRepository = (dbClient) => ({
         );
     },
 
+    async getFavoriteListingIds(userId) {
+        const [rows] = await dbClient.query(
+            'SELECT listing_id FROM listing_favorites WHERE user_id = ?',
+            [userId]
+        );
+        return rows.map(row => String(row.listing_id));
+    },
+
     async getSavedListings(userId) {
         const [rows] = await dbClient.query(
             `SELECT

@@ -1,7 +1,7 @@
 import { ACCOUNT_STATUSES } from '../../../domain/users/userRules.js';
 import { clearSessionUser } from '../session/currentUser.js';
 
-export const createAuthMiddleware = ({ userRepository }) => {
+export const createAuthMiddleware = ({ userRepository, messagingRepository = null }) => {
     const isAuthenticated = (req, res, next) => {
         if (!req.session.userId) {
             req.flash('error_msg', 'Please log in to view that resource.');
@@ -61,6 +61,10 @@ export const createAuthMiddleware = ({ userRepository }) => {
                 if (user) {
                     req.user = user;
                     req.session.accountStatus = user.accountStatus;
+                }
+
+                if (messagingRepository && req.session.userRole === 'student') {
+                    res.locals.unreadMessages = await messagingRepository.countUnreadForUser(req.session.userId);
                 }
             } catch (error) {
                 console.error('attachUser Error:', error);

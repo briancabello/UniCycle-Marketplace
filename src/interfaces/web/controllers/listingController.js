@@ -13,7 +13,12 @@ export const createListingController = ({ listingUseCases, favoriteUseCases }) =
     const renderBrowseView = async (req, res, viewKey = 'browse') => {
         try {
             const pageMeta = getListingView(viewKey);
+            const currentUser = getCurrentUser(req);
             const result = await listingUseCases.browseListings(toListingViewFilters(req.query, pageMeta.key));
+
+            const favoriteIds = (currentUser && currentUser.role === 'student')
+                ? await favoriteUseCases.listFavoriteIds(currentUser)
+                : [];
 
             res.render('listings/index', {
                 title: pageMeta.title,
@@ -24,7 +29,8 @@ export const createListingController = ({ listingUseCases, favoriteUseCases }) =
                 listings: result.value.listings,
                 categories: result.value.categories,
                 filters: result.value.filters,
-                user: getCurrentUser(req)
+                favoriteIds,
+                user: currentUser
             });
         } catch (error) {
             console.error('Listings Index Error:', error);

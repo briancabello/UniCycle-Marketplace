@@ -34,5 +34,10 @@ export const createFavoriteUseCases = ({ favoriteRepository, listingRepository }
     async isFavorited(listingId, currentUser) {
         if (!currentUser) return false;
         return favoriteRepository.isFavorited(listingId, currentUser.id);
+    },
+
+    async listFavoriteIds(currentUser) {
+        if (!currentUser) return [];
+        return favoriteRepository.getFavoriteListingIds(currentUser.id);
     }
 });

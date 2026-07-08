@@ -3,6 +3,28 @@
 Running log of the portal/admin UX rebuild. Newest first.
 Companion docs: `docs/UX-REBUILD-PLAN.md`, `docs/ADMIN-FINALIZATION-PLAN.md`, `DESIGN_DRIFT_LOG.md`.
 
+## 2026-07-08 — Session 8: Browse bookmarks, unread badge, handoff doc
+
+### Favorites on the marketplace grid
+- `favoriteRepository.getFavoriteListingIds` + `favoriteUseCases.listFavoriteIds`;
+  browse controller passes `favoriteIds` for students.
+- Cards wrapped in `.market-listing-wrap` (position:relative); save button is a
+  **positioned sibling** of the card link (cards are `<a>` — interactive
+  elements must not nest). `.market-save-btn` in `pages/marketplace.css`:
+  44px pill, tokens only, `.is-saved` state. Hidden on your own listings.
+
+### Unread messages badge
+- `messagingRepository.countUnreadForUser` (uses the existing
+  `idx_messages_recipient_read` index).
+- `attachUser` middleware (now optionally injected with `messagingRepository`)
+  sets `res.locals.unreadMessages` for students; sidebar Messages link shows a
+  soft-warning count badge when > 0.
+
+### Continuity
+- `docs/HANDOFF.md` created: current state, verification commands, established
+  conventions, next-work order (incl. the password-reset brief that needs
+  schema-change approval), and gotchas — so any future session can continue cold.
+
 ## 2026-07-08 — Session 7: Favorites feature + portfolio README
 
 ### Favorites (first new feature — full vertical slice)
