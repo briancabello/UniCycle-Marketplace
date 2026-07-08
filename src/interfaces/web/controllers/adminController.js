@@ -63,8 +63,8 @@ export const createAdminController = ({ adminUseCases }) => ({
 
     async getUsers(req, res) {
         try {
-            const { role, accountStatus, search, sort } = req.query;
-            const result = await adminUseCases.listUsers({ role, accountStatus, search, sort });
+            const { role, accountStatus, search, sort, page } = req.query;
+            const result = await adminUseCases.listUsers({ role, accountStatus, search, sort, page });
 
             if (!result.ok) {
                 req.flash('error_msg', result.error.message);
@@ -75,6 +75,7 @@ export const createAdminController = ({ adminUseCases }) => ({
                 title: 'Manage Users',
                 users: result.value.users,
                 filters: result.value.filters,
+                pagination: result.value.pagination,
                 user: getCurrentUser(req)
             });
         } catch (error) {

@@ -278,6 +278,16 @@ export const createUserRepository = (dbClient) => ({
         if (filters.sort === 'oldest') orderBy = 'u.created_at ASC';
         if (filters.sort === 'name') orderBy = 'u.first_name ASC, u.last_name ASC';
 
+        const pageSize = Number.isInteger(filters.pageSize) && filters.pageSize > 0 ? filters.pageSize : 20;
+        const page = Number.isInteger(filters.page) && filters.page > 0 ? filters.page : 1;
+        const offset = (page - 1) * pageSize;
+
+        const [countRows] = await dbClient.query(
+            `SELECT COUNT(*) AS total FROM users u ${clause}`,
+            values
+        );
+        const total = Number(countRows[0].total || 0);
+
         const [rows] = await dbClient.query(
             `SELECT
                 u.id,
@@ -304,15 +314,18 @@ export const createUserRepository = (dbClient) => ({
              LEFT JOIN listings l ON l.owner_id = u.id
              ${clause}
              GROUP BY u.id
-             ORDER BY ${orderBy}`,
-            values
+             ORDER BY ${orderBy}
+             LIMIT ? OFFSET ?`,
+            [...values, pageSize, offset]
         );
 
-        return rows.map(row => ({
+        const users = rows.map(row => ({
             ...mapUser(row),
             listingCount: Number(row.listing_count || 0),
             activeListings: Number(row.active_listings || 0)
         }));
+
+        return { users, total };
     },
 
     async countAll() {

@@ -124,8 +124,12 @@ export const createAdminUseCases = ({
             return fail('Listing not found.', 'LISTING_NOT_FOUND');
         }
 
+        if (!reason || !reason.trim()) {
+            return fail('A rejection reason is required. It is shown to the seller.', 'REJECTION_REASON_REQUIRED');
+        }
+
         await unitOfWork.run(async ({ listingRepository: transactionalListingRepository }) => {
-            await transactionalListingRepository.reject(id, moderatorId, reason);
+            await transactionalListingRepository.reject(id, moderatorId, reason.trim());
         });
         return ok({
             message: listing.pendingStatus === 'Pending Review'
@@ -170,8 +174,18 @@ export const createAdminUseCases = ({
             return fail('Invalid account status filter.', 'INVALID_ACCOUNT_STATUS');
         }
 
-        const users = await userRepository.listUsers(filters);
-        return ok({ users, filters });
+        const pageSize = 20;
+        const parsedPage = Number.parseInt(filters.page, 10);
+        const page = Number.isInteger(parsedPage) && parsedPage > 0 ? parsedPage : 1;
+
+        const { users, total } = await userRepository.listUsers({ ...filters, page, pageSize });
+        const totalPages = Math.max(1, Math.ceil(total / pageSize));
+
+        return ok({
+            users,
+            filters,
+            pagination: { page, pageSize, total, totalPages }
+        });
     },
 
     async getEditableUser(id) {

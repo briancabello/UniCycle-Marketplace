@@ -115,6 +115,20 @@
     max-width: 50rem;
 }
 
+/* Error pages (404/500) */
+.error-shell {
+    min-height: 70vh;
+    margin-top: -10vh;
+}
+
+.error-copy {
+    max-width: 28rem;
+}
+
+.error-debug {
+    max-width: 37.5rem;
+}
+
 /* Listing detail gallery */
 .listing-gallery-main {
     width: 100%;

@@ -1,25 +1,24 @@
-<div class="d-flex flex-grow-1 align-items-center justify-content-center" 
-     style="min-height: 70vh; margin-top: -10vh;"> 
+<div class="d-flex flex-grow-1 align-items-center justify-content-center error-shell">
     <div class="text-center px-4">
         <h1 class="error-code mb-0">
             404
         </h1>
-        
+
         <div class="mt-n2">
-            <h2 class="display-6 fw-bold mb-3">Whoops! This item is missing.</h2>
-            
-            <p class="text-muted mb-5 mx-auto" style="max-width: 450px;">
-                The page you're looking for doesn't exist or has been moved. 
-                Maybe it's already been sold?
+            <h2 class="display-6 fw-bold mb-3">This page is missing</h2>
+
+            <p class="text-muted mb-5 mx-auto error-copy">
+                The page you're looking for doesn't exist or has been moved.
+                Maybe the item has already been sold.
             </p>
         </div>
 
         <div class="d-flex flex-column flex-sm-row gap-3 justify-content-center">
             <a href="/" class="btn btn-uc-main px-5 fw-bold">
-                <i class="bi bi-house-door me-2"></i>Go Home
+                <i class="bi bi-house-door me-2" aria-hidden="true"></i>Go Home
             </a>
-            
-            <a href="/listings" class="btn btn-outline-secondary px-5 fw-bold">
+
+            <a href="/listings" class="btn btn-uc-subtle px-5 fw-bold">
                 Browse Listings
             </a>
         </div>

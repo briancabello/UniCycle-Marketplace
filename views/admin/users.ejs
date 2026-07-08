@@ -194,10 +194,21 @@
     </div>
 </div>
 
-<!-- Total Count -->
-<div class="text-muted small mt-3">
-    Showing <%= users.length %> user<%= users.length !== 1 ? 's' : '' %>
+<!-- Count + Pagination -->
+<div class="text-muted small mt-3 text-center">
+    Showing <%= users.length %> of <%= pagination.total %> user<%= pagination.total !== 1 ? 's' : '' %>
 </div>
+
+<%- include('../partials/pagination', {
+    pagination,
+    baseUrl: '/admin/users',
+    filters: {
+        search: filters.search,
+        role: filters.role,
+        accountStatus: filters.accountStatus,
+        sort: filters.sort
+    }
+}) %>
 
 <% users.forEach(u => { %>
     <div class="modal fade" id="deleteUserModal-<%= u._id %>" tabindex="-1"
