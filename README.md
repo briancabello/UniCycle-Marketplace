@@ -1,41 +1,95 @@
-# UniCycle Marketplace
+# UniCycle Marketplace V2
 
-Campus-only marketplace built with Express, EJS, MySQL, and a Clean Architecture structure.
+A campus-only marketplace where students list unused items, browse affordable finds,
+message sellers, and coordinate local handoffs — with a full admin moderation
+workflow behind it. Built with **Express 5, EJS, MySQL, and Clean Architecture**.
+
+> Portfolio project by Brian Cabello. Server-rendered, dependency-injected,
+> tested at the use-case layer, and styled by a documented design system.
+
+## Features
+
+**Students** — browse/search the marketplace by category, price, and condition;
+create listings through a draft → photos → review flow; track listings on a
+task-led dashboard (drafts to finish, rejections to fix); save items for later;
+message sellers per listing; manage profile and account.
+
+**Admins** — split-pane listing approvals with side-by-side diff review for edit
+requests (rejections require a reason, enforced server-side); category taxonomy
+management with proposal moderation and inline visibility toggles; paginated,
+filterable user management with self-lockout guards; analytics with weekly
+signup/listing trends and moderation throughput; support-inquiry triage.
 
 ## Architecture
 
-The project has been refactored from MVC into layered Clean Architecture:
+Layered Clean Architecture with one-way dependencies (enforced by
+`npm run check:architecture`):
 
 ```txt
 src/
-  domain/          business rules and constants
-  application/     use cases and workflow orchestration
-  infrastructure/  MySQL, transactions, sessions, bcrypt, Multer, file storage
-  interfaces/web/  Express controllers, routes, middleware, command mappers, EJS adapters
-  composition/     dependency wiring
+  domain/          business rules and constants (no framework imports)
+  application/     use cases returning ok/fail results
+  infrastructure/  MySQL repositories, unit-of-work, bcrypt, Multer, sessions
+  interfaces/web/  Express controllers, routes, middleware, command mappers,
+                   view models, EJS adapters
+  composition/     dependency wiring (single container)
   shared/          result and validation helpers
 ```
 
-Read the full architecture guide:
+Key rules: controllers never import repositories; routes contain no business
+logic; domain/application never import Express, MySQL, or Node built-ins like
+`fs`; multi-write workflows go through the MySQL unit-of-work adapter.
 
-- [Clean Architecture Documentation](docs/architecture/clean-architecture.md)
+Full guide: [docs/architecture/clean-architecture.md](docs/architecture/clean-architecture.md)
 
-## Key Commands
+## Design system
+
+The UI follows a documented contract: public pages use a **campus bulletin-board**
+language (paper cards, editorial type); authenticated pages use a **flat
+operations-desk** language (borders over shadows, task-led layouts, semantic
+tokens, dark mode driven entirely by `tokens.css`).
+
+- [DESIGN.md](DESIGN.md) — the design contract (tokens, components, anti-patterns)
+- [BrandGuidelines.md](BrandGuidelines.md) — palette and typography foundation
+- [DESIGN_DRIFT_LOG.md](DESIGN_DRIFT_LOG.md) — recurring mistakes and the permanent rules that fix them
+- [docs/CHANGELOG-UX.md](docs/CHANGELOG-UX.md) — dated log of every UX rebuild session
+
+## Getting started
+
+Requirements: Node 20+, MySQL 8.
 
 ```bash
-npm run check:architecture
-npm test
-npm run db:migrate
-npm run dev
+cp .env.example .env.local        # fill in MySQL credentials
+npm install
+npm run db:migrate                # schema + sessions table
+npm run db:seed:admin             # first admin account
+npm run db:seed:demo              # optional: realistic demo data (idempotent)
+npm run dev                       # nodemon, http://localhost:3000
 ```
 
-Run `npm run db:migrate` before starting the app after pulling architecture changes. The migration creates the MySQL-backed `sessions` table used by the session store.
+## Scripts
 
-## Architecture Rules
+| Command | Purpose |
+|---|---|
+| `npm run dev` / `npm start` | Run with nodemon / plain node |
+| `npm test` | Use-case unit tests (`node --test`) |
+| `npm run check:architecture` | Enforce layer boundaries |
+| `npm run db:migrate` | Run schema migrations |
+| `npm run db:seed:admin` | Seed the first admin |
+| `npm run db:seed:demo` | Seed demo students, categories, listings |
 
-- Controllers do not import repositories directly.
-- Routes do not contain business logic.
-- Domain and application layers do not import Express, EJS, MySQL, bcrypt, Multer, sessions, flash, `fs`, or `path`.
-- Multi-write workflows use the MySQL unit-of-work adapter.
-- HTTP form parsing and command mapping stay in `src/interfaces/web/commands`.
-- Database-specific mapping stays in infrastructure repositories.
+## Testing
+
+Use cases are tested with in-memory repository stubs — no database needed
+(`test/application/`). Covered: auth flows, listing lifecycle (including
+transactional image-upload rollback), moderation guards (required rejection
+reason, self-lockout prevention), pagination normalization, favorites, analytics
+trends, messaging.
+
+## Known limitations (deliberate scope)
+
+- Password reset verifies identity with email + username + date of birth
+  (no email delivery service is wired up).
+- No offline/PWA support; no real-time messaging (page-refresh based).
+- `public/css/ux-rebuild.css` is a shrinking compatibility layer — tokens and
+  component files are the source of truth.

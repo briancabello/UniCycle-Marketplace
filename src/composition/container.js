@@ -2,6 +2,7 @@ import { createAdminUseCases } from '../application/admin/adminUseCases.js';
 import { createAuthUseCases } from '../application/auth/authUseCases.js';
 import { createCategoryUseCases } from '../application/categories/categoryUseCases.js';
 import { createDashboardUseCases } from '../application/dashboard/dashboardUseCases.js';
+import { createFavoriteUseCases } from '../application/favorites/favoriteUseCases.js';
 import { createHomeUseCases } from '../application/home/homeUseCases.js';
 import { createListingUseCases } from '../application/listings/listingUseCases.js';
 import { createMessagingUseCases } from '../application/messaging/messagingUseCases.js';
@@ -10,6 +11,7 @@ import { bcryptPasswordHasher } from '../infrastructure/security/bcryptPasswordH
 import { mysqlUnitOfWork } from '../infrastructure/database/mysql/mysqlUnitOfWork.js';
 import { localListingImageStorage } from '../infrastructure/storage/localListingImageStorage.js';
 import { categoryRepository } from '../infrastructure/database/mysql/repositories/categoryRepository.js';
+import { favoriteRepository } from '../infrastructure/database/mysql/repositories/favoriteRepository.js';
 import { listingRepository } from '../infrastructure/database/mysql/repositories/listingRepository.js';
 import { marketplaceReadRepository } from '../infrastructure/database/mysql/repositories/marketplaceReadRepository.js';
 import { messagingRepository } from '../infrastructure/database/mysql/repositories/messagingRepository.js';
@@ -84,12 +86,17 @@ export const createContainer = () => {
         listingRepository,
         unitOfWork: mysqlUnitOfWork
     });
+    const favoriteUseCases = createFavoriteUseCases({
+        favoriteRepository,
+        listingRepository
+    });
 
     const useCases = {
         adminUseCases,
         authUseCases,
         categoryUseCases,
         dashboardUseCases,
+        favoriteUseCases,
         homeUseCases,
         listingUseCases,
         messagingUseCases,
@@ -104,7 +111,7 @@ export const createContainer = () => {
         categoryController: createCategoryController({ categoryUseCases }),
         dashboardController: createDashboardController({ dashboardUseCases }),
         homeController: createHomeController({ homeUseCases }),
-        listingController: createListingController({ listingUseCases }),
+        listingController: createListingController({ listingUseCases, favoriteUseCases }),
         messageController: createMessageController({ messagingUseCases }),
         profileController: createProfileController({ profileUseCases, authUseCases })
     };

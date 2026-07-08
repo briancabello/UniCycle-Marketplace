@@ -12,6 +12,8 @@ export const createListingRoutes = ({ listingController, authMiddleware }) => {
     router.get('/budget', listingController.getBudget);
     router.get('/like-new', listingController.getLikeNew);
     router.get('/my-listings', authMiddleware.isAuthenticated, listingController.getMyListings);
+    router.get('/saved', authMiddleware.isAuthenticated, authMiddleware.isStudent, listingController.getSavedListings);
+    router.post('/favorite/:id', authMiddleware.isAuthenticated, authMiddleware.isStudent, listingController.postToggleFavorite);
     router.get('/create', authMiddleware.isAuthenticated, authMiddleware.isStudent, listingController.getCreateListing);
     router.post('/create', authMiddleware.isAuthenticated, authMiddleware.isStudent, listingController.postCreateListing);
     router.get('/upload/:id', authMiddleware.isAuthenticated, listingController.getUploadImages);

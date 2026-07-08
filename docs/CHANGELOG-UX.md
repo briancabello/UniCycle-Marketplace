@@ -3,6 +3,26 @@
 Running log of the portal/admin UX rebuild. Newest first.
 Companion docs: `docs/UX-REBUILD-PLAN.md`, `docs/ADMIN-FINALIZATION-PLAN.md`, `DESIGN_DRIFT_LOG.md`.
 
+## 2026-07-08 — Session 7: Favorites feature + portfolio README
+
+### Favorites (first new feature — full vertical slice)
+- `favoriteRepository` (MySQL, uses existing `listing_favorites` table — no schema
+  change): isFavorited / add (INSERT IGNORE) / remove / getSavedListings
+  (joins listing, category, first image; Active/Sold only).
+- `favoriteUseCases`: toggleFavorite (guards: listing exists, is published, not
+  your own listing), getSavedListings, isFavorited. 3 new tests (23 total).
+- Routes: `GET /listings/saved`, `POST /listings/favorite/:id` (student-only,
+  registered before `/:id`). Controller redirects back via referer.
+- UI: "Save for later / Saved" bookmark button on listing details (buyers only),
+  new Saved Items page (card grid + remove), "Saved Items" sidebar link.
+- Follow-up candidate: bookmark toggles on the marketplace browse grid
+  (needs favorite-ids threading through the browse view model).
+
+### README
+- Rewritten as the portfolio front door: features by role, architecture diagram
+  + rules, design-system doc index, quickstart with seeders, scripts table,
+  testing approach, deliberate-scope limitations.
+
 ## 2026-07-08 — Session 6: Public track — palette alpha consolidation
 
 - Public views audited: **zero** inline styles or prohibited utilities remained

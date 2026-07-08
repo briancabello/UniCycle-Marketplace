@@ -9,7 +9,7 @@ import {
     toListingViewFilters
 } from '../view-models/listingBrowseViewModel.js';
 
-export const createListingController = ({ listingUseCases }) => {
+export const createListingController = ({ listingUseCases, favoriteUseCases }) => {
     const renderBrowseView = async (req, res, viewKey = 'browse') => {
         try {
             const pageMeta = getListingView(viewKey);
@@ -52,24 +52,61 @@ export const createListingController = ({ listingUseCases }) => {
 
     async getDetails(req, res) {
         try {
-            const result = await listingUseCases.viewListing(req.params.id, getCurrentUser(req));
+            const currentUser = getCurrentUser(req);
+            const result = await listingUseCases.viewListing(req.params.id, currentUser);
 
             if (!result.ok) {
                 req.flash('error_msg', result.error.message);
                 return res.redirect('/listings');
             }
 
+            const canSave = Boolean(currentUser && currentUser.role === 'student' && !result.value.isOwner);
+            const isSaved = canSave
+                ? await favoriteUseCases.isFavorited(req.params.id, currentUser)
+                : false;
+
             res.render('listings/details', {
                 title: result.value.listing.title,
                 listing: result.value.listing,
                 relatedListings: result.value.relatedListings,
                 isOwner: result.value.isOwner,
-                user: getCurrentUser(req)
+                canSave,
+                isSaved,
+                user: currentUser
             });
         } catch (error) {
             console.error('Listing Details Error:', error);
             req.flash('error_msg', 'Error loading listing details.');
             res.redirect('/listings');
+        }
+    },
+
+    async postToggleFavorite(req, res) {
+        try {
+            const result = await favoriteUseCases.toggleFavorite(req.params.id, getCurrentUser(req));
+            req.flash(result.ok ? 'success_msg' : 'error_msg',
+                result.ok ? result.value.message : result.error.message);
+        } catch (error) {
+            console.error('Toggle Favorite Error:', error);
+            req.flash('error_msg', 'Unable to update saved items. Please try again.');
+        }
+        const backTo = req.get('referer');
+        res.redirect(backTo || `/listings/${req.params.id}`);
+    },
+
+    async getSavedListings(req, res) {
+        try {
+            const result = await favoriteUseCases.getSavedListings(getCurrentUser(req));
+
+            res.render('listings/saved', {
+                title: 'Saved Items',
+                listings: result.value.listings,
+                user: getCurrentUser(req)
+            });
+        } catch (error) {
+            console.error('Saved Listings Error:', error);
+            req.flash('error_msg', 'Error loading saved items.');
+            res.redirect('/dashboard');
         }
     },
 
