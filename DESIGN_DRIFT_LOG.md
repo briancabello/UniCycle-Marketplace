@@ -74,6 +74,25 @@ Portal page titles use `uc-page-header` + `<h2 class="fw-bold mb-0">`. Approve a
 Files affected:
 `views/admin/*`, `views/student/dashboard.ejs`, `views/profile/*`, `views/listings/*`, `views/categories/*`, `views/partials/reject-modal.ejs`, `public/css/utilities.css`, `public/css/components/cards.css`, controllers (flash copy only), `views/layouts/main.ejs` (Vue scoped to create page).
 
+## Dark-mode rules living in the override layer
+
+Date: 2026-07-08
+
+Observed:
+`ux-rebuild.css` carried 8 `[data-bs-theme="dark"]` blocks. Several restated values the token system already flips (`--UC-ACTION-BG`, `--UC-CONTROL-BORDER`, `--UC-TEXT-PRIMARY`); others hardcoded dark values (`#23252d`, inverted nav-active colors) with no token.
+
+Root cause:
+Dark styling was patched per component in the compatibility layer instead of extending `tokens.css`.
+
+Correction:
+Redundant dark blocks deleted; component rules now consume flipping tokens. New tokens added: `--UC-BAND-BG`, `--UC-NAV-ACTIVE-BG`, `--UC-NAV-ACTIVE-TEXT`. `.text-warning` maps to `--UC-TEXT-PRIMARY`. One intentional dark block remains (public footer/auth link contrast).
+
+Permanent rule:
+Theme differences are expressed as token values in `tokens.css`. Component CSS must not contain `[data-bs-theme="dark"]` selectors unless the difference is genuinely structural, and any exception is documented here.
+
+Files affected:
+`public/css/tokens.css`, `public/css/ux-rebuild.css`, `DESIGN.md`.
+
 ## Decorative dashboard metric pattern
 
 Observed:

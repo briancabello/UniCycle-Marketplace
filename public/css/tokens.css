@@ -112,6 +112,9 @@
     --UC-NAV-BG: rgba(245, 246, 241, 0.96);
     --UC-ACTION-BG: var(--UC-GRAPHITE);
     --UC-ACTION-TEXT: #f8f8f3;
+    --UC-BAND-BG: var(--UC-GRAPHITE);
+    --UC-NAV-ACTIVE-BG: var(--UC-GRAPHITE);
+    --UC-NAV-ACTIVE-TEXT: #ffffff;
     --UC-PUBLIC-SURFACE: #fcfcf7;
     --UC-PUBLIC-SURFACE-2: #f8f8f2;
     --UC-PUBLIC-INK: var(--UC-TEXT-MAIN);
@@ -179,6 +182,9 @@
     --UC-NAV-BG: rgba(48, 50, 61, 0.96);
     --UC-ACTION-BG: var(--UC-PRIMARY);
     --UC-ACTION-TEXT: var(--UC-GRAPHITE);
+    --UC-BAND-BG: #23252d;
+    --UC-NAV-ACTIVE-BG: #ffffff;
+    --UC-NAV-ACTIVE-TEXT: var(--UC-GRAPHITE);
     --UC-PUBLIC-SURFACE: var(--UC-BG-CARD);
     --UC-PUBLIC-SURFACE-2: var(--UC-BG-ELEVATED);
     --UC-PUBLIC-INK: var(--UC-TEXT-MAIN);

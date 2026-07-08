@@ -137,6 +137,8 @@ Core semantic tokens:
 - `--UC-DANGER`: error/reject/destructive state.
 - `--UC-INFO`: informational state.
 - `--UC-FOCUS-RING`: keyboard focus outline.
+- `--UC-BAND-BG`: dark band surfaces (trust rail, steps band, note cards); flips to a deeper graphite in dark theme.
+- `--UC-NAV-ACTIVE-BG` / `--UC-NAV-ACTIVE-TEXT`: active navigation item pair; inverts between themes.
 
 Interactive states:
 
