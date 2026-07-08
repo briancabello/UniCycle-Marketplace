@@ -51,6 +51,11 @@ export const createExpressApp = () => {
     });
 
     app.use(express.static(path.join(projectRoot, 'public')));
+    // Self-hosted vendor assets (Bootstrap + Bootstrap Icons) served from the
+    // pinned npm packages instead of a CDN. The icons CSS resolves its font
+    // files via a relative "fonts/" path, so the whole font dir is mounted.
+    app.use('/vendor/bootstrap', express.static(path.join(projectRoot, 'node_modules/bootstrap/dist')));
+    app.use('/vendor/bootstrap-icons', express.static(path.join(projectRoot, 'node_modules/bootstrap-icons/font')));
     app.use(express.urlencoded({ extended: true }));
     app.use(express.json());
 
