@@ -6,7 +6,7 @@
     --UC-GRAPHITE:#30323d; --UC-CHARCOAL:#4d5061; --paper:#f4f3ee;
     --UC-TUSCAN-SUN:#e8c547; --tuscan:var(--UC-TUSCAN-SUN);
     --UC-RADIUS-PILL:999px; --UC-MOTION-FAST:0.18s; --UC-EASE-STANDARD:ease;
-    --UC-FOCUS-RING:rgba(232,197,71,0.44); --UC-BORDER-STRONG:rgba(48,50,61,0.24);
+    --UC-FOCUS-RING:rgba(232,197,71,0.44);
   }
   body{margin:0;font-family:"DM Sans",system-ui,sans-serif;background:var(--paper);color:var(--UC-CHARCOAL);}
   body[data-bs-theme="dark"]{background:#22242c;color:#c9cbd6;}
@@ -15,31 +15,29 @@
   .bar{border-top:1px solid rgba(48,50,61,.14);padding-top:1rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;}
   body[data-bs-theme="dark"] .bar{border-color:rgba(255,255,255,.14);}
 
-  /* ---- copyright line (the fix) ---- */
-  .landing-footer-copy{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;}
+  /* ---- copyright line: two spans, tight 0.4rem gap, no separator ---- */
+  .landing-footer-copy{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;}
   .landing-footer-copy span{font-size:.95rem;font-weight:500;}
-  .footer-copy-sep{color:color-mix(in srgb,var(--UC-CHARCOAL) 45%,transparent);user-select:none;}
 
-  /* ---- tactile toggle (redesigned) ---- */
+  /* ---- tactile toggle: no glow, no wrapping circle ---- */
   .footer-theme-toggle{display:inline-flex;align-items:center;padding:0;background:transparent;border:0;border-radius:var(--UC-RADIUS-PILL);cursor:pointer;-webkit-tap-highlight-color:transparent;}
   .footer-theme-toggle:focus-visible{outline:3px solid var(--UC-FOCUS-RING);outline-offset:3px;border-radius:var(--UC-RADIUS-PILL);}
   .uc-toggle{position:relative;display:inline-block;width:4rem;height:2.1rem;background:var(--UC-GRAPHITE);border-radius:var(--UC-RADIUS-PILL);box-shadow:inset 0 1px 2px rgba(0,0,0,.35);transition:background var(--UC-MOTION-FAST) var(--UC-EASE-STANDARD);}
   .footer-theme-toggle:hover .uc-toggle{background:color-mix(in srgb,var(--UC-GRAPHITE) 88%,#000);}
   .uc-toggle-ic{position:absolute;top:50%;width:1.2rem;height:1.2rem;transform:translateY(-50%);z-index:1;transition:opacity var(--UC-MOTION-FAST) var(--UC-EASE-STANDARD);}
-  .uc-toggle-sun{right:.6rem;color:var(--tuscan);opacity:1;filter:drop-shadow(0 0 3px color-mix(in srgb,var(--tuscan) 60%,transparent));}
+  .uc-toggle-sun{right:.6rem;color:var(--tuscan);opacity:1;}
   .uc-toggle-moon{left:.6rem;color:var(--paper);opacity:.3;}
-  body[data-bs-theme="dark"] .uc-toggle-sun{opacity:.3;filter:none;}
+  body[data-bs-theme="dark"] .uc-toggle-sun{opacity:.3;}
   body[data-bs-theme="dark"] .uc-toggle-moon{opacity:1;}
   .uc-toggle-thumb{position:absolute;top:.3rem;left:.3rem;width:1.5rem;height:1.5rem;background:var(--paper);border-radius:var(--UC-RADIUS-PILL);box-shadow:0 1px 3px rgba(0,0,0,.4),0 0 0 1px rgba(0,0,0,.06);transform:translateX(0);transition:transform .34s cubic-bezier(.34,1.56,.64,1);z-index:2;}
   body[data-bs-theme="dark"] .uc-toggle-thumb{transform:translateX(1.9rem);}
 </style>
 <body data-bs-theme="light">
 <div class="wrap">
-  <p class="note">Standalone preview of the two footer fixes. Click the switch to flip light/dark. Mirrors the real CSS &amp; markup (token values inlined).</p>
+  <p class="note">Preview of the fixes: two-span copyright (tight gap, no dot), and the tactile toggle with the wrapping circle removed and no glow. Click the switch to flip themes.</p>
   <div class="bar">
     <div class="landing-footer-copy">
       <span>&copy; 2026 UniCycle.</span>
-      <span class="footer-copy-sep" aria-hidden="true">&middot;</span>
       <span>Built for students. No platform fees.</span>
     </div>
     <button id="tg" class="footer-theme-toggle" type="button" aria-label="Switch theme" aria-pressed="false">
