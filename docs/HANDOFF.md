@@ -101,3 +101,4 @@ git diff --check
   sibling inside `.market-listing-wrap` (never nest interactive elements).
 - `mysql2`: use `.query` (not `.execute`) — the codebase relies on it.
 - The Vue CDN script lives in `views/listings/create.ejs` only (not the layout).
+- Session 9 (public nav + font roles) is logged in CHANGELOG-UX.md; heading role rule lives in base.css; remaining font QA note: Space Grotesk max weight 700.

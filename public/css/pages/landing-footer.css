@@ -5,7 +5,7 @@
 
 .footer-wordmark {
     color: var(--UC-GRAPHITE);
-    font-family: "Space Grotesk", sans-serif;
+    font-family: var(--UC-FONT-DISPLAY);
     font-size: clamp(2rem, 3.2vw, 3.1rem);
     font-weight: 700;
     letter-spacing: 0;

@@ -50,7 +50,7 @@
 
 .legal-section-item > span {
     color: var(--UC-PRIMARY-DARK);
-    font-family: "DM Sans", sans-serif;
+    font-family: var(--UC-FONT-BODY);
     font-size: 0.82rem;
     font-weight: 800;
     letter-spacing: 0.2em;
@@ -59,7 +59,7 @@
 .legal-section-item h3 {
     margin: 0 0 0.75rem;
     color: var(--UC-GRAPHITE);
-    font-family: "Space Grotesk", sans-serif;
+    font-family: var(--UC-FONT-DISPLAY);
     font-size: clamp(1.65rem, 2.8vw, 3rem);
     line-height: 1;
 }

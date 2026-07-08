@@ -15,7 +15,7 @@
     align-items: center;
     gap: 0.7rem;
     color: var(--UC-CHARCOAL);
-    font-family: "DM Sans", sans-serif;
+    font-family: var(--UC-FONT-BODY);
     font-size: 0.72rem;
     font-weight: 700;
     letter-spacing: 0.28em;
@@ -73,7 +73,7 @@
 .hero-title {
     margin: 0;
     color: var(--UC-GRAPHITE);
-    font-family: "Space Grotesk", sans-serif;
+    font-family: var(--UC-FONT-DISPLAY);
     font-size: clamp(5.5rem, 10.8vw, 11.45rem);
     font-weight: 700;
     letter-spacing: 0;
@@ -336,7 +336,7 @@
     background: var(--UC-PRIMARY);
     color: var(--UC-GRAPHITE);
     box-shadow: 0 14px 24px color-mix(in srgb, var(--UC-GRAPHITE) 16%, transparent);
-    font-family: "Space Grotesk", sans-serif;
+    font-family: var(--UC-FONT-DISPLAY);
     text-align: center;
     text-transform: uppercase;
     transform: rotate(-6deg);
@@ -425,7 +425,7 @@
 
 .section-number {
     color: var(--UC-PRIMARY);
-    font-family: "Space Grotesk", sans-serif;
+    font-family: var(--UC-FONT-DISPLAY);
     font-size: clamp(2.5rem, 5vw, 4rem);
     font-weight: 700;
     line-height: 1;
@@ -435,7 +435,7 @@
     max-width: 55rem;
     margin: 0.8rem 0 0;
     color: var(--UC-GRAPHITE);
-    font-family: "Space Grotesk", sans-serif;
+    font-family: var(--UC-FONT-DISPLAY);
     font-size: clamp(3rem, 5.8vw, 5.35rem);
     font-weight: 700;
     letter-spacing: 0;
@@ -541,7 +541,7 @@
 .polaroid-row strong {
     display: block;
     color: var(--UC-GRAPHITE);
-    font-family: "Space Grotesk", sans-serif;
+    font-family: var(--UC-FONT-DISPLAY);
     font-size: 1.35rem;
     line-height: 1.1;
 }
@@ -666,7 +666,7 @@
 .listing-polaroid-body > strong {
     max-width: calc(100% - 4.5rem);
     color: var(--UC-GRAPHITE);
-    font-family: "Space Grotesk", sans-serif;
+    font-family: var(--UC-FONT-DISPLAY);
     font-size: 1.05rem;
     line-height: 1.2;
 }
@@ -774,7 +774,7 @@
 .steps-grid h3 {
     margin: 2.6rem 0 1rem;
     color: #f8f8f3;
-    font-family: "Space Grotesk", sans-serif;
+    font-family: var(--UC-FONT-DISPLAY);
     font-size: clamp(2rem, 3vw, 3rem);
     font-weight: 700;
 }
@@ -801,7 +801,7 @@
     z-index: 0;
     width: calc(100vw - clamp(2rem, 5vw, 5rem));
     color: color-mix(in srgb, var(--UC-ASH-GREY) 5%, transparent);
-    font-family: "Space Grotesk", sans-serif;
+    font-family: var(--UC-FONT-DISPLAY);
     font-size: clamp(9.5rem, 20.5vw, 30rem);
     font-weight: 700;
     line-height: 0.72;
@@ -820,7 +820,7 @@
 .stats-row strong {
     display: block;
     color: #fff;
-    font-family: "Space Grotesk", sans-serif;
+    font-family: var(--UC-FONT-DISPLAY);
     font-size: clamp(2.4rem, 4vw, 4rem);
 }
 
@@ -933,7 +933,7 @@
     max-width: 66rem;
     margin: clamp(1.3rem, 2.5vw, 2rem) auto clamp(1.8rem, 3vw, 2.7rem);
     color: var(--UC-GRAPHITE);
-    font-family: "Space Grotesk", sans-serif;
+    font-family: var(--UC-FONT-DISPLAY);
     font-size: clamp(3.4rem, 5.9vw, 5.65rem);
     font-weight: 700;
     letter-spacing: 0;

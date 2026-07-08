@@ -3,6 +3,27 @@
 Running log of the portal/admin UX rebuild. Newest first.
 Companion docs: `docs/UX-REBUILD-PLAN.md`, `docs/ADMIN-FINALIZATION-PLAN.md`, `DESIGN_DRIFT_LOG.md`.
 
+## 2026-07-08 — Session 9: Public nav fixes + font-role consolidation
+
+### Public navigation (assessed: layout is sound, no rebuild)
+- Structure already matches DESIGN.md §12 (brand left, centered board links,
+  theme toggle + auth actions right; offcanvas-free Bootstrap collapse). Kept.
+- Fixed the logged-in navbar variant's **title-string active states**
+  (`title === 'Admin Panel'`, `title.includes('Category')`) → route-based
+  `currentPath` checks, same pattern as the sidebar.
+
+### Font roles (33 hardcoded stacks removed)
+- Every `font-family: "Space Grotesk", sans-serif` → `var(--UC-FONT-DISPLAY)`
+  and `"DM Sans", sans-serif` → `var(--UC-FONT-BODY)` across all CSS
+  (nav, forms, info-pages, messaging, landing, landing-footer, ux-rebuild).
+  Hardcoded stacks had weaker fallbacks than the tokens provide.
+- **Role rule codified in `base.css`**: `h1–h3` (+ `.h1–.h3`) use the display
+  face; `h4–h6` and body inherit `--UC-FONT-BODY`; metadata uses
+  `--UC-FONT-MONO`. Previously heading fonts depended on scattered per-page
+  rules, which is why styles differed page to page.
+- Note for visual QA: Google Fonts loads Space Grotesk at 500–700 only; any
+  `fw-bolder`/800 on h1–h3 will synthesize. DM Sans is loaded through 800.
+
 ## 2026-07-08 — Session 8: Browse bookmarks, unread badge, handoff doc
 
 ### Favorites on the marketplace grid

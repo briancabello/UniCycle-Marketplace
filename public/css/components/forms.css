@@ -33,7 +33,7 @@
 .auth-wordmark {
     display: inline-block;
     color: var(--UC-GRAPHITE);
-    font-family: "Space Grotesk", sans-serif;
+    font-family: var(--UC-FONT-DISPLAY);
     font-size: clamp(1.85rem, 3vw, 2.35rem);
     font-weight: 700;
     line-height: 1;
@@ -46,7 +46,7 @@
 .auth-panel-header h2 {
     margin: 0 0 0.28rem;
     color: var(--UC-GRAPHITE);
-    font-family: "Space Grotesk", sans-serif;
+    font-family: var(--UC-FONT-DISPLAY);
     font-size: clamp(1.45rem, 2vw, 1.85rem);
     font-weight: 600;
     letter-spacing: 0;

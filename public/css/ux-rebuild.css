@@ -409,7 +409,7 @@ input[type="reset"] {
 
 .app-main:not(.app-main--home) h1,
 .app-main:not(.app-main--home) h2 {
-    font-family: "Space Grotesk", sans-serif;
+    font-family: var(--UC-FONT-DISPLAY);
     line-height: 1.05;
 }
 
@@ -660,7 +660,7 @@ small,
 /* Unified Navigation Links (Nav & Sidebar Alignment) */
 .navbar-nav .nav-link,
 .portal-nav-list .nav-link {
-    font-family: "Space Grotesk", sans-serif !important;
+    font-family: var(--UC-FONT-DISPLAY) !important;
     font-size: 0.95rem !important;
     font-weight: 600 !important;
     color: var(--UC-TEXT-MUTED) !important;

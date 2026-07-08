@@ -19,6 +19,14 @@ body {
     -webkit-font-smoothing: antialiased;
 }
 
+/* Typography roles (DESIGN.md §7): display/page/section headings use the
+   display face; component headings (h4-h6) and body inherit the body face.
+   Metadata uses --UC-FONT-MONO via .font-monospace or component classes. */
+h1, h2, h3,
+.h1, .h2, .h3 {
+    font-family: var(--UC-FONT-DISPLAY);
+}
+
 main,
 .app-main {
     display: flex !important;

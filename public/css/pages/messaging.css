@@ -10,7 +10,7 @@
 
 .contact-hero h1 {
     color: var(--UC-TEXT-MAIN);
-    font-family: "Space Grotesk", sans-serif;
+    font-family: var(--UC-FONT-DISPLAY);
     font-size: clamp(2.2rem, 5vw, 4.6rem);
     font-weight: 700;
     letter-spacing: 0;
@@ -62,7 +62,7 @@
 }
 
 .contact-note-panel h2 {
-    font-family: "Space Grotesk", sans-serif;
+    font-family: var(--UC-FONT-DISPLAY);
     font-size: 1.35rem;
     font-weight: 700;
     margin: 0.55rem 0;

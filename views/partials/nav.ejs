@@ -19,14 +19,14 @@
             <% if (userId) { %>
                 <ul class="navbar-nav ms-auto align-items-center gap-lg-2">
                     <li class="nav-item">
-                        <a class="nav-link <%= title === 'My Dashboard' || title === 'Admin Panel' ? 'active' : '' %>" href="/dashboard">Dashboard</a>
+                        <a class="nav-link <%= typeof currentPath !== 'undefined' && currentPath === '/dashboard' ? 'active' : '' %>" href="/dashboard">Dashboard</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link <%= typeof listingView !== 'undefined' ? 'active' : '' %>" href="/listings">Marketplace</a>
                     </li>
 
                     <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle d-flex align-items-center <%= title.includes('Category') ? 'active' : '' %>" href="#" role="button" data-bs-toggle="dropdown">
+                        <a class="nav-link dropdown-toggle d-flex align-items-center <%= typeof currentPath !== 'undefined' && currentPath.startsWith('/categories') ? 'active' : '' %>" href="#" role="button" data-bs-toggle="dropdown">
                             <i class="bi bi-tags-fill me-1"></i> Categories
                         </a>
                         <ul class="dropdown-menu dropdown-menu-end border-0 shadow mt-3">
