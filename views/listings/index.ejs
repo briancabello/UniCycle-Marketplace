@@ -13,7 +13,7 @@
 
         <aside class="market-note-card" aria-label="Current board view">
             <span class="info-note-pin" aria-hidden="true"></span>
-            <strong><%= listings.length %></strong>
+            <strong><%= pagination.total %></strong>
             <p><%= pageMeta.resultLabel %></p>
             <% if (activeFilterCount > 0) { %>
                 <small><%= activeFilterCount %> filter<%= activeFilterCount !== 1 ? 's' : '' %> active</small>
@@ -96,7 +96,7 @@
         <div class="market-results-header">
             <div>
                 <span class="landing-kicker"><%= pageMeta.resultLabel %></span>
-                <h2><%= listings.length %> campus find<%= listings.length !== 1 ? 's' : '' %>.</h2>
+                <h2><%= pagination.total %> campus find<%= pagination.total !== 1 ? 's' : '' %>.</h2>
             </div>
             <div class="market-filter-tags" aria-label="Active filters">
                 <% if (filters.maxPrice) { %>
@@ -165,6 +165,7 @@
                     </div>
                 <% }) %>
             </div>
+            <%- include('../partials/pagination', { pagination, baseUrl, filters }) %>
         <% } else { %>
             <div class="market-empty-board">
                 <span class="landing-kicker">Keep browsing</span>

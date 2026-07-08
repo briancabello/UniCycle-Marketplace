@@ -14,7 +14,7 @@ export const createListingController = ({ listingUseCases, favoriteUseCases }) =
         try {
             const pageMeta = getListingView(viewKey);
             const currentUser = getCurrentUser(req);
-            const result = await listingUseCases.browseListings(toListingViewFilters(req.query, pageMeta.key));
+            const result = await listingUseCases.browseListings(toListingViewFilters(req.query, pageMeta.key), req.query.page);
 
             const favoriteIds = (currentUser && currentUser.role === 'student')
                 ? await favoriteUseCases.listFavoriteIds(currentUser)
@@ -29,6 +29,8 @@ export const createListingController = ({ listingUseCases, favoriteUseCases }) =
                 listings: result.value.listings,
                 categories: result.value.categories,
                 filters: result.value.filters,
+                pagination: result.value.pagination,
+                baseUrl: pageMeta.path,
                 favoriteIds,
                 user: currentUser
             });

@@ -94,6 +94,47 @@ const listingJoins = `
     )
 `;
 
+// Shared WHERE/ORDER builder for active-listing queries — used by both the
+// unbounded fetch (category page) and the paginated fetch (browse) so the
+// filter logic lives in one place.
+const buildActiveListingQuery = (filters = {}) => {
+    const where = [`l.status = 'Active'`];
+    const params = [];
+
+    if (filters.category) {
+        where.push('l.category_id = ?');
+        params.push(filters.category);
+    }
+
+    if (filters.search) {
+        where.push('(l.title LIKE ? OR l.description LIKE ?)');
+        const keyword = `%${filters.search}%`;
+        params.push(keyword, keyword);
+    }
+
+    if (filters.condition) {
+        where.push('l.item_condition = ?');
+        params.push(filters.condition);
+    }
+
+    if (filters.minPrice) {
+        where.push('l.asking_price >= ?');
+        params.push(Number(filters.minPrice));
+    }
+
+    if (filters.maxPrice) {
+        where.push('l.asking_price <= ?');
+        params.push(Number(filters.maxPrice));
+    }
+
+    let orderBy = 'l.created_at DESC';
+    if (filters.sort === 'price_asc') orderBy = 'l.asking_price ASC';
+    if (filters.sort === 'price_desc') orderBy = 'l.asking_price DESC';
+    if (filters.sort === 'oldest') orderBy = 'l.created_at ASC';
+
+    return { whereClause: where.join(' AND '), params, orderBy };
+};
+
 export const createMarketplaceReadRepository = (dbClient) => ({
     async getUserListings(userId) {
         const [rows] = await dbClient.query(
@@ -120,49 +161,42 @@ export const createMarketplaceReadRepository = (dbClient) => ({
     },
 
     async getActiveListings(filters = {}) {
-        const where = [`l.status = 'Active'`];
-        const params = [];
+        const { whereClause, params, orderBy } = buildActiveListingQuery(filters);
+        const [rows] = await dbClient.query(
+            `SELECT ${listingSelect}
+             FROM listings l
+             ${listingJoins}
+             WHERE ${whereClause}
+             ORDER BY ${orderBy}`,
+            params
+        );
+        return rows.map(mapListing);
+    },
 
-        if (filters.category) {
-            where.push('l.category_id = ?');
-            params.push(filters.category);
-        }
+    async getActiveListingsPage(filters = {}) {
+        const { whereClause, params, orderBy } = buildActiveListingQuery(filters);
 
-        if (filters.search) {
-            where.push('(l.title LIKE ? OR l.description LIKE ?)');
-            const keyword = `%${filters.search}%`;
-            params.push(keyword, keyword);
-        }
+        const pageSize = Number.isInteger(filters.pageSize) && filters.pageSize > 0 ? filters.pageSize : 12;
+        const page = Number.isInteger(filters.page) && filters.page > 0 ? filters.page : 1;
+        const offset = (page - 1) * pageSize;
 
-        if (filters.condition) {
-            where.push('l.item_condition = ?');
-            params.push(filters.condition);
-        }
-
-        if (filters.minPrice) {
-            where.push('l.asking_price >= ?');
-            params.push(Number(filters.minPrice));
-        }
-
-        if (filters.maxPrice) {
-            where.push('l.asking_price <= ?');
-            params.push(Number(filters.maxPrice));
-        }
-
-        let orderBy = 'l.created_at DESC';
-        if (filters.sort === 'price_asc') orderBy = 'l.asking_price ASC';
-        if (filters.sort === 'price_desc') orderBy = 'l.asking_price DESC';
-        if (filters.sort === 'oldest') orderBy = 'l.created_at ASC';
+        const [countRows] = await dbClient.query(
+            `SELECT COUNT(*) AS total FROM listings l WHERE ${whereClause}`,
+            params
+        );
+        const total = Number(countRows[0].total || 0);
 
         const [rows] = await dbClient.query(
             `SELECT ${listingSelect}
              FROM listings l
              ${listingJoins}
-             WHERE ${where.join(' AND ')}
-             ORDER BY ${orderBy}`,
-            params
+             WHERE ${whereClause}
+             ORDER BY ${orderBy}
+             LIMIT ? OFFSET ?`,
+            [...params, pageSize, offset]
         );
-        return rows.map(mapListing);
+
+        return { listings: rows.map(mapListing), total };
     },
 
     async getUserListingStats(userId) {

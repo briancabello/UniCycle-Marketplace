@@ -479,3 +479,39 @@
     background: var(--UC-STATE-WARNING-BG);
     border-color: var(--UC-PRIMARY);
 }
+
+/* Brand-aligned pagination for the public board (scoped so the portal's own
+   pagination styling is untouched). Separated pills, graphite active state. */
+.market-board-section .pagination {
+    gap: 0.4rem;
+}
+
+.market-board-section .page-link {
+    min-width: 2.5rem;
+    text-align: center;
+    color: var(--UC-GRAPHITE);
+    background: transparent;
+    border: 1px solid var(--UC-BORDER);
+    border-radius: var(--UC-RADIUS-SM);
+    font-weight: 600;
+    transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.market-board-section .page-link:hover,
+.market-board-section .page-link:focus {
+    background: var(--UC-SURFACE);
+    color: var(--UC-GRAPHITE);
+    border-color: var(--UC-BORDER-STRONG);
+}
+
+.market-board-section .page-item.active .page-link {
+    background: var(--UC-GRAPHITE);
+    border-color: var(--UC-GRAPHITE);
+    color: var(--paper);
+}
+
+.market-board-section .page-item.disabled .page-link {
+    color: var(--UC-TEXT-MUTED);
+    background: transparent;
+    opacity: 0.6;
+}

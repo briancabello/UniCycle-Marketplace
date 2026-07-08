@@ -26,10 +26,25 @@ export const createListingUseCases = ({
     listingImageStorage,
     unitOfWork
 }) => ({
-    async browseListings(filters) {
-        const listings = await marketplaceReadRepository.getActiveListings(filters);
+    async browseListings(filters, page) {
+        const pageSize = 12;
+        const parsedPage = Number.parseInt(page, 10);
+        const currentPage = Number.isInteger(parsedPage) && parsedPage > 0 ? parsedPage : 1;
+
+        const { listings, total } = await marketplaceReadRepository.getActiveListingsPage({
+            ...filters,
+            page: currentPage,
+            pageSize
+        });
         const categories = await marketplaceReadRepository.getAllActiveCategories();
-        return ok({ listings, categories, filters });
+        const totalPages = Math.max(1, Math.ceil(total / pageSize));
+
+        return ok({
+            listings,
+            categories,
+            filters,
+            pagination: { page: currentPage, pageSize, total, totalPages }
+        });
     },
 
     async viewListing(id, currentUser) {
