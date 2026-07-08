@@ -463,12 +463,8 @@ input[type="reset"] {
     min-height: 2.65rem;
     color: var(--UC-TEXT-MAIN);
 }
-
-.dropdown-item:hover,
-.dropdown-item:focus {
-    background: var(--UC-SURFACE);
-    color: var(--UC-TEXT-MAIN);
-}
+/* .dropdown-item:hover/:focus lives in components/tables.css (identical rule
+   removed here to avoid the same element being styled in two files). */
 
 .badge {
     border-radius: var(--UC-RADIUS-SM);
