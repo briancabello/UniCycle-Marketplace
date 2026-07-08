@@ -47,12 +47,6 @@
     box-shadow: inset 0 -2px 0 var(--UC-PRIMARY);
 }
 
-.landing-footer .footer-wordmark span {
-    color: var(--tuscan, #e8c547);
-    font-size: inherit;
-    line-height: inherit;
-}
-
 .footer-intro p {
     max-width: 30rem;
     margin: 0;
