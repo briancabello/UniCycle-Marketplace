@@ -56,6 +56,7 @@ export const createExpressApp = () => {
     // files via a relative "fonts/" path, so the whole font dir is mounted.
     app.use('/vendor/bootstrap', express.static(path.join(projectRoot, 'node_modules/bootstrap/dist')));
     app.use('/vendor/bootstrap-icons', express.static(path.join(projectRoot, 'node_modules/bootstrap-icons/font')));
+    app.use('/vendor/vue', express.static(path.join(projectRoot, 'node_modules/vue/dist')));
     app.use(express.urlencoded({ extended: true }));
     app.use(express.json());
 
