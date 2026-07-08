@@ -394,6 +394,12 @@ export const createAdminUseCases = ({
         const recentListings = await marketplaceReadRepository.getRecentListings(5);
         const recentUsers = await userRepository.getRecentUsers(5);
 
-        return ok({ stats, recentListings, recentUsers });
+        const trends = {
+            weeklySignups: await marketplaceReadRepository.getWeeklySignups(8),
+            weeklyNewListings: await marketplaceReadRepository.getWeeklyNewListings(8),
+            moderation: await marketplaceReadRepository.getModerationSummary(30)
+        };
+
+        return ok({ stats, recentListings, recentUsers, trends });
     }
 });

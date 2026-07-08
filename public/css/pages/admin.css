@@ -44,3 +44,43 @@
         margin-bottom: 1rem;
     }
 }
+
+/* Analytics trend bars — flat, tokens only, no chart library. */
+.trend-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.4rem;
+    height: 6rem;
+}
+
+.trend-bars .trend-bar {
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    height: 100%;
+    min-width: 0;
+}
+
+.trend-bars .trend-bar__fill {
+    background: var(--UC-STATE-SUCCESS-BG);
+    border: 1px solid var(--UC-ACCENT);
+    border-radius: var(--UC-RADIUS-SM) var(--UC-RADIUS-SM) 0 0;
+    min-height: 2px;
+}
+
+.trend-bars--primary .trend-bar__fill {
+    background: var(--UC-STATE-WARNING-BG);
+    border-color: var(--UC-PRIMARY);
+}
+
+.trend-bar__label {
+    margin-top: 0.3rem;
+    color: var(--UC-TEXT-SOFT);
+    font-family: var(--UC-FONT-MONO);
+    font-size: 0.62rem;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}

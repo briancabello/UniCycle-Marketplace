@@ -14,43 +14,47 @@
 </div>
 
 <!-- Filters -->
-<div class="ux-card mb-4">
-    <form action="/admin/users" method="GET" class="row g-3 align-items-end">
-        <div class="col-md-3">
+<% const hasActiveFilters = Boolean(filters.search || filters.role || filters.accountStatus || filters.sort); %>
+<div class="ux-card mb-4 py-3">
+    <form action="/admin/users" method="GET" class="row g-2 align-items-end">
+        <div class="col-md-4">
             <label class="form-label small fw-bold" for="adminUserSearch">Search</label>
-            <input type="text" id="adminUserSearch" name="search" class="form-control"
-                   placeholder="Name, email, or username..."
+            <input type="search" id="adminUserSearch" name="search" class="form-control"
+                   placeholder="Name, email, or username"
                    value="<%= filters.search || '' %>">
         </div>
-        <div class="col-md-2">
+        <div class="col-6 col-md-2">
             <label class="form-label small fw-bold" for="adminUserRole">Role</label>
             <select id="adminUserRole" name="role" class="form-select">
-                <option value="">All Roles</option>
+                <option value="">All roles</option>
                 <option value="student" <%= filters.role === 'student' ? 'selected' : '' %>>Students</option>
                 <option value="admin" <%= filters.role === 'admin' ? 'selected' : '' %>>Admins</option>
             </select>
         </div>
-        <div class="col-md-2">
+        <div class="col-6 col-md-2">
             <label class="form-label small fw-bold" for="adminUserStatus">Status</label>
             <select id="adminUserStatus" name="accountStatus" class="form-select">
-                <option value="">All Statuses</option>
+                <option value="">All statuses</option>
                 <option value="Active" <%= filters.accountStatus === 'Active' ? 'selected' : '' %>>Active</option>
                 <option value="Blocked" <%= filters.accountStatus === 'Blocked' ? 'selected' : '' %>>Blocked</option>
                 <option value="Deactivated" <%= filters.accountStatus === 'Deactivated' ? 'selected' : '' %>>Deactivated</option>
             </select>
         </div>
-        <div class="col-md-3">
-            <label class="form-label small fw-bold" for="adminUserSort">Sort By</label>
+        <div class="col-6 col-md-2">
+            <label class="form-label small fw-bold" for="adminUserSort">Sort by</label>
             <select id="adminUserSort" name="sort" class="form-select">
-                <option value="">Newest First</option>
-                <option value="oldest" <%= filters.sort === 'oldest' ? 'selected' : '' %>>Oldest First</option>
+                <option value="">Newest first</option>
+                <option value="oldest" <%= filters.sort === 'oldest' ? 'selected' : '' %>>Oldest first</option>
                 <option value="name" <%= filters.sort === 'name' ? 'selected' : '' %>>Name (A-Z)</option>
             </select>
         </div>
-        <div class="col-md-2">
-            <button type="submit" class="btn btn-uc-main w-100">
-                <i class="bi bi-search me-1"></i>Filter
-            </button>
+        <div class="col-6 col-md-2 d-flex gap-2">
+            <button type="submit" class="btn btn-uc-main flex-grow-1">Apply</button>
+            <% if (hasActiveFilters) { %>
+                <a href="/admin/users" class="btn btn-uc-subtle" title="Clear filters" aria-label="Clear filters">
+                    <i class="bi bi-x-lg" aria-hidden="true"></i>
+                </a>
+            <% } %>
         </div>
     </form>
 </div>
@@ -59,7 +63,7 @@
 <div class="ux-card p-0 overflow-hidden">
     <div class="table-responsive">
         <table class="table align-middle mb-0">
-            <thead class="bg-light">
+            <thead>
                 <tr>
                     <th class="ps-4">User</th>
                     <th>Email</th>
@@ -73,13 +77,16 @@
             <tbody>
                 <% if (users.length === 0) { %>
                     <tr>
-                        <td colspan="7" class="text-center py-5 text-muted">
-                            No users found matching your criteria.
+                        <td colspan="7" class="text-center py-5">
+                            <p class="fw-bold mb-1">No users match these filters</p>
+                            <p class="text-muted small mb-3">Try a different search, role, or status.</p>
+                            <a href="/admin/users" class="btn btn-sm btn-uc-subtle">Clear filters</a>
                         </td>
                     </tr>
                 <% } %>
 
                 <% users.forEach(u => { %>
+                    <% const isSelf = user && u._id && user._id && u._id.toString() === user._id.toString(); %>
                     <tr>
                         <td class="ps-4">
                             <div class="d-flex align-items-center">
@@ -87,7 +94,10 @@
                                     <i class="bi bi-person" aria-hidden="true"></i>
                                 </div>
                                 <div>
-                                    <div class="fw-bold"><%= u.firstName %> <%= u.lastName %></div>
+                                    <div class="fw-bold">
+                                        <%= u.firstName %> <%= u.lastName %>
+                                        <% if (isSelf) { %><span class="status-chip badge-soft-info ms-1">You</span><% } %>
+                                    </div>
                                     <small class="text-muted">@<%= u.username %></small>
                                 </div>
                             </div>
@@ -114,7 +124,7 @@
                             <small class="text-muted">/ <%= u.listingCount %></small>
                         </td>
                         <td>
-                            <small class="text-muted">
+                            <small class="text-muted font-monospace">
                                 <%= new Date(u.createdAt).toLocaleDateString() %>
                             </small>
                         </td>
@@ -136,54 +146,58 @@
                                             <i class="bi bi-pencil-square me-2"></i>Edit User
                                         </a>
                                     </li>
-                                    <li><hr class="dropdown-divider"></li>
-                                    <% if (u.role === 'student') { %>
-                                        <li>
-                                            <form action="/admin/users/<%= u._id %>/role" method="POST">
-                                                <input type="hidden" name="role" value="admin">
-                                                <button type="submit" class="dropdown-item text-warning">
-                                                    <i class="bi bi-shield-check me-2"></i>Make Admin
-                                                </button>
-                                            </form>
-                                        </li>
+                                    <% if (isSelf) { %>
+                                        <li><hr class="dropdown-divider"></li>
+                                        <li><span class="dropdown-item-text text-muted small">Role, status, and delete are managed by another admin.</span></li>
                                     <% } else { %>
+                                        <li><hr class="dropdown-divider"></li>
+                                        <% if (u.role === 'student') { %>
+                                            <li>
+                                                <form action="/admin/users/<%= u._id %>/role" method="POST">
+                                                    <input type="hidden" name="role" value="admin">
+                                                    <button type="submit" class="dropdown-item">
+                                                        <i class="bi bi-shield-check me-2" aria-hidden="true"></i>Make Admin
+                                                    </button>
+                                                </form>
+                                            </li>
+                                        <% } else { %>
+                                            <li>
+                                                <form action="/admin/users/<%= u._id %>/role" method="POST">
+                                                    <input type="hidden" name="role" value="student">
+                                                    <button type="submit" class="dropdown-item">
+                                                        <i class="bi bi-person me-2" aria-hidden="true"></i>Make Student
+                                                    </button>
+                                                </form>
+                                            </li>
+                                        <% } %>
+                                        <% if (u.accountStatus === 'Active') { %>
+                                            <li>
+                                                <form action="/admin/users/<%= u._id %>/status" method="POST">
+                                                    <input type="hidden" name="accountStatus" value="Blocked">
+                                                    <button type="submit" class="dropdown-item text-danger">
+                                                        <i class="bi bi-lock me-2" aria-hidden="true"></i>Block User
+                                                    </button>
+                                                </form>
+                                            </li>
+                                        <% } else { %>
+                                            <li>
+                                                <form action="/admin/users/<%= u._id %>/status" method="POST">
+                                                    <input type="hidden" name="accountStatus" value="Active">
+                                                    <button type="submit" class="dropdown-item">
+                                                        <i class="bi bi-unlock me-2" aria-hidden="true"></i>Make Active
+                                                    </button>
+                                                </form>
+                                            </li>
+                                        <% } %>
+                                        <li><hr class="dropdown-divider"></li>
                                         <li>
-                                            <form action="/admin/users/<%= u._id %>/role" method="POST">
-                                                <input type="hidden" name="role" value="student">
-                                                <button type="submit" class="dropdown-item">
-                                                    <i class="bi bi-person me-2"></i>Make Student
-                                                </button>
-                                            </form>
+                                            <button type="button" class="dropdown-item text-danger"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#deleteUserModal-<%= u._id %>">
+                                                <i class="bi bi-trash me-2" aria-hidden="true"></i>Delete User
+                                            </button>
                                         </li>
                                     <% } %>
-                                    <li><hr class="dropdown-divider"></li>
-                                    <% if (u.accountStatus === 'Active') { %>
-                                        <li>
-                                            <form action="/admin/users/<%= u._id %>/status" method="POST">
-                                                <input type="hidden" name="accountStatus" value="Blocked">
-                                                <button type="submit" class="dropdown-item text-danger">
-                                                    <i class="bi bi-lock me-2"></i>Block User
-                                                </button>
-                                            </form>
-                                        </li>
-                                    <% } else { %>
-                                        <li>
-                                            <form action="/admin/users/<%= u._id %>/status" method="POST">
-                                                <input type="hidden" name="accountStatus" value="Active">
-                                                <button type="submit" class="dropdown-item text-success">
-                                                    <i class="bi bi-unlock me-2"></i>Make Active
-                                                </button>
-                                            </form>
-                                        </li>
-                                    <% } %>
-                                    <li><hr class="dropdown-divider"></li>
-                                    <li>
-                                        <button type="button" class="dropdown-item text-danger"
-                                                data-bs-toggle="modal"
-                                                data-bs-target="#deleteUserModal-<%= u._id %>">
-                                            <i class="bi bi-trash me-2"></i>Delete User
-                                        </button>
-                                    </li>
                                 </ul>
                             </div>
                         </td>

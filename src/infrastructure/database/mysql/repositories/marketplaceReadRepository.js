@@ -235,6 +235,56 @@ export const createMarketplaceReadRepository = (dbClient) => ({
         return Number(rows[0].total || 0);
     },
 
+    async getWeeklySignups(weeks = 8) {
+        const [rows] = await dbClient.query(
+            `SELECT YEARWEEK(created_at, 3) AS bucket,
+                    MIN(DATE(created_at)) AS week_start,
+                    COUNT(*) AS total
+             FROM users
+             WHERE created_at >= DATE_SUB(CURDATE(), INTERVAL ? WEEK)
+             GROUP BY bucket
+             ORDER BY bucket ASC`,
+            [weeks]
+        );
+        return rows.map(row => ({
+            weekStart: row.week_start,
+            total: Number(row.total || 0)
+        }));
+    },
+
+    async getWeeklyNewListings(weeks = 8) {
+        const [rows] = await dbClient.query(
+            `SELECT YEARWEEK(created_at, 3) AS bucket,
+                    MIN(DATE(created_at)) AS week_start,
+                    COUNT(*) AS total
+             FROM listings
+             WHERE created_at >= DATE_SUB(CURDATE(), INTERVAL ? WEEK)
+             GROUP BY bucket
+             ORDER BY bucket ASC`,
+            [weeks]
+        );
+        return rows.map(row => ({
+            weekStart: row.week_start,
+            total: Number(row.total || 0)
+        }));
+    },
+
+    async getModerationSummary(days = 30) {
+        const [rows] = await dbClient.query(
+            `SELECT
+                SUM(CASE WHEN status IN ('Active', 'Sold') THEN 1 ELSE 0 END) AS approved,
+                SUM(CASE WHEN status = 'Rejected' THEN 1 ELSE 0 END) AS rejected
+             FROM listings
+             WHERE moderated_at IS NOT NULL
+               AND moderated_at >= DATE_SUB(NOW(), INTERVAL ? DAY)`,
+            [days]
+        );
+        return {
+            approved: Number(rows[0].approved || 0),
+            rejected: Number(rows[0].rejected || 0)
+        };
+    },
+
     async getFeaturedActiveListings(limit = 6) {
         const [rows] = await dbClient.query(
             `SELECT ${listingSelect}

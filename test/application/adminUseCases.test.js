@@ -57,6 +57,33 @@ test('listUsers normalizes the page and returns pagination metadata', async () =
     assert.equal(negativePage.value.pagination.page, 1);
 });
 
+test('getStats includes weekly trends and moderation summary', async () => {
+    const weekly = [{ weekStart: '2026-06-29', total: 4 }];
+    const adminUseCases = buildUseCases({
+        userRepository: {
+            countAll: async () => 10,
+            countByRole: async () => 5,
+            countByAccountStatus: async () => 3,
+            getRecentUsers: async () => []
+        },
+        marketplaceReadRepository: {
+            countAllListings: async () => 12,
+            countListingsByStatus: async () => 2,
+            countAllCategories: async () => 5,
+            countCategoriesByStatus: async () => 4,
+            getRecentListings: async () => [],
+            getWeeklySignups: async (weeks) => { assert.equal(weeks, 8); return weekly; },
+            getWeeklyNewListings: async () => weekly,
+            getModerationSummary: async (days) => { assert.equal(days, 30); return { approved: 7, rejected: 2 }; }
+        }
+    });
+
+    const result = await adminUseCases.getStats();
+    assert.equal(result.ok, true);
+    assert.deepEqual(result.value.trends.weeklySignups, weekly);
+    assert.deepEqual(result.value.trends.moderation, { approved: 7, rejected: 2 });
+});
+
 test('rejectListing trims and stores the reason', async () => {
     let storedReason = null;
     const adminUseCases = buildUseCases({

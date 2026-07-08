@@ -212,6 +212,7 @@ export const createAdminController = ({ adminUseCases }) => ({
                 stats: result.value.stats,
                 recentListings: result.value.recentListings,
                 recentUsers: result.value.recentUsers,
+                trends: result.value.trends,
                 user: getCurrentUser(req)
             });
         } catch (error) {

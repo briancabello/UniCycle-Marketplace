@@ -7,42 +7,44 @@
     };
 %>
 
+<% const hasActiveFilters = Boolean(filters.search || filters.status); %>
 <div class="uc-page-header">
     <div>
-        <h2 class="fw-bold mb-0">
-            <i class="bi bi-life-preserver me-2"></i>Support
-        </h2>
+        <h2 class="fw-bold mb-0">Support</h2>
         <p class="text-muted small mb-0">Track public inquiries and internal resolution notes.</p>
     </div>
     <a href="/dashboard" class="btn btn-uc-subtle px-4">
-        <i class="bi bi-arrow-left me-2"></i>Back
+        <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Back
     </a>
 </div>
 
-<div class="ux-card mb-4">
-    <form action="/admin/support" method="GET" class="row g-3 align-items-end">
+<div class="ux-card mb-4 py-3">
+    <form action="/admin/support" method="GET" class="row g-2 align-items-end">
         <div class="col-md-5">
-            <label class="form-label" for="supportSearch">Search</label>
+            <label class="form-label small fw-bold" for="supportSearch">Search</label>
             <input id="supportSearch"
-                   type="text"
+                   type="search"
                    name="search"
                    class="form-control"
                    value="<%= filters.search || '' %>"
                    placeholder="Email, subject, or message">
         </div>
         <div class="col-md-4">
-            <label class="form-label" for="supportStatus">Status</label>
+            <label class="form-label small fw-bold" for="supportStatus">Status</label>
             <select id="supportStatus" name="status" class="form-select">
-                <option value="">All Statuses</option>
+                <option value="">All statuses</option>
                 <% statusOptions.forEach(option => { %>
                     <option value="<%= option %>" <%= filters.status === option ? 'selected' : '' %>><%= option %></option>
                 <% }) %>
             </select>
         </div>
-        <div class="col-md-3">
-            <button type="submit" class="btn btn-uc-main w-100">
-                <i class="bi bi-search me-1"></i>Filter
-            </button>
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-uc-main flex-grow-1">Apply</button>
+            <% if (hasActiveFilters) { %>
+                <a href="/admin/support" class="btn btn-uc-subtle" title="Clear filters" aria-label="Clear filters">
+                    <i class="bi bi-x-lg" aria-hidden="true"></i>
+                </a>
+            <% } %>
         </div>
     </form>
 </div>
@@ -110,9 +112,13 @@
         <% }) %>
     <% } else { %>
         <div class="ux-card text-center py-5">
-            <i class="bi bi-check-circle text-muted fs-1 mb-3"></i>
-            <h5 class="fw-bold text-muted">No support inquiries found.</h5>
-            <p class="text-muted mb-0">Try clearing filters or check back after new contact submissions.</p>
+            <h5 class="fw-bold">No support inquiries<%= hasActiveFilters ? ' match these filters' : '' %></h5>
+            <% if (hasActiveFilters) { %>
+                <p class="text-muted small mb-3">Try a different search or status.</p>
+                <a href="/admin/support" class="btn btn-sm btn-uc-subtle">Clear filters</a>
+            <% } else { %>
+                <p class="text-muted small mb-0">New contact-form submissions will appear here.</p>
+            <% } %>
         </div>
     <% } %>
 </div>

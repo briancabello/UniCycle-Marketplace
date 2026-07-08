@@ -43,29 +43,33 @@
 </div>
 
 <!-- Filters -->
-<div class="ux-card mb-4">
-    <form action="/listings/my-listings" method="GET" class="row g-3 align-items-end">
+<% const hasActiveFilters = Boolean(filters.status || filters.sort); %>
+<div class="ux-card mb-4 py-3">
+    <form action="/listings/my-listings" method="GET" class="row g-2 align-items-end">
         <div class="col-md-4">
             <label class="form-label small fw-bold" for="myListingsStatus">Status</label>
             <select id="myListingsStatus" name="status" class="form-select">
-                <option value="">All Status</option>
+                <option value="">All statuses</option>
                 <% ['Draft', 'Pending', 'Active', 'Sold', 'Rejected'].forEach(s => { %>
                     <option value="<%= s %>" <%= filters.status === s ? 'selected' : '' %>><%= s %></option>
                 <% }) %>
             </select>
         </div>
         <div class="col-md-4">
-            <label class="form-label small fw-bold" for="myListingsSort">Sort By</label>
+            <label class="form-label small fw-bold" for="myListingsSort">Sort by</label>
             <select id="myListingsSort" name="sort" class="form-select">
-                <option value="">Newest First</option>
+                <option value="">Newest first</option>
                 <option value="price_asc" <%= filters.sort === 'price_asc' ? 'selected' : '' %>>Price: Low to High</option>
                 <option value="price_desc" <%= filters.sort === 'price_desc' ? 'selected' : '' %>>Price: High to Low</option>
             </select>
         </div>
-        <div class="col-md-4">
-            <button type="submit" class="btn btn-uc-main w-100">
-                <i class="bi bi-filter me-1"></i>Apply Filter
-            </button>
+        <div class="col-md-4 d-flex gap-2">
+            <button type="submit" class="btn btn-uc-main flex-grow-1">Apply</button>
+            <% if (hasActiveFilters) { %>
+                <a href="/listings/my-listings" class="btn btn-uc-subtle" title="Clear filters" aria-label="Clear filters">
+                    <i class="bi bi-x-lg" aria-hidden="true"></i>
+                </a>
+            <% } %>
         </div>
     </form>
 </div>

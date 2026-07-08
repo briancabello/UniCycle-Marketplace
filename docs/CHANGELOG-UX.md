@@ -3,6 +3,72 @@
 Running log of the portal/admin UX rebuild. Newest first.
 Companion docs: `docs/UX-REBUILD-PLAN.md`, `docs/ADMIN-FINALIZATION-PLAN.md`, `DESIGN_DRIFT_LOG.md`.
 
+## 2026-07-08 — Session 5: Users area task-led pass + public CSS finding
+
+### Student dashboard (task-led rebuild)
+- Metric cards → **work tiles** linking to filtered My Listings views
+  (`?status=Active|Pending|Draft|Sold`); Pending shows "Waiting", Drafts show
+  "Finish" chips when non-zero.
+- New **Needs attention** section: flat list rows for drafts (Add Photos CTA)
+  and rejected listings (shows rejection reason + "Fix & Resubmit"). Derived
+  from the existing `listings` payload — no controller changes.
+- Recent listings capped at 6 with "View all (N)" link to My Listings.
+
+### My Listings
+- Filter card compacted to the standard toolbar (Apply + Clear-when-filtered),
+  matching Manage Users and Support. Student messages needed no changes.
+
+### Public CSS tokenization — investigated, deliberately deferred
+- The ~90 raw color values in `landing.css`/`marketplace.css`/`info-pages.css`
+  are almost entirely **alpha variants of Graphite** (paper-board shadows/borders)
+  plus fixed whites/creams. No constant-token equivalents exist; converting them
+  requires either `color-mix()` or new alpha tokens and **visual verification on
+  the public pages**. Decision deferred to the Public track. The only palette
+  hexes found were already `var(--tuscan, #e8c547)` fallbacks (correct as-is).
+
+## 2026-07-08 — Session 4d: Categories + Support panels
+
+### Categories (admin table)
+- **Inline status toggle**: Active rows get a "hide" action, Hidden rows get a
+  "make active" action — one-click forms posting to the existing
+  `/categories/status/:id` route (no contract change). Proposed rows stay
+  chip-only (they resolve through approvals).
+- New **Listings count** column; review chips (New / Update Request) now link to
+  Pending Approvals; empty state gains an "Add Category" action.
+- Chips unified on `status-chip` variants; redundant thead utility classes removed.
+
+### Support
+- Toolbar aligned with Manage Users: compact row, "Apply", Clear button when
+  filters active; decorative header icon removed.
+- Empty state differentiates "no inquiries yet" from "no match for filters"
+  (with Clear filters action). Expandable-ticket pattern unchanged
+  (per `.interface-design/system.md`).
+
+## 2026-07-08 — Session 4c: Analytics trends (approved data-contract change)
+
+- `marketplaceReadRepository`: new read queries `getWeeklySignups(8)`,
+  `getWeeklyNewListings(8)` (YEARWEEK buckets), `getModerationSummary(30)`
+  (approved = moderated Active/Sold, rejected = Rejected).
+- `adminUseCases.getStats` now returns `trends`; stats controller passes them through.
+- `views/admin/stats.ejs`: three trend cards — signups bars (accent), new-listings
+  bars (primary), moderation approved/rejected with approval rate. Bars are
+  **CSS-only** (`.trend-bars` in `pages/admin.css`), no chart library.
+  Exception noted: bar heights use inline `style="height: N%"` because they are
+  data-driven values — the only permitted inline-style case.
+- Test added: trends passthrough with stubbed repositories.
+
+## 2026-07-08 — Session 4b: Manage Users toolbar + density pass
+
+- Filter card compacted into a toolbar row (search grows, selects tighten,
+  "Apply" + a Clear button that appears only when filters are active).
+- Empty state now explains the filtered condition and offers "Clear filters".
+- **Self-row guard UX**: your own row shows a "You" chip and the actions menu
+  hides role/status/delete (server guards already blocked them; now the UI
+  doesn't offer dead ends). `text-warning`/`text-success` dropdown colors
+  removed — semantic color only on destructive items.
+- Joined dates use monospace metadata style; redundant `thead bg-light` removed.
+- No route, controller, or data contract changes.
+
 ## 2026-07-08 — Session 4: Listing Approvals split-pane triage
 
 - `views/admin/approvals.ejs`: rebuilt from card-per-item scrolling into a
