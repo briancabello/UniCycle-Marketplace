@@ -1,3 +1,11 @@
+/* The public header only wraps the nav. display:contents removes its box so the
+   sticky nav's containing block is <body> (full page) instead of the 72px header
+   — without this, position:sticky unsticks the moment you scroll past the header
+   and the hide/show-on-scroll behavior never engages. */
+.site-header {
+    display: contents;
+}
+
 .navbar {
     position: sticky;
     top: 0;
