@@ -78,19 +78,54 @@ export const createAuthController = ({ authUseCases }) => ({
 
     async postForgotPassword(req, res) {
         try {
-            const result = await authUseCases.resetPassword(req.body);
+            const result = await authUseCases.requestPasswordReset(req.body);
+            // Neutral outcome either way — never reveal whether the email exists.
+            req.flash('success_msg', result.value?.message
+                || 'If an account exists for that email, a password reset link is on its way.');
+            res.redirect('/forgot-password');
+        } catch (error) {
+            console.error('Request Password Reset Error:', error);
+            req.flash('error_msg', 'Unable to process that request. Please try again.');
+            res.redirect('/forgot-password');
+        }
+    },
+
+    async getResetPassword(req, res) {
+        if (req.session.userId) {
+            return res.redirect('/dashboard');
+        }
+
+        const token = req.query.token;
+        const result = await authUseCases.validateResetToken(token);
+        if (!result.ok) {
+            req.flash('error_msg', result.error.message);
+            return res.redirect('/forgot-password');
+        }
+
+        res.render('auth/reset-password', {
+            title: 'Set a new password',
+            publicPage: 'auth',
+            token
+        });
+    },
+
+    async postResetPassword(req, res) {
+        try {
+            const result = await authUseCases.resetPasswordWithToken(req.body);
 
             if (!result.ok) {
                 req.flash('error_msg', result.error.message);
-                preserveSafeFormData(req, ['newPassword', 'confirmPassword']);
+                // Recoverable input errors: keep the user on the reset form with the token.
+                if (req.body.token && (result.error.code === 'PASSWORD_MISMATCH' || result.error.code === 'WEAK_PASSWORD')) {
+                    return res.redirect(`/reset-password?token=${encodeURIComponent(req.body.token)}`);
+                }
                 return res.redirect('/forgot-password');
             }
 
             req.flash('success_msg', 'Password updated. You can now log in.');
             res.redirect('/login');
         } catch (error) {
-            console.error('Forgot Password Error:', error);
-            preserveSafeFormData(req, ['newPassword', 'confirmPassword']);
+            console.error('Reset Password Error:', error);
             req.flash('error_msg', 'Unable to reset password. Please try again.');
             res.redirect('/forgot-password');
         }

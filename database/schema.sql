@@ -163,3 +163,17 @@ CREATE INDEX idx_message_threads_seller_last ON message_threads(seller_id, last_
 CREATE INDEX idx_messages_thread_created_at ON messages(thread_id, created_at);
 CREATE INDEX idx_messages_recipient_read ON messages(recipient_id, read_at);
 CREATE INDEX idx_sessions_expires_at ON sessions(expires_at);
+
+CREATE TABLE password_reset_tokens (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    token_hash CHAR(64) NOT NULL,
+    expires_at DATETIME NOT NULL,
+    used_at DATETIME NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_prt_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    CONSTRAINT uq_prt_token_hash UNIQUE (token_hash)
+);
+
+CREATE INDEX idx_prt_user ON password_reset_tokens(user_id);
+CREATE INDEX idx_prt_expires ON password_reset_tokens(expires_at);

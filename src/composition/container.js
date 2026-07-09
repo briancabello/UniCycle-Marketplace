@@ -15,7 +15,9 @@ import { favoriteRepository } from '../infrastructure/database/mysql/repositorie
 import { listingRepository } from '../infrastructure/database/mysql/repositories/listingRepository.js';
 import { marketplaceReadRepository } from '../infrastructure/database/mysql/repositories/marketplaceReadRepository.js';
 import { messagingRepository } from '../infrastructure/database/mysql/repositories/messagingRepository.js';
+import { passwordResetTokenRepository } from '../infrastructure/database/mysql/repositories/passwordResetTokenRepository.js';
 import { userRepository } from '../infrastructure/database/mysql/repositories/userRepository.js';
+import { smtpMailer } from '../infrastructure/mail/smtpMailer.js';
 import { createAdminController } from '../interfaces/web/controllers/adminController.js';
 import { createAuthController } from '../interfaces/web/controllers/authController.js';
 import { createCategoryController } from '../interfaces/web/controllers/categoryController.js';
@@ -47,7 +49,10 @@ export const createContainer = () => {
     const authUseCases = createAuthUseCases({
         userRepository,
         passwordHasher: bcryptPasswordHasher,
-        unitOfWork: mysqlUnitOfWork
+        unitOfWork: mysqlUnitOfWork,
+        passwordResetTokenRepository,
+        mailer: smtpMailer,
+        appBaseUrl: process.env.APP_BASE_URL || `http://localhost:${process.env.PORT || 3002}`
     });
     const listingUseCases = createListingUseCases({
         listingRepository,

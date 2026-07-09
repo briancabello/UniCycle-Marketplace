@@ -179,6 +179,40 @@ try {
         }
     }
 
+    const hasPasswordResetTokensTable = await tableExists('password_reset_tokens');
+
+    if (!hasPasswordResetTokensTable) {
+        await db.query(
+            `CREATE TABLE password_reset_tokens (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                user_id INT NOT NULL,
+                token_hash CHAR(64) NOT NULL,
+                expires_at DATETIME NOT NULL,
+                used_at DATETIME NULL,
+                created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                CONSTRAINT fk_prt_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+                CONSTRAINT uq_prt_token_hash UNIQUE (token_hash)
+            )`
+        );
+        console.log('Added password_reset_tokens table.');
+    } else {
+        console.log('Skipped password_reset_tokens table. Table already exists.');
+    }
+
+    const resetTokenIndexes = [
+        ['password_reset_tokens', 'idx_prt_user', 'CREATE INDEX idx_prt_user ON password_reset_tokens(user_id)'],
+        ['password_reset_tokens', 'idx_prt_expires', 'CREATE INDEX idx_prt_expires ON password_reset_tokens(expires_at)']
+    ];
+
+    for (const [tableName, indexName, statement] of resetTokenIndexes) {
+        if (await tableExists(tableName) && !(await indexExists(tableName, indexName))) {
+            await db.query(statement);
+            console.log(`Added ${indexName}.`);
+        } else {
+            console.log(`Skipped ${indexName}. Index already exists or table is missing.`);
+        }
+    }
+
     console.log('Database migrations complete.');
 } catch (error) {
     console.error(`Database migration failed: ${error.message}`);

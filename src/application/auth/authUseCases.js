@@ -1,16 +1,13 @@
+import crypto from 'crypto';
 import { canAuthenticate, isValidUsername } from '../../domain/users/userRules.js';
 import { fail, ok } from '../../shared/result.js';
 import { isUSPhoneNumber, isUSZipCode } from '../../shared/validation/usContactValidation.js';
 
-const formatDateInputValue = (date) => {
-    if (!date) return '';
-    if (typeof date === 'string') return date.split('T')[0];
+const RESET_TOKEN_TTL_MS = 60 * 60 * 1000; // 1 hour
+// Same response whether or not the email exists, to avoid account enumeration.
+const NEUTRAL_RESET_MESSAGE = 'If an account exists for that email, a password reset link is on its way.';
 
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
-};
+const hashResetToken = (rawToken) => crypto.createHash('sha256').update(rawToken).digest('hex');
 
 const normalizeRegistrationInput = (body) => ({
     firstName: body.firstName?.trim(),
@@ -60,7 +57,14 @@ const validateRegistrationInput = (data) => {
     return null;
 };
 
-export const createAuthUseCases = ({ userRepository, passwordHasher, unitOfWork }) => ({
+export const createAuthUseCases = ({
+    userRepository,
+    passwordHasher,
+    unitOfWork,
+    passwordResetTokenRepository,
+    mailer,
+    appBaseUrl
+}) => ({
     async registerUser(input) {
         const data = normalizeRegistrationInput(input);
         const validationMessage = validateRegistrationInput(data);
@@ -106,9 +110,47 @@ export const createAuthUseCases = ({ userRepository, passwordHasher, unitOfWork 
         return ok({ user });
     },
 
-    async resetPassword(input) {
+    // Step 1: user submits their email. Always returns the same neutral message
+    // (no account enumeration). If the account is real and eligible, issue a
+    // single-use, hashed, 1-hour token and email the reset link.
+    async requestPasswordReset(input) {
         const normalizedEmail = input.email?.trim().toLowerCase();
-        const normalizedUsername = input.username?.trim().toLowerCase();
+        const neutral = ok({ message: NEUTRAL_RESET_MESSAGE });
+        if (!normalizedEmail) return neutral;
+
+        const user = await userRepository.findByEmail(normalizedEmail);
+        if (!user) return neutral;
+
+        // Blocked/deactivated accounts silently get the same neutral response.
+        if (!canAuthenticate(user).allowed) return neutral;
+
+        const rawToken = crypto.randomBytes(32).toString('hex');
+        const tokenHash = hashResetToken(rawToken);
+        const expiresAt = new Date(Date.now() + RESET_TOKEN_TTL_MS);
+
+        await passwordResetTokenRepository.invalidateForUser(user.id);
+        await passwordResetTokenRepository.create({ userId: user.id, tokenHash, expiresAt });
+
+        const resetUrl = `${appBaseUrl}/reset-password?token=${rawToken}`;
+        await mailer.sendPasswordResetEmail(user.email, resetUrl);
+
+        return neutral;
+    },
+
+    // Step 2 (GET): confirm a token is real, unused, and unexpired before showing
+    // the set-new-password form.
+    async validateResetToken(rawToken) {
+        if (!rawToken) return fail('This reset link is invalid or has expired.', 'INVALID_TOKEN');
+        const record = await passwordResetTokenRepository.findValidByHash(hashResetToken(rawToken));
+        if (!record) return fail('This reset link is invalid or has expired.', 'INVALID_TOKEN');
+        return ok();
+    },
+
+    // Step 3 (POST): consume the token and set the new password.
+    async resetPasswordWithToken(input) {
+        if (!input.token) {
+            return fail('This reset link is invalid or has expired.', 'INVALID_TOKEN');
+        }
 
         if (input.newPassword !== input.confirmPassword) {
             return fail('Passwords do not match.', 'PASSWORD_MISMATCH');
@@ -118,9 +160,14 @@ export const createAuthUseCases = ({ userRepository, passwordHasher, unitOfWork 
             return fail('Password must be at least 8 characters.', 'WEAK_PASSWORD');
         }
 
-        const user = await userRepository.findByEmailAndUsername(normalizedEmail, normalizedUsername);
-        if (!user || formatDateInputValue(user.dateOfBirth) !== input.dateOfBirth) {
-            return fail('We could not verify an account with those details.', 'ACCOUNT_NOT_VERIFIED');
+        const record = await passwordResetTokenRepository.findValidByHash(hashResetToken(input.token));
+        if (!record) {
+            return fail('This reset link is invalid or has expired.', 'INVALID_TOKEN');
+        }
+
+        const user = await userRepository.findById(record.userId);
+        if (!user) {
+            return fail('This reset link is invalid or has expired.', 'INVALID_TOKEN');
         }
 
         const authentication = canAuthenticate(user);
@@ -132,6 +179,7 @@ export const createAuthUseCases = ({ userRepository, passwordHasher, unitOfWork 
         await unitOfWork.run(async ({ userRepository: transactionalUserRepository }) => {
             await transactionalUserRepository.updatePassword(user.id, hashedPassword);
         });
+        await passwordResetTokenRepository.markUsed(record.id);
 
         return ok();
     },
