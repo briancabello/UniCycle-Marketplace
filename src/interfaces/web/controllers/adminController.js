@@ -8,6 +8,7 @@ export const createAdminController = ({ adminUseCases }) => ({
                 title: 'Pending Approvals',
                 pendingListings: result.value.pendingListings,
                 pendingCategories: result.value.pendingCategories,
+                activeTab: req.query.tab === 'categories' ? 'categories' : 'listings',
                 user: getCurrentUser(req)
             });
         } catch (error) {
@@ -25,7 +26,7 @@ export const createAdminController = ({ adminUseCases }) => ({
             console.error('Approve Listing Error:', error);
             req.flash('error_msg', 'Error approving listing.');
         }
-        res.redirect('/admin/approvals');
+        res.redirect('/admin/approvals?tab=listings');
     },
 
     async rejectListing(req, res) {
@@ -36,7 +37,7 @@ export const createAdminController = ({ adminUseCases }) => ({
             console.error('Reject Listing Error:', error);
             req.flash('error_msg', 'Error rejecting listing.');
         }
-        res.redirect('/admin/approvals');
+        res.redirect('/admin/approvals?tab=listings');
     },
 
     async approveCategory(req, res) {
@@ -47,7 +48,7 @@ export const createAdminController = ({ adminUseCases }) => ({
             console.error('Approve Category Error:', error);
             req.flash('error_msg', 'Error approving category.');
         }
-        res.redirect('/admin/approvals');
+        res.redirect('/admin/approvals?tab=categories');
     },
 
     async rejectCategory(req, res) {
@@ -58,7 +59,7 @@ export const createAdminController = ({ adminUseCases }) => ({
             console.error('Reject Category Error:', error);
             req.flash('error_msg', 'Error rejecting category.');
         }
-        res.redirect('/admin/approvals');
+        res.redirect('/admin/approvals?tab=categories');
     },
 
     async getUsers(req, res) {

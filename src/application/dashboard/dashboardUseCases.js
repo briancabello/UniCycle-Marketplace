@@ -1,6 +1,6 @@
 import { ok } from '../../shared/result.js';
 
-export const createDashboardUseCases = ({ userRepository, marketplaceReadRepository }) => ({
+export const createDashboardUseCases = ({ userRepository, marketplaceReadRepository, favoriteRepository }) => ({
     async getDashboard(currentUser) {
         if (currentUser.role === 'admin') {
             const pendingListings = await marketplaceReadRepository.getPendingListings();
@@ -25,12 +25,14 @@ export const createDashboardUseCases = ({ userRepository, marketplaceReadReposit
         }
 
         const listings = await marketplaceReadRepository.getUserListings(currentUser.id);
+        const savedIds = await favoriteRepository.getFavoriteListingIds(currentUser.id);
         const stats = {
             total: listings.length,
             active: listings.filter((listing) => listing.status === 'Active').length,
             pending: listings.filter((listing) => listing.status === 'Pending').length,
             drafts: listings.filter((listing) => listing.status === 'Draft').length,
-            sold: listings.filter((listing) => listing.status === 'Sold').length
+            sold: listings.filter((listing) => listing.status === 'Sold').length,
+            saved: savedIds.length
         };
         const totalEarnings = listings
             .filter((listing) => listing.status === 'Active')

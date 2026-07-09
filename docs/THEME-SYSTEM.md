@@ -73,3 +73,7 @@ All tokens are defined inside `public/css/tokens.css`. Make sure to query them u
     color: var(--UC-TEXT-MAIN);
 }
 ```
+
+---
+
+*Last verified against `public/css/tokens.css`: 2026-07-08 — all palette hexes, light/dark elevation tokens (body/card/elevated/border/text), and semantic accent/success/danger mappings match. No drift.*

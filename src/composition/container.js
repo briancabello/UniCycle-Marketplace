@@ -80,7 +80,8 @@ export const createContainer = () => {
     });
     const dashboardUseCases = createDashboardUseCases({
         userRepository,
-        marketplaceReadRepository
+        marketplaceReadRepository,
+        favoriteRepository
     });
     const homeUseCases = createHomeUseCases({
         marketplaceReadRepository,
