@@ -47,24 +47,32 @@
     <a href="/admin/users" class="admin-kpi">
         <div class="admin-kpi-top">
             <span class="admin-kpi-icon"><i class="bi bi-people" aria-hidden="true"></i></span>
-            <i class="bi bi-chevron-right admin-kpi-go" aria-hidden="true"></i>
+            <% if (stats.newUsersThisWeek > 0) { %>
+                <span class="admin-kpi-delta"><i class="bi bi-arrow-up-short" aria-hidden="true"></i><%= stats.newUsersThisWeek %></span>
+            <% } else { %>
+                <i class="bi bi-chevron-right admin-kpi-go" aria-hidden="true"></i>
+            <% } %>
         </div>
         <div class="admin-kpi-value"><%= stats.totalUsers %></div>
         <div>
             <div class="admin-kpi-label">Total users</div>
-            <div class="admin-kpi-meta">Registered members</div>
+            <div class="admin-kpi-meta"><%= stats.newUsersThisWeek > 0 ? stats.newUsersThisWeek + ' joined this week' : 'Registered members' %></div>
         </div>
     </a>
 
     <a href="/listings" class="admin-kpi">
         <div class="admin-kpi-top">
             <span class="admin-kpi-icon"><i class="bi bi-grid" aria-hidden="true"></i></span>
-            <i class="bi bi-chevron-right admin-kpi-go" aria-hidden="true"></i>
+            <% if (stats.newListingsThisWeek > 0) { %>
+                <span class="admin-kpi-delta"><i class="bi bi-arrow-up-short" aria-hidden="true"></i><%= stats.newListingsThisWeek %></span>
+            <% } else { %>
+                <i class="bi bi-chevron-right admin-kpi-go" aria-hidden="true"></i>
+            <% } %>
         </div>
         <div class="admin-kpi-value"><%= stats.totalListings %></div>
         <div>
             <div class="admin-kpi-label">Active listings</div>
-            <div class="admin-kpi-meta">Live on the board</div>
+            <div class="admin-kpi-meta"><%= stats.newListingsThisWeek > 0 ? stats.newListingsThisWeek + ' new this week' : 'Live on the board' %></div>
         </div>
     </a>
 </div>
@@ -202,22 +210,31 @@
             </div>
         <% } %>
 
-        <!-- Quick Links -->
+        <!-- Marketplace pulse: a live snapshot instead of nav shortcuts that
+             already live in the sidebar. -->
         <div class="mt-4">
-            <h6 class="fw-bold text-muted mb-3">Quick Actions</h6>
-            <div class="d-grid gap-2">
-                <a href="/admin/users" class="btn btn-uc-subtle text-start">
-                    <i class="bi bi-people me-2" aria-hidden="true"></i>Manage Users
-                </a>
-                <a href="/admin/stats" class="btn btn-uc-subtle text-start">
-                    <i class="bi bi-graph-up me-2" aria-hidden="true"></i>View Analytics
-                </a>
-                <a href="/categories" class="btn btn-uc-subtle text-start">
-                    <i class="bi bi-tags me-2" aria-hidden="true"></i>Manage Categories
-                </a>
-                <a href="/admin/support" class="btn btn-uc-subtle text-start">
-                    <i class="bi bi-life-preserver me-2" aria-hidden="true"></i>Support Inbox
-                </a>
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0">This week</h5>
+                <a href="/admin/stats" class="admin-pulse-link">Full analytics <i class="bi bi-arrow-right-short" aria-hidden="true"></i></a>
+            </div>
+
+            <div class="admin-pulse">
+                <div class="admin-pulse-stat">
+                    <span class="admin-pulse-icon"><i class="bi bi-bag-plus" aria-hidden="true"></i></span>
+                    <span class="admin-pulse-value"><%= pulse.newListingsThisWeek %></span>
+                    <span class="admin-pulse-label">New listings</span>
+                </div>
+                <div class="admin-pulse-stat">
+                    <span class="admin-pulse-icon"><i class="bi bi-person-plus" aria-hidden="true"></i></span>
+                    <span class="admin-pulse-value"><%= pulse.newUsersThisWeek %></span>
+                    <span class="admin-pulse-label">New members</span>
+                </div>
+            </div>
+
+            <div class="admin-pulse-mod">
+                <span class="admin-pulse-mod-item"><span class="admin-dot admin-dot--ok"></span><%= pulse.approved %> approved</span>
+                <span class="admin-pulse-mod-item"><span class="admin-dot admin-dot--bad"></span><%= pulse.rejected %> rejected</span>
+                <span class="admin-pulse-mod-note">moderated · 30d</span>
             </div>
         </div>
     </div>

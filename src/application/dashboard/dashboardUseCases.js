@@ -5,12 +5,26 @@ export const createDashboardUseCases = ({ userRepository, marketplaceReadReposit
         if (currentUser.role === 'admin') {
             const pendingListings = await marketplaceReadRepository.getPendingListings();
             const pendingCategories = await marketplaceReadRepository.getPendingCategories();
+            const [totalUsers, totalListings, weeklySignups, weeklyNewListings, moderation] = await Promise.all([
+                userRepository.countAll(),
+                marketplaceReadRepository.countListingsByStatus('Active'),
+                marketplaceReadRepository.getWeeklySignups(1),
+                marketplaceReadRepository.getWeeklyNewListings(1),
+                marketplaceReadRepository.getModerationSummary(30)
+            ]);
+
+            const sumTotals = (rows) => rows.reduce((sum, row) => sum + (row.total || 0), 0);
+            const newUsersThisWeek = sumTotals(weeklySignups);
+            const newListingsThisWeek = sumTotals(weeklyNewListings);
+
             const stats = {
-                totalUsers: await userRepository.countAll(),
-                totalListings: await marketplaceReadRepository.countListingsByStatus('Active'),
+                totalUsers,
+                totalListings,
                 pendingListings: pendingListings.length,
                 pendingCategories: pendingCategories.length,
-                totalPending: pendingListings.length + pendingCategories.length
+                totalPending: pendingListings.length + pendingCategories.length,
+                newUsersThisWeek,
+                newListingsThisWeek
             };
 
             return ok({
@@ -19,7 +33,13 @@ export const createDashboardUseCases = ({ userRepository, marketplaceReadReposit
                 data: {
                     queue: pendingListings,
                     pendingCategories,
-                    stats
+                    stats,
+                    pulse: {
+                        newUsersThisWeek,
+                        newListingsThisWeek,
+                        approved: moderation.approved,
+                        rejected: moderation.rejected
+                    }
                 }
             });
         }
