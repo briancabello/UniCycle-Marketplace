@@ -327,9 +327,6 @@ input[type="reset"] {
     min-height: 2.75rem;
 }
 
-.portal-header #theme-toggle {
-    min-width: 2.75rem;
-}
 
 .btn-check {
     pointer-events: none;

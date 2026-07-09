@@ -5,65 +5,68 @@
     </div>
     <% if (stats.totalPending > 0) { %>
         <a href="/admin/approvals" class="btn btn-uc-main px-4">
-            Review pending (<%= stats.totalPending %>)
+            <i class="bi bi-clipboard-check me-2" aria-hidden="true"></i>Review pending (<%= stats.totalPending %>)
         </a>
     <% } %>
 </div>
 
-<!-- Work tiles: every number links to where the work happens -->
-<div class="row g-3 mb-4">
-    <div class="col-6 col-lg-3">
-        <a href="/admin/approvals" class="text-decoration-none">
-            <div class="ux-card hover-lift h-100 d-flex align-items-center justify-content-between gap-2">
-                <div>
-                    <div class="fs-4 fw-bold text-uc-main"><%= stats.pendingListings %></div>
-                    <div class="small text-muted fw-semibold">Pending listings</div>
-                </div>
-                <% if (stats.pendingListings > 0) { %>
-                    <span class="status-chip status-pending">Review</span>
-                <% } else { %>
-                    <i class="bi bi-chevron-right arrow-icon" aria-hidden="true"></i>
-                <% } %>
-            </div>
-        </a>
-    </div>
-    <div class="col-6 col-lg-3">
-        <a href="/admin/approvals" class="text-decoration-none">
-            <div class="ux-card hover-lift h-100 d-flex align-items-center justify-content-between gap-2">
-                <div>
-                    <div class="fs-4 fw-bold text-uc-main"><%= stats.pendingCategories %></div>
-                    <div class="small text-muted fw-semibold">Category proposals</div>
-                </div>
-                <% if (stats.pendingCategories > 0) { %>
-                    <span class="status-chip status-pending">Review</span>
-                <% } else { %>
-                    <i class="bi bi-chevron-right arrow-icon" aria-hidden="true"></i>
-                <% } %>
-            </div>
-        </a>
-    </div>
-    <div class="col-6 col-lg-3">
-        <a href="/admin/users" class="text-decoration-none">
-            <div class="ux-card hover-lift h-100 d-flex align-items-center justify-content-between gap-2">
-                <div>
-                    <div class="fs-4 fw-bold text-uc-main"><%= stats.totalUsers %></div>
-                    <div class="small text-muted fw-semibold">Total users</div>
-                </div>
-                <i class="bi bi-chevron-right arrow-icon" aria-hidden="true"></i>
-            </div>
-        </a>
-    </div>
-    <div class="col-6 col-lg-3">
-        <a href="/listings" class="text-decoration-none">
-            <div class="ux-card hover-lift h-100 d-flex align-items-center justify-content-between gap-2">
-                <div>
-                    <div class="fs-4 fw-bold text-uc-main"><%= stats.totalListings %></div>
-                    <div class="small text-muted fw-semibold">Active listings</div>
-                </div>
-                <i class="bi bi-chevron-right arrow-icon" aria-hidden="true"></i>
-            </div>
-        </a>
-    </div>
+<!-- KPI row: pending work reads with accent; reference metrics stay calm -->
+<div class="admin-kpi-grid">
+    <a href="/admin/approvals?tab=listings" class="admin-kpi <%= stats.pendingListings > 0 ? 'admin-kpi--priority' : '' %>">
+        <div class="admin-kpi-top">
+            <span class="admin-kpi-icon"><i class="bi bi-clipboard-check" aria-hidden="true"></i></span>
+            <% if (stats.pendingListings > 0) { %>
+                <span class="status-chip status-pending">Review</span>
+            <% } else { %>
+                <i class="bi bi-chevron-right admin-kpi-go" aria-hidden="true"></i>
+            <% } %>
+        </div>
+        <div class="admin-kpi-value"><%= stats.pendingListings %></div>
+        <div>
+            <div class="admin-kpi-label">Pending listings</div>
+            <div class="admin-kpi-meta"><%= stats.pendingListings > 0 ? 'Awaiting your review' : 'All caught up' %></div>
+        </div>
+    </a>
+
+    <a href="/admin/approvals?tab=categories" class="admin-kpi <%= stats.pendingCategories > 0 ? 'admin-kpi--priority' : '' %>">
+        <div class="admin-kpi-top">
+            <span class="admin-kpi-icon"><i class="bi bi-tags" aria-hidden="true"></i></span>
+            <% if (stats.pendingCategories > 0) { %>
+                <span class="status-chip badge-soft-info">Review</span>
+            <% } else { %>
+                <i class="bi bi-chevron-right admin-kpi-go" aria-hidden="true"></i>
+            <% } %>
+        </div>
+        <div class="admin-kpi-value"><%= stats.pendingCategories %></div>
+        <div>
+            <div class="admin-kpi-label">Category proposals</div>
+            <div class="admin-kpi-meta"><%= stats.pendingCategories > 0 ? 'Student suggestions' : 'None pending' %></div>
+        </div>
+    </a>
+
+    <a href="/admin/users" class="admin-kpi">
+        <div class="admin-kpi-top">
+            <span class="admin-kpi-icon"><i class="bi bi-people" aria-hidden="true"></i></span>
+            <i class="bi bi-chevron-right admin-kpi-go" aria-hidden="true"></i>
+        </div>
+        <div class="admin-kpi-value"><%= stats.totalUsers %></div>
+        <div>
+            <div class="admin-kpi-label">Total users</div>
+            <div class="admin-kpi-meta">Registered members</div>
+        </div>
+    </a>
+
+    <a href="/listings" class="admin-kpi">
+        <div class="admin-kpi-top">
+            <span class="admin-kpi-icon"><i class="bi bi-grid" aria-hidden="true"></i></span>
+            <i class="bi bi-chevron-right admin-kpi-go" aria-hidden="true"></i>
+        </div>
+        <div class="admin-kpi-value"><%= stats.totalListings %></div>
+        <div>
+            <div class="admin-kpi-label">Active listings</div>
+            <div class="admin-kpi-meta">Live on the board</div>
+        </div>
+    </a>
 </div>
 
 <div class="row g-4">

@@ -84,3 +84,108 @@
     overflow: hidden;
     text-overflow: ellipsis;
 }
+
+/* ---------- Admin dashboard KPI cards ---------- */
+.admin-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    margin-bottom: 1.75rem;
+}
+
+.admin-kpi {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    min-height: 9rem;
+    padding: 1.3rem 1.35rem;
+    background: var(--UC-BG-CARD);
+    border: 1px solid var(--UC-BORDER);
+    border-radius: var(--UC-RADIUS-LG);
+    text-decoration: none;
+    color: inherit;
+    transition: border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.admin-kpi:hover,
+.admin-kpi:focus-visible {
+    border-color: var(--UC-BORDER-STRONG);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 26px color-mix(in srgb, var(--UC-GRAPHITE) 10%, transparent);
+    outline: none;
+}
+
+.admin-kpi-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.admin-kpi-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: 0.85rem;
+    background: var(--UC-SURFACE);
+    color: var(--UC-TEXT-MAIN);
+    font-size: 1.15rem;
+}
+
+.admin-kpi-go {
+    color: var(--UC-TEXT-SOFT);
+    font-size: 1.05rem;
+    transition: transform 0.18s ease, color 0.18s ease;
+}
+
+.admin-kpi:hover .admin-kpi-go {
+    color: var(--UC-TEXT-MAIN);
+    transform: translateX(3px);
+}
+
+.admin-kpi-value {
+    font-family: var(--UC-FONT-DISPLAY);
+    font-size: 2.5rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--UC-TEXT-MAIN);
+    margin-top: auto;
+}
+
+.admin-kpi-label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--UC-TEXT-MUTED);
+}
+
+.admin-kpi-meta {
+    margin-top: 0.15rem;
+    font-size: 0.8rem;
+    color: var(--UC-TEXT-SOFT);
+}
+
+/* Priority variant: only when there is pending work to act on. */
+.admin-kpi--priority {
+    border-color: color-mix(in srgb, var(--UC-PRIMARY) 55%, var(--UC-BORDER));
+    background:
+        linear-gradient(180deg, color-mix(in srgb, var(--UC-PRIMARY) 8%, transparent), transparent 70%),
+        var(--UC-BG-CARD);
+}
+
+.admin-kpi--priority .admin-kpi-icon {
+    background: color-mix(in srgb, var(--UC-PRIMARY) 22%, transparent);
+    color: var(--UC-TEXT-PRIMARY);
+}
+
+@media (max-width: 767.98px) {
+    .admin-kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .admin-kpi-value {
+        font-size: 2.1rem;
+    }
+}

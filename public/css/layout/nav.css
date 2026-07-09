@@ -196,27 +196,8 @@
     margin: 0.35rem 0;
 }
 
-/* Scoped to the portal header. The public/landing theme toggle lives in the
-   footer and is styled by .footer-theme-toggle; leaving these unscoped let the
-   ID (with !important) override the footer pill and draw a circle around it. */
-.portal-header #theme-toggle {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 2.55rem;
-    height: 2.55rem;
-    border: 1px solid var(--UC-BORDER) !important;
-    border-radius: 50% !important;
-    color: var(--UC-TEXT-MAIN);
-    background: var(--UC-SURFACE);
-    transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease;
-}
-
-.portal-header #theme-toggle:hover {
-    border-color: var(--UC-BORDER-STRONG) !important;
-    background: var(--UC-SURFACE-2) !important;
-    color: var(--UC-TEXT-MAIN) !important;
-}
+/* The theme toggle (both footer and portal header) is the shared .uc-theme-toggle
+   pill component styled in pages/landing-footer.css. No portal-specific override. */
 
 @media (max-width: 991.98px) {
     .navbar-collapse {
