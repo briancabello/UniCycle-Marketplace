@@ -52,19 +52,48 @@
     box-shadow: none !important;
 }
 
-.alert-custom-success {
+/* Premium flash banners: card surface + a colored left accent + colored icon,
+   instead of a washed-out full-width tint. */
+.alert-custom-success,
+.alert-dismissible.alert-danger {
     display: flex;
     align-items: center;
-    border-color: var(--UC-BORDER-STRONG) !important;
-    background: var(--UC-STATE-SUCCESS-BG) !important;
-    color: var(--UC-ACCENT-DARK) !important;
-    padding: 0.8rem 3rem 0.8rem 1rem;
+    gap: 0.7rem;
+    border: 1px solid var(--UC-BORDER) !important;
+    background: var(--UC-BG-CARD) !important;
+    color: var(--UC-TEXT-MAIN) !important;
+    padding: 0.85rem 3rem 0.85rem 1.1rem;
     position: relative;
+    font-weight: 500;
+    border-radius: var(--UC-RADIUS-MD);
+}
+
+.alert-custom-success {
+    border-left: 3px solid var(--UC-SUCCESS) !important;
+}
+
+.alert-dismissible.alert-danger {
+    border-left: 3px solid var(--UC-DANGER) !important;
+}
+
+.alert-custom-success > .bi,
+.alert-dismissible.alert-danger > .bi {
+    font-size: 1.2rem;
+    margin: 0 !important;
+    flex-shrink: 0;
+}
+
+.alert-custom-success > .bi {
+    color: var(--UC-SUCCESS);
+}
+
+.alert-dismissible.alert-danger > .bi {
+    color: var(--UC-DANGER);
 }
 
 .btn-close-compact {
     position: absolute;
     top: 50%;
-    right: 0.85rem;
+    right: 0.9rem;
     transform: translateY(-50%);
 }
