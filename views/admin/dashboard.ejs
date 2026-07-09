@@ -80,13 +80,13 @@
 <div class="row g-4">
     <!-- Moderation Queue -->
     <div class="col-lg-8">
-        <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="admin-section-head">
             <h5 class="fw-bold mb-0">Moderation Queue</h5>
             <span class="status-chip status-pending"><%= queue.length %> items</span>
         </div>
 
         <% if (queue.length > 0) { %>
-            <div class="ux-card">
+            <div class="ux-card admin-queue">
                 <div class="list-group list-group-flush">
                     <% queue.forEach(item => { %>
                         <% const isEditRequest = item.pendingStatus === 'Pending Review' && item.status === 'Active'; %>
@@ -147,16 +147,17 @@
                 </div>
             </div>
         <% } else { %>
-            <div class="ux-card text-center py-5">
-                <h6 class="fw-bold">Moderation queue is empty</h6>
-                <p class="text-muted small mb-0">New submissions and edit requests will appear here.</p>
+            <div class="admin-empty">
+                <span class="admin-empty-icon"><i class="bi bi-check2-circle" aria-hidden="true"></i></span>
+                <h6 class="fw-bold mb-0">You're all caught up</h6>
+                <p class="text-muted small mb-0">New submissions and edit requests will land here for review.</p>
             </div>
         <% } %>
     </div>
 
     <!-- Pending Categories + Quick Actions -->
     <div class="col-lg-4">
-        <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="admin-section-head">
             <h5 class="fw-bold mb-0">Category Proposals</h5>
             <span class="status-chip badge-soft-info"><%= pendingCategories.length %></span>
         </div>
@@ -205,15 +206,16 @@
                 }) %>
             <% }) %>
         <% } else { %>
-            <div class="ux-card text-center py-4">
-                <p class="text-muted small mb-0">No pending proposals. Student category suggestions will appear here.</p>
+            <div class="admin-empty admin-empty--sm">
+                <span class="admin-empty-icon"><i class="bi bi-tags" aria-hidden="true"></i></span>
+                <p class="text-muted small mb-0">No pending proposals yet. Student suggestions show up here.</p>
             </div>
         <% } %>
 
         <!-- Marketplace pulse: a live snapshot instead of nav shortcuts that
              already live in the sidebar. -->
         <div class="mt-4">
-            <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="admin-section-head">
                 <h5 class="fw-bold mb-0">This week</h5>
                 <a href="/admin/stats" class="admin-pulse-link">Full analytics <i class="bi bi-arrow-right-short" aria-hidden="true"></i></a>
             </div>

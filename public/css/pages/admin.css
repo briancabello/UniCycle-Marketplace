@@ -296,6 +296,74 @@
 .admin-dot--ok { background: var(--UC-SUCCESS); }
 .admin-dot--bad { background: var(--UC-DANGER); }
 
+/* ---------- Section headers (consistent panel heads) ---------- */
+.admin-section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--UC-BORDER);
+}
+
+/* ---------- Moderation queue panel ---------- */
+.admin-queue {
+    padding: 0;
+    overflow: hidden;
+}
+
+.admin-queue .list-group-item {
+    padding: 1rem 1.15rem;
+    background: transparent;
+    border-color: var(--UC-BORDER);
+    transition: background-color 0.18s ease;
+}
+
+.admin-queue .list-group-item:first-child { border-top: 0; }
+.admin-queue .list-group-item:last-child { border-bottom: 0; }
+
+.admin-queue .list-group-item:hover {
+    background: var(--UC-SURFACE);
+}
+
+/* ---------- Empty states ---------- */
+.admin-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0.7rem;
+    padding: 3rem 1.5rem;
+    background: var(--UC-BG-CARD);
+    border: 1px dashed var(--UC-BORDER-STRONG);
+    border-radius: var(--UC-RADIUS-LG);
+}
+
+.admin-empty--sm {
+    padding: 2rem 1.25rem;
+}
+
+.admin-empty-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--UC-SUCCESS) 14%, transparent);
+    color: var(--UC-SUCCESS);
+    font-size: 1.4rem;
+}
+
+.admin-empty--sm .admin-empty-icon {
+    width: 2.4rem;
+    height: 2.4rem;
+    font-size: 1.1rem;
+    background: var(--UC-SURFACE);
+    color: var(--UC-ACCENT);
+}
+
 @media (max-width: 767.98px) {
     .admin-kpi-grid {
         grid-template-columns: repeat(2, 1fr);
