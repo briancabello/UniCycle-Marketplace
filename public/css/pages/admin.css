@@ -373,3 +373,249 @@
         font-size: 2.1rem;
     }
 }
+
+/* ================= Listing Approvals — Shopify-style review ================= */
+
+/* Sticky action bar at the top of the review detail */
+.approval-actionbar {
+    position: sticky;
+    top: var(--UC-HEADER-HEIGHT, 64px);
+    z-index: 5;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.25rem;
+    padding-bottom: 1rem;
+    background: var(--UC-BG-CARD);
+    border-bottom: 1px solid var(--UC-BORDER);
+}
+
+/* Review layout: image-forward gallery + info column */
+.approval-review {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: 1.5rem;
+    align-items: start;
+}
+
+.approval-gallery-main {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    border-radius: var(--UC-RADIUS-MD);
+    overflow: hidden;
+    background: var(--UC-SURFACE);
+    border: 1px solid var(--UC-BORDER);
+}
+
+.approval-gallery-main img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.approval-photocount {
+    position: absolute;
+    bottom: 0.6rem;
+    right: 0.6rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.25rem 0.6rem;
+    border-radius: var(--UC-RADIUS-PILL);
+    background: color-mix(in srgb, var(--UC-GRAPHITE) 80%, transparent);
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 700;
+}
+
+.approval-thumbs {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.6rem;
+}
+
+.approval-thumb {
+    width: 3.2rem;
+    height: 3.2rem;
+    min-height: 0;
+    padding: 0;
+    border-radius: 0.5rem;
+    background-size: cover;
+    background-position: center;
+    border: 1px solid var(--UC-BORDER);
+    cursor: pointer;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.approval-thumb.is-active {
+    border-color: var(--UC-PRIMARY);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--UC-PRIMARY) 40%, transparent);
+}
+
+.approval-price {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.1rem;
+}
+
+.approval-price-now {
+    font-family: var(--UC-FONT-DISPLAY);
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--UC-TEXT-MAIN);
+}
+
+.approval-price-was {
+    color: var(--UC-TEXT-SOFT);
+    text-decoration: line-through;
+    font-size: 1rem;
+}
+
+.approval-price-off {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--UC-SUCCESS);
+    background: color-mix(in srgb, var(--UC-SUCCESS) 14%, transparent);
+    padding: 0.16rem 0.5rem;
+    border-radius: var(--UC-RADIUS-PILL);
+}
+
+/* Spec grid */
+.approval-specs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin: 0 0 1.25rem;
+    border: 1px solid var(--UC-BORDER);
+    border-radius: var(--UC-RADIUS-MD);
+    overflow: hidden;
+}
+
+.approval-spec {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.75rem 0.9rem;
+    border-bottom: 1px solid var(--UC-BORDER);
+}
+
+.approval-spec:nth-child(odd) {
+    border-right: 1px solid var(--UC-BORDER);
+}
+
+.approval-spec:nth-last-child(-n + 2) {
+    border-bottom: 0;
+}
+
+.approval-spec-ic {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.1rem;
+    height: 2.1rem;
+    flex-shrink: 0;
+    border-radius: 0.55rem;
+    background: var(--UC-SURFACE);
+    color: var(--UC-TEXT-MUTED);
+    font-size: 0.85rem;
+}
+
+.approval-spec-body {
+    min-width: 0;
+}
+
+.approval-spec dt {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--UC-TEXT-MUTED);
+    margin-bottom: 0.12rem;
+}
+
+.approval-spec dd {
+    margin: 0;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--UC-TEXT-MAIN);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Description block */
+.approval-block {
+    margin-bottom: 1.25rem;
+}
+
+.approval-block-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--UC-TEXT-MUTED);
+    margin-bottom: 0.4rem;
+}
+
+.approval-desc {
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: var(--UC-TEXT-MAIN);
+    margin: 0;
+}
+
+/* Seller card */
+.approval-seller {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.85rem 1rem;
+    background: var(--UC-SURFACE);
+    border-radius: var(--UC-RADIUS-MD);
+}
+
+.approval-seller-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--UC-BG-CARD);
+    color: var(--UC-TEXT-MUTED);
+    border: 1px solid var(--UC-BORDER);
+}
+
+.approval-seller-name {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--UC-TEXT-MAIN);
+}
+
+.approval-seller-email {
+    font-size: 0.78rem;
+    color: var(--UC-TEXT-SOFT);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.approval-seller-tag {
+    margin-left: auto;
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--UC-TEXT-MUTED);
+}
+
+@media (max-width: 767.98px) {
+    .approval-review {
+        grid-template-columns: 1fr;
+    }
+}

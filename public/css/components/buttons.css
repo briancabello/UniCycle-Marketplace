@@ -68,3 +68,15 @@
 .btn-static {
     transform: none !important;
 }
+
+/* Any button containing an icon centers icon + label cleanly (fixes icons
+   sitting low / misaligned against the text). Text-only buttons are untouched. */
+.btn:has(> .bi) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn:has(> .bi) > .bi {
+    line-height: 1;
+}

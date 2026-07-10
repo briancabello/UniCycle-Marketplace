@@ -79,7 +79,7 @@
                                  aria-labelledby="queue-item-<%= item._id %>">
                                 <div class="ux-card triage-detail">
                                     <!-- Detail header -->
-                                    <div class="d-flex justify-content-between align-items-start gap-3 flex-wrap mb-3 border-bottom pb-3">
+                                    <div class="approval-actionbar">
                                         <div class="min-w-0">
                                             <% if (isEditRequest) { %>
                                                 <span class="status-chip badge-soft-info mb-2">Modification request</span>
@@ -173,32 +173,82 @@
                                             </div>
                                         </div>
                                     <% } else { %>
-                                        <!-- New submission view -->
-                                        <div class="row g-4">
-                                            <div class="col-md-5">
-                                                <img src="<%= item.images && item.images[0] ? item.images[0].path : '/img/placeholder.jpg' %>"
-                                                     class="listing-thumb listing-thumb--card rounded"
-                                                     alt="<%= item.title %>">
-                                                <div class="text-muted small font-monospace mt-2">
-                                                    <%= item.images ? item.images.length : 0 %> photo<%= (item.images && item.images.length === 1) ? '' : 's' %> submitted
+                                        <!-- New submission review: image-forward -->
+                                        <div class="approval-review">
+                                            <div class="approval-gallery">
+                                                <div class="approval-gallery-main">
+                                                    <img src="<%= item.images && item.images[0] ? item.images[0].path : '/img/placeholder.jpg' %>"
+                                                         alt="<%= item.title %>">
+                                                    <span class="approval-photocount">
+                                                        <i class="bi bi-images" aria-hidden="true"></i>
+                                                        <%= item.images ? item.images.length : 0 %>
+                                                    </span>
                                                 </div>
+                                                <% if (item.images && item.images.length > 1) { %>
+                                                    <div class="approval-thumbs">
+                                                        <% item.images.slice(0, 5).forEach((img, i) => { %>
+                                                            <button type="button" class="approval-thumb <%= i === 0 ? 'is-active' : '' %>"
+                                                                    data-full="<%= img.path %>"
+                                                                    style="background-image: url('<%= img.path %>')"
+                                                                    aria-label="View photo <%= i + 1 %>"></button>
+                                                        <% }) %>
+                                                    </div>
+                                                <% } %>
                                             </div>
-                                            <div class="col-md-7">
-                                                <div class="d-flex align-items-baseline gap-2 mb-2">
-                                                    <span class="fs-4 price-mark">$<%= item.price.asking %></span>
-                                                    <span class="text-muted text-decoration-line-through">$<%= item.price.retail %></span>
+
+                                            <div class="approval-info">
+                                                <div class="approval-price">
+                                                    <span class="approval-price-now">$<%= item.price.asking %></span>
+                                                    <% if (item.price.retail > item.price.asking) { %>
+                                                        <span class="approval-price-was">$<%= item.price.retail %></span>
+                                                        <span class="approval-price-off"><%= Math.round((1 - item.price.asking / item.price.retail) * 100) %>% off retail</span>
+                                                    <% } %>
                                                 </div>
-                                                <p class="text-muted small mb-3">
-                                                    <i class="bi bi-tag me-1" aria-hidden="true"></i>
-                                                    <%= item.category ? item.category.name : 'Uncategorized' %>
-                                                    <span class="mx-2">&bull;</span>
-                                                    <%= item.condition %>
-                                                    <span class="mx-2">&bull;</span>
-                                                    <i class="bi bi-geo-alt me-1" aria-hidden="true"></i>
-                                                    <%= item.meetupLocation %>
-                                                </p>
-                                                <h6 class="fw-bold text-muted mb-2">Description</h6>
-                                                <p class="small mb-0 text-preline"><%= item.description %></p>
+
+                                                <dl class="approval-specs">
+                                                    <div class="approval-spec">
+                                                        <span class="approval-spec-ic"><i class="bi bi-tag" aria-hidden="true"></i></span>
+                                                        <div class="approval-spec-body">
+                                                            <dt>Category</dt>
+                                                            <dd><%= item.category ? item.category.name : 'Uncategorized' %></dd>
+                                                        </div>
+                                                    </div>
+                                                    <div class="approval-spec">
+                                                        <span class="approval-spec-ic"><i class="bi bi-stars" aria-hidden="true"></i></span>
+                                                        <div class="approval-spec-body">
+                                                            <dt>Condition</dt>
+                                                            <dd><%= item.condition %></dd>
+                                                        </div>
+                                                    </div>
+                                                    <div class="approval-spec">
+                                                        <span class="approval-spec-ic"><i class="bi bi-geo-alt" aria-hidden="true"></i></span>
+                                                        <div class="approval-spec-body">
+                                                            <dt>Meetup</dt>
+                                                            <dd><%= item.meetupLocation %></dd>
+                                                        </div>
+                                                    </div>
+                                                    <div class="approval-spec">
+                                                        <span class="approval-spec-ic"><i class="bi bi-cash" aria-hidden="true"></i></span>
+                                                        <div class="approval-spec-body">
+                                                            <dt>Retail</dt>
+                                                            <dd>$<%= item.price.retail %></dd>
+                                                        </div>
+                                                    </div>
+                                                </dl>
+
+                                                <div class="approval-block">
+                                                    <div class="approval-block-label">Description</div>
+                                                    <p class="approval-desc text-preline"><%= item.description %></p>
+                                                </div>
+
+                                                <div class="approval-seller">
+                                                    <span class="approval-seller-avatar"><i class="bi bi-person" aria-hidden="true"></i></span>
+                                                    <div class="min-w-0">
+                                                        <div class="approval-seller-name"><%= item.owner ? item.owner.firstName + ' ' + item.owner.lastName : 'Unknown' %></div>
+                                                        <div class="approval-seller-email"><%= item.owner ? item.owner.email : '' %></div>
+                                                    </div>
+                                                    <span class="approval-seller-tag">Seller</span>
+                                                </div>
                                             </div>
                                         </div>
                                     <% } %>
@@ -216,9 +266,10 @@
                 </div>
             </div>
         <% } else { %>
-            <div class="ux-card text-center py-5">
-                <h5 class="fw-bold">No pending listings</h5>
-                <p class="text-muted mb-0">All listings have been reviewed. New submissions will appear here.</p>
+            <div class="admin-empty">
+                <span class="admin-empty-icon"><i class="bi bi-check2-circle" aria-hidden="true"></i></span>
+                <h6 class="fw-bold mb-0">No listings to review</h6>
+                <p class="text-muted small mb-0">Every submission has been reviewed. New ones will land here.</p>
             </div>
         <% } %>
     </div>
@@ -320,10 +371,27 @@
                 <% }) %>
             </div>
         <% } else { %>
-            <div class="ux-card text-center py-5">
-                <h5 class="fw-bold">No pending categories</h5>
-                <p class="text-muted mb-0">All category proposals have been reviewed. New proposals will appear here.</p>
+            <div class="admin-empty">
+                <span class="admin-empty-icon"><i class="bi bi-check2-circle" aria-hidden="true"></i></span>
+                <h6 class="fw-bold mb-0">No category proposals</h6>
+                <p class="text-muted small mb-0">Student category suggestions will appear here for review.</p>
             </div>
         <% } %>
     </div>
 </div>
+
+<script>
+    (() => {
+        document.querySelectorAll('.approval-gallery').forEach((gallery) => {
+            const main = gallery.querySelector('.approval-gallery-main img');
+            const thumbs = gallery.querySelectorAll('.approval-thumb');
+            thumbs.forEach((thumb) => {
+                thumb.addEventListener('click', () => {
+                    if (main && thumb.dataset.full) main.src = thumb.dataset.full;
+                    thumbs.forEach((t) => t.classList.remove('is-active'));
+                    thumb.classList.add('is-active');
+                });
+            });
+        });
+    })();
+</script>
