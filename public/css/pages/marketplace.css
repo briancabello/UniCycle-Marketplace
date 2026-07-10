@@ -262,7 +262,9 @@
 
 .market-listing-board {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    /* auto-fill so wide/full-screen desktops add columns instead of stretching
+       four cards huge; min column width is clamped so cards stay a sane size. */
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, clamp(14rem, 20vw, 17rem)), 1fr));
     gap: 0.65rem;
 }
 
@@ -304,7 +306,11 @@
 
 .market-listing-media {
     position: relative;
-    aspect-ratio: 4 / 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    /* Clamped height so the image never stretches tall on wide desktops. */
+    height: clamp(8.5rem, 11vw, 11.5rem);
     margin: 0.48rem 0.48rem 0;
     background:
         linear-gradient(135deg, color-mix(in srgb, var(--UC-GLAUCOUS) 28%, transparent), transparent 52%),
@@ -317,6 +323,16 @@
     height: 100%;
     object-fit: cover;
     mix-blend-mode: multiply;
+}
+
+/* Solid light-tone placeholder when a listing has no image — the tinted
+   .market-listing-media background (paper tone) shows through with a soft icon. */
+.market-listing-noimg {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: color-mix(in srgb, var(--UC-GRAPHITE) 30%, transparent);
+    font-size: 1.9rem;
 }
 
 .market-listing-media span {

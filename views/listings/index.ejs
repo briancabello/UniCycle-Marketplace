@@ -127,8 +127,13 @@
                     <div class="market-listing-wrap">
                         <a href="/listings/<%= listing._id %>" class="market-listing-card market-listing-card--<%= paperTone %>">
                             <div class="market-listing-media">
-                                <img src="<%= listing.images && listing.images[0] ? listing.images[0].path : '/img/placeholder.jpg' %>"
-                                     alt="<%= listing.title %>">
+                                <% if (listing.images && listing.images[0]) { %>
+                                    <img src="<%= listing.images[0].path %>" alt="<%= listing.title %>" loading="lazy">
+                                <% } else { %>
+                                    <span class="market-listing-noimg" aria-hidden="true">
+                                        <i class="bi bi-image"></i>
+                                    </span>
+                                <% } %>
                                 <span><%= listing.category ? listing.category.name : 'Campus' %></span>
                             </div>
                             <div class="market-listing-body">
