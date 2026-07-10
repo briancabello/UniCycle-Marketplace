@@ -105,3 +105,11 @@
     padding: 0.5rem;
     margin: 0;
 }
+
+/* Kill Bootstrap's blue focus ring on the alert dismiss button. */
+.alert .btn-close:focus,
+.alert .btn-close:focus-visible,
+.alert .btn-close:active {
+    box-shadow: none !important;
+    outline: none !important;
+}
