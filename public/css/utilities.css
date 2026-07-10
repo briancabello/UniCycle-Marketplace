@@ -93,6 +93,8 @@
 .listing-thumb--queue {
     width: 5rem;
     height: 5rem;
+    flex-shrink: 0;
+    object-fit: cover;
 }
 
 .listing-thumb--grid {

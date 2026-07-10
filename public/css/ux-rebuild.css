@@ -656,32 +656,40 @@ small,
     color: var(--UC-NAV-ACTIVE-TEXT) !important;
 }
 
-/* .nav-tabs (e.g. Pending Approvals: Listings / Categories) — use regular text
-   colour with a subtle on-brand underline for the active tab, instead of
-   Bootstrap's default blue link colour. The count badge signals what's pending. */
+/* .nav-tabs (e.g. Pending Approvals: Listings / Categories) — rendered as a
+   segmented pill control (no bottom border). Active tab is a raised pill; the
+   count badge signals what's pending. */
 .nav-tabs {
-    border-bottom: 1px solid var(--UC-BORDER) !important;
+    display: inline-flex;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border: 1px solid var(--UC-BORDER) !important;
+    border-radius: var(--UC-RADIUS-PILL);
+    background: var(--UC-SURFACE);
+}
+
+.nav-tabs .nav-item {
+    margin: 0 !important;
 }
 
 .nav-tabs .nav-link {
+    border: 0 !important;
+    border-radius: var(--UC-RADIUS-PILL) !important;
     color: var(--UC-TEXT-MUTED) !important;
     background: transparent !important;
-    border: 0 !important;
-    border-bottom: 2px solid transparent !important;
-    border-radius: 0 !important;
     font-weight: 700 !important;
+    padding: 0.4rem 1rem !important;
 }
 
 .nav-tabs .nav-link:hover,
 .nav-tabs .nav-link:focus {
     color: var(--UC-TEXT-MAIN) !important;
-    border-bottom-color: var(--UC-BORDER-STRONG) !important;
 }
 
 .nav-tabs .nav-link.active {
     color: var(--UC-TEXT-MAIN) !important;
-    background: transparent !important;
-    border-bottom-color: var(--UC-PRIMARY) !important;
+    background: var(--UC-BG-CARD) !important;
+    box-shadow: 0 1px 3px color-mix(in srgb, var(--UC-GRAPHITE) 16%, transparent) !important;
 }
 
 .brand-mark {

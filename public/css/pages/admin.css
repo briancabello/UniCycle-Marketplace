@@ -30,8 +30,6 @@
 
 .triage-list .list-group-item-action.active {
     background: var(--UC-SURFACE-2);
-    border-left: 3px solid var(--UC-PRIMARY);
-    padding-left: calc(1rem - 3px);
     color: var(--UC-TEXT-MAIN);
 }
 
@@ -311,7 +309,57 @@
 /* ---------- Moderation queue panel ---------- */
 .admin-queue {
     padding: 0;
-    overflow: hidden;
+    /* Not overflow:hidden — that would clip the row action dropdowns. Round the
+       inner list edges instead so the card keeps its rounded corners. */
+    border-radius: var(--UC-RADIUS-MD);
+}
+
+.admin-queue .list-group-item:first-child {
+    border-top-left-radius: var(--UC-RADIUS-MD);
+    border-top-right-radius: var(--UC-RADIUS-MD);
+}
+
+.admin-queue .list-group-item:last-child {
+    border-bottom-left-radius: var(--UC-RADIUS-MD);
+    border-bottom-right-radius: var(--UC-RADIUS-MD);
+}
+
+/* ⋮ toggle: bare dots by default; a faint embossed background + hairline border
+   only on hover / focus / while the menu is open. */
+.admin-action-toggle {
+    border: 1px solid transparent !important;
+    background: transparent !important;
+    color: var(--UC-TEXT-MAIN) !important;
+    box-shadow: none !important;
+}
+
+.admin-action-toggle:hover,
+.admin-action-toggle:focus-visible,
+.admin-action-toggle.show,
+.admin-action-toggle[aria-expanded="true"] {
+    background: var(--UC-SURFACE) !important;
+    border-color: var(--UC-BORDER) !important;
+    color: var(--UC-TEXT-MAIN) !important;
+}
+
+/* Row action menus (Moderation Queue + Category Proposals): a ⋮ toggle opening
+   a labelled icon menu (Preview / Approve / Reject). */
+.admin-action-menu .dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.5rem 0.9rem;
+    font-weight: 600;
+}
+
+.admin-action-menu .dropdown-item .bi {
+    font-size: 1rem;
+    width: 1.1rem;
+    text-align: center;
+}
+
+.admin-action-menu form {
+    margin: 0;
 }
 
 .admin-queue .list-group-item {
@@ -391,6 +439,48 @@
     padding-bottom: 1rem;
     background: var(--UC-BG-CARD);
     border-bottom: 1px solid var(--UC-BORDER);
+}
+
+/* Sticky decision bar pinned to the bottom of the review card: Preview (left),
+   then Reject + Approve (right, Approve emphasised). */
+.approval-footerbar {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 1.5rem -1.5rem -1.5rem;
+    padding: 1rem 1.5rem;
+    background: var(--UC-BG-CARD);
+    border-top: 1px solid var(--UC-BORDER);
+    border-radius: 0 0 var(--UC-RADIUS-MD) var(--UC-RADIUS-MD);
+}
+
+.approval-footerbar-preview {
+    margin-right: auto;
+}
+
+.approval-footerbar-approve {
+    flex: 0 0 auto;
+}
+
+.approval-footerbar-approve .btn {
+    min-width: 9rem;
+}
+
+@media (max-width: 575.98px) {
+    .approval-footerbar {
+        flex-wrap: wrap;
+    }
+    .approval-footerbar-preview {
+        margin-right: 0;
+        width: 100%;
+    }
+    .approval-footerbar-reject,
+    .approval-footerbar-approve {
+        flex: 1;
+    }
 }
 
 /* Review layout: image-forward gallery + info column */
