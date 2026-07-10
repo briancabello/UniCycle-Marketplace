@@ -110,12 +110,7 @@
         </div>
 
         <!-- Seller Info -->
-        <%
-            const sellerEmail = listing.owner ? (listing.owner.email || '') : '';
-            const sellerDomain = (sellerEmail.split('@')[1] || '').toLowerCase();
-            const freeProviders = ['gmail.com', 'yahoo.com', 'hotmail.com', 'outlook.com', 'icloud.com', 'proton.me', 'live.com', 'aol.com'];
-            const isCampusEmail = Boolean(sellerDomain) && !freeProviders.includes(sellerDomain);
-        %>
+        <% const hasCampusEmail = isCampusEmailAddress(listing.owner?.email); %>
         <div class="ux-card p-3 mb-4">
             <div class="d-flex align-items-center gap-3">
                 <div class="portal-user-avatar">
@@ -124,11 +119,13 @@
                 <div class="flex-grow-1 min-w-0 lh-sm">
                     <div class="fw-bold mb-0 text-truncate">
                         <%= listing.owner.firstName %> <%= listing.owner.lastName %>
-                        <% if (isCampusEmail) { %>
-                            <i class="bi bi-patch-check-fill approval-seller-verified" title="Campus email verified" aria-label="Campus email verified"></i>
-                        <% } %>
                     </div>
-                    <small class="text-muted d-block" style="margin-top: 2px;">Member since <%= new Date(listing.owner.createdAt).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) %></small>
+                    <small class="approval-seller-since d-block">
+                        Member since <%= new Date(listing.owner.createdAt).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) %>
+                        <% if (hasCampusEmail) { %>
+                            <span class="approval-seller-campus-email">&middot; <i class="bi bi-envelope" aria-hidden="true"></i> Campus email</span>
+                        <% } %>
+                    </small>
                 </div>
                 <span class="approval-seller-tag flex-shrink-0">Seller</span>
             </div>

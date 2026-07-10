@@ -36,3 +36,8 @@ export const canDeleteUser = (blockers) => {
 export const isValidUsername = (username) => /^[a-zA-Z0-9_]+$/.test(username || '');
 
 export const isValidAdminUsername = (username) => /^[a-zA-Z0-9_]{3,20}$/.test(username || '');
+
+export const isCampusEmailAddress = (email) => {
+    if (typeof email !== 'string') return false;
+    return /^[^@\s]+@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+edu$/i.test(email.trim());
+};

@@ -12,6 +12,7 @@ import {
     renderLucideIcon
 } from '../view-helpers/lucideIcons.js';
 import { listingUrl } from '../view-helpers/listingUrls.js';
+import { isCampusEmailAddress } from '../../../domain/users/userRules.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -49,6 +50,7 @@ export const createExpressApp = () => {
         lucideIcon: renderLucideIcon,
         lucideIconName: normalizeLucideIconName,
         listingUrl,
+        isCampusEmailAddress,
         formatDate: (date) => date ? new Date(date).toLocaleDateString() : 'N/A',
         formatDateTime: (date) => date ? new Date(date).toLocaleString() : 'N/A',
         timeAgo: () => 'Unknown'

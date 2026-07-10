@@ -1,5 +1,9 @@
 import crypto from 'crypto';
-import { canAuthenticate, isValidUsername } from '../../domain/users/userRules.js';
+import {
+    canAuthenticate,
+    isCampusEmailAddress,
+    isValidUsername
+} from '../../domain/users/userRules.js';
 import { fail, ok } from '../../shared/result.js';
 import { isUSPhoneNumber, isUSZipCode } from '../../shared/validation/usContactValidation.js';
 
@@ -34,8 +38,8 @@ const validateRegistrationInput = (data) => {
         return 'Please fill in all required fields.';
     }
 
-    if (!data.email.endsWith('.edu')) {
-        return 'Registration is restricted to verified student emails ending in .edu.';
+    if (!isCampusEmailAddress(data.email)) {
+        return 'Registration requires a valid student email address ending in .edu.';
     }
 
     if (!isUSZipCode(data.address.zipCode)) {

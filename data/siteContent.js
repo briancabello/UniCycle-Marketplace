@@ -8,12 +8,12 @@ export const siteContent = {
 
     about: {
         title: "What is UniCycle?",
-        description: "UniCycle is a campus-verified marketplace that connects university students for safe buying, selling, and trading of textbooks, electronics, dorm essentials, and more.",
+        description: "UniCycle is a campus-focused marketplace that connects university students for buying, selling, and trading textbooks, electronics, dorm essentials, and more.",
         features: [
             {
-                icon: "bi bi-shield-check",
-                title: "Campus Verified",
-                description: "Only verified university students can join and trade."
+                icon: "bi bi-mortarboard",
+                title: "Campus Access",
+                description: "Student registration requires an email address ending in .edu."
             },
             {
                 icon: "bi bi-currency-dollar",

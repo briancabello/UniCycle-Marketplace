@@ -250,23 +250,20 @@
                                                     <p class="approval-desc text-preline"><%= item.description %></p>
                                                 </div>
 
-                                                <%
-                                                    const sellerEmail = item.owner ? (item.owner.email || '') : '';
-                                                    const sellerDomain = (sellerEmail.split('@')[1] || '').toLowerCase();
-                                                    const freeProviders = ['gmail.com', 'yahoo.com', 'hotmail.com', 'outlook.com', 'icloud.com', 'proton.me', 'live.com', 'aol.com'];
-                                                    const isCampusEmail = Boolean(sellerDomain) && !freeProviders.includes(sellerDomain);
-                                                %>
+                                                <% const hasCampusEmail = isCampusEmailAddress(item.owner?.email); %>
                                                 <div class="approval-seller">
                                                     <span class="approval-seller-avatar"><i class="bi bi-person" aria-hidden="true"></i></span>
                                                     <div class="min-w-0">
                                                         <div class="approval-seller-name">
                                                             <%= item.owner ? item.owner.firstName + ' ' + item.owner.lastName : 'Unknown' %>
-                                                            <% if (isCampusEmail) { %>
-                                                                <i class="bi bi-patch-check-fill approval-seller-verified" title="Campus email verified" aria-label="Campus email verified"></i>
-                                                            <% } %>
                                                         </div>
                                                         <% if (item.owner && item.owner.createdAt) { %>
-                                                            <div class="approval-seller-since">Member since <%= new Date(item.owner.createdAt).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) %></div>
+                                                            <div class="approval-seller-since">
+                                                                Member since <%= new Date(item.owner.createdAt).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) %>
+                                                                <% if (hasCampusEmail) { %>
+                                                                    <span class="approval-seller-campus-email">&middot; <i class="bi bi-envelope" aria-hidden="true"></i> Campus email</span>
+                                                                <% } %>
+                                                            </div>
                                                         <% } %>
                                                     </div>
                                                     <span class="approval-seller-tag">Seller</span>

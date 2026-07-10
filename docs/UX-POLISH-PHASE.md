@@ -216,18 +216,17 @@ The portal is now a fixed application shell, not a long-scrolling page.
   `status-pending` chip (both Moderation Queue and Category Proposals).
 
 ### 6.5 Seller identity card (Approvals + public listing detail — shared)
-- Layout: avatar (left) · name + campus-verified check · "Member since <date>"
-  · **SELLER tag (right)**. Same on the admin review pane and the public detail.
-- **Verified check is honest:** derived from a **campus-email** test (institutional
-  domain vs a free provider like gmail) via `.approval-seller-verified`. There is
-  no real `verified` flag in the users table and seed emails aren't `.edu`, so a
-  ".edu verified" badge would fake a trust signal — do NOT. If a real `verified`
-  boolean is added later, swap the check to it.
-- **No email** on the card (the ✓ conveys the trust signal; the address was
-  clutter for a decision surface / unnecessary on the public page).
+- Layout: avatar (left) · name · "Member since <date>" · optional neutral
+  **Campus email** metadata · **SELLER tag (right)**. Same on the admin review
+  pane and the public detail.
+- **Campus email is classification, not verification:** it appears only for a
+  well-formed address ending in `.edu`. The UI does not claim inbox ownership,
+  and demo `@campus.local` or arbitrary company domains receive no badge.
+- **No full email address** on the card; it is unnecessary on public and
+  moderation identity summaries.
 - **Privacy note:** the public detail now shows the seller's real name (was the
-  anonymous "Verified Student"). Deliberate product decision — normal for
-  marketplaces. Reversible to first-name/handle if buyer anonymity is wanted.
+  previous anonymous label). Deliberate product decision — normal for
+  marketplaces. Reversible to first-name/handle if seller anonymity is wanted.
 
 ### 6.6 Price display standard (app-wide)
 - Asking price: gold (`--UC-TEXT-PRIMARY`, `.price-text` / `.approval-price-now`).

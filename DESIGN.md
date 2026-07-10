@@ -416,12 +416,14 @@ Moderation / queue lists (added 2026-07-10):
 Seller identity card (added 2026-07-10):
 
 - Shared by the Approvals review pane and the public listing detail. Layout:
-  avatar (left) · name + campus-verified check (`.approval-seller-verified`) ·
-  "Member since <date>" · SELLER tag (right). No email.
-- The verified check is a **campus-email** heuristic (institutional domain vs a
-  free provider). There is no real `verified` flag — never render a ".edu
-  verified" badge without one. The public detail shows the real name (not the old
-  anonymous "Verified Student") by deliberate product decision.
+  avatar (left) · name · "Member since <date>" · optional neutral "Campus email"
+  metadata · SELLER tag (right). The full email address remains private.
+- "Campus email" means only that the stored address is well formed and ends in
+  `.edu`; it is not an ownership-verification claim. `@campus.local`, arbitrary
+  company domains, and other non-`.edu` addresses receive no label. Never render
+  a verified check or use "verified" wording until a persisted email-ownership
+  verification workflow exists.
+- The public detail shows the real name by deliberate product decision.
 
 Price display (added 2026-07-10):
 
