@@ -315,6 +315,23 @@
        scroll container instead of being clipped. */
     max-height: 60vh;
     overflow-y: auto;
+    /* Thin scrollbar with a transparent track so the native scrollbar doesn't
+       square off the card's rounded corners on the right edge. */
+    scrollbar-width: thin;
+    scrollbar-color: var(--UC-BORDER-STRONG) transparent;
+}
+
+.admin-queue::-webkit-scrollbar {
+    width: 6px;
+}
+
+.admin-queue::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.admin-queue::-webkit-scrollbar-thumb {
+    background: var(--UC-BORDER-STRONG);
+    border-radius: 999px;
 }
 
 .admin-queue .list-group-item:first-child {

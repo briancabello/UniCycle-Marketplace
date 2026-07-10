@@ -97,7 +97,7 @@
                                 <% } %>
                             </span>
 
-                            <div class="flex-grow-1 min-w-0">
+                            <div class="flex-grow-1 min-w-0 lh-sm">
                                 <div class="d-flex align-items-center gap-2 mb-1">
                                     <h6 class="fw-bold mb-0 text-truncate"><%= item.pendingTitle || item.title %></h6>
                                     <% if (isEditRequest) { %>
@@ -109,14 +109,13 @@
                                 <p class="text-muted small mb-1 text-truncate">
                                     <%= item.owner ? item.owner.firstName + ' ' + item.owner.lastName : 'Unknown' %>
                                     <span class="mx-1">&bull;</span>
-                                    <%= item.category ? item.category.name : 'No Category' %>
+                                    <span class="price-mark">$<%= item.pendingPrice && item.pendingPrice.asking ? item.pendingPrice.asking : item.price.asking %></span>
                                 </p>
-                                <div class="d-flex align-items-center gap-2">
-                                    <span class="price-mark">
-                                        $<%= item.pendingPrice && item.pendingPrice.asking ? item.pendingPrice.asking : item.price.asking %>
-                                    </span>
-                                    <span class="text-muted small font-monospace"><%= item.images ? item.images.length : 0 %> photos</span>
-                                </div>
+                                <% if (item.createdAt) { %>
+                                    <p class="text-muted x-small mb-0">
+                                        <i class="bi bi-clock me-1" aria-hidden="true"></i><%= isEditRequest ? 'Edit requested' : 'Listed' %> <%= new Date(item.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) %>
+                                    </p>
+                                <% } %>
                             </div>
 
                             <div class="dropdown flex-shrink-0">
@@ -192,7 +191,8 @@
                                     <% } %>
                                 </h6>
                                 <small class="text-muted">
-                                    By <%= cat.createdBy ? cat.createdBy.firstName : 'Unknown' %>
+                                    By <%= cat.createdBy ? cat.createdBy.firstName : 'Unknown' %><% if (cat.createdAt) { %>
+                                    <span class="mx-1">&bull;</span><%= new Date(cat.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) %><% } %>
                                 </small>
                             </div>
 

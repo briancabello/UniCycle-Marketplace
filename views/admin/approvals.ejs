@@ -67,6 +67,11 @@
                                             <span class="mx-1">&bull;</span>
                                             <span class="price-mark">$<%= item.pendingPrice && item.pendingPrice.asking ? item.pendingPrice.asking : item.price.asking %></span>
                                         </span>
+                                        <% if (item.createdAt) { %>
+                                            <span class="d-block text-muted x-small">
+                                                <i class="bi bi-clock me-1" aria-hidden="true"></i><%= isEditRequest ? 'Edit requested' : 'Listed' %> <%= new Date(item.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) %>
+                                            </span>
+                                        <% } %>
                                     </span>
                                 </a>
                             <% }) %>
