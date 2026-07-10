@@ -611,12 +611,22 @@ small,
 }
 
 .portal-main {
-    padding: 1.5rem;
+    /* Full-bleed background strip; the inner wrapper holds the padding + width cap. */
     background: var(--UC-BG-BODY);
 }
 
+/* Caps and centers page content so it never stretches edge-to-edge on wide
+   desktops. Applies to every portal page (dashboard, listings, admin, etc.)
+   since they all render inside .portal-main. */
+.portal-main-inner {
+    width: 100%;
+    max-width: var(--UC-PORTAL-MAX, 1440px);
+    margin-inline: auto;
+    padding: 1.5rem;
+}
+
 @media (min-width: 992px) {
-    .portal-main {
+    .portal-main-inner {
         padding: 2.5rem;
     }
 }
