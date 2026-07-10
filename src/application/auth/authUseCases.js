@@ -176,10 +176,13 @@ export const createAuthUseCases = ({
         }
 
         const hashedPassword = await passwordHasher.hash(input.newPassword);
-        await unitOfWork.run(async ({ userRepository: transactionalUserRepository }) => {
+        await unitOfWork.run(async ({
+            userRepository: transactionalUserRepository,
+            passwordResetTokenRepository: transactionalPasswordResetTokenRepository
+        }) => {
             await transactionalUserRepository.updatePassword(user.id, hashedPassword);
+            await transactionalPasswordResetTokenRepository.markUsed(record.id);
         });
-        await passwordResetTokenRepository.markUsed(record.id);
 
         return ok();
     },

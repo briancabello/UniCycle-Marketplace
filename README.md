@@ -64,7 +64,7 @@ npm install
 npm run db:migrate                # schema + sessions table
 npm run db:seed:admin             # first admin account
 npm run db:seed:demo              # optional: realistic demo data (idempotent)
-npm run dev                       # nodemon, http://localhost:3000
+npm run dev                       # nodemon, http://localhost:3002
 ```
 
 ## Scripts

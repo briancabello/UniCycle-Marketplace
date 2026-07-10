@@ -15,6 +15,9 @@ const buildDeps = (overrides = {}) => {
             run: (work) => work({
                 userRepository: {
                     updatePassword: async (id, hash) => calls.passwordUpdates.push({ id, hash })
+                },
+                passwordResetTokenRepository: {
+                    markUsed: async (id) => calls.markedUsed.push(id)
                 }
             })
         },
