@@ -181,7 +181,7 @@
 .dropdown-item {
     border-radius: var(--UC-RADIUS-SM);
     color: var(--UC-TEXT-MAIN);
-    font-weight: 650;
+    font-weight: 600;
     padding: 0.62rem 0.8rem;
 }
 
@@ -496,7 +496,7 @@
     background: transparent;
     color: var(--UC-TEXT-MAIN);
     font-size: 0.8rem;
-    font-weight: 650;
+    font-weight: 600;
     text-align: left;
     padding: 0.45rem 0.55rem;
 }
