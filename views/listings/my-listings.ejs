@@ -73,91 +73,90 @@
     <div class="row g-4">
         <% listings.forEach(item => { %>
             <div class="col-md-6 col-lg-4 col-xl-3">
-                <div class="ux-card h-100 p-0 overflow-hidden">
+                <div class="ux-card h-100 p-0 overflow-hidden d-flex flex-column">
                 <% const cardImgPath = item.images && item.images[0] ? item.images[0].path : null; %>
-                <div class="position-relative">
-                    <div class="listing-thumb--card-wrap <%= cardImgPath ? '' : 'is-empty' %>">
-                        <span class="listing-thumb--card-fallback" aria-hidden="true"><i class="bi bi-image"></i></span>
-                        <% if (cardImgPath) { %>
-                            <img src="<%= cardImgPath %>"
-                                 class="listing-thumb listing-thumb--card"
-                                 alt="<%= item.title %>"
-                                 onerror="this.closest('.listing-thumb--card-wrap').classList.add('is-empty');">
-                        <% } %>
-                    </div>
-
-                    <span class="status-chip position-absolute top-0 end-0 m-2 z-3
-                        <%= item.status === 'Active' ? 'status-active' : '' %>
-                        <%= item.status === 'Pending' ? 'status-pending' : '' %>
-                        <%= item.status === 'Draft' ? 'status-inactive' : '' %>
-                        <%= item.status === 'Sold' ? 'status-approved' : '' %>
-                        <%= item.status === 'Rejected' ? 'status-rejected' : '' %>">
-                        <%= item.status %>
-                    </span>
-
-                    <% if (item.category) { %>
-                        <span class="status-chip position-absolute bottom-0 start-0 m-2 z-3 text-white bg-dark bg-opacity-75">
-                            <%= item.category.name %>
-                        </span>
-                    <% } %>
-
-                    <span class="status-chip position-absolute bottom-0 end-0 m-2 z-3 text-white bg-dark bg-opacity-75">
-                        <i class="bi bi-eye me-1" aria-hidden="true"></i><%= item.views || 0 %>
-                    </span>
-                </div>
-
-                <div class="p-3">
-                    <h6 class="fw-bold text-truncate mb-2"><%= item.title %></h6>
-
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <div>
-                            <span class="price-text">$<%= item.price.asking %></span>
-                            <% if (item.price.retail > item.price.asking) { %>
-                                <span class="text-muted small text-decoration-line-through ms-1">$<%= item.price.retail %></span>
+                <a href="<%= listingUrl(item) %>" class="text-decoration-none text-reset flex-grow-1 d-flex flex-column">
+                    <div class="position-relative">
+                        <div class="listing-thumb--card-wrap <%= cardImgPath ? '' : 'is-empty' %>">
+                            <span class="listing-thumb--card-fallback" aria-hidden="true"><i class="bi bi-image"></i></span>
+                            <% if (cardImgPath) { %>
+                                <img src="<%= cardImgPath %>"
+                                     class="listing-thumb listing-thumb--card"
+                                     alt="<%= item.title %>"
+                                     onerror="this.closest('.listing-thumb--card-wrap').classList.add('is-empty');">
                             <% } %>
                         </div>
 
-                        <%
-                            const discount = item.price.retail > 0
-                                ? Math.round(((item.price.retail - item.price.asking) / item.price.retail) * 100)
-                                : 0;
-                        %>
-                        <% if (discount > 0) { %>
-                            <span class="badge-pill badge-soft-success small">
-                                <%= discount %>% off
+                        <span class="status-chip position-absolute top-0 end-0 m-2 z-3
+                            <%= item.status === 'Active' ? 'status-active' : '' %>
+                            <%= item.status === 'Pending' ? 'status-pending' : '' %>
+                            <%= item.status === 'Draft' ? 'status-inactive' : '' %>
+                            <%= item.status === 'Sold' ? 'status-approved' : '' %>
+                            <%= item.status === 'Rejected' ? 'status-rejected' : '' %>">
+                            <%= item.status %>
+                        </span>
+
+                        <% if (item.category) { %>
+                            <span class="status-chip position-absolute bottom-0 start-0 m-2 z-3 text-white bg-dark bg-opacity-75">
+                                <%= item.category.name %>
                             </span>
                         <% } %>
+
+                        <span class="status-chip position-absolute bottom-0 end-0 m-2 z-3 text-white bg-dark bg-opacity-75">
+                            <i class="bi bi-eye me-1" aria-hidden="true"></i><%= item.views || 0 %>
+                        </span>
                     </div>
 
-                    <% if (item.status === 'Rejected' && item.rejectionReason) { %>
-                        <div class="alert alert-danger small py-2 px-3 mb-3">
-                            <i class="bi bi-exclamation-circle me-1"></i>
-                            <%= item.rejectionReason %>
-                        </div>
-                    <% } %>
+                    <div class="p-3 flex-grow-1">
+                        <h6 class="fw-bold text-truncate mb-2"><%= item.title %></h6>
 
-                    <div class="d-flex gap-2">
-                        <a href="<%= listingUrl(item) %>" class="btn btn-sm btn-uc-subtle flex-grow-1">
-                            <i class="bi bi-eye me-2"></i>View
-                        </a>
-                        
-                        <% if (item.status === 'Draft') { %>
-                            <a href="/listings/upload/<%= item._id %>" class="btn btn-sm btn-uc-main flex-grow-1">
-                                <i class="bi bi-camera me-2"></i>Add Photos
-                            </a>
-                        <% } else if (item.status === 'Active') { %>
-                            <form action="/listings/status/<%= item._id %>" method="POST" class="flex-grow-1">
-                                <input type="hidden" name="status" value="Sold">
-                                <button type="submit" class="btn btn-sm btn-uc-main w-100">
-                                    <i class="bi bi-check me-2" aria-hidden="true"></i>Mark Sold
-                                </button>
-                            </form>
-                        <% } else { %>
-                            <a href="/listings/edit/<%= item._id %>" class="btn btn-sm btn-uc-subtle flex-grow-1">
-                                <i class="bi bi-pencil me-2"></i>Edit
-                            </a>
+                        <div class="d-flex justify-content-between align-items-center mb-0">
+                            <div>
+                                <span class="price-text">$<%= item.price.asking %></span>
+                                <% if (item.price.retail > item.price.asking) { %>
+                                    <span class="text-muted small text-decoration-line-through ms-1">$<%= item.price.retail %></span>
+                                <% } %>
+                            </div>
+
+                            <%
+                                const discount = item.price.retail > 0
+                                    ? Math.round(((item.price.retail - item.price.asking) / item.price.retail) * 100)
+                                    : 0;
+                            %>
+                            <% if (discount > 0) { %>
+                                <span class="badge-pill badge-soft-success small">
+                                    <%= discount %>% off
+                                </span>
+                            <% } %>
+                        </div>
+
+                        <% if (item.status === 'Rejected' && item.rejectionReason) { %>
+                            <div class="alert alert-danger small py-2 px-3 mt-3 mb-0">
+                                <i class="bi bi-exclamation-circle me-1"></i>
+                                <%= item.rejectionReason %>
+                            </div>
                         <% } %>
                     </div>
+                </a>
+
+                <div class="px-3 pb-3 pt-0 mt-auto border-0 bg-transparent">
+                    <% if (item.status === 'Draft') { %>
+                        <a href="/listings/upload/<%= item._id %>" class="board-link">
+                            <i class="bi bi-camera me-2"></i>Add Photos <i class="bi bi-arrow-right-short" aria-hidden="true"></i>
+                        </a>
+                    <% } else if (item.status === 'Active') { %>
+                        <form action="/listings/status/<%= item._id %>" method="POST" class="m-0">
+                            <input type="hidden" name="status" value="Sold">
+                            <button type="submit" class="board-link text-uc-primary border-0 bg-transparent p-0 m-0">
+                                <i class="bi bi-check me-2" aria-hidden="true"></i>Mark Sold <i class="bi bi-arrow-right-short" aria-hidden="true"></i>
+                            </button>
+                        </form>
+                    <% } else { %>
+                        <a href="/listings/edit/<%= item._id %>" class="board-link">
+                            <i class="bi bi-pencil me-2"></i>Edit <i class="bi bi-arrow-right-short" aria-hidden="true"></i>
+                        </a>
+                    <% } %>
+                </div>
                 </div>
                 </div>
             </div>

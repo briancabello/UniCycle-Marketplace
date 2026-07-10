@@ -76,7 +76,7 @@
     color: var(--UC-TEXT-SOFT);
     font-family: var(--UC-FONT-MONO);
     font-size: 0.68rem;
-    font-weight: 700;
+    font-weight: var(--UC-FONT-WEIGHT-BOLD);
     letter-spacing: 0.09em;
     text-transform: uppercase;
 }
@@ -330,7 +330,7 @@
     background: color-mix(in srgb, var(--UC-GRAPHITE) 80%, transparent);
     color: #fff;
     font-size: 0.72rem;
-    font-weight: 700;
+    font-weight: var(--UC-FONT-WEIGHT-BOLD);
 }
 
 .listing-gallery-thumbs {
@@ -414,7 +414,7 @@
 
 .price-text {
     color: var(--UC-TEXT-PRIMARY);
-    font-weight: 800;
+    font-weight: var(--UC-FONT-WEIGHT-EXTRABOLD);
 }
 
 @media (max-width: 767.98px) {
