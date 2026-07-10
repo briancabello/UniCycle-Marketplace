@@ -63,7 +63,7 @@
 
     .market-search-board form > div {
         border-right: 0;
-        border-bottom: 1px solid color-mix(in srgb, var(--UC-GRAPHITE) 16%, transparent);
+        border-bottom: 0.5px solid color-mix(in srgb, var(--UC-GRAPHITE) 16%, transparent);
     }
 
     .market-search-actions {
@@ -97,7 +97,7 @@
 
     .info-strip-inner div {
         border-right: 0;
-        border-bottom: 1px solid color-mix(in srgb, var(--UC-GRAPHITE) 16%, transparent);
+        border-bottom: 0.5px solid color-mix(in srgb, var(--UC-GRAPHITE) 16%, transparent);
     }
 
     .info-strip-inner div:last-child {
@@ -228,7 +228,7 @@
     .market-search-board form > div:nth-child(even) {
         min-height: auto;
         border-right: 0;
-        border-bottom: 1px solid color-mix(in srgb, var(--UC-GRAPHITE) 16%, transparent);
+        border-bottom: 0.5px solid color-mix(in srgb, var(--UC-GRAPHITE) 16%, transparent);
     }
 
     .market-search-actions {
@@ -315,7 +315,7 @@
     .hero-text-link {
         justify-content: center;
         width: 100%;
-        border: 1px solid var(--UC-BORDER);
+        border: 0.5px solid var(--UC-BORDER);
         border-radius: var(--UC-RADIUS-SM);
         padding: 0.85rem 1.2rem;
     }

@@ -391,7 +391,7 @@ input[type="reset"] {
 .app-main:not(.app-main--home) > .d-flex.justify-content-between,
 .uc-page-header,
 .section-heading {
-    border-bottom: 1px solid var(--UC-BORDER);
+    border-bottom: 0.5px solid var(--UC-BORDER);
     padding-bottom: 1rem;
 }
 
@@ -565,7 +565,7 @@ small,
         top: 0;
         height: 100vh;
         background: var(--UC-BG-CARD);
-        border-right: 1px solid var(--UC-BORDER);
+        border-right: 0.5px solid var(--UC-BORDER);
         display: flex;
         flex-direction: column;
         justify-content: space-between;
@@ -579,7 +579,7 @@ small,
     .portal-sidebar {
         width: 280px;
         background: var(--UC-BG-CARD);
-        border-right: 1px solid var(--UC-BORDER);
+        border-right: 0.5px solid var(--UC-BORDER);
         padding: 1.5rem;
     }
 }
@@ -594,7 +594,7 @@ small,
 .portal-header {
     height: var(--UC-HEADER-HEIGHT);
     background: var(--UC-BG-CARD);
-    border-bottom: 1px solid var(--UC-BORDER);
+    border-bottom: 0.5px solid var(--UC-BORDER);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -706,7 +706,7 @@ small,
     width: 2.35rem !important;
     height: 2.35rem !important;
     margin-right: 0.65rem !important;
-    border: 1px solid var(--UC-BORDER) !important;
+    border: 0.5px solid var(--UC-BORDER) !important;
     border-radius: 50% !important;
     background: var(--UC-GRAPHITE) !important;
     color: var(--UC-TUSCAN-SUN) !important;
@@ -732,7 +732,7 @@ small,
 
 .custom-footer {
     background: var(--UC-BG-CARD);
-    border-top: 1px solid var(--UC-BORDER) !important;
+    border-top: 0.5px solid var(--UC-BORDER) !important;
     color: var(--UC-TEXT-MUTED);
 }
 
@@ -756,7 +756,7 @@ small,
 
 /* Portal Workspace Footer Styling */
 .portal-footer {
-    border-top: 1px solid var(--UC-BORDER) !important;
+    border-top: 0.5px solid var(--UC-BORDER) !important;
     background: transparent !important;
     padding: 1.5rem !important;
     margin-top: auto;

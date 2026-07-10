@@ -142,7 +142,8 @@ All changes this phase are frontend (EJS/CSS); backend tests remained 31/31.
   padding, which the user disliked.
 - **Slug URLs** for listings deferred. Recommendation: hybrid `/listings/13-title`
   (parse leading id, ignore slug tail) — no DB migration, old URLs keep working.
-- **Hairline border migration**: marketplace/landing/messaging page files still
-  carry some 1px borders to move to 0.5px opportunistically.
+- **Hairline border migration**: DONE (Session 9r) — all `1px solid` borders
+  across the 16 `public/css` files are now `0.5px`; only `1px dashed` decoratives
+  remain.
 - **Live QA gaps**: edit-request diff view and multi-photo galleries need richer
   seed data; the browser session flips between admin/student during QA.

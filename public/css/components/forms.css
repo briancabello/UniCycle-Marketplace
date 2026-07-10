@@ -13,7 +13,7 @@
 }
 
 .auth-panel {
-    border: 1px solid color-mix(in srgb, var(--UC-GRAPHITE) 16%, transparent);
+    border: 0.5px solid color-mix(in srgb, var(--UC-GRAPHITE) 16%, transparent);
     background: rgba(255, 255, 255, 0.28);
     padding: clamp(1.15rem, 2.2vw, 1.6rem);
 }
@@ -68,7 +68,7 @@
 }
 
 .auth-form-section {
-    border-top: 1px solid color-mix(in srgb, var(--UC-GRAPHITE) 12%, transparent);
+    border-top: 0.5px solid color-mix(in srgb, var(--UC-GRAPHITE) 12%, transparent);
     padding-top: 1rem;
 }
 
@@ -148,7 +148,7 @@
 }
 
 .auth-terms {
-    border-top: 1px solid color-mix(in srgb, var(--UC-GRAPHITE) 12%, transparent);
+    border-top: 0.5px solid color-mix(in srgb, var(--UC-GRAPHITE) 12%, transparent);
 }
 
 .auth-switch {
@@ -195,7 +195,7 @@
 .form-select {
     align-self: start;
     min-height: var(--UC-CONTROL-HEIGHT-LG);
-    border: 1px solid var(--UC-CONTROL-BORDER);
+    border: 0.5px solid var(--UC-CONTROL-BORDER);
     border-radius: var(--UC-RADIUS-SM);
     background-color: var(--UC-CONTROL-BG);
     color: var(--UC-TEXT-MAIN);
@@ -236,7 +236,7 @@
     display: flex;
     align-items: center;
     width: 100%;
-    border: 1px solid var(--UC-CONTROL-BORDER);
+    border: 0.5px solid var(--UC-CONTROL-BORDER);
     border-radius: var(--UC-RADIUS-SM);
     background: var(--UC-CONTROL-BG);
     overflow: hidden;
@@ -280,7 +280,7 @@
     align-items: center;
     justify-content: center;
     width: 100%;
-    border: 1px solid var(--UC-BORDER) !important;
+    border: 0.5px solid var(--UC-BORDER) !important;
     border-radius: var(--UC-RADIUS-MD);
     background: var(--UC-CONTROL-BG);
     color: var(--UC-TEXT-MAIN);
@@ -338,7 +338,7 @@
     bottom: 0.25rem;
     width: 2.25rem;
     height: 2.25rem;
-    border: 1px solid var(--UC-BORDER);
+    border: 0.5px solid var(--UC-BORDER);
     border-radius: 50%;
     background: var(--UC-BG-ELEVATED);
     color: var(--UC-TEXT-MUTED);

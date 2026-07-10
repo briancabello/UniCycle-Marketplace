@@ -37,7 +37,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border: 1px solid var(--UC-BORDER);
+    border: 0.5px solid var(--UC-BORDER);
     background: var(--UC-SURFACE);
     color: var(--UC-TEXT-MUTED);
     flex: 0 0 auto;
@@ -125,7 +125,7 @@
     justify-content: center;
     width: 6.25rem;
     height: 6.25rem;
-    border: 1px solid var(--UC-BORDER);
+    border: 0.5px solid var(--UC-BORDER);
     border-radius: var(--UC-RADIUS-SM);
     background: var(--UC-SURFACE);
     color: var(--UC-TEXT-MUTED);
@@ -158,7 +158,7 @@
     border-radius: var(--UC-RADIUS-MD);
     overflow: hidden;
     background: var(--UC-SURFACE);
-    border: 1px solid var(--UC-BORDER);
+    border: 0.5px solid var(--UC-BORDER);
 }
 
 /* Photo fills the frame edge-to-edge (no letterbox / white / grey bands). */
@@ -223,7 +223,7 @@
     background-size: cover;
     background-position: center;
     background-color: var(--UC-SURFACE);
-    border: 1px solid var(--UC-BORDER);
+    border: 0.5px solid var(--UC-BORDER);
     cursor: pointer;
     transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }

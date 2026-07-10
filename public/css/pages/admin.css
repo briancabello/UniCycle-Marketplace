@@ -63,7 +63,7 @@
 
 .trend-bars .trend-bar__fill {
     background: var(--UC-STATE-SUCCESS-BG);
-    border: 1px solid var(--UC-ACCENT);
+    border: 0.5px solid var(--UC-ACCENT);
     border-radius: var(--UC-RADIUS-SM) var(--UC-RADIUS-SM) 0 0;
     min-height: 2px;
 }
@@ -327,7 +327,7 @@
 /* ⋮ toggle: bare dots by default; a faint embossed background + hairline border
    only on hover / focus / while the menu is open. */
 .admin-action-toggle {
-    border: 1px solid transparent !important;
+    border: 0.5px solid transparent !important;
     background: transparent !important;
     color: var(--UC-TEXT-MAIN) !important;
     box-shadow: none !important;

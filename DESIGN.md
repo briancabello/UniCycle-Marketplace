@@ -231,9 +231,9 @@ Borders — hairline (updated 2026-07-10):
 - Filled / coloured buttons (`btn-uc-main` approve, `btn-danger` reject) carry
   NO visible border — the fill is the affordance.
 - Use `--UC-BORDER-STRONG` for selected or hover states.
-- Migration status: hairline applied to shared cards/buttons + the whole admin/
-  approvals surface; a few public page files (marketplace, landing, messaging)
-  still carry 1px borders to migrate opportunistically.
+- Migration status (2026-07-10): **complete** — every `1px solid` border across
+  all 16 `public/css` files is now `0.5px`. Only intentional `1px dashed`
+  decoratives remain (polaroid torn-edges, empty-state dashed cards).
 
 Elevation:
 

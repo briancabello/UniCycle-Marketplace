@@ -24,7 +24,7 @@
 .table tbody td {
     padding: 1.15rem 0.75rem;
     color: var(--UC-TEXT-MAIN);
-    border-bottom: 1px solid var(--UC-BORDER);
+    border-bottom: 0.5px solid var(--UC-BORDER);
     transition: background-color 0.18s ease;
 }
 
@@ -34,7 +34,7 @@
 
 .modal-content,
 .dropdown-menu {
-    border: 1px solid var(--UC-BORDER);
+    border: 0.5px solid var(--UC-BORDER);
     border-radius: var(--UC-RADIUS-MD);
     background: var(--UC-BG-ELEVATED);
     color: var(--UC-TEXT-MAIN);

@@ -10,7 +10,7 @@
     position: sticky;
     top: 0;
     z-index: 1050;
-    border-bottom: 1px solid var(--UC-BORDER);
+    border-bottom: 0.5px solid var(--UC-BORDER);
     background: var(--UC-GLASS-BG) !important;
     backdrop-filter: blur(18px) saturate(150%);
     -webkit-backdrop-filter: blur(18px) saturate(150%);
@@ -60,7 +60,7 @@
     width: 2.35rem;
     height: 2.35rem;
     margin-right: 0.65rem;
-    border: 1px solid var(--UC-BORDER);
+    border: 0.5px solid var(--UC-BORDER);
     border-radius: 50%;
     background: var(--UC-GRAPHITE);
     color: var(--UC-TUSCAN-SUN);
@@ -89,7 +89,7 @@
 }
 
 .navbar-toggler {
-    border: 1px solid var(--UC-BORDER) !important;
+    border: 0.5px solid var(--UC-BORDER) !important;
     border-radius: var(--UC-RADIUS-SM);
 }
 
@@ -203,7 +203,7 @@
     .navbar-collapse {
         margin-top: 0.9rem;
         padding: 0.9rem;
-        border: 1px solid var(--UC-BORDER);
+        border: 0.5px solid var(--UC-BORDER);
         border-radius: var(--UC-RADIUS-MD);
         background: var(--UC-BG-CARD);
     }
@@ -338,7 +338,7 @@
     align-items: center;
     justify-content: space-between;
     padding: 0.85rem 1rem;
-    border-bottom: 1px solid var(--UC-BORDER);
+    border-bottom: 0.5px solid var(--UC-BORDER);
 }
 
 .portal-notify-title {
@@ -373,7 +373,7 @@
     padding: 0.8rem 1rem;
     text-decoration: none;
     color: inherit;
-    border-bottom: 1px solid var(--UC-BORDER);
+    border-bottom: 0.5px solid var(--UC-BORDER);
     transition: background-color 0.18s ease;
 }
 
@@ -441,7 +441,7 @@
     justify-content: center;
     gap: 0.15rem;
     padding: 0.75rem 1rem;
-    border-top: 1px solid var(--UC-BORDER);
+    border-top: 0.5px solid var(--UC-BORDER);
     background: var(--UC-SURFACE);
     color: var(--UC-TEXT-MAIN);
     text-decoration: none;

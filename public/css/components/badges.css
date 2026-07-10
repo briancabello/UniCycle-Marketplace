@@ -48,7 +48,7 @@
 .alert,
 .uc-alert {
     border-radius: var(--UC-RADIUS-MD);
-    border: 1px solid var(--UC-BORDER);
+    border: 0.5px solid var(--UC-BORDER);
     box-shadow: none !important;
 }
 
@@ -59,7 +59,7 @@
     display: flex;
     align-items: center;
     gap: 0.7rem;
-    border: 1px solid var(--UC-BORDER) !important;
+    border: 0.5px solid var(--UC-BORDER) !important;
     background: var(--UC-BG-CARD) !important;
     color: var(--UC-TEXT-MAIN) !important;
     padding: 0.85rem 3rem 0.85rem 1.1rem;

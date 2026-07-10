@@ -69,7 +69,7 @@
     align-items: center;
     gap: 0.4rem;
     width: fit-content;
-    border: 1px solid color-mix(in srgb, var(--UC-TUSCAN-SUN) 38%, transparent);
+    border: 0.5px solid color-mix(in srgb, var(--UC-TUSCAN-SUN) 38%, transparent);
     border-radius: var(--UC-RADIUS-SM);
     background: color-mix(in srgb, var(--UC-TUSCAN-SUN) 13%, transparent);
     color: var(--UC-PRIMARY-DARK);
@@ -136,7 +136,7 @@
 .listing-owner {
     margin-top: 0.85rem;
     padding-top: 0.85rem;
-    border-top: 1px solid var(--UC-BORDER);
+    border-top: 0.5px solid var(--UC-BORDER);
 }
 
 /* Premium List Groups inside cards */

@@ -37,7 +37,7 @@
 .thread-list-panel,
 .conversation-panel,
 .support-ticket {
-    border: 1px solid var(--UC-BORDER);
+    border: 0.5px solid var(--UC-BORDER);
     background: var(--UC-BG-CARD);
     box-shadow: none;
 }
@@ -82,7 +82,7 @@
     display: flex;
     align-items: center;
     gap: 0.65rem;
-    border-top: 1px solid var(--UC-BORDER);
+    border-top: 0.5px solid var(--UC-BORDER);
     padding-top: 0.75rem;
     font-weight: 700;
 }
@@ -97,7 +97,7 @@
     grid-template-columns: auto minmax(0, 1fr);
     gap: 0.75rem;
     align-items: start;
-    border: 1px solid var(--UC-BORDER);
+    border: 0.5px solid var(--UC-BORDER);
     border-radius: var(--UC-RADIUS-SM);
     background: var(--UC-SURFACE);
     padding: 0.85rem;
@@ -145,14 +145,14 @@
 }
 
 .thread-list-panel {
-    border-right: 1px solid var(--UC-BORDER);
+    border-right: 0.5px solid var(--UC-BORDER);
 }
 
 .thread-list-header,
 .conversation-header,
 .conversation-meta,
 .message-compose {
-    border-bottom: 1px solid var(--UC-BORDER);
+    border-bottom: 0.5px solid var(--UC-BORDER);
     padding: 1rem;
 }
 
@@ -173,7 +173,7 @@
     display: grid;
     grid-template-columns: 3.25rem minmax(0, 1fr);
     gap: 0.8rem;
-    border-bottom: 1px solid var(--UC-BORDER);
+    border-bottom: 0.5px solid var(--UC-BORDER);
     color: var(--UC-TEXT-MAIN);
     padding: 0.9rem 1rem;
     text-decoration: none;
@@ -194,7 +194,7 @@
 
 .thread-item img,
 .conversation-listing img {
-    border: 1px solid var(--UC-BORDER);
+    border: 0.5px solid var(--UC-BORDER);
     border-radius: var(--UC-RADIUS-SM);
     object-fit: cover;
 }
@@ -235,7 +235,7 @@
 }
 
 .message-count {
-    border: 1px solid color-mix(in srgb, var(--UC-TUSCAN-SUN) 50%, transparent);
+    border: 0.5px solid color-mix(in srgb, var(--UC-TUSCAN-SUN) 50%, transparent);
     border-radius: 999px;
     background: color-mix(in srgb, var(--UC-TUSCAN-SUN) 16%, transparent);
     color: var(--UC-PRIMARY-DARK);
@@ -286,7 +286,7 @@
 }
 
 .message-bubble {
-    border: 1px solid var(--UC-BORDER);
+    border: 0.5px solid var(--UC-BORDER);
     border-radius: var(--UC-RADIUS-SM);
     max-width: min(34rem, 86%);
     padding: 0.85rem;
@@ -324,7 +324,7 @@
 
 .message-compose {
     border-bottom: 0;
-    border-top: 1px solid var(--UC-BORDER);
+    border-top: 0.5px solid var(--UC-BORDER);
     display: grid;
     gap: 0.75rem;
 }
@@ -413,7 +413,7 @@
 }
 
 .support-ticket-body {
-    border-top: 1px solid var(--UC-BORDER);
+    border-top: 0.5px solid var(--UC-BORDER);
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(18rem, 0.82fr);
     gap: 1rem;
@@ -422,7 +422,7 @@
 
 .support-message,
 .support-resolution {
-    border: 1px solid var(--UC-BORDER);
+    border: 0.5px solid var(--UC-BORDER);
     border-radius: var(--UC-RADIUS-SM);
     background: var(--UC-SURFACE);
     padding: 1rem;
@@ -455,7 +455,7 @@
 
     .thread-list-panel {
         border-right: 0;
-        border-bottom: 1px solid var(--UC-BORDER);
+        border-bottom: 0.5px solid var(--UC-BORDER);
     }
 
     .thread-list {

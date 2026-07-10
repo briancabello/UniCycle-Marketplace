@@ -1,5 +1,5 @@
 .landing-footer {
-    border-top: 1px solid color-mix(in srgb, var(--UC-GRAPHITE) 12%, transparent);
+    border-top: 0.5px solid color-mix(in srgb, var(--UC-GRAPHITE) 12%, transparent);
     padding: clamp(1.55rem, 2.6vw, 2.25rem) 0 clamp(0.9rem, 1.8vw, 1.25rem);
 }
 
@@ -83,7 +83,7 @@
     justify-content: space-between;
     gap: 1rem;
     margin-top: clamp(1.35rem, 2.8vw, 2.1rem);
-    border-top: 1px solid color-mix(in srgb, var(--UC-GRAPHITE) 12%, transparent);
+    border-top: 0.5px solid color-mix(in srgb, var(--UC-GRAPHITE) 12%, transparent);
     padding-top: 1rem;
 }
 

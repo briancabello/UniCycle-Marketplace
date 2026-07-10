@@ -33,7 +33,7 @@
 .market-note-card {
     position: relative;
     min-height: 8.2rem;
-    border: 1px solid color-mix(in srgb, var(--UC-GRAPHITE) 18%, transparent);
+    border: 0.5px solid color-mix(in srgb, var(--UC-GRAPHITE) 18%, transparent);
     background: var(--UC-GRAPHITE);
     color: var(--UC-PAPER);
     overflow: hidden;
@@ -47,7 +47,7 @@
     bottom: -2.8rem;
     width: 5rem;
     height: 5rem;
-    border: 1px solid color-mix(in srgb, var(--UC-TUSCAN-SUN) 45%, transparent);
+    border: 0.5px solid color-mix(in srgb, var(--UC-TUSCAN-SUN) 45%, transparent);
     border-radius: 50%;
 }
 
@@ -85,8 +85,8 @@
 .market-view-rail {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    border-top: 1px solid color-mix(in srgb, var(--UC-GRAPHITE) 16%, transparent);
-    border-left: 1px solid color-mix(in srgb, var(--UC-GRAPHITE) 16%, transparent);
+    border-top: 0.5px solid color-mix(in srgb, var(--UC-GRAPHITE) 16%, transparent);
+    border-left: 0.5px solid color-mix(in srgb, var(--UC-GRAPHITE) 16%, transparent);
 }
 
 .market-view-rail a {
@@ -94,8 +94,8 @@
     grid-template-columns: 1fr auto;
     gap: 0.55rem;
     min-height: 3.7rem;
-    border-right: 1px solid color-mix(in srgb, var(--UC-GRAPHITE) 16%, transparent);
-    border-bottom: 1px solid color-mix(in srgb, var(--UC-GRAPHITE) 16%, transparent);
+    border-right: 0.5px solid color-mix(in srgb, var(--UC-GRAPHITE) 16%, transparent);
+    border-bottom: 0.5px solid color-mix(in srgb, var(--UC-GRAPHITE) 16%, transparent);
     color: var(--UC-GRAPHITE);
     padding: 0.58rem 0.68rem;
     text-decoration: none;
@@ -139,7 +139,7 @@
 
 .market-search-board {
     margin-top: 0.85rem;
-    border: 1px solid color-mix(in srgb, var(--UC-GRAPHITE) 16%, transparent);
+    border: 0.5px solid color-mix(in srgb, var(--UC-GRAPHITE) 16%, transparent);
     background: rgba(255, 255, 255, 0.28);
 }
 
@@ -153,7 +153,7 @@
     display: grid;
     align-content: end;
     min-height: 3.75rem;
-    border-right: 1px solid color-mix(in srgb, var(--UC-GRAPHITE) 16%, transparent);
+    border-right: 0.5px solid color-mix(in srgb, var(--UC-GRAPHITE) 16%, transparent);
     padding: 0.52rem 0.62rem;
 }
 
@@ -171,7 +171,7 @@
     width: 100%;
     min-height: 1.8rem;
     border: 0;
-    border-bottom: 1px solid color-mix(in srgb, var(--UC-GRAPHITE) 28%, transparent);
+    border-bottom: 0.5px solid color-mix(in srgb, var(--UC-GRAPHITE) 28%, transparent);
     border-radius: 0;
     background: transparent;
     color: var(--UC-GRAPHITE);
@@ -252,7 +252,7 @@
 }
 
 .market-filter-tags span {
-    border: 1px solid color-mix(in srgb, var(--UC-GRAPHITE) 16%, transparent);
+    border: 0.5px solid color-mix(in srgb, var(--UC-GRAPHITE) 16%, transparent);
     background: rgba(255, 255, 255, 0.28);
     color: var(--UC-GRAPHITE);
     padding: 0.4rem 0.55rem;
@@ -272,7 +272,7 @@
     position: relative;
     display: grid;
     min-height: 100%;
-    border: 1px solid color-mix(in srgb, var(--UC-GRAPHITE) 18%, transparent);
+    border: 0.5px solid color-mix(in srgb, var(--UC-GRAPHITE) 18%, transparent);
     background: #fcfcf7;
     color: var(--UC-GRAPHITE);
     text-decoration: none;
@@ -424,7 +424,7 @@
 }
 
 .market-listing-meta {
-    border-top: 1px solid color-mix(in srgb, var(--UC-GRAPHITE) 13%, transparent);
+    border-top: 0.5px solid color-mix(in srgb, var(--UC-GRAPHITE) 13%, transparent);
     padding-top: 0.5rem;
     letter-spacing: 0;
     text-transform: none;
@@ -433,7 +433,7 @@
 .market-empty-board {
     display: grid;
     justify-items: center;
-    border: 1px solid color-mix(in srgb, var(--UC-GRAPHITE) 16%, transparent);
+    border: 0.5px solid color-mix(in srgb, var(--UC-GRAPHITE) 16%, transparent);
     background: rgba(255, 255, 255, 0.28);
     padding: clamp(1.5rem, 3vw, 2.35rem) 1rem;
     text-align: center;
@@ -494,7 +494,7 @@
     justify-content: center;
     width: 2.75rem;
     height: 2.75rem;
-    border: 1px solid var(--UC-BORDER-STRONG);
+    border: 0.5px solid var(--UC-BORDER-STRONG);
     border-radius: var(--UC-RADIUS-PILL);
     background: var(--UC-BG-ELEVATED);
     color: var(--UC-TEXT-MUTED);
@@ -525,7 +525,7 @@
     text-align: center;
     color: var(--UC-GRAPHITE);
     background: transparent;
-    border: 1px solid var(--UC-BORDER);
+    border: 0.5px solid var(--UC-BORDER);
     border-radius: var(--UC-RADIUS-SM);
     font-weight: 600;
     transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
