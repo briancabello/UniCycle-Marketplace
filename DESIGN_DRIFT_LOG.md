@@ -187,3 +187,23 @@ DESIGN.md §9 — borders 0.5px hairline; one documented shadow exception.
 Files affected:
 `components/cards.css`, `components/buttons.css`, `components/badges.css`,
 `pages/admin.css`, `DESIGN.md`.
+
+## Admin approvals image crop & background (2026-07-10)
+
+Date: 2026-07-10
+Component/page: Admin Listing Approvals review gallery.
+
+Observed inconsistency:
+Main review gallery images were cropped or zoomed (due to object-fit: cover), and showed grey letterbox/pillarbox background bars on the sides when the image aspect ratio differed from the container's fixed 4:3 ratio.
+
+Root cause:
+Forcing `aspect-ratio: 4 / 3` on the container with `object-fit: cover` or `contain` without letting the container scale its height dynamically.
+
+Correction:
+Removed fixed aspect-ratio from `.approval-gallery-main` and enabled flex centering. Refactored the image element to use `width: 100%`, `height: auto`, and a safety `max-height: 500px`. Standardized similar items fallback error handlers across student/saved/messages templates.
+
+Rule updated:
+DESIGN.md §17 — Admin review images scale proportionally to fill width without letterbox backgrounds.
+
+Files affected:
+`public/css/pages/admin.css`, `public/css/utilities.css`, `views/listings/details.ejs`, `views/listings/index.ejs`, `views/listings/saved.ejs`, `views/profile/public.ejs`, `views/student/messages/index.ejs`, `DESIGN.md`.

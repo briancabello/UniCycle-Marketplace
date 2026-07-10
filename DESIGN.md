@@ -556,6 +556,7 @@ Imagery:
 
 - Listing images use 4:3 or fixed thumbnails with `object-fit: cover`.
 - Detail pages should preserve item inspection.
+- Admin approval review images scale proportionally to fill container width with `height: auto` and `object-fit: contain` (max-height: 500px) to prevent letterbox backgrounds or cut-offs/zooms during moderation.
 - Placeholder image: `/img/placeholder.jpg`.
 - Public pattern blocks are acceptable only where they support the board metaphor.
 
