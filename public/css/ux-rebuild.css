@@ -562,16 +562,18 @@ small,
 }
 
 @media (min-width: 992px) {
+    /* App shell: the layout is exactly one viewport tall and never scrolls as a
+       whole. The sidebar and header stay fixed; only .portal-main scrolls. */
     .portal-layout {
         display: grid;
         grid-template-columns: var(--UC-SIDEBAR-WIDTH) 1fr;
-        min-height: 100vh;
-    }
-    
-    .portal-sidebar {
-        position: sticky;
-        top: 0;
         height: 100vh;
+        overflow: hidden;
+    }
+
+    .portal-sidebar {
+        height: 100vh;
+        overflow-y: auto;
         background: var(--UC-BG-CARD);
         border-right: 0.5px solid var(--UC-BORDER);
         display: flex;
@@ -579,6 +581,24 @@ small,
         justify-content: space-between;
         padding: 1.75rem;
         z-index: 1020;
+    }
+
+    .portal-content-wrapper {
+        height: 100vh;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    .portal-header {
+        position: static;
+        flex-shrink: 0;
+    }
+
+    /* The only scroll region. min-height:0 lets a flex child actually scroll. */
+    .portal-main {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
     }
 }
 
