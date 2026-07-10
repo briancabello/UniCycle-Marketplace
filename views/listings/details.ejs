@@ -175,44 +175,48 @@
 <div class="mt-5">
     <h4 class="fw-bold mb-4">Similar Items</h4>
     <div class="row row-cols-2 row-cols-md-4 g-3">
-        <% relatedListings.forEach(item => { %>
+        <% relatedListings.forEach((item, index) => {
+            const retail = item.price && item.price.retail ? item.price.retail : 0;
+            const asking = item.price && item.price.asking ? item.price.asking : 0;
+            const savings = retail > asking ? Math.round(((retail - asking) / retail) * 100) : 0;
+            const paperTone = ['blue', 'ash', 'sun', 'paper'][index % 4];
+        %>
             <div class="col">
-                <a href="<%= listingUrl(item) %>" class="text-decoration-none">
-                    <div class="ux-card p-0 overflow-hidden hover-lift h-100">
-                        <% const cardImgPath = item.images && item.images[0] ? item.images[0].path : null; %>
-                        <div class="listing-thumb--card-wrap <%= cardImgPath ? '' : 'is-empty' %>">
-                            <span class="listing-thumb--card-fallback" aria-hidden="true"><i class="bi bi-image"></i></span>
-                            <% if (cardImgPath) { %>
-                                <img src="<%= cardImgPath %>"
-                                     class="listing-thumb listing-thumb--card"
-                                     loading="lazy"
-                                     alt="<%= item.title %>"
-                                     onerror="this.closest('.listing-thumb--card-wrap').classList.add('is-empty');">
+                <div class="market-listing-wrap h-100">
+                    <a href="<%= listingUrl(item) %>" class="market-listing-card market-listing-card--<%= paperTone %> h-100">
+                        <div class="market-listing-media">
+                            <span class="market-listing-noimg" aria-hidden="true">
+                                <i class="bi bi-image"></i>
+                            </span>
+                            <% if (item.images && item.images[0]) { %>
+                                <img src="<%= item.images[0].path %>" alt="<%= item.title %>" loading="lazy"
+                                     onerror="this.closest('.market-listing-media').classList.add('is-empty');">
                             <% } %>
+                            <span class="market-listing-tag"><%= item.category ? item.category.name : 'Campus' %></span>
                         </div>
-                        <div class="p-3">
-                            <h6 class="fw-bold text-truncate mb-2"><%= item.title %></h6>
-                            <div class="d-flex justify-content-between align-items-center">
-                                <div>
-                                    <span class="price-text">$<%= item.price.asking %></span>
-                                    <% if (item.price.retail > item.price.asking) { %>
-                                        <span class="text-muted small text-decoration-line-through ms-1">$<%= item.price.retail %></span>
-                                    <% } %>
-                                </div>
-                                <%
-                                    const discount = item.price.retail > 0
-                                        ? Math.round(((item.price.retail - item.price.asking) / item.price.retail) * 100)
-                                        : 0;
-                                %>
-                                <% if (discount > 0) { %>
-                                    <span class="badge-pill badge-soft-success small">
-                                        <%= discount %>% off
-                                    </span>
+                        <div class="market-listing-body">
+                            <div class="market-listing-topline">
+                                <span>Item / <%= String(index + 1).padStart(2, '0') %></span>
+                                <span><%= item.condition || 'Good' %></span>
+                            </div>
+                            <h3><%= item.title %></h3>
+                            <div class="market-listing-price">
+                                <strong>$<%= asking %></strong>
+                                <% if (retail > asking) { %>
+                                    <s>$<%= retail %></s>
+                                <% } %>
+                            </div>
+                            <div class="market-listing-meta">
+                                <span><%= item.owner ? item.owner.firstName : 'Campus seller' %></span>
+                                <% if (savings > 0) { %>
+                                    <span><%= savings %>% off</span>
+                                <% } else { %>
+                                    <span><%= item.views || 0 %> views</span>
                                 <% } %>
                             </div>
                         </div>
-                    </div>
-                </a>
+                    </a>
+                </div>
             </div>
         <% }) %>
     </div>

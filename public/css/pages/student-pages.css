@@ -111,7 +111,7 @@
     color: var(--UC-TEXT-INVERSE);
     font-family: var(--UC-FONT-MONO, monospace);
     font-size: 0.72rem;
-    font-weight: 800;
+    font-weight: var(--UC-FONT-WEIGHT-BOLD);
     padding: 0.3rem 0.55rem;
 }
 
@@ -136,7 +136,7 @@
     color: var(--UC-TEXT-SOFT);
     font-family: var(--UC-FONT-MONO, monospace);
     font-size: 0.74rem;
-    font-weight: 700;
+    font-weight: var(--UC-FONT-WEIGHT-BOLD);
     text-transform: uppercase;
 }
 
@@ -147,7 +147,7 @@
     overflow: hidden;
     color: var(--UC-TEXT-MAIN);
     font-size: 1rem;
-    font-weight: 800;
+    font-weight: var(--UC-FONT-WEIGHT-EXTRABOLD);
     line-height: 1.3;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
@@ -163,7 +163,7 @@
 .saved-listing-price strong {
     color: var(--UC-TEXT-PRIMARY);
     font-size: 1.2rem;
-    font-weight: 800;
+    font-weight: var(--UC-FONT-WEIGHT-EXTRABOLD);
 }
 
 .saved-listing-price s {
@@ -308,7 +308,7 @@
     margin: 0 0 0.85rem;
     color: var(--UC-TEXT-MAIN);
     font-size: 1rem;
-    font-weight: 800;
+    font-weight: var(--UC-FONT-WEIGHT-BOLD);
 }
 
 .profile-help-panel {
@@ -485,7 +485,7 @@
 .profile-listing-copy strong {
     overflow: hidden;
     color: var(--UC-TEXT-MAIN);
-    font-weight: 800;
+    font-weight: var(--UC-FONT-WEIGHT-BOLD);
     text-overflow: ellipsis;
     white-space: nowrap;
 }
