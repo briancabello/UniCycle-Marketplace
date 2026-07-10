@@ -13,7 +13,7 @@
 .ux-card,
 .uc-card,
 .category-card {
-    padding: 1.5rem;
+    padding: 1.25rem;
     transition: border-color 0.18s ease, background-color 0.18s ease;
 }
 
