@@ -99,9 +99,16 @@
         <div class="list-group list-group-flush">
             <% needsAttention.forEach(item => { %>
                 <div class="list-group-item d-flex align-items-center gap-3">
-                    <img src="<%= item.images && item.images[0] ? item.images[0].path : '/img/placeholder.jpg' %>"
-                         class="rounded listing-thumb listing-thumb--queue"
-                         alt="<%= item.title %>">
+                    <% const needsAttentionImg = item.images && item.images[0] ? item.images[0].path : null; %>
+                    <span class="listing-thumb--queue-wrap <%= needsAttentionImg ? '' : 'is-empty' %>">
+                        <span class="listing-thumb--queue-fallback" aria-hidden="true"><i class="bi bi-image"></i></span>
+                        <% if (needsAttentionImg) { %>
+                            <img src="<%= needsAttentionImg %>"
+                                 class="listing-thumb listing-thumb--queue"
+                                 alt="<%= item.title %>"
+                                 onerror="this.closest('.listing-thumb--queue-wrap').classList.add('is-empty');">
+                        <% } %>
+                    </span>
                     <div class="flex-grow-1 min-w-0">
                         <div class="d-flex align-items-center gap-2 mb-1">
                             <h6 class="fw-bold mb-0 text-truncate"><%= item.title %></h6>
@@ -147,9 +154,16 @@
             <div class="col-md-6 col-lg-4">
                 <div class="ux-card h-100 p-0 overflow-hidden">
                     <div class="position-relative">
-                        <img src="<%= item.images && item.images[0] ? item.images[0].path : '/img/placeholder.jpg' %>"
-                             class="listing-thumb listing-thumb--card"
-                             alt="<%= item.title %>">
+                        <% const cardImgPath = item.images && item.images[0] ? item.images[0].path : null; %>
+                        <div class="listing-thumb--card-wrap <%= cardImgPath ? '' : 'is-empty' %>">
+                            <span class="listing-thumb--card-fallback" aria-hidden="true"><i class="bi bi-image"></i></span>
+                            <% if (cardImgPath) { %>
+                                <img src="<%= cardImgPath %>"
+                                     class="listing-thumb listing-thumb--card"
+                                     alt="<%= item.title %>"
+                                     onerror="this.closest('.listing-thumb--card-wrap').classList.add('is-empty');">
+                            <% } %>
+                        </div>
 
                         <span class="status-chip position-absolute top-0 end-0 m-3
                             <%= item.status === 'Active' ? 'status-active' : '' %>

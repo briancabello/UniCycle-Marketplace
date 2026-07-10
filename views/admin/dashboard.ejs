@@ -86,9 +86,16 @@
                     <% queue.forEach(item => { %>
                         <% const isEditRequest = item.pendingStatus === 'Pending Review' && item.status === 'Active'; %>
                         <div class="list-group-item d-flex align-items-center gap-3">
-                            <img src="<%= item.images && item.images[0] ? item.images[0].path : '/img/placeholder.jpg' %>"
-                                 class="rounded listing-thumb listing-thumb--queue"
-                                 alt="<%= item.title %>">
+                            <% const adminQueueImg = item.images && item.images[0] ? item.images[0].path : null; %>
+                            <span class="listing-thumb--queue-wrap <%= adminQueueImg ? '' : 'is-empty' %>">
+                                <span class="listing-thumb--queue-fallback" aria-hidden="true"><i class="bi bi-image"></i></span>
+                                <% if (adminQueueImg) { %>
+                                    <img src="<%= adminQueueImg %>"
+                                         class="listing-thumb listing-thumb--queue"
+                                         alt="<%= item.title %>"
+                                         onerror="this.closest('.listing-thumb--queue-wrap').classList.add('is-empty');">
+                                <% } %>
+                            </span>
 
                             <div class="flex-grow-1 min-w-0">
                                 <div class="d-flex align-items-center gap-2 mb-1">
