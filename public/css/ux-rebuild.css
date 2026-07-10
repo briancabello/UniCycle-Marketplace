@@ -701,14 +701,6 @@ small,
     box-shadow: 0 1px 2px color-mix(in srgb, var(--UC-GRAPHITE) 12%, transparent) !important;
 }
 
-/* Compact count badge inside a tab so it doesn't inflate the pill's padding. */
-.nav-tabs .nav-link .badge-pill {
-    min-width: 1.2rem;
-    justify-content: center;
-    padding: 0.1rem 0.35rem !important;
-    font-size: 0.7rem;
-}
-
 /* Inline "Sort by <value> v" dropdown toggle: borderless, chevron always sits
    next to the value (a dropdown tracks the selected value's width, unlike a
    native <select> which sizes to its longest option). */
