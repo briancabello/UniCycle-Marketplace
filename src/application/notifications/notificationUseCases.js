@@ -1,0 +1,124 @@
+import {
+    NOTIFICATION_TARGET_TYPES,
+    NOTIFICATION_TYPES,
+    isValidNotificationTargetType,
+    isValidNotificationType
+} from '../../domain/notifications/notificationRules.js';
+import { fail, ok } from '../../shared/result.js';
+
+const PAGE_SIZE = 12;
+
+const notificationIcon = (type) => {
+    if (type === NOTIFICATION_TYPES.LISTING_PENDING) return 'bi-clipboard-check';
+    if (type === NOTIFICATION_TYPES.CATEGORY_PROPOSAL || type === NOTIFICATION_TYPES.CATEGORY_UPDATE) return 'bi-tags';
+    if (type === NOTIFICATION_TYPES.NEW_MESSAGE) return 'bi-chat-dots';
+    return 'bi-bell';
+};
+
+const notificationHref = (notification) => {
+    if (notification.targetType === NOTIFICATION_TARGET_TYPES.LISTING) {
+        return '/admin/approvals?tab=listings';
+    }
+
+    if (notification.targetType === NOTIFICATION_TARGET_TYPES.CATEGORY) {
+        return '/admin/approvals?tab=categories';
+    }
+
+    if (notification.targetType === NOTIFICATION_TARGET_TYPES.THREAD) {
+        return `/dashboard/messages?thread=${notification.targetId}`;
+    }
+
+    return '/notifications';
+};
+
+const toNotificationView = (notification) => ({
+    ...notification,
+    icon: notificationIcon(notification.type),
+    href: notificationHref(notification),
+    isUnread: !notification.readAt
+});
+
+export const createNotificationUseCases = ({ notificationRepository }) => ({
+    async createForUsers(input) {
+        if (!Array.isArray(input.userIds) || input.userIds.length === 0) {
+            return ok({ notifications: [] });
+        }
+
+        if (!isValidNotificationType(input.type)) {
+            return fail('Invalid notification type.', 'INVALID_NOTIFICATION_TYPE');
+        }
+
+        if (!isValidNotificationTargetType(input.targetType)) {
+            return fail('Invalid notification target.', 'INVALID_NOTIFICATION_TARGET');
+        }
+
+        if (!input.targetId || !input.message) {
+            return fail('Notification target and message are required.', 'INVALID_NOTIFICATION');
+        }
+
+        const notifications = await notificationRepository.createForUsers({
+            userIds: input.userIds,
+            type: input.type,
+            actorId: input.actorId || null,
+            targetType: input.targetType,
+            targetId: input.targetId,
+            message: input.message
+        });
+
+        return ok({ notifications });
+    },
+
+    async getHeaderNotifications(userId) {
+        const [latest, unreadCount] = await Promise.all([
+            notificationRepository.listLatestForUser(userId, 5),
+            notificationRepository.countUnreadForUser(userId)
+        ]);
+
+        return ok({
+            notifications: latest.map(toNotificationView),
+            unreadCount
+        });
+    },
+
+    async listNotifications(userId, pageInput = 1) {
+        const parsedPage = Number.parseInt(pageInput, 10);
+        const page = Number.isInteger(parsedPage) && parsedPage > 0 ? parsedPage : 1;
+
+        const result = await notificationRepository.listForUser(userId, {
+            page,
+            pageSize: PAGE_SIZE
+        });
+        const totalPages = Math.max(1, Math.ceil(result.total / PAGE_SIZE));
+
+        return ok({
+            notifications: result.notifications.map(toNotificationView),
+            pagination: {
+                page: result.page,
+                pageSize: result.pageSize,
+                total: result.total,
+                totalPages
+            }
+        });
+    },
+
+    async markRead(id, userId) {
+        const updated = await notificationRepository.markReadForUser(id, userId);
+        if (!updated) {
+            return fail('Notification not found.', 'NOTIFICATION_NOT_FOUND');
+        }
+        return ok();
+    },
+
+    async markAllRead(userId) {
+        await notificationRepository.markAllReadForUser(userId);
+        return ok();
+    },
+
+    async deleteNotification(id, userId) {
+        const deleted = await notificationRepository.deleteForUser(id, userId);
+        if (!deleted) {
+            return fail('Notification not found.', 'NOTIFICATION_NOT_FOUND');
+        }
+        return ok();
+    }
+});

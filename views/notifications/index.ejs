@@ -1,0 +1,67 @@
+<section class="notification-page">
+    <div class="uc-page-header">
+        <div>
+            <p class="uc-kicker mb-2">Activity</p>
+            <h2 class="fw-bold mb-0">Notifications</h2>
+            <p class="text-muted small mb-0">Review marketplace updates, category reviews, and message activity.</p>
+        </div>
+
+        <% if (notifications.length > 0) { %>
+            <form action="/notifications/read-all" method="POST">
+                <input type="hidden" name="redirectTo" value="/notifications">
+                <button type="submit" class="btn btn-uc-subtle">
+                    <i class="bi bi-check2-all" aria-hidden="true"></i>
+                    <span>Mark all read</span>
+                </button>
+            </form>
+        <% } %>
+    </div>
+
+    <% if (notifications.length === 0) { %>
+        <div class="admin-empty notification-empty">
+            <span class="admin-empty-icon"><i class="bi bi-bell" aria-hidden="true"></i></span>
+            <h3>No notifications yet</h3>
+            <p>New messages, listing reviews, and category proposals will appear here.</p>
+        </div>
+    <% } else { %>
+        <div class="notification-list">
+            <% notifications.forEach((notification) => { %>
+                <article class="notification-row <%= notification.isUnread ? 'is-unread' : '' %>">
+                    <a href="<%= notification.href %>" class="notification-row-main">
+                        <span class="notification-row-icon"><i class="bi <%= notification.icon %>" aria-hidden="true"></i></span>
+                        <span class="notification-row-copy">
+                            <span class="notification-row-message"><%= notification.message %></span>
+                            <span class="notification-row-meta">
+                                <%= timeAgo(notification.createdAt) %>
+                                <% if (notification.actor) { %>
+                                    · <%= notification.actor.firstName %> <%= notification.actor.lastName %>
+                                <% } %>
+                            </span>
+                        </span>
+                    </a>
+
+                    <div class="notification-row-actions">
+                        <% if (notification.isUnread) { %>
+                            <form action="/notifications/<%= notification.id %>/read" method="POST">
+                                <input type="hidden" name="redirectTo" value="/notifications">
+                                <button type="submit" class="btn btn-uc-subtle btn-sm">
+                                    <i class="bi bi-check2" aria-hidden="true"></i>
+                                    <span>Mark read</span>
+                                </button>
+                            </form>
+                        <% } %>
+                        <form action="/notifications/<%= notification.id %>/delete" method="POST">
+                            <input type="hidden" name="redirectTo" value="/notifications">
+                            <button type="submit" class="btn btn-uc-subtle btn-sm text-danger">
+                                <i class="bi bi-trash" aria-hidden="true"></i>
+                                <span>Delete</span>
+                            </button>
+                        </form>
+                    </div>
+                </article>
+            <% }) %>
+        </div>
+
+        <%- include('../partials/pagination', { pagination, baseUrl: '/notifications', filters: {} }) %>
+    <% } %>
+</section>

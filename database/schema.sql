@@ -142,6 +142,20 @@ CREATE TABLE messages (
     CONSTRAINT fk_messages_recipient FOREIGN KEY (recipient_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
+CREATE TABLE notifications (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    type VARCHAR(50) NOT NULL,
+    actor_id INT NULL,
+    target_type VARCHAR(50) NOT NULL,
+    target_id INT NOT NULL,
+    message VARCHAR(255) NOT NULL,
+    read_at DATETIME NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_notifications_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    CONSTRAINT fk_notifications_actor FOREIGN KEY (actor_id) REFERENCES users(id) ON DELETE SET NULL
+);
+
 CREATE TABLE sessions (
     sid VARCHAR(128) PRIMARY KEY,
     expires_at DATETIME NOT NULL,
@@ -162,6 +176,8 @@ CREATE INDEX idx_message_threads_buyer_last ON message_threads(buyer_id, last_me
 CREATE INDEX idx_message_threads_seller_last ON message_threads(seller_id, last_message_at);
 CREATE INDEX idx_messages_thread_created_at ON messages(thread_id, created_at);
 CREATE INDEX idx_messages_recipient_read ON messages(recipient_id, read_at);
+CREATE INDEX idx_notifications_user_read_created ON notifications(user_id, read_at, created_at);
+CREATE INDEX idx_notifications_target ON notifications(target_type, target_id);
 CREATE INDEX idx_sessions_expires_at ON sessions(expires_at);
 
 CREATE TABLE password_reset_tokens (

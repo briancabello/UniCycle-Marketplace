@@ -8,6 +8,10 @@ import {
     isValidInquiryType,
     MESSAGE_LIMITS
 } from '../../domain/messaging/messageRules.js';
+import {
+    NOTIFICATION_TARGET_TYPES,
+    NOTIFICATION_TYPES
+} from '../../domain/notifications/notificationRules.js';
 import { fail, ok } from '../../shared/result.js';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -149,7 +153,10 @@ export const createMessagingUseCases = ({
             return fail('You cannot send a message in this thread.', 'THREAD_FORBIDDEN');
         }
 
-        const message = await unitOfWork.run(async ({ messagingRepository: transactionalMessagingRepository }) => {
+        const message = await unitOfWork.run(async ({
+            messagingRepository: transactionalMessagingRepository,
+            notificationRepository: transactionalNotificationRepository
+        }) => {
             const createdMessage = await transactionalMessagingRepository.createMessage({
                 threadId: thread.id,
                 senderId: currentUser.id,
@@ -157,6 +164,14 @@ export const createMessagingUseCases = ({
                 body: input.body
             });
             await transactionalMessagingRepository.touchThread(thread.id);
+            await transactionalNotificationRepository.createForUsers({
+                userIds: [recipientId],
+                type: NOTIFICATION_TYPES.NEW_MESSAGE,
+                actorId: currentUser.id,
+                targetType: NOTIFICATION_TARGET_TYPES.THREAD,
+                targetId: thread.id,
+                message: `New message about "${thread.listing?.title || 'a listing'}".`
+            });
             return createdMessage;
         });
 

@@ -3,6 +3,7 @@ import { createCategoryRepository } from './repositories/categoryRepository.js';
 import { createListingRepository } from './repositories/listingRepository.js';
 import { createMarketplaceReadRepository } from './repositories/marketplaceReadRepository.js';
 import { createMessagingRepository } from './repositories/messagingRepository.js';
+import { createNotificationRepository } from './repositories/notificationRepository.js';
 import { createPasswordResetTokenRepository } from './repositories/passwordResetTokenRepository.js';
 import { createUserRepository } from './repositories/userRepository.js';
 
@@ -11,6 +12,7 @@ const createRepositories = (dbClient) => ({
     listingRepository: createListingRepository(dbClient),
     marketplaceReadRepository: createMarketplaceReadRepository(dbClient),
     messagingRepository: createMessagingRepository(dbClient),
+    notificationRepository: createNotificationRepository(dbClient),
     passwordResetTokenRepository: createPasswordResetTokenRepository(dbClient),
     userRepository: createUserRepository(dbClient)
 });

@@ -351,6 +351,15 @@ export const createUserRepository = (dbClient) => ({
         return Number(rows[0].total || 0);
     },
 
+    async listActiveAdminIds() {
+        const [rows] = await dbClient.query(
+            `SELECT id
+             FROM users
+             WHERE role = 'admin' AND account_status = 'Active'`
+        );
+        return rows.map((row) => row.id);
+    },
+
     async getRecentUsers(limit = 5) {
         const [rows] = await dbClient.query(
             `SELECT ${userColumns} FROM users ORDER BY created_at DESC LIMIT ?`,

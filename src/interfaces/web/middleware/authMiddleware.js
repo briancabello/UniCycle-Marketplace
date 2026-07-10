@@ -1,7 +1,12 @@
 import { ACCOUNT_STATUSES } from '../../../domain/users/userRules.js';
 import { clearSessionUser } from '../session/currentUser.js';
 
-export const createAuthMiddleware = ({ userRepository, messagingRepository = null, marketplaceReadRepository = null }) => {
+export const createAuthMiddleware = ({
+    userRepository,
+    messagingRepository = null,
+    marketplaceReadRepository = null,
+    notificationUseCases = null
+}) => {
     const isAuthenticated = (req, res, next) => {
         if (!req.session.userId) {
             req.flash('error_msg', 'Please log in to view that resource.');
@@ -65,6 +70,14 @@ export const createAuthMiddleware = ({ userRepository, messagingRepository = nul
 
                 if (messagingRepository && req.session.userRole === 'student') {
                     res.locals.unreadMessages = await messagingRepository.countUnreadForUser(req.session.userId);
+                }
+
+                if (notificationUseCases) {
+                    const notificationResult = await notificationUseCases.getHeaderNotifications(req.session.userId);
+                    if (notificationResult.ok) {
+                        res.locals.headerNotifications = notificationResult.value.notifications;
+                        res.locals.notificationUnreadCount = notificationResult.value.unreadCount;
+                    }
                 }
 
                 if (marketplaceReadRepository && req.session.userRole === 'admin') {

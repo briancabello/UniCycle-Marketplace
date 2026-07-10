@@ -6,6 +6,10 @@ import {
     remainingImageSlots,
     VALID_LISTING_STATUS_UPDATES
 } from '../../domain/listings/listingRules.js';
+import {
+    NOTIFICATION_TARGET_TYPES,
+    NOTIFICATION_TYPES
+} from '../../domain/notifications/notificationRules.js';
 import { fail, ok } from '../../shared/result.js';
 
 const sortOwnedListings = (listings, sort) => {
@@ -162,8 +166,21 @@ export const createListingUseCases = ({
 
         if (input.submitOnly === 'true') {
             if (listing.status === LISTING_STATUSES.DRAFT && listing.images?.length > 0) {
-                await unitOfWork.run(async ({ listingRepository: transactionalListingRepository }) => {
+                await unitOfWork.run(async ({
+                    listingRepository: transactionalListingRepository,
+                    notificationRepository: transactionalNotificationRepository,
+                    userRepository: transactionalUserRepository
+                }) => {
                     await transactionalListingRepository.updateStatus(listing.id, LISTING_STATUSES.PENDING);
+                    const adminIds = await transactionalUserRepository.listActiveAdminIds();
+                    await transactionalNotificationRepository.createForUsers({
+                        userIds: adminIds,
+                        type: NOTIFICATION_TYPES.LISTING_PENDING,
+                        actorId: currentUser.id,
+                        targetType: NOTIFICATION_TARGET_TYPES.LISTING,
+                        targetId: listing.id,
+                        message: `New listing "${listing.title}" is awaiting review.`
+                    });
                 });
                 return ok({ submittedOnly: true });
             }
@@ -184,11 +201,24 @@ export const createListingUseCases = ({
         try {
             const images = listingImageStorage.toListingImages(files);
 
-            await unitOfWork.run(async ({ listingRepository: transactionalListingRepository }) => {
+            await unitOfWork.run(async ({
+                listingRepository: transactionalListingRepository,
+                notificationRepository: transactionalNotificationRepository,
+                userRepository: transactionalUserRepository
+            }) => {
                 await transactionalListingRepository.addImages(listing.id, images);
 
                 if (listing.status === LISTING_STATUSES.DRAFT) {
                     await transactionalListingRepository.updateStatus(listing.id, LISTING_STATUSES.PENDING);
+                    const adminIds = await transactionalUserRepository.listActiveAdminIds();
+                    await transactionalNotificationRepository.createForUsers({
+                        userIds: adminIds,
+                        type: NOTIFICATION_TYPES.LISTING_PENDING,
+                        actorId: currentUser.id,
+                        targetType: NOTIFICATION_TARGET_TYPES.LISTING,
+                        targetId: listing.id,
+                        message: `New listing "${listing.title}" is awaiting review.`
+                    });
                 }
             });
 

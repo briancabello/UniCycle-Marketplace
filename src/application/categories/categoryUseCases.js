@@ -1,4 +1,8 @@
 import { CATEGORY_STATUSES, getCategoryReviewStatus } from '../../domain/categories/categoryRules.js';
+import {
+    NOTIFICATION_TARGET_TYPES,
+    NOTIFICATION_TYPES
+} from '../../domain/notifications/notificationRules.js';
 import { fail, ok } from '../../shared/result.js';
 
 export const createCategoryUseCases = ({
@@ -38,14 +42,30 @@ export const createCategoryUseCases = ({
 
         const isAdmin = currentUser?.role === 'admin';
 
-        await unitOfWork.run(async ({ categoryRepository: transactionalCategoryRepository }) => {
-            await transactionalCategoryRepository.create({
+        await unitOfWork.run(async ({
+            categoryRepository: transactionalCategoryRepository,
+            notificationRepository: transactionalNotificationRepository,
+            userRepository: transactionalUserRepository
+        }) => {
+            const category = await transactionalCategoryRepository.create({
                 ...command,
                 createdBy: currentUser.id,
                 status: isAdmin ? (command.status || CATEGORY_STATUSES.ACTIVE) : CATEGORY_STATUSES.PROPOSED,
                 approvedBy: isAdmin ? currentUser.id : null,
                 approvedAt: isAdmin ? new Date() : null
             });
+
+            if (!isAdmin) {
+                const adminIds = await transactionalUserRepository.listActiveAdminIds();
+                await transactionalNotificationRepository.createForUsers({
+                    userIds: adminIds,
+                    type: NOTIFICATION_TYPES.CATEGORY_PROPOSAL,
+                    actorId: currentUser.id,
+                    targetType: NOTIFICATION_TARGET_TYPES.CATEGORY,
+                    targetId: category.id,
+                    message: `New category proposal "${category.name}" needs review.`
+                });
+            }
         });
 
         return ok({
@@ -88,8 +108,21 @@ export const createCategoryUseCases = ({
             return ok({ message: 'Category updated successfully.' });
         }
 
-        await unitOfWork.run(async ({ categoryRepository: transactionalCategoryRepository }) => {
+        await unitOfWork.run(async ({
+            categoryRepository: transactionalCategoryRepository,
+            notificationRepository: transactionalNotificationRepository,
+            userRepository: transactionalUserRepository
+        }) => {
             await transactionalCategoryRepository.submitPendingChanges(id, command);
+            const adminIds = await transactionalUserRepository.listActiveAdminIds();
+            await transactionalNotificationRepository.createForUsers({
+                userIds: adminIds,
+                type: NOTIFICATION_TYPES.CATEGORY_UPDATE,
+                actorId: currentUser.id,
+                targetType: NOTIFICATION_TARGET_TYPES.CATEGORY,
+                targetId: category.id,
+                message: `Category update for "${category.name}" needs review.`
+            });
         });
         return ok({ message: 'Changes submitted for review.' });
     },

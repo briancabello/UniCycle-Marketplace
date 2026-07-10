@@ -37,6 +37,7 @@ export const globalVariables = (req, res, next) => {
 
     // Route-based navigation state: templates match on path, never on page titles.
     res.locals.currentPath = req.originalUrl.split('?')[0];
+    res.locals.currentUrl = req.originalUrl;
 
     next();
 };

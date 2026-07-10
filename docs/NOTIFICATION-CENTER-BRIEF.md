@@ -1,0 +1,48 @@
+# Notification Center Brief
+
+Implemented: 2026-07-10.
+
+## Goal
+
+Replace the derived admin-only header bell with a persistent notification center
+that tracks real unread/read state in MySQL.
+
+## Scope
+
+- Add a `notifications` table with recipient, actor, type, polymorphic target,
+  message, `read_at`, and `created_at`.
+- Generate notifications when:
+  - a listing enters pending review,
+  - a student proposes a new category,
+  - a student submits category changes for review,
+  - a user sends a marketplace message.
+- Show latest notifications in the portal header bell for any authenticated user.
+- Provide a `/notifications` history page.
+- Support mark read, mark all read, and delete actions scoped to the current user.
+
+## Architecture
+
+The feature follows the existing full-stack pattern:
+
+```text
+domain/notifications
+application/notifications
+infrastructure/database/mysql/repositories/notificationRepository.js
+interfaces/web/controllers/notificationController.js
+interfaces/web/routes/notificationRoutes.js
+composition/container.js
+```
+
+Event creation happens inside the same unit-of-work transaction as the triggering
+workflow. This keeps notification rows consistent with listing submission,
+category proposal, category update, and message-send writes.
+
+## Migration
+
+Run `npm run db:migrate` before using the feature on an existing database. The
+idempotent migrator creates `notifications` and its indexes.
+
+## Deferred
+
+This is page-refresh based. It does not include WebSocket, SSE, push
+notifications, email notifications, or background polling.

@@ -2,6 +2,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createMessagingUseCases } from '../../src/application/messaging/messagingUseCases.js';
 import { INQUIRY_STATUSES, INQUIRY_TYPES } from '../../src/domain/messaging/messageRules.js';
+import {
+    NOTIFICATION_TARGET_TYPES,
+    NOTIFICATION_TYPES
+} from '../../src/domain/notifications/notificationRules.js';
 
 const student = {
     id: 7,
@@ -42,6 +46,10 @@ const createUseCases = (overrides = {}) => createMessagingUseCases({
                 createMessage: async (data) => ({ id: 20, ...data }),
                 touchThread: async () => {},
                 ...overrides.transactionalMessagingRepository
+            },
+            notificationRepository: {
+                createForUsers: async () => {},
+                ...overrides.transactionalNotificationRepository
             }
         }),
         ...overrides.unitOfWork
@@ -142,6 +150,14 @@ test('sendMessage rejects a thread that does not belong to the user', async () =
 test('sendMessage creates a message and updates the thread timestamp', async () => {
     const events = [];
     const messagingUseCases = createUseCases({
+        messagingRepository: {
+            findThreadForUser: async () => ({
+                id: 12,
+                buyerId: 7,
+                sellerId: 9,
+                listing: { title: 'Desk Lamp' }
+            })
+        },
         transactionalMessagingRepository: {
             createMessage: async (data) => {
                 events.push(['message', data]);
@@ -149,6 +165,11 @@ test('sendMessage creates a message and updates the thread timestamp', async () 
             },
             touchThread: async (threadId) => {
                 events.push(['touch', threadId]);
+            }
+        },
+        transactionalNotificationRepository: {
+            createForUsers: async (data) => {
+                events.push(['notification', data]);
             }
         }
     });
@@ -163,7 +184,15 @@ test('sendMessage creates a message and updates the thread timestamp', async () 
             recipientId: 9,
             body: 'Can we meet after class?'
         }],
-        ['touch', 12]
+        ['touch', 12],
+        ['notification', {
+            userIds: [9],
+            type: NOTIFICATION_TYPES.NEW_MESSAGE,
+            actorId: 7,
+            targetType: NOTIFICATION_TARGET_TYPES.THREAD,
+            targetId: 12,
+            message: 'New message about "Desk Lamp".'
+        }]
     ]);
 });
 
