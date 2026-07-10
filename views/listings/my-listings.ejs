@@ -80,14 +80,16 @@
         <% listings.forEach(item => { %>
             <div class="ux-card listing-card h-100 p-0 overflow-hidden">
                 <% const cardImgPath = item.images && item.images[0] ? item.images[0].path : null; %>
-                <div class="listing-thumb--card-wrap <%= cardImgPath ? '' : 'is-empty' %>">
-                    <span class="listing-thumb--card-fallback" aria-hidden="true"><i class="bi bi-image"></i></span>
-                    <% if (cardImgPath) { %>
-                        <img src="<%= cardImgPath %>"
-                             class="listing-thumb listing-thumb--card"
-                             alt="<%= item.title %>"
-                             onerror="this.closest('.listing-thumb--card-wrap').classList.add('is-empty');">
-                    <% } %>
+                <div class="position-relative">
+                    <div class="listing-thumb--card-wrap <%= cardImgPath ? '' : 'is-empty' %>">
+                        <span class="listing-thumb--card-fallback" aria-hidden="true"><i class="bi bi-image"></i></span>
+                        <% if (cardImgPath) { %>
+                            <img src="<%= cardImgPath %>"
+                                 class="listing-thumb listing-thumb--card"
+                                 alt="<%= item.title %>"
+                                 onerror="this.closest('.listing-thumb--card-wrap').classList.add('is-empty');">
+                        <% } %>
+                    </div>
 
                     <span class="status-chip position-absolute top-0 end-0 m-2 z-3
                         <%= item.status === 'Active' ? 'status-active' : '' %>
@@ -99,17 +101,20 @@
                     </span>
 
                     <% if (item.category) { %>
-                        <span class="status-chip position-absolute top-0 start-0 m-2 z-3 text-white bg-dark bg-opacity-75">
-                            <%- lucideIcon(item.category.icon || 'tag', '', 14) %>
-                            <span><%= item.category.name %></span>
+                        <span class="status-chip position-absolute bottom-0 start-0 m-2 z-3 text-white bg-dark bg-opacity-75">
+                            <%= item.category.name %>
                         </span>
                     <% } %>
+
+                    <span class="status-chip position-absolute bottom-0 end-0 m-2 z-3 text-white bg-dark bg-opacity-75">
+                        <i class="bi bi-eye me-1" aria-hidden="true"></i><%= item.views || 0 %>
+                    </span>
                 </div>
 
                 <div class="p-3">
                     <h6 class="fw-bold text-truncate mb-2"><%= item.title %></h6>
 
-                    <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
                         <div>
                             <span class="price-text">$<%= item.price.asking %></span>
                             <% if (item.price.retail > item.price.asking) { %>
@@ -127,11 +132,6 @@
                                 <%= discount %>% Off
                             </span>
                         <% } %>
-                    </div>
-
-                    <div class="text-muted small mb-3 d-flex align-items-center gap-1">
-                        <i class="bi bi-eye" aria-hidden="true"></i>
-                        <span><%= item.views || 0 %> views</span>
                     </div>
 
                     <% if (item.status === 'Rejected' && item.rejectionReason) { %>
