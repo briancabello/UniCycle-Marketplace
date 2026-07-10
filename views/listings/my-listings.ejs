@@ -76,13 +76,12 @@
 
 <!-- Listings -->
 <% if (listings.length > 0) { %>
-    <div class="row g-4">
+    <div class="market-listing-board">
         <% listings.forEach(item => { %>
-            <div class="col-md-6 col-lg-4">
-                <div class="ux-card listing-card h-100 p-0">
-                    <div class="position-relative">
-                        <img src="<%= item.images && item.images[0] ? item.images[0].path : '/img/placeholder.jpg' %>" 
-                             class="w-100" 
+            <div class="ux-card listing-card h-100 p-0">
+                    <div class="position-relative listing-card-media">
+                        <img src="<%= item.images && item.images[0] ? item.images[0].path : '/img/placeholder.jpg' %>"
+                             class="w-100"
                              alt="<%= item.title %>">
                         
                         <span class="status-chip position-absolute top-0 end-0 m-2
@@ -143,7 +142,6 @@
                         </div>
                     </div>
                 </div>
-            </div>
         <% }) %>
     </div>
 

@@ -17,15 +17,6 @@
     font-size: 0.75rem;
 }
 
-/* Small leading indicator dot; inherits the chip's text color. */
-.status-chip .status-dot {
-    width: 0.45rem;
-    height: 0.45rem;
-    border-radius: 50%;
-    background: currentColor;
-    flex: 0 0 auto;
-}
-
 .badge-soft-success,
 .status-active,
 .status-approved,
@@ -100,9 +91,17 @@
     color: var(--UC-DANGER);
 }
 
-.btn-close-compact {
+/* Keep the dismiss button vertically centered inside the compact flash banner.
+   The danger alert uses a plain .btn-close, which Bootstrap otherwise pins to the
+   top-right with large padding — making it appear to sit outside the banner. */
+.btn-close-compact,
+.alert-custom-success .btn-close,
+.alert-dismissible.alert-danger .btn-close {
     position: absolute;
     top: 50%;
     right: 0.9rem;
+    bottom: auto;
     transform: translateY(-50%);
+    padding: 0.5rem;
+    margin: 0;
 }

@@ -319,24 +319,42 @@
 }
 
 .market-listing-media img {
+    position: relative;
+    z-index: 1;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    mix-blend-mode: multiply;
+}
+
+/* My Listings cards reuse the marketplace board grid; clamp the media height so
+   tall images don't blow the card up (matching the browse card proportions). */
+.listing-card-media {
+    height: clamp(8.5rem, 11vw, 11.5rem);
+    overflow: hidden;
+    background: var(--UC-SURFACE);
+}
+
+.listing-card-media img {
+    height: 100%;
+    object-fit: cover;
 }
 
 /* Solid light-tone placeholder when a listing has no image — the tinted
    .market-listing-media background (paper tone) shows through with a soft icon. */
 .market-listing-noimg {
-    display: inline-flex;
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    display: flex;
     align-items: center;
     justify-content: center;
     color: color-mix(in srgb, var(--UC-GRAPHITE) 30%, transparent);
     font-size: 1.9rem;
 }
 
-.market-listing-media span {
+.market-listing-tag {
     position: absolute;
+    z-index: 2;
     left: 0.5rem;
     bottom: 0.5rem;
     background: var(--UC-GRAPHITE);

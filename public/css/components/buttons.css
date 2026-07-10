@@ -1,5 +1,11 @@
 
 .btn {
+    /* inline-flex + centering guarantees the label is vertically centered against
+       the min-height (Bootstrap's inline-block leaves text top-aligned, which made
+       text-only buttons like "View all" look misaligned). */
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     border-radius: var(--UC-RADIUS-SM);
     font-weight: 700;
     letter-spacing: 0;
@@ -69,14 +75,6 @@
     transform: none !important;
 }
 
-/* Any button containing an icon centers icon + label cleanly (fixes icons
-   sitting low / misaligned against the text). Text-only buttons are untouched. */
-.btn:has(> .bi) {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.btn:has(> .bi) > .bi {
+.btn > .bi {
     line-height: 1;
 }

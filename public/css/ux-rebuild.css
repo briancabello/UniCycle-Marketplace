@@ -656,6 +656,34 @@ small,
     color: var(--UC-NAV-ACTIVE-TEXT) !important;
 }
 
+/* .nav-tabs (e.g. Pending Approvals: Listings / Categories) — use regular text
+   colour with a subtle on-brand underline for the active tab, instead of
+   Bootstrap's default blue link colour. The count badge signals what's pending. */
+.nav-tabs {
+    border-bottom: 1px solid var(--UC-BORDER) !important;
+}
+
+.nav-tabs .nav-link {
+    color: var(--UC-TEXT-MUTED) !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-bottom: 2px solid transparent !important;
+    border-radius: 0 !important;
+    font-weight: 700 !important;
+}
+
+.nav-tabs .nav-link:hover,
+.nav-tabs .nav-link:focus {
+    color: var(--UC-TEXT-MAIN) !important;
+    border-bottom-color: var(--UC-BORDER-STRONG) !important;
+}
+
+.nav-tabs .nav-link.active {
+    color: var(--UC-TEXT-MAIN) !important;
+    background: transparent !important;
+    border-bottom-color: var(--UC-PRIMARY) !important;
+}
+
 .brand-mark {
     display: inline-flex !important;
     align-items: center !important;

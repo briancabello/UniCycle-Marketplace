@@ -127,14 +127,14 @@
                     <div class="market-listing-wrap">
                         <a href="/listings/<%= listing._id %>" class="market-listing-card market-listing-card--<%= paperTone %>">
                             <div class="market-listing-media">
+                                <span class="market-listing-noimg" aria-hidden="true">
+                                    <i class="bi bi-image"></i>
+                                </span>
                                 <% if (listing.images && listing.images[0]) { %>
-                                    <img src="<%= listing.images[0].path %>" alt="<%= listing.title %>" loading="lazy">
-                                <% } else { %>
-                                    <span class="market-listing-noimg" aria-hidden="true">
-                                        <i class="bi bi-image"></i>
-                                    </span>
+                                    <img src="<%= listing.images[0].path %>" alt="<%= listing.title %>" loading="lazy"
+                                         onerror="this.style.display='none';">
                                 <% } %>
-                                <span><%= listing.category ? listing.category.name : 'Campus' %></span>
+                                <span class="market-listing-tag"><%= listing.category ? listing.category.name : 'Campus' %></span>
                             </div>
                             <div class="market-listing-body">
                                 <div class="market-listing-topline">

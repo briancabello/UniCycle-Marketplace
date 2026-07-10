@@ -156,19 +156,21 @@
     border: 1px solid var(--UC-BORDER);
 }
 
+/* Photo fills the frame edge-to-edge (no letterbox / white / grey bands). */
 .listing-gallery-main img {
     position: relative;
-    z-index: 1;
+    z-index: 2;
     width: 100%;
     height: 100%;
     object-fit: cover;
 }
 
 /* Solid light-tone fallback shown when there is no image, or when the source
-   fails to load (the <img> is hidden via onerror and this shows through). */
+   fails to load (the main frame gets .is-empty, hiding the photo). */
 .listing-gallery-fallback {
     position: absolute;
     inset: 0;
+    z-index: 0;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -179,9 +181,14 @@
     font-size: 2.75rem;
 }
 
+.listing-gallery-main.is-empty img,
+.listing-gallery-main.is-empty .listing-gallery-count {
+    display: none;
+}
+
 .listing-gallery-count {
     position: absolute;
-    z-index: 2;
+    z-index: 3;
     bottom: 0.6rem;
     right: 0.6rem;
     display: inline-flex;
