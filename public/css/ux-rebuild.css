@@ -692,6 +692,13 @@ small,
     box-shadow: 0 1px 2px color-mix(in srgb, var(--UC-GRAPHITE) 12%, transparent) !important;
 }
 
+/* The badge is full-colour on the active tab; on the inactive tab it stays a
+   pill but muted (subtle neutral fill), not the loud accent colour. */
+.nav-tabs .nav-link:not(.active) .badge-pill {
+    background: var(--UC-SURFACE-2) !important;
+    color: var(--UC-TEXT-MUTED) !important;
+}
+
 .brand-mark {
     display: inline-flex !important;
     align-items: center !important;

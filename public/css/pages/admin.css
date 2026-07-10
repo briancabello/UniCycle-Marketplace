@@ -11,7 +11,7 @@
     gap: 0.75rem;
     padding: 0.85rem 1rem;
     border: 0;
-    border-bottom: 1px solid var(--UC-BORDER);
+    border-bottom: 0.5px solid var(--UC-BORDER);
     background: transparent;
     color: var(--UC-TEXT-MAIN);
     text-decoration: none;
@@ -99,7 +99,7 @@
     min-height: 9rem;
     padding: 1.3rem 1.35rem;
     background: var(--UC-BG-CARD);
-    border: 1px solid var(--UC-BORDER);
+    border: 0.5px solid var(--UC-BORDER);
     border-radius: var(--UC-RADIUS-LG);
     text-decoration: none;
     color: inherit;
@@ -225,7 +225,7 @@
     gap: 0.4rem;
     padding: 1rem 1.05rem;
     background: var(--UC-BG-CARD);
-    border: 1px solid var(--UC-BORDER);
+    border: 0.5px solid var(--UC-BORDER);
     border-radius: var(--UC-RADIUS-MD);
 }
 
@@ -303,7 +303,7 @@
     gap: 0.75rem;
     margin-bottom: 1rem;
     padding-bottom: 0.75rem;
-    border-bottom: 1px solid var(--UC-BORDER);
+    border-bottom: 0.5px solid var(--UC-BORDER);
 }
 
 /* ---------- Moderation queue panel ---------- */
@@ -438,7 +438,26 @@
     margin-bottom: 1.25rem;
     padding-bottom: 1rem;
     background: var(--UC-BG-CARD);
-    border-bottom: 1px solid var(--UC-BORDER);
+    border-bottom: 0.5px solid var(--UC-BORDER);
+}
+
+/* Category proposal review card: icon-leading header, submitter beside the tag. */
+.category-review-card {
+    display: flex;
+    flex-direction: column;
+}
+
+.category-review-head {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    margin-bottom: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 0.5px solid var(--UC-BORDER);
+}
+
+.category-review-desc {
+    margin-bottom: 1rem;
 }
 
 /* Sticky decision bar pinned to the bottom of the review card: Preview (left),
@@ -453,7 +472,7 @@
     margin: 1.5rem -1.5rem -1.5rem;
     padding: 1rem 1.5rem;
     background: var(--UC-BG-CARD);
-    border-top: 1px solid var(--UC-BORDER);
+    border-top: 0.5px solid var(--UC-BORDER);
     border-radius: 0 0 var(--UC-RADIUS-MD) var(--UC-RADIUS-MD);
 }
 
@@ -497,7 +516,7 @@
     border-radius: var(--UC-RADIUS-MD);
     overflow: hidden;
     background: var(--UC-SURFACE);
-    border: 1px solid var(--UC-BORDER);
+    border: 0.5px solid var(--UC-BORDER);
 }
 
 .approval-gallery-main img {
@@ -532,10 +551,10 @@
     height: 3.2rem;
     min-height: 0;
     padding: 0;
-    border-radius: 0.5rem;
+    border-radius: var(--UC-RADIUS-SM);
     background-size: cover;
     background-position: center;
-    border: 1px solid var(--UC-BORDER);
+    border: 0.5px solid var(--UC-BORDER);
     cursor: pointer;
     transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
@@ -581,7 +600,7 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     margin: 0 0 1.25rem;
-    border: 1px solid var(--UC-BORDER);
+    border: 0.5px solid var(--UC-BORDER);
     border-radius: var(--UC-RADIUS-MD);
     overflow: hidden;
 }
@@ -591,11 +610,11 @@
     align-items: center;
     gap: 0.65rem;
     padding: 0.75rem 0.9rem;
-    border-bottom: 1px solid var(--UC-BORDER);
+    border-bottom: 0.5px solid var(--UC-BORDER);
 }
 
 .approval-spec:nth-child(odd) {
-    border-right: 1px solid var(--UC-BORDER);
+    border-right: 0.5px solid var(--UC-BORDER);
 }
 
 .approval-spec:nth-last-child(-n + 2) {
@@ -679,7 +698,7 @@
     border-radius: 50%;
     background: var(--UC-BG-CARD);
     color: var(--UC-TEXT-MUTED);
-    border: 1px solid var(--UC-BORDER);
+    border: 0.5px solid var(--UC-BORDER);
 }
 
 .approval-seller-name {

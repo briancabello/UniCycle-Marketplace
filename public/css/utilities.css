@@ -95,6 +95,9 @@
     height: 5rem;
     flex-shrink: 0;
     object-fit: cover;
+    /* !important to override Bootstrap's .rounded (4px) so queue thumbs match the
+       8px soft-rounded-rectangle system. */
+    border-radius: var(--UC-RADIUS-SM) !important;
 }
 
 .listing-thumb--grid {

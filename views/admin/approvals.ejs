@@ -19,7 +19,7 @@
     <li class="nav-item" role="presentation">
         <button class="nav-link <%= activeTab === 'categories' ? 'active' : '' %> px-4" data-bs-toggle="tab" data-bs-target="#categories-tab" type="button">
             Categories
-            <span class="badge-pill badge-soft-info ms-2"><%= pendingCategories.length %></span>
+            <span class="badge-pill badge-soft-warning ms-2"><%= pendingCategories.length %></span>
         </button>
     </li>
 </ul>
@@ -281,22 +281,24 @@
                     <% const isEditRequest = cat.pendingStatus === 'Pending Review' && cat.status !== 'Proposed'; %>
 
                     <div class="col-lg-6">
-                        <div class="ux-card h-100">
-                            <!-- Header -->
-                            <div class="d-flex justify-content-between align-items-start mb-3">
-                                <div>
-                                    <% if (isNewProposal) { %>
-                                        <span class="status-chip status-pending mb-2">New category proposal</span>
-                                    <% } else { %>
-                                        <span class="status-chip badge-soft-info mb-2">Edit request</span>
-                                    <% } %>
-                                    <div class="small text-muted">
-                                        <i class="bi bi-person me-1" aria-hidden="true"></i>
-                                        Submitted by <%= cat.createdBy ? cat.createdBy.firstName + ' ' + cat.createdBy.lastName : 'Unknown' %>
-                                    </div>
-                                </div>
-                                <div class="icon-box icon-box--lg">
+                        <div class="ux-card h-100 category-review-card">
+                            <!-- Header: icon + name + status, with submitter beside the tag -->
+                            <div class="category-review-head">
+                                <div class="icon-box icon-box--lg flex-shrink-0">
                                     <%- lucideIcon(isEditRequest ? (cat.pendingIcon || cat.icon) : (cat.icon || 'tag'), '', 28) %>
+                                </div>
+                                <div class="flex-grow-1 min-w-0">
+                                    <div class="d-flex align-items-center gap-2 mb-1">
+                                        <h5 class="fw-bold mb-0 text-truncate"><%= cat.pendingName || cat.name %></h5>
+                                        <% if (isNewProposal) { %>
+                                            <span class="status-chip status-pending flex-shrink-0">New</span>
+                                        <% } else { %>
+                                            <span class="status-chip badge-soft-info flex-shrink-0">Edit</span>
+                                        <% } %>
+                                    </div>
+                                    <div class="small text-muted text-truncate">
+                                        <i class="bi bi-person me-1" aria-hidden="true"></i>Submitted by <%= cat.createdBy ? cat.createdBy.firstName + ' ' + cat.createdBy.lastName : 'Unknown' %><% if (cat.createdAt) { %> &bull; <%= new Date(cat.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) %><% } %>
+                                    </div>
                                 </div>
                             </div>
 
@@ -333,15 +335,9 @@
                                 </div>
                             <% } else { %>
                                 <!-- New Proposal View -->
-                                <div class="mb-3">
-                                    <h5 class="fw-bold mb-2"><%= cat.name %></h5>
-                                    <p class="text-muted small mb-2">
-                                        <%= cat.description || 'No description provided.' %>
-                                    </p>
-                                    <small class="text-muted">
-                                        <%- lucideIcon(cat.icon || 'tag', 'me-1', 14) %>
-                                        Icon: <%= cat.icon || 'tag' %>
-                                    </small>
+                                <div class="category-review-desc">
+                                    <div class="approval-block-label">Description</div>
+                                    <p class="text-preline mb-0"><%= cat.description || 'No description provided.' %></p>
                                 </div>
                             <% } %>
 
