@@ -1,6 +1,13 @@
 .student-page {
     display: grid;
-    gap: 1rem;
+    /* Match the 1.5rem header→content rhythm used by non-grid portal pages. */
+    gap: 1.5rem;
+}
+
+/* Inside the grid, spacing is owned by the grid gap — drop the header's own
+   margin so student-page headers don't double-space (1.5rem + gap). */
+.student-page .uc-page-header {
+    margin-bottom: 0;
 }
 
 .uc-kicker {
