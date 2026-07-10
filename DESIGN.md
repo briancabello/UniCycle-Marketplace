@@ -250,6 +250,15 @@ Application shell:
 
 - Public pages use `navbar--public`, `app-main--home`, `landing-shell`, and public page CSS.
 - Authenticated pages use `portal-layout`, `portal-sidebar`, `portal-header`, and `portal-main`.
+- **Fixed shell (desktop ≥992px, updated 2026-07-10):** `.portal-layout` is
+  `height:100vh; overflow:hidden`. The sidebar and `.portal-header` stay fixed;
+  **only `.portal-main` scrolls** (`flex:1; min-height:0; overflow-y:auto`). The
+  footer lives inside `.portal-main` so it scrolls with content. Mobile keeps
+  normal full-page scroll + offcanvas sidebar. Never let the whole page grow long
+  behind a fixed header.
+- **Width cap:** `.portal-main-inner` AND `.portal-footer` both cap at
+  `--UC-PORTAL-MAX` (1440px) centred, so content and footer edges align on wide
+  screens. Any full-bleed content sibling must share this cap.
 
 Header:
 
@@ -384,7 +393,40 @@ Buttons:
 - Height: at least `--UC-CONTROL-HEIGHT`.
 - Radius: `--UC-RADIUS-SM`.
 - States: default, hover, focus, active, disabled.
+- `.btn` is `inline-flex` centred with a fixed line-height so a `<button>` and an
+  `<a>` render identically. Choose the element by behaviour (button = action /
+  client-side toggle; link = navigation / server-filtered subset).
 - Prohibited: arbitrary gradient buttons, generic shadow buttons, pill buttons except documented exceptions.
+
+Moderation / queue lists (added 2026-07-10):
+
+- One card per section (`.ux-card.admin-queue` + `.list-group-flush`), NOT a
+  separate card per item. Dividers are TOP borders (no bottom borders) so a
+  trailing hidden modal can't orphan a border on the last row.
+- Row = title + New/Edit badge · "owner • $price" · timestamp
+  ("Listed <date>" / "Edit requested <date>"). No photo count, no category
+  (category lives in the detail pane). Same anatomy in the dashboard queue and
+  the Approvals side-queue.
+- Capped height + internal scroll (`max-height:60vh; overflow-y:auto`) with a
+  thin, transparent-track scrollbar. Row ⋮ menus use a `fixed` Popper strategy to
+  escape the scroll clip.
+- Section-head count badge: "N items" in the `status-pending` chip (consistent
+  wording + colour across sections).
+
+Seller identity card (added 2026-07-10):
+
+- Shared by the Approvals review pane and the public listing detail. Layout:
+  avatar (left) · name + campus-verified check (`.approval-seller-verified`) ·
+  "Member since <date>" · SELLER tag (right). No email.
+- The verified check is a **campus-email** heuristic (institutional domain vs a
+  free provider). There is no real `verified` flag — never render a ".edu
+  verified" badge without one. The public detail shows the real name (not the old
+  anonymous "Verified Student") by deliberate product decision.
+
+Price display (added 2026-07-10):
+
+- Asking price gold (`--UC-TEXT-PRIMARY`); retail muted + strikethrough; discount
+  a green `badge-soft-success` pill reading **"X% off"** — one wording everywhere.
 
 Links:
 

@@ -10,8 +10,16 @@ continue the work cold. Read `AGENTS.md` first — it is the binding contract.
   and a system-wide consistency pass landed: one "softly rounded rectangle" shape
   language (pills restricted to the theme toggle + circular primitives), 0.5px
   hairline borders, graceful image fallbacks, portal content width cap, ⋮ action
-  menus, segmented pill tabs, sticky approval action bar. Full write-up:
-  **`docs/UX-POLISH-PHASE.md`**. Spec updated: `DESIGN.md` §9. Drift logged.
+  menus, segmented pill tabs. Full write-up: **`docs/UX-POLISH-PHASE.md`**.
+- **App-shell + list-management + moderation-list pass (Sessions 9r–9s,
+  2026-07-10).** Fixed app shell (sidebar/header fixed, only `.portal-main`
+  scrolls); My Listings redesigned (status filter tabs + inline sort dropdown +
+  count in subline); Saved Items rebuilt on the shared card; moderation lists
+  grouped into one card with top-border dividers, capped height + internal
+  scroll, consistent 3-line scan rows + timestamps; shared seller-identity card
+  (name + campus-verified + Member since + SELLER tag, no email) on Approvals AND
+  public detail; price display standardised ("X% off", gold asking price).
+  Full write-up: **`docs/UX-POLISH-PHASE.md` §6**. Specs: `DESIGN.md` §9/§10/§13.
 - **Admin area: code-complete.** All panels rebuilt (dashboard work-tiles,
   split-pane approvals, users toolbar+pagination, analytics trends, categories
   inline toggles, support triage). See `docs/ADMIN-FINALIZATION-PLAN.md`.
@@ -148,3 +156,4 @@ git diff --check
   the profile workspace language: account header, identity panel, stat cards,
   contact/address panels, security/help panel, public seller listing rows, and
   compact empty states. All changes are EJS/CSS only.
+- Session 9s (Opus) — App-shell + list-management + moderation-list + seller-identity. Full write-up: **docs/UX-POLISH-PHASE.md §6**; DESIGN.md §9/§10/§13 updated. Summary: (1) APP SHELL (desktop ≥992px) — .portal-layout height:100vh overflow:hidden; sidebar + .portal-header fixed; only .portal-main scrolls (flex:1; min-height:0; overflow-y:auto); footer moved INSIDE .portal-main; mobile keeps normal scroll. Verified live at 2560px (bodyScrollY 0, main is scroller, header pinned). (2) FOOTER width cap — .portal-footer gets max-width 1440 + margin-inline auto to align with .portal-main-inner on wide screens. (3) MY LISTINGS redesign — 5 stat cards → segmented status filter tabs (links, ?status=, count badges); filter form removed; sort → inline .uc-sort-toggle dropdown ("Sort by <value> ⌄", NOT native select which sizes to longest option; brand-tint active item not blue); count in header subline; no search (YAGNI for small personal list). (4) SAVED ITEMS rebuilt on the shared .ux-card + .listing-thumb--card; "# Saved" badge → header subline count. (5) MODERATION LISTS (dashboard queue + category proposals) — grouped into ONE .ux-card.admin-queue + list-group-flush (was separate cards); dividers as TOP borders (bottom-border orphaned because reject-modals render inside the list so :last-child doesn't match the last row); rows = title+New/Edit badge / "owner • $price" / timestamp ("Listed"/"Edit requested" <date>), no photo count/category; capped max-height:60vh + overflow-y:auto with a thin transparent-track scrollbar (so the native scrollbar doesn't square the rounded corners); row ⋮ menus use a FIXED Popper strategy (dashboard.ejs inline script) to escape the scroll clip; section-head badges consistent ("N items", gold status-pending). (6) SELLER IDENTITY card — shared by Approvals review pane + public listing detail: avatar / name + campus-verified check (.approval-seller-verified, honest campus-email heuristic — NO real verified flag exists, do not fake .edu) / "Member since <date>" / SELLER tag right; email removed; public detail now shows the real name (was anonymous "Verified Student") — deliberate, reversible. (7) PRICE display standardised app-wide — gold asking price, muted struck retail, green badge-soft-success pill "X% off" (was "Save X%"/"X% Off"/"off retail"). (8) Misc consistency: eyebrows removed from all portal headers (breadcrumb+sidebar suffice); header→content spacing unified to 1.5rem (fixed .student-page grid double-gap); nav-link weight 500/600 to match body-font values; .btn element-agnostic (button vs a identical); approval footerbar → static inset top-bordered row (negative-margin/sticky versions overflowed/detached). All frontend; 31/31 tests, views compile, CSS balanced. NEXT: Notification Center (Next work #1) — bell is still derived/live-only; write a brief, schema needs approval.

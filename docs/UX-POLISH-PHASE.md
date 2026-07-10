@@ -147,3 +147,103 @@ All changes this phase are frontend (EJS/CSS); backend tests remained 31/31.
   remain.
 - **Live QA gaps**: edit-request diff view and multi-photo galleries need richer
   seed data; the browser session flips between admin/student during QA.
+
+---
+
+## 6. Continuation — Sessions 9r–9s (2026-07-10)
+
+App-shell layout, list-management patterns, moderation-list grouping, price
+consistency, and seller-identity. All frontend (EJS/CSS); slug URLs and the
+Notification Center appear to have landed separately (see `listingUrls.js`,
+`views/notifications/`). Binding specs added to `DESIGN.md` (§9, §10, §13).
+
+### 6.1 App shell (desktop ≥992px)
+The portal is now a fixed application shell, not a long-scrolling page.
+
+- `.portal-layout` is `height:100vh; overflow:hidden` (grid: sidebar + content).
+- Sidebar and `.portal-header` stay fixed; **only `.portal-main` scrolls**
+  (`flex:1; min-height:0; overflow-y:auto`). `min-height:0` is required for a
+  flex child to scroll.
+- The footer moved *inside* `.portal-main` so it scrolls with content (end of
+  scroll) rather than pinning.
+- Mobile (<992px) keeps normal full-page scroll + offcanvas sidebar.
+- **Rule:** the shell (sidebar/header) never scrolls; content scrolls internally.
+
+### 6.2 Content + footer width cap
+- `.portal-main-inner` and `.portal-footer` both cap at `--UC-PORTAL-MAX (1440px)`
+  + `margin-inline:auto`, so footer edges align with content on wide screens.
+- **Rule:** any full-bleed sibling of the content (footer, banners) must share the
+  same cap or it will misalign on wide desktops.
+
+### 6.3 List-management toolbar (My Listings pattern)
+- One row: **filter tabs left + sort right**. No filter form, no Apply button.
+- Filter tabs = segmented control (see DESIGN §13) as **links** with `?status=`
+  (server-filtered, bookmarkable); count badges use the default `.badge-pill`
+  size (never shrink inside a tab — a short badge ovals the 8px radius).
+- Sort = inline dropdown `.uc-sort-toggle` reading "Sort by <value> ⌄", NOT a
+  native `<select>` (a select sizes to its longest option → chevron gap). The
+  chevron always sits next to the value; menu items are links preserving the
+  filter; selected item uses brand tint (`.dropdown-item.active` → `--UC-PRIMARY`
+  16%, never Bootstrap blue).
+- Result count lives in the **page-header subline** ("Managing N listings."),
+  not a footer line.
+- **Rule:** don't add search/filters to lightweight personal lists (Saved Items)
+  just for cross-page symmetry — controls follow the data model.
+
+### 6.4 Moderation lists (dashboard queue + category proposals)
+- **Grouping:** one `.ux-card.admin-queue` per section with a
+  `.list-group.list-group-flush` inside — NOT a separate card per item.
+- **Dividers:** TOP borders on rows (`border-top`, no `border-bottom`) so a
+  reject-modal rendered inside the list can't leave an orphan border on the last
+  row (`:last-child` won't match when a modal is the real last child).
+- **Row anatomy (scan format, matches the Approvals queue):**
+  line 1 = title + New/Edit badge · line 2 = "owner • $price" · line 3 =
+  timestamp ("Listed <date>" / "Edit requested <date>"). No photo count, no
+  category (category lives in the detail pane).
+- **Capped height + internal scroll:** `.admin-queue { max-height:60vh;
+  overflow-y:auto }` so a long list never stretches the page. Thin scrollbar
+  with a **transparent track** so the native scrollbar doesn't square off the
+  card's rounded corners.
+- **⋮ menus in a scroll container:** initialise the row dropdowns with a `fixed`
+  Popper strategy (`dashboard.ejs` inline script) so the menu escapes the
+  overflow clip.
+- **Section-head badge:** consistent wording + colour — "N items" in the gold
+  `status-pending` chip (both Moderation Queue and Category Proposals).
+
+### 6.5 Seller identity card (Approvals + public listing detail — shared)
+- Layout: avatar (left) · name + campus-verified check · "Member since <date>"
+  · **SELLER tag (right)**. Same on the admin review pane and the public detail.
+- **Verified check is honest:** derived from a **campus-email** test (institutional
+  domain vs a free provider like gmail) via `.approval-seller-verified`. There is
+  no real `verified` flag in the users table and seed emails aren't `.edu`, so a
+  ".edu verified" badge would fake a trust signal — do NOT. If a real `verified`
+  boolean is added later, swap the check to it.
+- **No email** on the card (the ✓ conveys the trust signal; the address was
+  clutter for a decision surface / unnecessary on the public page).
+- **Privacy note:** the public detail now shows the seller's real name (was the
+  anonymous "Verified Student"). Deliberate product decision — normal for
+  marketplaces. Reversible to first-name/handle if buyer anonymity is wanted.
+
+### 6.6 Price display standard (app-wide)
+- Asking price: gold (`--UC-TEXT-PRIMARY`, `.price-text` / `.approval-price-now`).
+- Retail: muted, strikethrough.
+- Discount: green pill (`badge-soft-success`) reading **"X% off"** — one wording
+  everywhere (was "Save X%", "X% Off", "X% off retail").
+
+### 6.7 Other consistency fixes
+- **Card system:** My Listings, Saved Items, and Student Dashboard "recent"
+  cards all use the shared `.ux-card` + `.listing-thumb--card` structure (image
+  + graceful fallback, status chip top-right, category/views bottom overlays,
+  price + "% off", action row).
+- **Eyebrows removed:** portal page headers are `H2 + muted subline` only. Page-
+  level eyebrows ("Student Board", etc.) removed — the breadcrumb + sidebar
+  already give wayfinding. Eyebrows are for public/marketing surfaces only.
+- **Header→content spacing:** 1.5rem everywhere. `.student-page` grid gap was
+  double-counting with `.uc-page-header` margin; fixed (gap 1.5rem + header
+  margin 0 inside the grid).
+- **Nav-link weight:** sidebar + tabs use weight 500/600 to match the body-font
+  "Newest" value (the display font renders heavier at the same weight).
+- **`.btn` is element-agnostic:** `inline-flex` + fixed line-height so a
+  `<button>` and an `<a>` styled as `.nav-link` render identically.
+- **Segmented tabs bug:** the footerbar/tab-pane used negative margins that
+  overflowed the card — replaced with a simple inset top-bordered action row.
