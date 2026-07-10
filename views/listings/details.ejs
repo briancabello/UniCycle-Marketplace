@@ -37,45 +37,52 @@
 
     <!-- Details -->
     <div class="col-lg-6">
-        <!-- Breadcrumb -->
-        <nav aria-label="breadcrumb" class="mb-3">
-            <ol class="breadcrumb small">
-                <li class="breadcrumb-item"><a href="/listings" class="text-decoration-none">Listings</a></li>
-                <% if (listing.category) { %>
-                    <li class="breadcrumb-item">
-                        <a href="/listings?category=<%= listing.category._id %>" class="text-decoration-none">
-                            <%= listing.category.name %>
-                        </a>
-                    </li>
-                <% } %>
-                <li class="breadcrumb-item active"><%= listing.title %></li>
-            </ol>
-        </nav>
-
-        <!-- Title & Status -->
+        <!-- Breadcrumb & Status Badge Header Row -->
         <% const stClass = listing.status === 'Active' ? 'status-active'
             : (listing.status === 'Pending' ? 'status-pending' : 'badge-soft-info'); %>
-        <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
-            <h1 class="h2 fw-bold mb-0"><%= listing.title %></h1>
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <nav aria-label="breadcrumb" class="mb-0">
+                <ol class="breadcrumb small mb-0">
+                    <li class="breadcrumb-item"><a href="/listings" class="text-decoration-none">Listings</a></li>
+                    <% if (listing.category) { %>
+                        <li class="breadcrumb-item">
+                            <a href="/listings?category=<%= listing.category._id %>" class="text-decoration-none">
+                                <%= listing.category.name %>
+                            </a>
+                        </li>
+                    <% } %>
+                </ol>
+            </nav>
             <span class="status-chip flex-shrink-0 <%= stClass %>"><%= listing.status %></span>
         </div>
 
-        <!-- Price -->
-        <div class="mb-4">
-            <span class="display-5 price-text">
-                $<%= listing.price.asking %>
-            </span>
-            <% if (listing.price.retail > listing.price.asking) { %>
-                <span class="text-muted text-decoration-line-through ms-2 fs-5">
-                    $<%= listing.price.retail %>
+        <!-- Title -->
+        <div class="mb-3">
+            <h1 class="h2 fw-bold mb-0"><%= listing.title %></h1>
+        </div>
+
+        <!-- Price & Metadata -->
+        <div class="d-flex justify-content-between align-items-end mb-4">
+            <div>
+                <span class="display-5 price-text">
+                    $<%= listing.price.asking %>
                 </span>
-                <% 
-                    const savings = Math.round(((listing.price.retail - listing.price.asking) / listing.price.retail) * 100);
-                %>
-                <span class="status-chip status-active ms-2 fs-6">
-                    Save <%= savings %>%
-                </span>
-            <% } %>
+                <% if (listing.price.retail > listing.price.asking) { %>
+                    <span class="text-muted text-decoration-line-through ms-2 fs-5">
+                        $<%= listing.price.retail %>
+                    </span>
+                    <%
+                        const savings = Math.round(((listing.price.retail - listing.price.asking) / listing.price.retail) * 100);
+                    %>
+                    <span class="status-chip status-active ms-2 fs-6">
+                        Save <%= savings %>%
+                    </span>
+                <% } %>
+            </div>
+            <div class="text-muted small text-end pb-1">
+                <div class="mb-1"><i class="bi bi-eye me-1"></i><%= listing.views || 0 %> views</div>
+                <div><i class="bi bi-calendar me-1"></i>Listed <%= new Date(listing.createdAt).toLocaleDateString() %></div>
+            </div>
         </div>
 
         <!-- Quick Info -->
@@ -110,7 +117,7 @@
                 </div>
                 <div class="flex-grow-1">
                     <div class="fw-bold">
-                        <%= listing.owner.firstName %> <%= listing.owner.lastName %>
+                        Verified Student
                     </div>
                     <small class="text-muted">
                         Member since <%= new Date(listing.owner.createdAt).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) %>
@@ -124,7 +131,7 @@
 
         <!-- Actions -->
         <% if (isOwner) { %>
-            <div class="d-flex gap-2 mb-4">
+            <div class="d-flex gap-2">
                 <a href="/listings/edit/<%= listing._id %>" class="btn btn-uc-subtle flex-grow-1">
                     <i class="bi bi-pencil me-2"></i>Edit Listing
                 </a>
@@ -138,7 +145,7 @@
                 <% } %>
             </div>
         <% } else if (listing.status === 'Active') { %>
-            <div class="d-grid gap-2 mb-4">
+            <div class="d-grid gap-2">
                 <form action="/dashboard/messages/start/<%= listing._id %>" method="POST">
                     <button type="submit" class="btn btn-uc-main btn-lg w-100">
                         <i class="bi bi-chat-dots me-2"></i>Message Seller
@@ -158,12 +165,6 @@
                 </small>
             </div>
         <% } %>
-
-        <!-- Stats -->
-        <div class="d-flex justify-content-center gap-4 text-muted small">
-            <span><i class="bi bi-eye me-1"></i><%= listing.views || 0 %> views</span>
-            <span><i class="bi bi-calendar me-1"></i>Listed <%= new Date(listing.createdAt).toLocaleDateString() %></span>
-        </div>
     </div>
 </div>
 
@@ -176,19 +177,37 @@
             <div class="col">
                 <a href="<%= listingUrl(item) %>" class="text-decoration-none">
                     <div class="ux-card p-0 overflow-hidden hover-lift h-100">
-                        <div class="listing-mini-media <%= item.images && item.images[0] ? '' : 'is-empty' %>">
-                            <span class="listing-mini-fallback" aria-hidden="true"><i class="bi bi-image"></i></span>
-                            <% if (item.images && item.images[0]) { %>
-                                <img src="<%= item.images[0].path %>"
-                                     class="listing-mini-img"
+                        <% const cardImgPath = item.images && item.images[0] ? item.images[0].path : null; %>
+                        <div class="listing-thumb--card-wrap <%= cardImgPath ? '' : 'is-empty' %>">
+                            <span class="listing-thumb--card-fallback" aria-hidden="true"><i class="bi bi-image"></i></span>
+                            <% if (cardImgPath) { %>
+                                <img src="<%= cardImgPath %>"
+                                     class="listing-thumb listing-thumb--card"
                                      loading="lazy"
                                      alt="<%= item.title %>"
-                                     onerror="this.closest('.listing-mini-media').classList.add('is-empty');">
+                                     onerror="this.closest('.listing-thumb--card-wrap').classList.add('is-empty');">
                             <% } %>
                         </div>
-                        <div class="p-2">
-                            <h6 class="small fw-bold text-truncate mb-1"><%= item.title %></h6>
-                            <span class="price-mark small">$<%= item.price.asking %></span>
+                        <div class="p-3">
+                            <h6 class="fw-bold text-truncate mb-2"><%= item.title %></h6>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <span class="price-text">$<%= item.price.asking %></span>
+                                    <% if (item.price.retail > item.price.asking) { %>
+                                        <span class="text-muted small text-decoration-line-through ms-1">$<%= item.price.retail %></span>
+                                    <% } %>
+                                </div>
+                                <%
+                                    const discount = item.price.retail > 0
+                                        ? Math.round(((item.price.retail - item.price.asking) / item.price.retail) * 100)
+                                        : 0;
+                                %>
+                                <% if (discount > 0) { %>
+                                    <span class="badge-pill badge-soft-success small">
+                                        <%= discount %>% Off
+                                    </span>
+                                <% } %>
+                            </div>
                         </div>
                     </div>
                 </a>
