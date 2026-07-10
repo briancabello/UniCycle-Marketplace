@@ -145,34 +145,109 @@
     max-width: 37.5rem;
 }
 
-/* Listing detail gallery */
+/* Listing detail gallery — mirrors the Pending Approvals review gallery:
+   a bordered main frame, then a clean thumbnail row BELOW it. */
 .listing-gallery-main {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    border-radius: var(--UC-RADIUS-MD);
+    overflow: hidden;
+    background: var(--UC-SURFACE);
+    border: 1px solid var(--UC-BORDER);
+}
+
+.listing-gallery-main img {
+    position: relative;
+    z-index: 1;
     width: 100%;
-    height: 25rem;
+    height: 100%;
     object-fit: cover;
 }
 
-.listing-gallery-strip {
-    background: var(--UC-BG-ELEVATED);
-    border-top: 1px solid var(--UC-BORDER);
+/* Solid light-tone fallback shown when there is no image, or when the source
+   fails to load (the <img> is hidden via onerror and this shows through). */
+.listing-gallery-fallback {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background:
+        linear-gradient(135deg, color-mix(in srgb, var(--UC-GLAUCOUS) 22%, transparent), transparent 55%),
+        var(--UC-ASH-GREY);
+    color: color-mix(in srgb, var(--UC-GRAPHITE) 32%, transparent);
+    font-size: 2.75rem;
+}
+
+.listing-gallery-count {
+    position: absolute;
+    z-index: 2;
+    bottom: 0.6rem;
+    right: 0.6rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.25rem 0.6rem;
+    border-radius: var(--UC-RADIUS-PILL);
+    background: color-mix(in srgb, var(--UC-GRAPHITE) 80%, transparent);
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 700;
+}
+
+.listing-gallery-thumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.6rem;
 }
 
 .listing-gallery-thumb {
     width: 3.75rem;
     height: 3.75rem;
-    object-fit: cover;
+    min-height: 0;
+    padding: 0;
+    border-radius: 0.5rem;
+    background-size: cover;
+    background-position: center;
+    background-color: var(--UC-SURFACE);
+    border: 1px solid var(--UC-BORDER);
     cursor: pointer;
-    border: 2px solid transparent;
-    border-radius: var(--UC-RADIUS-SM);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .listing-gallery-thumb.is-active {
     border-color: var(--UC-PRIMARY);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--UC-PRIMARY) 40%, transparent);
 }
 
-.listing-gallery-empty {
-    height: 25rem;
-    background: var(--UC-BG-ELEVATED);
+/* Similar Items thumbnails — same graceful fallback as the main gallery. */
+.listing-mini-media {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: var(--UC-SURFACE);
+}
+
+.listing-mini-img {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.listing-mini-fallback {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background:
+        linear-gradient(135deg, color-mix(in srgb, var(--UC-GLAUCOUS) 20%, transparent), transparent 55%),
+        var(--UC-ASH-GREY);
+    color: color-mix(in srgb, var(--UC-GRAPHITE) 30%, transparent);
+    font-size: 1.4rem;
 }
 
 .text-preline {

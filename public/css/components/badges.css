@@ -17,6 +17,15 @@
     font-size: 0.75rem;
 }
 
+/* Small leading indicator dot; inherits the chip's text color. */
+.status-chip .status-dot {
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: currentColor;
+    flex: 0 0 auto;
+}
+
 .badge-soft-success,
 .status-active,
 .status-approved,

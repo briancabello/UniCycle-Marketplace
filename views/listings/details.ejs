@@ -1,31 +1,35 @@
 <div class="row g-4">
     <!-- Image Gallery -->
     <div class="col-lg-6">
-        <div class="ux-card p-0 overflow-hidden">
-            <% if (listing.images && listing.images.length > 0) { %>
-                <!-- Main Image -->
-                <img src="<%= listing.images[0].path %>"
-                     id="mainImage"
-                     class="listing-gallery-main"
-                     alt="<%= listing.title %>">
-
-                <!-- Thumbnails -->
-                <% if (listing.images.length > 1) { %>
-                    <div class="d-flex gap-2 p-3 listing-gallery-strip">
-                        <% listing.images.forEach((img, idx) => { %>
-                            <img src="<%= img.path %>"
-                                 class="listing-gallery-thumb thumbnail-img <%= idx === 0 ? 'is-active' : '' %>"
-                                 onclick="changeMainImage(this, '<%= img.path %>')"
-                                 alt="Thumbnail <%= idx + 1 %>">
-                        <% }) %>
-                    </div>
+        <div class="listing-gallery">
+            <% const hasImages = listing.images && listing.images.length > 0; %>
+            <div class="listing-gallery-main <%= hasImages ? '' : 'is-empty' %>">
+                <span class="listing-gallery-fallback" aria-hidden="true">
+                    <i class="bi bi-image"></i>
+                </span>
+                <% if (hasImages) { %>
+                    <img src="<%= listing.images[0].path %>"
+                         id="mainImage"
+                         alt="<%= listing.title %>"
+                         onerror="this.style.display='none';this.closest('.listing-gallery-main').classList.add('is-empty');">
+                    <% if (listing.images.length > 1) { %>
+                        <span class="listing-gallery-count">
+                            <i class="bi bi-images" aria-hidden="true"></i>
+                            <%= listing.images.length %>
+                        </span>
+                    <% } %>
                 <% } %>
-            <% } else { %>
-                <div class="d-flex align-items-center justify-content-center listing-gallery-empty">
-                    <div class="text-center text-muted">
-                        <i class="bi bi-image display-1 opacity-25" aria-hidden="true"></i>
-                        <p class="mt-2">No images available</p>
-                    </div>
+            </div>
+
+            <% if (hasImages && listing.images.length > 1) { %>
+                <div class="listing-gallery-thumbs">
+                    <% listing.images.forEach((img, idx) => { %>
+                        <button type="button"
+                                class="listing-gallery-thumb <%= idx === 0 ? 'is-active' : '' %>"
+                                data-full="<%= img.path %>"
+                                style="background-image: url('<%= img.path %>')"
+                                aria-label="View photo <%= idx + 1 %>"></button>
+                    <% }) %>
                 </div>
             <% } %>
         </div>
@@ -49,14 +53,11 @@
         </nav>
 
         <!-- Title & Status -->
+        <% const stClass = listing.status === 'Active' ? 'status-active'
+            : (listing.status === 'Pending' ? 'status-pending' : 'badge-soft-info'); %>
         <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
             <h1 class="h2 fw-bold mb-0"><%= listing.title %></h1>
-            <span class="status-chip 
-                <%= listing.status === 'Active' ? 'status-active' : '' %>
-                <%= listing.status === 'Pending' ? 'status-pending' : '' %>
-                <%= listing.status === 'Sold' ? 'status-active' : '' %>">
-                <%= listing.status %>
-            </span>
+            <span class="status-chip flex-shrink-0 <%= stClass %>"><span class="status-dot" aria-hidden="true"></span><%= listing.status %></span>
         </div>
 
         <!-- Price -->
@@ -115,8 +116,9 @@
                         Member since <%= new Date(listing.owner.createdAt).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) %>
                     </small>
                 </div>
-                <a href="/profile/user/<%= listing.owner._id %>" class="btn btn-uc-subtle btn-sm">
-                    View Profile
+                <a href="/profile/user/<%= listing.owner._id %>" class="btn btn-uc-subtle btn-sm flex-shrink-0 d-inline-flex align-items-center gap-1">
+                    <i class="bi bi-person-badge" aria-hidden="true"></i>
+                    <span>View Profile</span>
                 </a>
             </div>
         </div>
@@ -175,9 +177,16 @@
             <div class="col">
                 <a href="/listings/<%= item._id %>" class="text-decoration-none">
                     <div class="ux-card p-0 overflow-hidden hover-lift h-100">
-                        <img src="<%= item.images && item.images[0] ? item.images[0].path : '/img/placeholder.jpg' %>"
-                             class="listing-thumb listing-thumb--grid"
-                             alt="<%= item.title %>">
+                        <div class="listing-mini-media <%= item.images && item.images[0] ? '' : 'is-empty' %>">
+                            <span class="listing-mini-fallback" aria-hidden="true"><i class="bi bi-image"></i></span>
+                            <% if (item.images && item.images[0]) { %>
+                                <img src="<%= item.images[0].path %>"
+                                     class="listing-mini-img"
+                                     loading="lazy"
+                                     alt="<%= item.title %>"
+                                     onerror="this.style.display='none';this.closest('.listing-mini-media').classList.add('is-empty');">
+                            <% } %>
+                        </div>
                         <div class="p-2">
                             <h6 class="small fw-bold text-truncate mb-1"><%= item.title %></h6>
                             <span class="price-mark small">$<%= item.price.asking %></span>
@@ -191,11 +200,21 @@
 <% } %>
 
 <script>
-    function changeMainImage(thumb, src) {
-        document.getElementById('mainImage').src = src;
-        document.querySelectorAll('.thumbnail-img').forEach(img => {
-            img.classList.remove('is-active');
+    (function () {
+        const main = document.getElementById('mainImage');
+        const thumbs = document.querySelectorAll('.listing-gallery-thumb');
+        if (!main || !thumbs.length) return;
+
+        thumbs.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const src = btn.dataset.full;
+                if (!src) return;
+                main.style.display = '';
+                main.closest('.listing-gallery-main').classList.remove('is-empty');
+                main.src = src;
+                thumbs.forEach((t) => t.classList.remove('is-active'));
+                btn.classList.add('is-active');
+            });
         });
-        thumb.classList.add('is-active');
-    }
+    })();
 </script>
