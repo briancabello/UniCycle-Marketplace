@@ -170,62 +170,64 @@
     <div class="col-lg-4">
         <div class="admin-section-head">
             <h5 class="fw-bold mb-0">Category Proposals</h5>
-            <span class="status-chip badge-soft-info"><%= pendingCategories.length %></span>
+            <span class="status-chip status-pending"><%= pendingCategories.length %> items</span>
         </div>
 
         <% if (pendingCategories.length > 0) { %>
-            <% pendingCategories.forEach(cat => { %>
-                <div class="ux-card mb-3">
-                    <div class="d-flex align-items-center gap-3">
-                        <div class="icon-box icon-box--lg">
-                            <%- lucideIcon(cat.pendingIcon || cat.icon || 'tag', '', 24) %>
-                        </div>
+            <div class="ux-card admin-queue">
+                <div class="list-group list-group-flush">
+                    <% pendingCategories.forEach(cat => { %>
+                        <div class="list-group-item d-flex align-items-center gap-3">
+                            <div class="icon-box icon-box--lg flex-shrink-0">
+                                <%- lucideIcon(cat.pendingIcon || cat.icon || 'tag', '', 24) %>
+                            </div>
 
-                        <div class="flex-grow-1 min-w-0">
-                            <h6 class="fw-bold mb-0 text-truncate">
-                                <%= cat.pendingName || cat.name %>
-                                <% if (cat.status === 'Proposed') { %>
-                                    <span class="status-chip status-pending ms-1">New</span>
-                                <% } else if (cat.pendingStatus === 'Pending Review') { %>
-                                    <span class="status-chip badge-soft-info ms-1">Edit</span>
-                                <% } %>
-                            </h6>
-                            <small class="text-muted">
-                                By <%= cat.createdBy ? cat.createdBy.firstName : 'Unknown' %>
-                            </small>
-                        </div>
+                            <div class="flex-grow-1 min-w-0">
+                                <h6 class="fw-bold mb-0 text-truncate">
+                                    <%= cat.pendingName || cat.name %>
+                                    <% if (cat.status === 'Proposed') { %>
+                                        <span class="status-chip status-pending ms-1">New</span>
+                                    <% } else if (cat.pendingStatus === 'Pending Review') { %>
+                                        <span class="status-chip badge-soft-info ms-1">Edit</span>
+                                    <% } %>
+                                </h6>
+                                <small class="text-muted">
+                                    By <%= cat.createdBy ? cat.createdBy.firstName : 'Unknown' %>
+                                </small>
+                            </div>
 
-                        <div class="dropdown flex-shrink-0">
-                            <button type="button" class="btn btn-sm btn-uc-subtle admin-action-toggle"
-                                    data-bs-toggle="dropdown" data-bs-boundary="viewport" aria-expanded="false"
-                                    aria-label="Actions for <%= cat.pendingName || cat.name %>">
-                                <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
-                            </button>
-                            <ul class="dropdown-menu dropdown-menu-end admin-action-menu">
-                                <li>
-                                    <form action="/admin/category/approve/<%= cat._id %>" method="POST">
-                                        <button type="submit" class="dropdown-item">
-                                            <i class="bi bi-check-lg" aria-hidden="true"></i><span>Approve</span>
+                            <div class="dropdown flex-shrink-0">
+                                <button type="button" class="btn btn-sm btn-uc-subtle admin-action-toggle"
+                                        data-bs-toggle="dropdown" data-bs-boundary="viewport" aria-expanded="false"
+                                        aria-label="Actions for <%= cat.pendingName || cat.name %>">
+                                    <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end admin-action-menu">
+                                    <li>
+                                        <form action="/admin/category/approve/<%= cat._id %>" method="POST">
+                                            <button type="submit" class="dropdown-item">
+                                                <i class="bi bi-check-lg" aria-hidden="true"></i><span>Approve</span>
+                                            </button>
+                                        </form>
+                                    </li>
+                                    <li>
+                                        <button type="button" class="dropdown-item text-danger"
+                                                data-bs-toggle="modal" data-bs-target="#rejectCategoryModal<%= cat._id %>">
+                                            <i class="bi bi-x-lg" aria-hidden="true"></i><span>Reject</span>
                                         </button>
-                                    </form>
-                                </li>
-                                <li>
-                                    <button type="button" class="dropdown-item text-danger"
-                                            data-bs-toggle="modal" data-bs-target="#rejectCategoryModal<%= cat._id %>">
-                                        <i class="bi bi-x-lg" aria-hidden="true"></i><span>Reject</span>
-                                    </button>
-                                </li>
-                            </ul>
+                                    </li>
+                                </ul>
+                            </div>
                         </div>
-                    </div>
-                </div>
 
-                <%- include('../partials/reject-category-modal', {
-                    modalId: cat._id,
-                    action: '/admin/category/reject/' + cat._id,
-                    categoryName: cat.pendingName || cat.name
-                }) %>
-            <% }) %>
+                        <%- include('../partials/reject-category-modal', {
+                            modalId: cat._id,
+                            action: '/admin/category/reject/' + cat._id,
+                            categoryName: cat.pendingName || cat.name
+                        }) %>
+                    <% }) %>
+                </div>
+            </div>
         <% } else { %>
             <div class="admin-empty admin-empty--sm">
                 <span class="admin-empty-icon"><i class="bi bi-tags" aria-hidden="true"></i></span>
@@ -262,3 +264,16 @@
         </div>
     </div>
 </div>
+
+<script>
+    // The moderation/proposal lists scroll internally (max-height); a fixed Popper
+    // strategy lets the row ⋮ menus render outside that scroll container.
+    document.addEventListener('DOMContentLoaded', function () {
+        if (!window.bootstrap) return;
+        document.querySelectorAll('.admin-queue .admin-action-toggle').forEach(function (el) {
+            bootstrap.Dropdown.getOrCreateInstance(el, {
+                popperConfig: function (cfg) { cfg.strategy = 'fixed'; return cfg; }
+            });
+        });
+    });
+</script>

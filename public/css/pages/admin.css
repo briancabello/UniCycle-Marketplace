@@ -309,9 +309,12 @@
 /* ---------- Moderation queue panel ---------- */
 .admin-queue {
     padding: 0;
-    /* Not overflow:hidden — that would clip the row action dropdowns. Round the
-       inner list edges instead so the card keeps its rounded corners. */
     border-radius: var(--UC-RADIUS-MD);
+    /* Capped height + internal scroll so a long queue doesn't stretch the page.
+       The ⋮ menus use a fixed Popper strategy (see dashboard.ejs) to escape this
+       scroll container instead of being clipped. */
+    max-height: 60vh;
+    overflow-y: auto;
 }
 
 .admin-queue .list-group-item:first-child {
@@ -369,8 +372,23 @@
     transition: background-color 0.18s ease;
 }
 
-.admin-queue .list-group-item:first-child { border-top: 0; }
-.admin-queue .list-group-item:last-child { border-bottom: 0; }
+/* Dividers as TOP borders (no bottom borders) so a trailing modal rendered
+   inside the list can't leave an orphan bottom border on the last row. */
+.admin-queue .list-group-item {
+    border-top: 0.5px solid var(--UC-BORDER) !important;
+    border-bottom: 0 !important;
+    padding: 0.7rem 1rem;
+    line-height: 1.3;
+}
+.admin-queue .list-group-item:first-child { border-top: 0 !important; }
+
+/* Tighter stacked text (name + meta) — less airy, matching the seller card. */
+.admin-queue .list-group-item h6 {
+    margin-bottom: 0.1rem;
+}
+.admin-queue .list-group-item p {
+    margin-bottom: 0.1rem;
+}
 
 .admin-queue .list-group-item:hover {
     background: var(--UC-SURFACE);
