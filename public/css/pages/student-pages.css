@@ -219,7 +219,7 @@
 .profile-identity h3 {
     margin: 0;
     font-size: 1.25rem;
-    font-weight: 800;
+    font-weight: var(--UC-FONT-WEIGHT-EXTRABOLD);
 }
 
 .profile-identity p,
@@ -261,7 +261,7 @@
     color: var(--UC-TEXT-SOFT);
     font-family: var(--UC-FONT-MONO, monospace);
     font-size: 0.72rem;
-    font-weight: 800;
+    font-weight: var(--UC-FONT-WEIGHT-BOLD);
     letter-spacing: 0.08em;
     text-transform: uppercase;
 }
@@ -269,7 +269,7 @@
 .profile-meta-list dd {
     margin: 0;
     color: var(--UC-TEXT-MAIN);
-    font-weight: 700;
+    font-weight: var(--UC-FONT-WEIGHT-BOLD);
 }
 
 .profile-actions {
@@ -342,7 +342,7 @@
     color: var(--UC-TEXT-SOFT);
     font-family: var(--UC-FONT-MONO, monospace);
     font-size: 0.72rem;
-    font-weight: 800;
+    font-weight: var(--UC-FONT-WEIGHT-BOLD);
     letter-spacing: 0.08em;
     text-transform: uppercase;
 }
@@ -381,7 +381,7 @@
 .profile-danger-panel h3 {
     margin: 0;
     font-size: 1rem;
-    font-weight: 800;
+    font-weight: var(--UC-FONT-WEIGHT-BOLD);
 }
 
 .profile-field-grid {
@@ -403,7 +403,7 @@
     color: var(--UC-TEXT-SOFT);
     font-family: var(--UC-FONT-MONO, monospace);
     font-size: 0.72rem;
-    font-weight: 800;
+    font-weight: var(--UC-FONT-WEIGHT-BOLD);
     letter-spacing: 0.08em;
     text-transform: uppercase;
 }
@@ -411,7 +411,7 @@
 .profile-field strong,
 .profile-address {
     color: var(--UC-TEXT-MAIN);
-    font-weight: 700;
+    font-weight: var(--UC-FONT-WEIGHT-BOLD);
     overflow-wrap: anywhere;
 }
 
