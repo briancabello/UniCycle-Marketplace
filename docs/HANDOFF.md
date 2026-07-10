@@ -1,11 +1,17 @@
 # Session Handoff — UX Rebuild & Feature Work
 
-Last updated: 2026-07-08. This file lets any assistant (or future session)
+Last updated: 2026-07-10. This file lets any assistant (or future session)
 continue the work cold. Read `AGENTS.md` first — it is the binding contract.
 
 ## Current state (all verified green)
 
-- 45 EJS templates compile; 23/23 use-case tests pass; `npm run check:architecture` passes.
+- 45 EJS templates compile; 31/31 use-case tests pass; `npm run check:architecture` passes.
+- **UX polish phase complete (2026-07-10).** Marketplace/detail/approvals refined
+  and a system-wide consistency pass landed: one "softly rounded rectangle" shape
+  language (pills restricted to the theme toggle + circular primitives), 0.5px
+  hairline borders, graceful image fallbacks, portal content width cap, ⋮ action
+  menus, segmented pill tabs, sticky approval action bar. Full write-up:
+  **`docs/UX-POLISH-PHASE.md`**. Spec updated: `DESIGN.md` §9. Drift logged.
 - **Admin area: code-complete.** All panels rebuilt (dashboard work-tiles,
   split-pane approvals, users toolbar+pagination, analytics trends, categories
   inline toggles, support triage). See `docs/ADMIN-FINALIZATION-PLAN.md`.
@@ -64,32 +70,48 @@ git diff --check
 
 ## Next work, in recommended order
 
-### 1. Fix findings from the user's E2E pass (when provided)
+> Fable's original queue (password reset, pagination, favorites count, tab
+> preservation, theme-system check) is fully cleared — see Sessions 9j–9m below.
+> The UX polish phase (Sessions 9n–9q) is complete — see `docs/UX-POLISH-PHASE.md`.
 
-### 2. Password reset via email tokens (BRIEF — needs user approval first)
-- Requires: new `password_reset_tokens` table (migration), a mail abstraction
-  in infrastructure (dev implementation can log the link to console; no
-  provider dependency needed initially), use cases (requestReset with token
-  hash + expiry, resetWithToken), routes/views for request + reset forms.
-- Replaces the DOB-based `resetPassword` flow in `authUseCases`.
-- **Schema change → get explicit approval before building.**
+### 1. Notification Center (the last major FEATURE — user-approved, write a brief first)
+The header bell (admin) is currently **derived/live-only** — it counts pending
+listings/categories on each render, with no persistence, history, or per-item
+control. Build the real thing:
 
-### 3. Marketplace browse pagination
-- Same contract pattern as /admin/users (LIMIT/OFFSET + total, reuse
-  `views/partials/pagination.ejs`). Touches `browseListings` use case and
-  `marketplaceReadRepository.getActiveListings`.
+- **Schema (needs explicit approval before building):** a `notifications` table
+  (id, user_id FK, type, actor_id, target type+id, message, read_at, created_at),
+  idempotent `migrate.js` + `migrations/00N_*.sql` + `schema.sql`.
+- **Events:** generate a notification on new pending listing, new category
+  proposal, and new message (hook the existing use cases; do not change their
+  contracts — add a notificationRepository call).
+- **Read model:** repository (create/listForUser/markRead/markAllRead/delete) →
+  notification use cases → controller/routes. Follow the Favorites contract
+  pattern (repo → use case w/ ok/fail + tests → route before `/:id` → controller
+  via container → view).
+- **UI:** the existing `.portal-notify` panel gains per-item **relative
+  timestamps** (1d/2h/3s/2w), a **⋮ menu** (delete this notification, mark read),
+  and **"See previous notifications"** → a history page. Reuse the ⋮ menu pattern
+  from the dashboard queue (`.admin-action-toggle`/`.admin-action-menu`).
+- Replace the localStorage `uc-notify-seen` shim with real `read_at` state.
 
-### 4. Public visual polish session (requires the user viewing pages)
-- Off-palette values left in public CSS deliberately (whites/creams,
-  `rgba(96,131,190,.55)`, `rgba(248,248,243,.78)`) — decide per-case with
-  visual QA.
-- `ux-rebuild.css` shrink: prove rules redundant one component at a time.
+### 2. Carry the premium design language to remaining student-facing pages
+- Sell/create flow, listing detail already refined; audit Saved Items, Messages,
+  Profile for the same shape/border/image-fallback rules (DESIGN.md §9).
+
+### 3. Finish the hairline-border migration
+- Move remaining 1px borders in `marketplace.css`, `landing.css`, `messaging.css`
+  to 0.5px so the whole app matches (see `docs/UX-POLISH-PHASE.md` §5).
+
+### 4. Optional: hybrid slug URLs for listings
+- `/listings/13-essential-calculus` — parse the leading integer id, ignore the
+  slug tail (GitHub-style). No DB migration; old `/listings/13` keeps working.
+  Touches link generation + `listingController.getDetails` (`parseInt`).
 
 ### 5. Smaller candidates
-- Favorites count on student dashboard tile row.
-- Admin approvals: preserve active tab across actions (post/redirect loses the
-  categories tab selection).
-- `docs/THEME-SYSTEM.md` referenced by AGENTS.md but check it stays accurate.
+- Richer seed data (an edit-request + a multi-photo listing) so the approvals
+  diff view and interactive gallery can be QA'd live.
+- Commit the UX polish phase in logical chunks (see Blocking §1).
 
 ## Gotchas
 
@@ -120,3 +142,4 @@ git diff --check
 - Session 9o (Opus) — dashboard finishing + notification bell. Premium flash banners (badges.css: .alert-custom-success/.alert-dismissible.alert-danger now card-surface + colored left-accent + colored icon, not the washed tint). Removed the "Review pending" dashboard-header button. Added a portal-header notification BELL (admin only) with a gold count badge + a Bootstrap dropdown panel (.portal-notify) listing live pending work (N listings / N category proposals, each linking to /admin/approvals?tab=...), "Mark all read" + "Open approvals" footer; opening the bell marks the set seen via localStorage (uc-notify-seen) so the badge clears until counts change. Global counts come from authMiddleware.attachUser (admin): res.locals.pendingListingsCount / pendingCategoriesCount / pendingApprovalsCount, backed by new marketplaceReadRepository.countPendingListings()/countPendingCategories(); marketplaceReadRepository injected into createAuthMiddleware in container. Removed the sidebar approvals badge (user: too cramped). Fixed a bell bug: global `button{min-height:2.75rem}` was ovaling the 2.5rem bell — set .portal-bell min-height:0 + equal dims + removed the shake animation. Files: badges.css, nav.css, portal-header.ejs, sidebar.ejs, admin/dashboard.ejs, authMiddleware.js, container.js, marketplaceReadRepository.js. 31/31 tests, views compile, CSS balanced. DEFERRED (user-approved sequencing): the FULL notification center — persistent `notifications` table + event generation (on new pending listing/category/message) + per-item timestamps + ⋮ menu (delete/mark-read) + a "previous notifications" history page — to be built AFTER the Listing Approvals rebuild. The current panel is derived/live-only. NEXT: Listing Approvals rebuild (Shopify-style product-review: queue-as-product-list + image-forward review detail + sticky action bar + edit-request diff; elevate the existing split-pane, no routing change).
 - Session 9p (Opus) — Listing Approvals rebuild, FIRST PASS (Shopify-style review). views/admin/approvals.ejs: the new-submission review detail is now image-forward (.approval-review grid): a large .approval-gallery-main image w/ photo-count badge + .approval-thumbs strip; an info column with .approval-price ($now / struck retail / "% off retail" pill), a .approval-specs 2×2 bordered grid (Category/Condition/Meetup/Retail w/ icon labels), a .approval-block description, and an .approval-seller card. The detail header is now a sticky .approval-actionbar (top: var(--UC-HEADER-HEIGHT)) holding Preview/Approve/Reject. Empty state → premium .admin-empty. All styling in pages/admin.css (token-based, .approval-*). Queue list keeps the existing .triage-list styling (already decent). Verified live light + dark with the seeded pending listing. 31/31 tests, views compile, CSS balanced. STILL TO DO (follow-ups): (a) elevate the EDIT-REQUEST diff view (still old .diff-panel style — couldn't QA, no edit requests in seed); (b) restyle the Categories tab proposal cards to match; (c) make the gallery thumbnails interactive (swap main image — needs a little JS; currently static).
 - Session 9p-b (Opus) — approvals polish + global button fix. (1) GLOBAL button fix in components/buttons.css: `.btn:has(> .bi)` now inline-flex/center so icon+label align (icons were sitting low) — fixes Preview/Approve/Reject, category actions, Back to Dashboard, and every icon button app-wide. (2) Spec grid restructured to icon-LEADING-COLUMN: each .approval-spec is now flex [.approval-spec-ic chip][.approval-spec-body dt/dd], so labels align consistently (was inline icon+label with ragged alignment). (3) Interactive gallery: thumbs are now <button.approval-thumb data-full> + a script at the end of approvals.ejs swaps .approval-gallery-main img on click and toggles is-active (per-gallery scoped). (4) Categories empty state → .admin-empty. Verified live light: spec grid column-aligned, buttons aligned, categories tab clean. 31/31 tests, views compile, CSS balanced. STILL open: edit-request diff view (no edit requests in seed to QA) + interactive gallery couldn't be QA'd (seeded listing has 1 photo, no thumb strip) — both need richer seed data / a student submission to finish + verify live.
+- Session 9q (Opus) — UX POLISH PHASE: marketplace/detail/approvals + system-wide consistency. Full write-up in **docs/UX-POLISH-PHASE.md**; DESIGN.md §9 rewritten; two DESIGN_DRIFT_LOG entries added. Summary: (1) Marketplace cards — auto-fill grid + clamped media (no more huge cards on wide screens), removed mix-blend-mode multiply (greyed photos), graceful image fallback layer + onerror, category label moved to .market-listing-tag. (2) Portal width cap — .portal-main-inner max-width 1440px centred fixes edge-to-edge stretch on ALL portal pages at once (.portal-main stays full-bleed). (3) Listing detail — gallery rebuilt to mirror approvals (bordered main + photo-count + thumbnail row BELOW, click-to-swap), object-fit cover (blurred-backdrop experiment rejected — white photo bg made grey bands), status badge normalised, Similar Items fallback (root cause: placeholder.jpg is an SVG mislabelled .jpg + seed images missing), View Profile plain/centred. (4) Collision-proof uploads — crypto.randomBytes(16) hash + ext allow-list in multerListingUpload.js. (5) Global .btn now inline-flex centred (fixes text-only buttons like "View all" top-pinned against min-height). (6) Approvals — segmented pill filter tabs (no blue underline; both badges gold, inactive muted), queue thumb flex-shrink+cover+8px, removed yellow active left-bar, removed "New listing submission" chip, buttons → sticky bottom action bar, category card redesigned (icon-leading, "New" chip, submitted beside tag). (7) Dashboard Moderation Queue + Category Proposals → ⋮ action menus (Preview/Approve/Reject; .admin-queue overflow:hidden removed to avoid clipping, inner list edges rounded). (8) RADIUS CONSISTENCY — pills → 8px soft rounded rectangles for all chips/badges/tags/CTAs/overlay pills; pills RESTRICTED to theme toggle + circular primitives (count bubbles, avatars, dots, circular icon buttons). (9) HAIRLINE BORDERS — 0.5px on cards, subtle/outline buttons, all admin containers; filled Approve/Reject borderless; only sanctioned shadow is the active segmented-tab pill. (10) Alert dismiss — centred in compact banner + Bootstrap blue focus ring killed. All frontend (EJS/CSS); 31/31 tests, architecture pass, CSS balanced. Files: views/listings/{index,details,my-listings}.ejs, views/admin/{dashboard,approvals}.ejs, views/layouts/main.ejs, infrastructure/storage/multerListingUpload.js, and CSS: marketplace, utilities, admin, ux-rebuild, badges, buttons, cards, nav, landing, responsive. NEXT: Notification Center (see Next work §1) — write a brief, schema needs approval.

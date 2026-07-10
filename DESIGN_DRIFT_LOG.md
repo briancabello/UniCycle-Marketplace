@@ -128,3 +128,62 @@ Metric cards must communicate status or next action. Icons are allowed only when
 
 Files affected:
 `views/student/dashboard.ejs`, `views/admin/dashboard.ejs`, `public/css/utilities.css`.
+
+## Pill shapes vs. rectangles — one shape language (2026-07-10)
+
+Date: 2026-07-10
+Component/page: App-wide (chips, badges, tags, CTAs, overlay pills) + Listing Approvals.
+
+Observed inconsistency:
+Chips, badges, category tags, and several public CTAs were full pills (999px),
+while buttons, cards, inputs, and containers were softly rounded rectangles
+(8/12px). The two shape families read as unrelated.
+
+Root cause:
+`--UC-RADIUS-PILL` was historically allowed for badges/chips/tags/CTAs (old
+DESIGN.md §9), so those elements diverged from the rectangle-based chrome.
+
+Correction:
+All chips, badges, status pills, tags, overlay pills (photo-count, "% off"),
+and the pill-shaped CTAs (hero primary, Join Campus, hero text-link) moved to
+`--UC-RADIUS-SM` (8px). Pills are now RESTRICTED to the theme toggle and
+genuinely circular primitives (count bubbles, avatars, status dots, circular
+icon buttons).
+
+Rule updated:
+DESIGN.md §9 rewritten — pill radius restricted; 8px is the chip/badge/tag/CTA
+radius.
+
+Files affected:
+`components/badges.css`, `components/cards.css`, `layout/nav.css`,
+`utilities.css`, `pages/admin.css`, `pages/landing.css`, `pages/responsive.css`,
+`pages/marketplace.css`, `DESIGN.md`.
+
+## Hairline borders + border-first elevation (2026-07-10)
+
+Date: 2026-07-10
+Component/page: Shared cards & buttons + Listing Approvals surface.
+
+Observed inconsistency:
+1px borders felt heavy against the refined rounded-rectangle language; the user
+found the "consistency hard to tell." A stray blue focus ring appeared on the
+alert dismiss button, and a light shadow had briefly been added to the
+Approve/Reject buttons.
+
+Root cause:
+Default 1px border weight everywhere; Bootstrap's default `.btn-close:focus`
+box-shadow (blue) was never overridden; shadow was mis-applied to filled buttons.
+
+Correction:
+Border weight standardised to 0.5px (hairline) on cards, `btn-uc-subtle/outline`,
+and all admin/approvals containers. Filled buttons (Approve/Reject) stay
+borderless — their colour is the affordance. Removed the button shadow; the only
+sanctioned shadow is the raised active segmented-tab pill. Killed the blue
+focus ring on `.alert .btn-close`.
+
+Rule updated:
+DESIGN.md §9 — borders 0.5px hairline; one documented shadow exception.
+
+Files affected:
+`components/cards.css`, `components/buttons.css`, `components/badges.css`,
+`pages/admin.css`, `DESIGN.md`.

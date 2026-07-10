@@ -206,22 +206,41 @@ Do not add arbitrary spacing values without documenting why.
 
 ## 9. Shapes, Borders, and Elevation
 
-Radius:
+Radius — one "softly rounded rectangle" language (updated 2026-07-10):
 
-- `--UC-RADIUS-SM`: 8px for buttons, inputs, icon tiles, and small controls.
-- `--UC-RADIUS-MD`: 12px for cards, modals, dropdowns, and panels.
-- `--UC-RADIUS-LG`: 16px for rare large composed panels.
-- `--UC-RADIUS-PILL`: allowed for badges, chips, tags, theme icon buttons, and named public CTAs only.
+- `--UC-RADIUS-SM`: 8px — buttons, inputs, icon tiles, chips, badges, tags,
+  status pills, overlay pills (photo-count, "% off"), segmented-tab links, and
+  all small controls.
+- `--UC-RADIUS-MD`: 12px — cards, modals, dropdowns, panels, review containers.
+- `--UC-RADIUS-LG`: 16px — rare large composed panels.
+- `--UC-RADIUS-PILL` (999px): RESTRICTED. Only the theme toggle switch and
+  genuinely circular numeric/graphic primitives — notification & message count
+  bubbles, avatars, status dots, and circular icon-only action buttons (e.g.
+  the card save/bookmark button). NEVER on chips, badges, tags, or CTAs.
 
-Borders:
+  Rationale: chips/badges/tags/CTAs used to be full pills, which read
+  inconsistently against the rectangle-based buttons and cards. Unifying them to
+  8px gives one shape language. Circular primitives stay round (squaring a count
+  bubble or avatar looks broken); the theme toggle stays a pill by explicit
+  product decision.
 
-- Width is usually 1px.
-- Use `--UC-BORDER` for standard separation.
+Borders — hairline (updated 2026-07-10):
+
+- Standard width is **0.5px** (hairline) with `--UC-BORDER`, on cards, bordered
+  buttons (`btn-uc-subtle` / `btn-uc-outline`), inputs, and container dividers.
+- Filled / coloured buttons (`btn-uc-main` approve, `btn-danger` reject) carry
+  NO visible border — the fill is the affordance.
 - Use `--UC-BORDER-STRONG` for selected or hover states.
+- Migration status: hairline applied to shared cards/buttons + the whole admin/
+  approvals surface; a few public page files (marketplace, landing, messaging)
+  still carry 1px borders to migrate opportunistically.
 
 Elevation:
 
-- Portal elevation is border-first and shadow-free.
+- Portal elevation is border-first and mostly shadow-free.
+- ONE documented shadow exception: a very light `0 1px 2px` (~12% graphite)
+  raises the active segmented-tab pill above its track. Do not spread shadows to
+  buttons or cards.
 - Public paper effects may use documented paper surfaces and optional paper motion.
 - Dropdowns and modals use elevated surfaces, not heavy shadows.
 
