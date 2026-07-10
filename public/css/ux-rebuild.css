@@ -661,11 +661,11 @@ small,
    count badge signals what's pending. */
 .nav-tabs {
     display: inline-flex;
-    gap: 0.25rem;
-    padding: 0.25rem;
-    border: 1px solid var(--UC-BORDER) !important;
-    border-radius: var(--UC-RADIUS-PILL);
-    background: var(--UC-SURFACE);
+    gap: 0.2rem;
+    padding: 0.2rem;
+    border: 0 !important;
+    border-radius: var(--UC-RADIUS-MD);
+    background: transparent;
 }
 
 .nav-tabs .nav-item {
@@ -674,11 +674,11 @@ small,
 
 .nav-tabs .nav-link {
     border: 0 !important;
-    border-radius: var(--UC-RADIUS-PILL) !important;
+    border-radius: var(--UC-RADIUS-SM) !important;
     color: var(--UC-TEXT-MUTED) !important;
     background: transparent !important;
     font-weight: 700 !important;
-    padding: 0.4rem 1rem !important;
+    padding: 0.3rem 0.85rem !important;
 }
 
 .nav-tabs .nav-link:hover,
@@ -689,7 +689,7 @@ small,
 .nav-tabs .nav-link.active {
     color: var(--UC-TEXT-MAIN) !important;
     background: var(--UC-BG-CARD) !important;
-    box-shadow: 0 1px 3px color-mix(in srgb, var(--UC-GRAPHITE) 16%, transparent) !important;
+    box-shadow: 0 1px 2px color-mix(in srgb, var(--UC-GRAPHITE) 12%, transparent) !important;
 }
 
 .brand-mark {
