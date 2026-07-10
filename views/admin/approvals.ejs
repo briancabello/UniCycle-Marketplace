@@ -90,7 +90,14 @@
                                     <!-- Detail header -->
                                     <div class="approval-actionbar">
                                         <div class="min-w-0">
-                                            <h5 class="fw-bold mb-1 text-truncate"><%= item.pendingTitle || item.title %></h5>
+                                            <div class="d-flex align-items-center gap-2 mb-1">
+                                                <h5 class="fw-bold mb-0 text-truncate"><%= item.pendingTitle || item.title %></h5>
+                                                <% if (isEditRequest) { %>
+                                                    <span class="status-chip badge-soft-info flex-shrink-0">Edit</span>
+                                                <% } else { %>
+                                                    <span class="status-chip status-pending flex-shrink-0">New</span>
+                                                <% } %>
+                                            </div>
                                             <div class="small text-muted">
                                                 <%= item.owner ? item.owner.firstName + ' ' + item.owner.lastName : 'Unknown' %>
                                                 <span class="mx-1">&bull;</span>
@@ -198,7 +205,7 @@
                                                     <span class="approval-price-now">$<%= item.price.asking %></span>
                                                     <% if (item.price.retail > item.price.asking) { %>
                                                         <span class="approval-price-was">$<%= item.price.retail %></span>
-                                                        <span class="approval-price-off"><%= Math.round((1 - item.price.asking / item.price.retail) * 100) %>% off retail</span>
+                                                        <span class="approval-price-off"><%= Math.round((1 - item.price.asking / item.price.retail) * 100) %>% off</span>
                                                     <% } %>
                                                 </div>
 

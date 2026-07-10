@@ -793,6 +793,11 @@ small,
 
 /* Portal Workspace Footer Styling */
 .portal-footer {
+    /* Same width cap + centering as .portal-main-inner so the footer edges line
+       up with the page content instead of spanning full width. */
+    width: 100%;
+    max-width: var(--UC-PORTAL-MAX, 1440px);
+    margin-inline: auto;
     border-top: 0.5px solid var(--UC-BORDER) !important;
     background: transparent !important;
     padding: 1.5rem !important;

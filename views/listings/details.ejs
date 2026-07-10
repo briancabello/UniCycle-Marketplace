@@ -74,8 +74,8 @@
                     <%
                         const savings = Math.round(((listing.price.retail - listing.price.asking) / listing.price.retail) * 100);
                     %>
-                    <span class="status-chip status-active ms-2 fs-6">
-                        Save <%= savings %>%
+                    <span class="badge-pill badge-soft-success ms-2 fs-6">
+                        <%= savings %>% off
                     </span>
                 <% } %>
             </div>
@@ -197,7 +197,7 @@
                                 %>
                                 <% if (discount > 0) { %>
                                     <span class="badge-pill badge-soft-success small">
-                                        <%= discount %>% Off
+                                        <%= discount %>% off
                                     </span>
                                 <% } %>
                             </div>

@@ -463,9 +463,8 @@
 /* Sticky decision bar pinned to the bottom of the review card: Preview (left),
    then Reject + Approve (right, Approve emphasised). */
 .approval-footerbar {
-    position: sticky;
-    bottom: 0;
-    z-index: 5;
+    /* Static bottom bar attached to the card. (Was position:sticky, which pinned
+       it to the viewport bottom and detached it from a short review card.) */
     display: flex;
     align-items: center;
     gap: 0.6rem;
@@ -581,7 +580,7 @@
     font-size: 2rem;
     font-weight: 700;
     line-height: 1;
-    color: var(--UC-TEXT-MAIN);
+    color: var(--UC-TEXT-PRIMARY);
 }
 
 .approval-price-was {
