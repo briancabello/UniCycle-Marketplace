@@ -644,7 +644,7 @@ small,
 .portal-nav-list .nav-link {
     font-family: var(--UC-FONT-DISPLAY) !important;
     font-size: 0.95rem !important;
-    font-weight: 600 !important;
+    font-weight: 500 !important;
     color: var(--UC-TEXT-MUTED) !important;
     border-radius: var(--UC-RADIUS-SM) !important;
     padding: 0.6rem 0.9rem !important;

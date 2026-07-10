@@ -463,16 +463,15 @@
 /* Sticky decision bar pinned to the bottom of the review card: Preview (left),
    then Reject + Approve (right, Approve emphasised). */
 .approval-footerbar {
-    /* Static bottom bar attached to the card. (Was position:sticky, which pinned
-       it to the viewport bottom and detached it from a short review card.) */
+    /* Inset action row inside the card padding — a simple top divider. No
+       negative margins (those overflowed the card edges and poked past its
+       rounded corners) and no sticky (that detached it from a short card). */
     display: flex;
     align-items: center;
     gap: 0.6rem;
-    margin: 1.5rem -1.5rem -1.5rem;
-    padding: 1rem 1.5rem;
-    background: var(--UC-BG-CARD);
+    margin-top: 1.25rem;
+    padding-top: 1rem;
     border-top: 0.5px solid var(--UC-BORDER);
-    border-radius: 0 0 var(--UC-RADIUS-MD) var(--UC-RADIUS-MD);
 }
 
 .approval-footerbar-preview {
