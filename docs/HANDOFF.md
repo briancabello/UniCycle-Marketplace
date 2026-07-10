@@ -80,9 +80,11 @@ git diff --check
 - Brief: `docs/NOTIFICATION-CENTER-BRIEF.md`.
 - Existing databases require `npm run db:migrate`.
 
-### 2. Carry the premium design language to remaining student-facing pages
-- Sell/create flow, listing detail already refined; audit Saved Items, Messages,
-  Profile for the same shape/border/image-fallback rules (DESIGN.md §9).
+### 2. Carry the premium design language to remaining student-facing pages — DONE (Session 9w, 2026-07-10)
+- Saved Items, Messages, Profile, Edit Profile, Change Password, and public
+  seller profiles now use the same flat premium portal language: hairline panels,
+  soft-rectangle chips, listing image fallback frames, compact metadata, and
+  task-led empty states.
 
 ### 3. Finish the hairline-border migration — DONE (Session 9r, 2026-07-10)
 - All `1px solid` borders across the 16 `public/css` files converted to `0.5px`
@@ -136,3 +138,13 @@ git diff --check
 - Session 9t (Codex) — Notification Center implemented. Added `notifications` schema (`database/schema.sql`, `database/migrate.js`, `database/migrations/003_add_notifications.sql`), `notificationRepository`, notification use cases, controller/routes, `/notifications` history view, token-based styles, and persistent header bell actions. Listing image submission, student category proposals/updates, and message sends now create notifications inside their existing unit-of-work transactions. Header bell is available to any authenticated user, shows latest notifications, supports mark all read and per-item ⋮ actions, and links to history. Existing databases need `npm run db:migrate`. Verified with targeted notification/messaging tests, architecture check, EJS compile, and `git diff --check`.
 - Session 9u (Codex) — Hybrid listing slug URLs implemented. Added `listingUrls.js` helper with `listingUrl`, `slugifyListingTitle`, and `parseListingRouteId`; listing detail route now parses the leading numeric id so `/listings/13` and `/listings/13-essential-calculus` both work. Detail links across browse, home, saved items, dashboards, category/profile pages, approvals, upload/edit, and message views now generate slug URLs. No schema change. Verified with helper tests, EJS compile, architecture check, and `git diff --check`.
 - Session 9v (Codex) — richer approvals QA seed data implemented. `database/seedDemo.js` now creates `Canon DSLR Starter Kit for Media Class` as a Pending listing with five tracked image rows for the approvals gallery/thumb-strip QA, and `Compact Rolling Cart for Dorm Storage` as an Active listing with `pending_status='Pending Review'` plus pending title/description/price/condition/meetup fields for the edit-request diff view. Image rows are idempotent by listing/path. Ran `npm run db:seed:demo` locally and verified: Canon has 5 images and Compact Rolling Cart is Active/Pending Review with 2 images.
+- Session 9w (Codex) — remaining student-facing premium design pass complete.
+  Added `public/css/pages/student-pages.css` and imported it through
+  `pages/index.css`. `views/listings/saved.ejs` moved from generic Bootstrap
+  cards to tokenized saved-listing cards with image fallback frames, metadata,
+  status, and action rows. `views/student/messages/index.ejs` removed the
+  decorative heading icon and gave thread/conversation thumbnails resilient
+  fallback frames. `views/profile/{index,edit,password,public}.ejs` now share
+  the profile workspace language: account header, identity panel, stat cards,
+  contact/address panels, security/help panel, public seller listing rows, and
+  compact empty states. All changes are EJS/CSS only.

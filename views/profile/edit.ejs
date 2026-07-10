@@ -1,8 +1,8 @@
-<div class="row justify-content-center">
-    <div class="col-lg-8">
-
+<section class="student-page profile-form-page">
+    <div class="profile-form-shell">
         <div class="uc-page-header">
             <div>
+                <p class="uc-kicker mb-2">Account Workspace</p>
                 <h2 class="fw-bold mb-0">Edit Profile</h2>
                 <p class="text-muted small mb-0">Update your personal information.</p>
             </div>
@@ -11,7 +11,7 @@
             </a>
         </div>
 
-        <div class="ux-card">
+        <div class="profile-panel profile-form-panel">
             <form action="/profile/edit" method="POST" class="needs-validation" novalidate>
 
                 <!-- Name -->
@@ -50,10 +50,10 @@
                               placeholder="Tell others about yourself..."><%= formData.bio || '' %></textarea>
                 </div>
 
-                <hr class="my-4">
+                <hr class="profile-form-divider">
 
                 <!-- Address -->
-                <h6 class="fw-bold text-muted mb-3">Address</h6>
+                <h3 class="profile-form-section-title">Address</h3>
 
                 <div class="mb-3">
                     <label class="form-label" for="profileStreet">Street Address</label>
@@ -94,7 +94,7 @@
             </form>
         </div>
     </div>
-</div>
+</section>
 
 <script>
     (() => {
