@@ -292,13 +292,17 @@ body {
     color: rgba(248, 248, 243, 0.78) !important;
 }
 
-.board-link,
 .hero-text-link,
 .auth-label-row a,
 .auth-switch a,
 .auth-terms a {
     display: inline-flex;
     min-height: 2.75rem;
+    align-items: center;
+}
+
+.board-link {
+    display: inline-flex;
     align-items: center;
 }
 

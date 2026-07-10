@@ -141,22 +141,26 @@
 
                 <div class="px-3 pb-3 pt-0 mt-auto border-0 bg-transparent">
                     <% if (item.status === 'Draft') { %>
-                        <a href="/listings/upload/<%= item._id %>" class="board-link">
-                            <i class="bi bi-camera me-2"></i>Add Photos <i class="bi bi-arrow-right-short" aria-hidden="true"></i>
+                        <a href="/listings/upload/<%= item._id %>" class="btn btn-sm btn-uc-main w-100">
+                            <i class="bi bi-camera me-2" aria-hidden="true"></i>Add Photos
                         </a>
                     <% } else if (item.status === 'Active') { %>
-                        <form action="/listings/status/<%= item._id %>" method="POST" class="m-0">
-                            <input type="hidden" name="status" value="Sold">
-                            <button type="submit" class="board-link text-uc-primary border-0 bg-transparent p-0 m-0">
-                                <i class="bi bi-check me-2" aria-hidden="true"></i>Mark Sold <i class="bi bi-arrow-right-short" aria-hidden="true"></i>
-                            </button>
-                        </form>
+                        <div class="d-flex gap-2">
+                            <a href="/listings/edit/<%= item._id %>" class="btn btn-sm btn-uc-subtle flex-grow-1">
+                                <i class="bi bi-pencil me-2" aria-hidden="true"></i>Edit
+                            </a>
+                            <form action="/listings/status/<%= item._id %>" method="POST" class="flex-grow-1 m-0">
+                                <input type="hidden" name="status" value="Sold">
+                                <button type="submit" class="btn btn-sm btn-uc-main w-100">
+                                    <i class="bi bi-check-circle me-2" aria-hidden="true"></i>Mark Sold
+                                </button>
+                            </form>
+                        </div>
                     <% } else { %>
-                        <a href="/listings/edit/<%= item._id %>" class="board-link">
-                            <i class="bi bi-pencil me-2"></i>Edit <i class="bi bi-arrow-right-short" aria-hidden="true"></i>
+                        <a href="/listings/edit/<%= item._id %>" class="btn btn-sm btn-uc-subtle w-100">
+                            <i class="bi bi-pencil me-2" aria-hidden="true"></i>Edit Listing
                         </a>
                     <% } %>
-                </div>
                 </div>
                 </div>
             </div>
