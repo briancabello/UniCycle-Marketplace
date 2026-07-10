@@ -1,7 +1,8 @@
 import express from 'express';
 import {
     handleUploadError,
-    uploadListingImages
+    uploadListingImages,
+    validateUploadedImageSignatures
 } from '../../../infrastructure/storage/multerListingUpload.js';
 import { MAX_LISTING_IMAGES } from '../../../domain/listings/listingRules.js';
 
@@ -21,6 +22,7 @@ export const createListingRoutes = ({ listingController, authMiddleware }) => {
     router.post('/upload/:id',
         authMiddleware.isAuthenticated,
         uploadListingImages.array('images', MAX_LISTING_IMAGES),
+        validateUploadedImageSignatures,
         handleUploadError,
         listingController.postUploadImages);
     router.get('/edit/:id', authMiddleware.isAuthenticated, listingController.getEditListing);

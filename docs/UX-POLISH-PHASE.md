@@ -43,6 +43,11 @@ Primary images use `object-fit: cover` (fill, no letterbox/grey bands) —
 the blurred-backdrop experiment was rejected because the source photo's white
 background produced grey side bands.
 
+Listing uploads accept only matching JPG/JPEG, PNG, or WebP extension/MIME
+pairs. Files are staged under `.tmp/`, validated against their binary signature,
+and moved into `public/uploads/listings` only after the entire batch passes. If
+one file fails, the complete staged batch is removed.
+
 ### Motion / interaction
 - ⋮ action menus: bare dots by default (regular text colour, transparent bg),
   a faint embossed background + hairline border on hover / focus / open.
@@ -58,7 +63,7 @@ background produced grey side bands.
 | Content width cap | `.portal-main-inner` (max-width 1440px, centred) | Every portal page renders into it — fixes edge-to-edge stretch on wide desktops. Full-bleed background stays on `.portal-main`. |
 | Auto-fill card grid | `.market-listing-board` | `repeat(auto-fill, minmax(min(100%, clamp(14rem,20vw,17rem)), 1fr))`; reused by Marketplace browse **and** My Listings. Clamped media height so tall images don't balloon cards. |
 | Image fallback | `.market-listing-noimg`, `.listing-gallery-fallback`, `.listing-mini-fallback` | Tone layer behind img + `onerror` hide. |
-| Collision-proof uploads | `multerListingUpload.js` | `crypto.randomBytes(16)` hash in filename; extension allow-list. |
+| Validated collision-proof uploads | `multerListingUpload.js` | `crypto.randomBytes(16)` filename; matching extension/MIME allow-list; private staging; JPEG/PNG/WebP signature verification; all-or-nothing batch cleanup. |
 | ⋮ row action menu | `.admin-action-toggle` + `.admin-action-menu` | Preview/Approve/Reject as labelled icon items. Requires the card NOT be `overflow:hidden` (rounded inner list items instead). |
 | Sticky decision bar | `.approval-footerbar` | Preview (left), Reject + Approve (right, Approve emphasised), pinned to card bottom. |
 | Segmented pill tabs | `.nav-tabs` override in `ux-rebuild.css` | Replaces Bootstrap's blue underline tabs app-wide. |

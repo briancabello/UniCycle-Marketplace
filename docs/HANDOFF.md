@@ -30,6 +30,10 @@ continue the work cold. Read `AGENTS.md` first — it is the binding contract.
 - **Features shipped:** Favorites (details button + browse-grid bookmarks +
   Saved page + sidebar link), unread-messages sidebar badge, /admin/users
   pagination, analytics trend queries.
+- **Listing upload validation:** JPG/JPEG, PNG, and WebP uploads require matching
+  extension/MIME metadata and a valid binary signature. Multer stages files
+  outside `public/`; only a fully valid batch is promoted, and a failed batch is
+  removed. Staging lives under ignored `.tmp/`.
 - Full dated history: `docs/CHANGELOG-UX.md`. Design rules added along the way:
   `DESIGN.md` + `DESIGN_DRIFT_LOG.md`.
 
