@@ -229,7 +229,8 @@ export const createListingRepository = (dbClient) => ({
                  pending_asking_price = ?,
                  pending_condition = ?,
                  pending_meetup_location = ?,
-                 pending_status = 'Pending Review'
+                 pending_status = 'Pending Review',
+                 rejection_reason = NULL
              WHERE id = ?`,
             [
                 data.title,
@@ -299,6 +300,7 @@ export const createListingRepository = (dbClient) => ({
                      pending_condition = NULL,
                      pending_meetup_location = NULL,
                      pending_status = 'None',
+                     rejection_reason = NULL,
                      moderated_by = ?,
                      moderated_at = NOW()
                  WHERE id = ?`,
@@ -341,10 +343,11 @@ export const createListingRepository = (dbClient) => ({
                      pending_condition = NULL,
                      pending_meetup_location = NULL,
                      pending_status = 'Rejected',
+                     rejection_reason = ?,
                      moderated_by = ?,
                      moderated_at = NOW()
                  WHERE id = ?`,
-                [moderatorId, id]
+                [reason || 'Did not meet community guidelines.', moderatorId, id]
             );
         } else {
             await dbClient.query(

@@ -46,6 +46,7 @@ const createUseCases = (overrides = {}) => createMessagingUseCases({
                 findOrCreateThread: async () => ({ id: 12, listingId: 3, buyerId: 7, sellerId: 9 }),
                 createMessage: async (data) => ({ id: 20, ...data }),
                 touchThread: async () => {},
+                updateInquiry: async (id, data) => ({ id, ...data }),
                 ...overrides.transactionalMessagingRepository
             },
             notificationRepository: {
@@ -291,4 +292,50 @@ test('updateInquiry rejects invalid support statuses', async () => {
 
     assert.equal(result.ok, false);
     assert.equal(result.error.code, 'INVALID_INQUIRY_STATUS');
+});
+
+test('updateInquiry notifies a linked user about the admin status change', async () => {
+    const events = [];
+    const messagingUseCases = createUseCases({
+        transactionalMessagingRepository: {
+            updateInquiry: async (id, data) => {
+                events.push(['inquiry-update', id, data]);
+                return {
+                    id,
+                    userId: 7,
+                    subject: 'Upload problem',
+                    status: data.status,
+                    ...data
+                };
+            }
+        },
+        transactionalNotificationRepository: {
+            createForUsers: async (data) => events.push(['notification', data])
+        }
+    });
+
+    const result = await messagingUseCases.updateInquiry(18, {
+        status: INQUIRY_STATUSES.RESOLVED,
+        adminNote: 'Upload limit explained.'
+    }, {
+        id: 1,
+        role: 'admin'
+    });
+
+    assert.equal(result.ok, true);
+    assert.deepEqual(events, [
+        ['inquiry-update', 18, {
+            status: INQUIRY_STATUSES.RESOLVED,
+            adminNote: 'Upload limit explained.',
+            resolvedBy: 1
+        }],
+        ['notification', {
+            userIds: [7],
+            type: NOTIFICATION_TYPES.SUPPORT_UPDATED,
+            actorId: 1,
+            targetType: NOTIFICATION_TARGET_TYPES.INQUIRY,
+            targetId: 18,
+            message: 'Your support request "Upload problem" is now resolved.'
+        }]
+    ]);
 });

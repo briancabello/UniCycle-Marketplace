@@ -1,9 +1,14 @@
 export const NOTIFICATION_TYPES = Object.freeze({
     LISTING_PENDING: 'listing_pending',
     LISTING_UPDATE: 'listing_update',
+    LISTING_APPROVED: 'listing_approved',
+    LISTING_REJECTED: 'listing_rejected',
     CATEGORY_PROPOSAL: 'category_proposal',
     CATEGORY_UPDATE: 'category_update',
+    CATEGORY_APPROVED: 'category_approved',
+    CATEGORY_REJECTED: 'category_rejected',
     SUPPORT_INQUIRY: 'support_inquiry',
+    SUPPORT_UPDATED: 'support_updated',
     NEW_MESSAGE: 'new_message'
 });
 

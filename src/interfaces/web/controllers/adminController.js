@@ -53,7 +53,7 @@ export const createAdminController = ({ adminUseCases }) => ({
 
     async rejectCategory(req, res) {
         try {
-            const result = await adminUseCases.rejectCategory(req.params.id);
+            const result = await adminUseCases.rejectCategory(req.params.id, req.session.userId);
             req.flash(result.ok ? 'success_msg' : 'error_msg', result.ok ? result.value.message : result.error.message);
         } catch (error) {
             console.error('Reject Category Error:', error);

@@ -89,6 +89,58 @@ test('support inquiry notifications link admins to the requested ticket', async 
     assert.equal(result.value.notifications[0].icon, 'bi-life-preserver');
 });
 
+test('admin decision notifications link users to their affected content', async () => {
+    const listingResult = await createUseCases({
+        notificationRepository: {
+            listForUser: async () => ({
+                notifications: [makeNotification({
+                    type: NOTIFICATION_TYPES.LISTING_REJECTED,
+                    targetType: NOTIFICATION_TARGET_TYPES.LISTING,
+                    targetId: 30
+                })],
+                total: 1,
+                page: 1,
+                pageSize: 12
+            })
+        }
+    }).listNotifications(7);
+    const categoryResult = await createUseCases({
+        notificationRepository: {
+            listForUser: async () => ({
+                notifications: [makeNotification({
+                    type: NOTIFICATION_TYPES.CATEGORY_APPROVED,
+                    targetType: NOTIFICATION_TARGET_TYPES.CATEGORY,
+                    targetId: 14
+                })],
+                total: 1,
+                page: 1,
+                pageSize: 12
+            })
+        }
+    }).listNotifications(7);
+    const supportResult = await createUseCases({
+        notificationRepository: {
+            listForUser: async () => ({
+                notifications: [makeNotification({
+                    type: NOTIFICATION_TYPES.SUPPORT_UPDATED,
+                    targetType: NOTIFICATION_TARGET_TYPES.INQUIRY,
+                    targetId: 18
+                })],
+                total: 1,
+                page: 1,
+                pageSize: 12
+            })
+        }
+    }).listNotifications(7);
+
+    assert.equal(listingResult.value.notifications[0].href, '/listings/30');
+    assert.equal(listingResult.value.notifications[0].icon, 'bi-x-circle');
+    assert.equal(categoryResult.value.notifications[0].href, '/categories');
+    assert.equal(categoryResult.value.notifications[0].icon, 'bi-check-circle');
+    assert.equal(supportResult.value.notifications[0].href, '/contact');
+    assert.equal(supportResult.value.notifications[0].icon, 'bi-life-preserver');
+});
+
 test('markRead rejects notifications outside the current user scope', async () => {
     const result = await createUseCases({
         notificationRepository: {

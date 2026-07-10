@@ -17,7 +17,10 @@ that tracks real unread/read state in MySQL.
   - a student proposes a new category,
   - a student submits category changes for review,
   - a public or authenticated user submits a support inquiry,
-  - a user sends a marketplace message.
+  - a user sends a marketplace message,
+  - an admin approves or rejects a listing or listing update request,
+  - an admin approves or rejects a category proposal or update request,
+  - an admin changes the status of a support inquiry linked to a user account.
 - Show latest notifications in the portal header bell for any authenticated user.
 - Provide a `/notifications` history page.
 - Support mark read, mark all read, and delete actions scoped to the current user.
@@ -43,6 +46,12 @@ message-send writes.
 Admin notifications are reserved for admin-actionable workflows. Private
 marketplace messages notify their recipient, not administrators. Support inquiry
 notifications link administrators directly to the matching support ticket.
+
+Admin decisions notify the affected listing owner, category submitter, or linked
+support requester inside the same transaction as the decision. Listing rejection
+notifications include the public rejection reason. Internal support notes remain
+admin-only. Anonymous support inquiries cannot receive in-app notifications
+because they have no user account recipient.
 
 Notification action redirects accept internal application paths only. Absolute,
 protocol-relative, and malformed external targets fall back to `/notifications`.

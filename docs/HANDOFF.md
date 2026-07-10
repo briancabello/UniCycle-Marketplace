@@ -86,6 +86,11 @@ git diff --check
   category proposals, category update requests, support inquiries, and
   marketplace messages. Admin-actionable events notify active admins; private
   marketplace messages notify only their recipient.
+- Admin approval/rejection decisions notify the affected listing owner or
+  category submitter. Admin support status updates notify the linked requester;
+  anonymous inquiries cannot receive in-app notifications. Listing rejection
+  notifications include the rejection reason, while internal support notes stay
+  admin-only.
 - Notification action redirects are restricted to internal application paths;
   unsafe protocol-relative or external targets fall back to `/notifications`.
 - Header localStorage state was replaced with real `read_at` state.

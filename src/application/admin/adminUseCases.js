@@ -6,8 +6,21 @@ import {
     VALID_ACCOUNT_STATUSES,
     VALID_USER_ROLES
 } from '../../domain/users/userRules.js';
+import {
+    NOTIFICATION_TARGET_TYPES,
+    NOTIFICATION_TYPES
+} from '../../domain/notifications/notificationRules.js';
 import { fail, ok } from '../../shared/result.js';
 import { isUSPhoneNumber, isUSZipCode } from '../../shared/validation/usContactValidation.js';
+
+const NOTIFICATION_MESSAGE_MAX_LENGTH = 255;
+
+const listingRejectionMessage = (listing, reason) => {
+    const reviewLabel = listing.pendingStatus === 'Pending Review'
+        ? 'Your listing changes were rejected.'
+        : `Your listing "${listing.title}" was rejected.`;
+    return `${reviewLabel} Reason: ${reason}`.slice(0, NOTIFICATION_MESSAGE_MAX_LENGTH);
+};
 
 const formatDateInputValue = (date) => {
     if (!date) return '';
@@ -108,11 +121,25 @@ export const createAdminUseCases = ({
             return fail('Listing not found.', 'LISTING_NOT_FOUND');
         }
 
-        await unitOfWork.run(async ({ listingRepository: transactionalListingRepository }) => {
+        const isUpdateRequest = listing.pendingStatus === 'Pending Review';
+        await unitOfWork.run(async ({
+            listingRepository: transactionalListingRepository,
+            notificationRepository: transactionalNotificationRepository
+        }) => {
             await transactionalListingRepository.approve(id, moderatorId);
+            await transactionalNotificationRepository.createForUsers({
+                userIds: [listing.ownerId],
+                type: NOTIFICATION_TYPES.LISTING_APPROVED,
+                actorId: moderatorId,
+                targetType: NOTIFICATION_TARGET_TYPES.LISTING,
+                targetId: listing.id,
+                message: isUpdateRequest
+                    ? `Your changes to "${listing.title}" were approved.`
+                    : `Your listing "${listing.title}" was approved and is now active.`
+            });
         });
         return ok({
-            message: listing.pendingStatus === 'Pending Review'
+            message: isUpdateRequest
                 ? 'Listing modification approved.'
                 : 'Listing approved and is now active.'
         });
@@ -128,11 +155,24 @@ export const createAdminUseCases = ({
             return fail('A rejection reason is required. It is shown to the seller.', 'REJECTION_REASON_REQUIRED');
         }
 
-        await unitOfWork.run(async ({ listingRepository: transactionalListingRepository }) => {
-            await transactionalListingRepository.reject(id, moderatorId, reason.trim());
+        const trimmedReason = reason.trim();
+        const isUpdateRequest = listing.pendingStatus === 'Pending Review';
+        await unitOfWork.run(async ({
+            listingRepository: transactionalListingRepository,
+            notificationRepository: transactionalNotificationRepository
+        }) => {
+            await transactionalListingRepository.reject(id, moderatorId, trimmedReason);
+            await transactionalNotificationRepository.createForUsers({
+                userIds: [listing.ownerId],
+                type: NOTIFICATION_TYPES.LISTING_REJECTED,
+                actorId: moderatorId,
+                targetType: NOTIFICATION_TARGET_TYPES.LISTING,
+                targetId: listing.id,
+                message: listingRejectionMessage(listing, trimmedReason)
+            });
         });
         return ok({
-            message: listing.pendingStatus === 'Pending Review'
+            message: isUpdateRequest
                 ? 'Listing modification rejected. Original listing unchanged.'
                 : 'Listing rejected.'
         });
@@ -144,27 +184,63 @@ export const createAdminUseCases = ({
             return fail('Category not found.', 'CATEGORY_NOT_FOUND');
         }
 
-        await unitOfWork.run(async ({ categoryRepository: transactionalCategoryRepository }) => {
+        const isUpdateRequest = category.pendingStatus === 'Pending Review' && category.status !== 'Proposed';
+        await unitOfWork.run(async ({
+            categoryRepository: transactionalCategoryRepository,
+            notificationRepository: transactionalNotificationRepository
+        }) => {
             await transactionalCategoryRepository.approvePendingChanges(id, moderatorId);
+            await transactionalNotificationRepository.createForUsers({
+                userIds: [category.createdBy?.id],
+                type: NOTIFICATION_TYPES.CATEGORY_APPROVED,
+                actorId: moderatorId,
+                targetType: NOTIFICATION_TARGET_TYPES.CATEGORY,
+                targetId: category.id,
+                message: isUpdateRequest
+                    ? `Your changes to category "${category.name}" were approved.`
+                    : `Your category proposal "${category.name}" was approved.`
+            });
         });
         return ok();
     },
 
-    async rejectCategory(id) {
+    async rejectCategory(id, moderatorId) {
         const category = await categoryRepository.findById(id);
         if (!category) {
             return fail('Category not found.', 'CATEGORY_NOT_FOUND');
         }
 
         if (category.status === 'Proposed') {
-            await unitOfWork.run(async ({ categoryRepository: transactionalCategoryRepository }) => {
+            await unitOfWork.run(async ({
+                categoryRepository: transactionalCategoryRepository,
+                notificationRepository: transactionalNotificationRepository
+            }) => {
                 await transactionalCategoryRepository.deleteById(id);
+                await transactionalNotificationRepository.createForUsers({
+                    userIds: [category.createdBy?.id],
+                    type: NOTIFICATION_TYPES.CATEGORY_REJECTED,
+                    actorId: moderatorId,
+                    targetType: NOTIFICATION_TARGET_TYPES.CATEGORY,
+                    targetId: category.id,
+                    message: `Your category proposal "${category.name}" was rejected.`
+                });
             });
             return ok({ message: 'Category proposal rejected and removed.' });
         }
 
-        await unitOfWork.run(async ({ categoryRepository: transactionalCategoryRepository }) => {
+        await unitOfWork.run(async ({
+            categoryRepository: transactionalCategoryRepository,
+            notificationRepository: transactionalNotificationRepository
+        }) => {
             await transactionalCategoryRepository.rejectPendingChanges(id);
+            await transactionalNotificationRepository.createForUsers({
+                userIds: [category.createdBy?.id],
+                type: NOTIFICATION_TYPES.CATEGORY_REJECTED,
+                actorId: moderatorId,
+                targetType: NOTIFICATION_TARGET_TYPES.CATEGORY,
+                targetId: category.id,
+                message: `Your changes to category "${category.name}" were rejected.`
+            });
         });
         return ok({ message: 'Pending changes rejected.' });
     },

@@ -212,10 +212,28 @@ export const createMessagingUseCases = ({
             return fail(`Admin note must be ${MESSAGE_LIMITS.ADMIN_NOTE_MAX_LENGTH} characters or fewer.`, 'INVALID_ADMIN_NOTE');
         }
 
-        const updatedInquiry = await messagingRepository.updateInquiry(id, {
-            status: input.status,
-            adminNote: input.adminNote || '',
-            resolvedBy: input.status === INQUIRY_STATUSES.RESOLVED ? currentUser.id : null
+        const updatedInquiry = await unitOfWork.run(async ({
+            messagingRepository: transactionalMessagingRepository,
+            notificationRepository: transactionalNotificationRepository
+        }) => {
+            const savedInquiry = await transactionalMessagingRepository.updateInquiry(id, {
+                status: input.status,
+                adminNote: input.adminNote || '',
+                resolvedBy: input.status === INQUIRY_STATUSES.RESOLVED ? currentUser.id : null
+            });
+
+            if (savedInquiry?.userId) {
+                await transactionalNotificationRepository.createForUsers({
+                    userIds: [savedInquiry.userId],
+                    type: NOTIFICATION_TYPES.SUPPORT_UPDATED,
+                    actorId: currentUser.id,
+                    targetType: NOTIFICATION_TARGET_TYPES.INQUIRY,
+                    targetId: savedInquiry.id,
+                    message: `Your support request "${savedInquiry.subject}" is now ${savedInquiry.status.toLowerCase()}.`
+                });
+            }
+
+            return savedInquiry;
         });
 
         if (!updatedInquiry) {
