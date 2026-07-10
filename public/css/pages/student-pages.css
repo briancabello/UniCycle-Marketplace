@@ -10,16 +10,6 @@
     margin-bottom: 0;
 }
 
-.uc-kicker {
-    color: var(--UC-PRIMARY-DARK);
-    font-family: var(--UC-FONT-MONO, monospace);
-    font-size: 0.72rem;
-    font-weight: 800;
-    letter-spacing: 0.1em;
-    line-height: 1;
-    text-transform: uppercase;
-}
-
 .student-header-actions {
     display: flex;
     align-items: center;
