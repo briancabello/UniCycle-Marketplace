@@ -74,7 +74,7 @@
     background: color-mix(in srgb, var(--UC-TUSCAN-SUN) 13%, transparent);
     color: var(--UC-PRIMARY-DARK);
     font-size: 0.78rem;
-    font-weight: 800;
+    font-weight: var(--UC-FONT-WEIGHT-EXTRABOLD);
     line-height: 1;
     padding: 0.48rem 0.75rem;
     text-transform: uppercase;
@@ -82,7 +82,7 @@
 
 .price-mark {
     color: var(--UC-PRIMARY-DARK);
-    font-weight: 800;
+    font-weight: var(--UC-FONT-WEIGHT-EXTRABOLD);
 }
 
 /* Moderation diff panels: current vs requested comparison (admin review) */
@@ -106,7 +106,7 @@
 
 .diff-changed {
     color: var(--UC-PRIMARY-DARK);
-    font-weight: 700;
+    font-weight: var(--UC-FONT-WEIGHT-BOLD);
 }
 
 .listing-card {

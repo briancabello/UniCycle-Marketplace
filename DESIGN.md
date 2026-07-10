@@ -165,6 +165,7 @@ Developers and agents must not introduce arbitrary color values inside component
 - Body text: `--UC-TYPE-BODY`, DM Sans 400–500.
 - Supporting text: `--UC-TYPE-SUPPORT`, DM Sans 400–500.
 - Label text: `--UC-TYPE-LABEL`, DM Sans 600–700; uppercase only for compact labels.
+- Navigation links: `--UC-TYPE-BUTTON` / 0.95rem, DM Sans 600.
 - Metadata: `--UC-TYPE-META`, `--UC-FONT-MONO` 400–700 for timestamps, identifiers, table headers, and operational labels.
 - Captions: `--UC-TYPE-CAPTION`.
 - Button text: `--UC-TYPE-BUTTON`, 700 weight.
@@ -175,8 +176,8 @@ Developers and agents must not introduce arbitrary color values inside component
 Family ownership:
 
 - `tokens.css` owns `--UC-FONT-BODY`, `--UC-FONT-DISPLAY`, `--UC-FONT-MONO`, the supported weight tokens, and the matching Bootstrap aliases.
-- `base.css` owns the default element mapping: `h1`/`h2` use display; `h3`–`h6` use body; `.font-monospace` uses the UniCycle mono token.
-- Page CSS may opt an editorial public component into `--UC-FONT-DISPLAY`, but portal component headings must remain DM Sans.
+- `base.css` owns the default element mapping: `h1`/`h2` use display; `h3`–`h6` use body; `.uc-font-mono` (and legacy `.font-monospace`) maps to the UniCycle mono token.
+- Portal navigation links use `var(--UC-FONT-BODY)` to match other workspace elements; only the brand wordmark uses `var(--UC-FONT-DISPLAY)`.
 - Space Grotesk is loaded at 500, 600, and 700 only. Never request 800, 850, or another synthetic display weight.
 - DM Sans is loaded at 400, 500, 600, 700, and 800. Use only those declared values; do not invent 750 or 850.
 

@@ -6,7 +6,7 @@
     align-items: center;
     gap: 0.3rem;
     border-radius: var(--UC-RADIUS-SM);
-    font-weight: 800;
+    font-weight: var(--UC-FONT-WEIGHT-EXTRABOLD);
     letter-spacing: 0;
     line-height: 1;
 }
@@ -64,7 +64,7 @@
     color: var(--UC-TEXT-MAIN) !important;
     padding: 0.85rem 3rem 0.85rem 1.1rem;
     position: relative;
-    font-weight: 500;
+    font-weight: var(--UC-FONT-WEIGHT-MEDIUM);
     border-radius: var(--UC-RADIUS-MD);
 }
 

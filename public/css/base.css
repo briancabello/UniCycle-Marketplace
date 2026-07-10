@@ -27,12 +27,14 @@ h1, h2,
 .h1, .h2,
 .uc-font-display {
     font-family: var(--UC-FONT-DISPLAY);
+    font-weight: var(--UC-FONT-WEIGHT-BOLD);
 }
 
 h3, h4, h5, h6,
 .h3, .h4, .h5, .h6,
 .uc-font-body {
     font-family: var(--UC-FONT-BODY);
+    font-weight: var(--UC-FONT-WEIGHT-BOLD);
 }
 
 /* Bootstrap defines this utility with !important, so the shared token must do

@@ -7,7 +7,7 @@
     align-items: center;
     justify-content: center;
     border-radius: var(--UC-RADIUS-SM);
-    font-weight: 700;
+    font-weight: var(--UC-FONT-WEIGHT-BOLD);
     letter-spacing: 0;
     min-height: var(--UC-CONTROL-HEIGHT);
 }

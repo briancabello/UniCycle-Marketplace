@@ -15,7 +15,7 @@
     color: var(--UC-TEXT-MUTED);
     font-family: var(--UC-FONT-MONO, monospace);
     font-size: 0.75rem;
-    font-weight: 700;
+    font-weight: var(--UC-FONT-WEIGHT-BOLD);
     letter-spacing: 0.08em;
     padding: 1rem 0.75rem;
     text-transform: uppercase;
@@ -43,7 +43,7 @@
 
 .dropdown-item {
     padding: 0.65rem 1.25rem;
-    font-weight: 600;
+    font-weight: var(--UC-FONT-WEIGHT-SEMIBOLD);
     color: var(--UC-TEXT-MAIN);
     transition: background-color 0.18s ease, color 0.18s ease;
 }

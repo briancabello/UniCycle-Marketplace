@@ -16,7 +16,7 @@ body {
     border-radius: var(--UC-RADIUS-SM);
     background: var(--UC-ACTION-BG);
     color: var(--UC-ACTION-TEXT);
-    font-weight: 800;
+    font-weight: var(--UC-FONT-WEIGHT-EXTRABOLD);
     padding: 0.75rem 1rem;
     text-decoration: none;
     transform: translateY(-150%);
@@ -466,14 +466,14 @@ input[type="reset"] {
 .dropdown-item:active {
     background-color: color-mix(in srgb, var(--UC-PRIMARY) 16%, transparent) !important;
     color: var(--UC-TEXT-MAIN) !important;
-    font-weight: 600;
+    font-weight: var(--UC-FONT-WEIGHT-SEMIBOLD);
 }
 /* .dropdown-item:hover/:focus lives in components/tables.css (identical rule
    removed here to avoid the same element being styled in two files). */
 
 .badge {
     border-radius: var(--UC-RADIUS-SM);
-    font-weight: 800;
+    font-weight: var(--UC-FONT-WEIGHT-EXTRABOLD);
     letter-spacing: 0;
 }
 
@@ -662,9 +662,9 @@ small,
 /* Unified Navigation Links (Nav & Sidebar Alignment) */
 .navbar-nav .nav-link,
 .portal-nav-list .nav-link {
-    font-family: var(--UC-FONT-DISPLAY) !important;
+    font-family: var(--UC-FONT-BODY) !important;
     font-size: 0.95rem !important;
-    font-weight: 500 !important;
+    font-weight: var(--UC-FONT-WEIGHT-SEMIBOLD) !important;
     color: var(--UC-TEXT-MUTED) !important;
     border-radius: var(--UC-RADIUS-SM) !important;
     padding: 0.6rem 0.9rem !important;
@@ -712,7 +712,7 @@ small,
     border-radius: var(--UC-RADIUS-SM) !important;
     color: var(--UC-TEXT-MUTED) !important;
     background: transparent !important;
-    font-weight: 600 !important;
+    font-weight: var(--UC-FONT-WEIGHT-SEMIBOLD) !important;
     padding: 0.4rem 0.85rem !important;
 }
 
@@ -735,13 +735,13 @@ small,
     background: transparent !important;
     box-shadow: none !important;
     padding: 0.2rem 0.25rem;
-    font-weight: 400;
+    font-weight: var(--UC-FONT-WEIGHT-REGULAR);
     color: var(--UC-TEXT-MAIN);
 }
 
 .uc-sort-toggle .uc-sort-value {
     color: var(--UC-TEXT-MAIN);
-    font-weight: 600;
+    font-weight: var(--UC-FONT-WEIGHT-SEMIBOLD);
 }
 
 .uc-sort-toggle .bi {
@@ -833,7 +833,7 @@ small,
 .portal-footer-copy {
     color: var(--UC-TEXT-MUTED) !important;
     font-size: 0.82rem;
-    font-weight: 500;
+    font-weight: var(--UC-FONT-WEIGHT-MEDIUM);
     letter-spacing: 0;
     text-transform: none !important;
 }
@@ -849,7 +849,7 @@ small,
 
 .landing-footer a {
     font-size: 0.88rem !important;
-    font-weight: 500 !important;
+    font-weight: var(--UC-FONT-WEIGHT-MEDIUM) !important;
 }
 
 .landing-footer a:hover,
@@ -860,6 +860,6 @@ small,
 
 .landing-footer-bottom span {
     font-size: 0.82rem !important;
-    font-weight: 500 !important;
+    font-weight: var(--UC-FONT-WEIGHT-MEDIUM) !important;
     color: var(--UC-TEXT-MUTED) !important;
 }

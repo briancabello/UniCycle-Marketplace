@@ -67,7 +67,7 @@
 
                 <div class="support-ticket-body">
                     <div class="support-message">
-                        <span class="font-monospace small text-muted">REQUEST</span>
+                        <span class="uc-font-mono small text-muted">REQUEST</span>
                         <p><%= inquiry.message %></p>
                         <% if (inquiry.user) { %>
                             <small>Linked user: <%= inquiry.user.firstName %> <%= inquiry.user.lastName %></small>
@@ -96,11 +96,11 @@
 
                         <div class="support-resolution-actions">
                             <% if (inquiry.resolvedByUser) { %>
-                                <span class="font-monospace small text-muted">
+                                <span class="uc-font-mono small text-muted">
                                     RESOLVED BY <%= inquiry.resolvedByUser.firstName %> <%= inquiry.resolvedByUser.lastName %>
                                 </span>
                             <% } else { %>
-                                <span class="font-monospace small text-muted">INTERNAL ONLY</span>
+                                <span class="uc-font-mono small text-muted">INTERNAL ONLY</span>
                             <% } %>
                             <button type="submit" class="btn btn-uc-main">
                                 <i class="bi bi-check2 me-2"></i>Update
