@@ -3,6 +3,15 @@
 Running log of the portal/admin UX rebuild. Newest first.
 Companion docs: `docs/UX-REBUILD-PLAN.md`, `docs/ADMIN-FINALIZATION-PLAN.md`, `DESIGN_DRIFT_LOG.md`.
 
+## 2026-07-10 — Session 10: Rendered typography audit + role hardening
+
+- Audited source declarations and computed styles on public, profile, and authenticated admin surfaces.
+- Fixed the portal footer's Bootstrap system-font leak and mapped Bootstrap's body/sans/mono variables to UniCycle tokens.
+- Narrowed the default display mapping from `h1–h3` to `h1–h2`; operational `h3–h6` component headings now default to DM Sans while explicit public/editorial selectors keep Space Grotesk.
+- Overrode Bootstrap's `.font-monospace` utility with `--UC-FONT-MONO` and removed undeclared 750/850 weight values.
+- Capped every explicit Space Grotesk exception at the loaded maximum of 700.
+- Updated `DESIGN.md`, `BrandGuidelines.md`, `DESIGN_AUDIT.md`, `DESIGN_DRIFT_LOG.md`, `.interface-design/system.md`, and `docs/HANDOFF.md` with the durable ownership rules.
+
 ## 2026-07-08 — Session 9: Public nav fixes + font-role consolidation
 
 ### Public navigation (assessed: layout is sound, no rebuild)

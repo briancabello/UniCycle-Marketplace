@@ -136,7 +136,7 @@
     color: var(--UC-TEXT-SOFT);
     font-family: var(--UC-FONT-MONO, monospace);
     font-size: 0.74rem;
-    font-weight: 750;
+    font-weight: 700;
     text-transform: uppercase;
 }
 
@@ -163,7 +163,7 @@
 .saved-listing-price strong {
     color: var(--UC-TEXT-PRIMARY);
     font-size: 1.2rem;
-    font-weight: 850;
+    font-weight: 800;
 }
 
 .saved-listing-price s {
@@ -219,7 +219,7 @@
 .profile-identity h3 {
     margin: 0;
     font-size: 1.25rem;
-    font-weight: 850;
+    font-weight: 800;
 }
 
 .profile-identity p,
@@ -308,7 +308,7 @@
     margin: 0 0 0.85rem;
     color: var(--UC-TEXT-MAIN);
     font-size: 1rem;
-    font-weight: 850;
+    font-weight: 800;
 }
 
 .profile-help-panel {
@@ -351,7 +351,7 @@
     color: var(--UC-TEXT-MAIN);
     font-family: var(--UC-FONT-DISPLAY);
     font-size: clamp(1.35rem, 2vw, 1.8rem);
-    font-weight: 800;
+    font-weight: var(--UC-FONT-WEIGHT-DISPLAY-MAX);
     line-height: 1;
 }
 
@@ -381,7 +381,7 @@
 .profile-danger-panel h3 {
     margin: 0;
     font-size: 1rem;
-    font-weight: 850;
+    font-weight: 800;
 }
 
 .profile-field-grid {
@@ -411,7 +411,7 @@
 .profile-field strong,
 .profile-address {
     color: var(--UC-TEXT-MAIN);
-    font-weight: 750;
+    font-weight: 700;
     overflow-wrap: anywhere;
 }
 

@@ -151,12 +151,13 @@ The product should be friendly, practical, and accountable, not playful for its 
 
 ### 4. Standardize typography
 
-- Files affected: `public/css/tokens.css`, `public/css/base.css`, `public/css/components/*.css`.
-- Components affected: headings, labels, metadata, tables, buttons.
-- Expected result: DM Sans for body, Space Grotesk for display and navigational emphasis, monospace for metadata.
-- Functional risks: none.
-- Accessibility considerations: no viewport-only font scaling; text remains readable on mobile.
-- Acceptance criteria: documented typography tokens exist and are used in shared components.
+- Audit evidence (2026-07-10): rendered public and authenticated admin pages used the intended DM Sans / Space Grotesk pairing, but the portal footer computed to Bootstrap's system stack, Bootstrap's `.font-monospace` bypassed `--UC-FONT-MONO`, global `h1–h3` mapping turned operational `h3` component headings into display text, and several display elements requested unsupported 800–850 weights.
+- Root causes: Bootstrap font aliases were not mapped to UniCycle tokens; `.font-monospace` specificity was stronger than the local utility; the heading rule used semantic tag depth as a visual role; documentation allowed either family for section/component headings.
+- Refactor: `tokens.css` now owns family and supported-weight tokens plus Bootstrap aliases; `base.css` maps `h1/h2` to display, `h3–h6` to body, and forces `.font-monospace` through the UniCycle token; footer and unsupported weight exceptions were removed.
+- Expected result: DM Sans for body/UI/component headings, Space Grotesk for brand/page/section display, and one mono stack for metadata across public, student, and admin surfaces.
+- Functional risks: low; component `h3` headings become DM Sans intentionally, while public editorial `h3` selectors already opt into Space Grotesk in their page stylesheets.
+- Accessibility considerations: no viewport-only font scaling; existing readable sizes and line heights remain unchanged.
+- Acceptance criteria: computed portal footer and body text resolve to `--UC-FONT-BODY`; `.font-monospace` resolves to `--UC-FONT-MONO`; no CSS declares weight 750/850; Space Grotesk never exceeds 700.
 
 ### 5. Standardize buttons and form controls
 

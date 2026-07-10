@@ -207,3 +207,23 @@ DESIGN.md §17 — Admin review images scale proportionally to fill width withou
 
 Files affected:
 `public/css/pages/admin.css`, `public/css/utilities.css`, `views/listings/details.ejs`, `views/listings/index.ejs`, `views/listings/saved.ejs`, `views/profile/public.ejs`, `views/student/messages/index.ejs`, `DESIGN.md`.
+
+## Typography role leakage across public and portal surfaces (2026-07-10)
+
+Date: 2026-07-10
+Component/page: Public shell, student/profile workspace, admin workspace, and portal footer.
+
+Observed inconsistency:
+The main body and page titles generally used the intended DM Sans / Space Grotesk pairing, but the portal footer rendered in Bootstrap's system stack, Bootstrap's monospace utility did not use the UniCycle mono token, operational `h3` component headings inherited Space Grotesk, and some display text requested unsupported 800–850 weights.
+
+Root cause:
+Bootstrap font aliases were not mapped to UniCycle tokens; `.font-monospace` carried Bootstrap `!important`; global `h1–h3` styling treated HTML heading level as the visual role; typography documentation allowed either family for section and component headings.
+
+Correction:
+Mapped Bootstrap body/sans/mono variables to the UniCycle tokens, made `.font-monospace` resolve to `--UC-FONT-MONO`, changed the default role split to `h1/h2` display and `h3–h6` body, fixed the portal footer, removed 750/850 declarations, and capped explicit Space Grotesk usage at 700.
+
+Rule updated:
+`DESIGN.md` §7 and `BrandGuidelines.md` §4 now assign one family to each role and document supported weights. `.interface-design/system.md` carries the compact implementation rule.
+
+Files affected:
+`public/css/tokens.css`, `public/css/base.css`, `public/css/layout/nav.css`, `public/css/pages/student-pages.css`, `public/css/pages/notifications.css`, `public/css/ux-rebuild.css`, `DESIGN.md`, `BrandGuidelines.md`, `DESIGN_AUDIT.md`, `.interface-design/system.md`, `docs/CHANGELOG-UX.md`, and `docs/HANDOFF.md`.

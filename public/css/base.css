@@ -14,17 +14,32 @@ body {
     color: var(--UC-TEXT-MAIN);
     font-family: var(--UC-FONT-BODY);
     font-size: var(--UC-TYPE-BODY);
+    font-weight: var(--UC-FONT-WEIGHT-REGULAR);
     letter-spacing: 0;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
 }
 
-/* Typography roles (DESIGN.md §7): display/page/section headings use the
-   display face; component headings (h4-h6) and body inherit the body face.
-   Metadata uses --UC-FONT-MONO via .font-monospace or component classes. */
-h1, h2, h3,
-.h1, .h2, .h3 {
+/* Typography roles (DESIGN.md §7): route/page headings use the display face;
+   component headings default to the body face. Public/editorial components
+   opt into display type explicitly in their page stylesheet. */
+h1, h2,
+.h1, .h2,
+.uc-font-display {
     font-family: var(--UC-FONT-DISPLAY);
+}
+
+h3, h4, h5, h6,
+.h3, .h4, .h5, .h6,
+.uc-font-body {
+    font-family: var(--UC-FONT-BODY);
+}
+
+/* Bootstrap defines this utility with !important, so the shared token must do
+   the same to keep metadata identical in public, student, and admin views. */
+.font-monospace,
+.uc-font-mono {
+    font-family: var(--UC-FONT-MONO) !important;
 }
 
 main,

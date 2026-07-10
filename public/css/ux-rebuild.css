@@ -839,7 +839,7 @@ small,
 }
 
 .portal-footer span {
-    font-family: var(--bs-body-font-family);
+    font-family: var(--UC-FONT-BODY);
 }
 
 /* Public Footer Details Cleanup */

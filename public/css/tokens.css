@@ -68,6 +68,13 @@
     --UC-FONT-BODY: "DM Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     --UC-FONT-DISPLAY: "Space Grotesk", var(--UC-FONT-BODY);
     --UC-FONT-MONO: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    --UC-FONT-WEIGHT-REGULAR: 400;
+    --UC-FONT-WEIGHT-MEDIUM: 500;
+    --UC-FONT-WEIGHT-SEMIBOLD: 600;
+    --UC-FONT-WEIGHT-BOLD: 700;
+    --UC-FONT-WEIGHT-EXTRABOLD: 800;
+    /* Space Grotesk is loaded only through 700; never synthesize 800/850 display text. */
+    --UC-FONT-WEIGHT-DISPLAY-MAX: var(--UC-FONT-WEIGHT-BOLD);
     --UC-TYPE-DISPLAY: clamp(3.2rem, 10vw, 11.45rem);
     --UC-TYPE-PAGE: clamp(2rem, 3.1vw, 3.45rem);
     --UC-TYPE-SECTION: clamp(1.45rem, 2vw, 1.85rem);
@@ -130,6 +137,9 @@
 
     --bs-body-bg: var(--UC-BG-BODY);
     --bs-body-color: var(--UC-TEXT-MAIN);
+    --bs-body-font-family: var(--UC-FONT-BODY);
+    --bs-font-sans-serif: var(--UC-FONT-BODY);
+    --bs-font-monospace: var(--UC-FONT-MONO);
     --bs-primary: var(--UC-PRIMARY);
     --bs-success: var(--UC-SUCCESS);
     --bs-warning: var(--UC-WARNING);

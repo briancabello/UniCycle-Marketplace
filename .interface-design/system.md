@@ -8,6 +8,15 @@ Before changing interface code, read the root `BrandGuidelines.md` and `DESIGN.m
 
 UniCycle v2 uses a flat campus-market workspace language: practical, student-focused, and structured like a campus bulletin board moving into a clean admin tool. Screens should feel grounded, quiet, and useful rather than decorative.
 
+## Typography Roles
+
+- DM Sans is the product/UI face: body copy, controls, buttons, card headings, panel headings, dialogs, messages, and profile sections.
+- Space Grotesk is the display face: the wordmark, navigation emphasis, public heroes, route-level page titles, page-level section headings, and large metrics.
+- System monospace is reserved for operational metadata such as timestamps, identifiers, compact uppercase labels, and table headers.
+- Default element mapping is deliberate: `h1`/`h2` use Space Grotesk; `h3`–`h6` use DM Sans. Public/editorial components opt into display type in their page stylesheet.
+- Space Grotesk stops at 700. DM Sans stops at 800. Do not introduce synthetic 750/850 weights or a new font stack in page CSS.
+- `public/css/tokens.css` is the family/weight source of truth; Bootstrap font variables must remain aliases of those tokens.
+
 ## Depth Strategy
 
 - Use borders and subtle surface shifts only.

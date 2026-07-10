@@ -28,6 +28,13 @@ continue the work cold. Read `AGENTS.md` first — it is the binding contract.
   My Listings/Messages, full sell flow migrated.
 - **Public area: code-complete** at markup level; palette alphas consolidated
   to `color-mix`. Visual polish decisions remain (see below).
+- **Typography audit and refactor complete (2026-07-10).** DM Sans now owns body,
+  controls, and portal component headings; Space Grotesk owns brand, navigation,
+  page titles, page-level section headings, and display metrics; system monospace
+  owns operational metadata. Bootstrap font aliases now resolve to the same
+  tokens, the portal footer no longer falls back to system UI, and unsupported
+  750/850 plus Space Grotesk 800 weights were removed. Canonical rules:
+  `DESIGN.md` §7; evidence: `DESIGN_AUDIT.md` §4.
 - **Features shipped:** Favorites (details button + browse-grid bookmarks +
   Saved page + sidebar link), unread-messages sidebar badge, /admin/users
   pagination, analytics trend queries.
@@ -41,8 +48,9 @@ continue the work cold. Read `AGENTS.md` first — it is the binding contract.
 ## Open follow-up
 
 1. **Manual E2E/visual QA** — light/dark, keyboard, mobile per
-   `docs/ADMIN-FINALIZATION-PLAN.md` §5. No agent in this environment has seen
-   the rendered app; visual regressions are the open risk.
+   `docs/ADMIN-FINALIZATION-PLAN.md` §5. The typography pass was rendered on
+   public and authenticated admin desktop surfaces; student/mobile coverage is
+   still the remaining visual risk.
 
 ## How to verify any change (run all four)
 
@@ -135,7 +143,7 @@ git diff --check
 - `mysql2`: use `.query` (not `.execute`) — the codebase relies on it.
 - Vue is self-hosted at `/vendor/vue/vue.global.prod.js` and used by
   `views/listings/create.ejs` only (not the layout).
-- Session 9 (public nav + font roles) is logged in CHANGELOG-UX.md; heading role rule lives in base.css; remaining font QA note: Space Grotesk max weight 700.
+- Session 10 typography audit is logged in CHANGELOG-UX.md. `tokens.css` owns font families/weights and Bootstrap aliases; `base.css` maps `h1/h2` to display, `h3–h6` to body, and `.font-monospace` to the shared mono token. Space Grotesk must never exceed 700.
 - Footer fix (Session 9b): .landing-footer strong gets margin-bottom 0.6rem so column labels separate from link groups (grid gap 0.45rem alone felt uniform). User confirmed nav renders correctly via screenshot.
 - Session 9c: nav-scroll.js rewritten (single scroll handler; wheel/touch handlers caused the stuck-hidden bug on scroll-up). nav.css: public nav links absolutely true-centered at >=1200px; theme toggle ghosted. Kept Log In + Start Selling in nav (conversion actions do not belong in the footer); toggle quieted instead of moved.
 - Session 9d: FIXED the real sticky bug — body overflow-x:hidden breaks position:sticky; changed to overflow-x:clip in ux-rebuild.css. Theme toggle removed from BOTH nav.ejs variants and moved to landing-footer bottom row (theme-toggle.js binds by id — exactly one #theme-toggle per page; portal pages keep theirs in portal-header). Auth/legal pages without landing-footer have no toggle — acceptable, theme persists; flag for Opus if user objects.

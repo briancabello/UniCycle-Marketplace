@@ -158,19 +158,27 @@ Developers and agents must not introduce arbitrary color values inside component
 
 ## 7. Typography Tokens
 
-- Display: `--UC-TYPE-DISPLAY`, Space Grotesk, public heroes only.
-- Page title: `--UC-TYPE-PAGE`, Space Grotesk, route-level titles.
-- Section heading: `--UC-TYPE-SECTION`, Space Grotesk or DM Sans, grouped content.
-- Component heading: `--UC-TYPE-COMPONENT`, DM Sans or Space Grotesk, cards/panels.
-- Body text: `--UC-TYPE-BODY`, DM Sans.
-- Supporting text: `--UC-TYPE-SUPPORT`, DM Sans.
-- Label text: `--UC-TYPE-LABEL`, uppercase only for compact labels.
-- Metadata: `--UC-TYPE-META`, monospace or small DM Sans.
+- Display: `--UC-TYPE-DISPLAY`, Space Grotesk 700, public heroes only.
+- Page title: `--UC-TYPE-PAGE`, Space Grotesk 600–700, route-level titles on public, student, and admin pages.
+- Section heading: `--UC-TYPE-SECTION`, Space Grotesk 600–700 for page-level content groups.
+- Component heading: `--UC-TYPE-COMPONENT`, DM Sans 600–700 inside cards, panels, dialogs, message threads, and profile sections.
+- Body text: `--UC-TYPE-BODY`, DM Sans 400–500.
+- Supporting text: `--UC-TYPE-SUPPORT`, DM Sans 400–500.
+- Label text: `--UC-TYPE-LABEL`, DM Sans 600–700; uppercase only for compact labels.
+- Metadata: `--UC-TYPE-META`, `--UC-FONT-MONO` 400–700 for timestamps, identifiers, table headers, and operational labels.
 - Captions: `--UC-TYPE-CAPTION`.
 - Button text: `--UC-TYPE-BUTTON`, 700 weight.
 - Input text: normal body scale with 500 weight.
 - Error messages: small, 700, danger color.
 - Code/monospaced: `--UC-FONT-MONO`.
+
+Family ownership:
+
+- `tokens.css` owns `--UC-FONT-BODY`, `--UC-FONT-DISPLAY`, `--UC-FONT-MONO`, the supported weight tokens, and the matching Bootstrap aliases.
+- `base.css` owns the default element mapping: `h1`/`h2` use display; `h3`–`h6` use body; `.font-monospace` uses the UniCycle mono token.
+- Page CSS may opt an editorial public component into `--UC-FONT-DISPLAY`, but portal component headings must remain DM Sans.
+- Space Grotesk is loaded at 500, 600, and 700 only. Never request 800, 850, or another synthetic display weight.
+- DM Sans is loaded at 400, 500, 600, 700, and 800. Use only those declared values; do not invent 750 or 850.
 
 ## 8. Spacing and Sizing
 

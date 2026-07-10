@@ -106,8 +106,8 @@ Dark-theme behavior:
 
 Font families:
 
-- Body: `DM Sans`, system-ui, sans-serif.
-- Display and brand: `Space Grotesk`, `DM Sans`, sans-serif.
+- Body, controls, and portal component headings: `DM Sans`, system-ui, sans-serif.
+- Display, brand, route titles, and page-level section headings: `Space Grotesk`, `DM Sans`, sans-serif.
 - Metadata and data: `ui-monospace`, `SFMono-Regular`, `Menlo`, `Consolas`, monospace.
 
 Heading scale:
@@ -126,10 +126,11 @@ Body scale:
 Font weights:
 
 - Body: 400 or 500.
-- Labels: 700.
-- Buttons: 700.
-- Headings: 700.
-- Metrics: 700 to 800 with tabular numbers when possible.
+- Labels and buttons: 600 or 700.
+- Space Grotesk headings, brand, navigation, and display metrics: 500 to 700 only.
+- DM Sans component headings and labels: 600 to 800.
+- Metadata: 400 or 700; use tabular numbers when alignment matters.
+- Do not request 750 or 850. Do not request Space Grotesk 800 because that weight is not loaded.
 
 Letter spacing:
 
