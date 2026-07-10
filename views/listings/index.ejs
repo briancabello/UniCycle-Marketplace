@@ -125,7 +125,7 @@
                         && favoriteIds.includes(String(listing._id));
                 %>
                     <div class="market-listing-wrap">
-                        <a href="/listings/<%= listing._id %>" class="market-listing-card market-listing-card--<%= paperTone %>">
+                        <a href="<%= listingUrl(listing) %>" class="market-listing-card market-listing-card--<%= paperTone %>">
                             <div class="market-listing-media">
                                 <span class="market-listing-noimg" aria-hidden="true">
                                     <i class="bi bi-image"></i>

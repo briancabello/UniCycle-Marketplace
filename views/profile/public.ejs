@@ -42,7 +42,7 @@
                     <div class="row row-cols-1 row-cols-md-2 g-3">
                         <% listings.forEach(item => { %>
                             <div class="col">
-                                <a href="/listings/<%= item._id %>" class="text-decoration-none">
+                                <a href="<%= listingUrl(item) %>" class="text-decoration-none">
                                     <div class="ux-card p-0 overflow-hidden hover-lift h-100">
                                         <div class="row g-0">
                                             <div class="col-4">

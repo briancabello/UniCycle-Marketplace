@@ -132,7 +132,7 @@
                         </button>
                     </form>
                 <% } else { %>
-                    <a href="/listings/<%= listing._id %>" class="btn btn-uc-subtle">
+                    <a href="<%= listingUrl(listing) %>" class="btn btn-uc-subtle">
                         <i class="bi bi-eye me-2"></i>View Listing
                     </a>
                 <% } %>

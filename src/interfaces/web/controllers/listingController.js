@@ -8,6 +8,10 @@ import {
     getListingViewLinks,
     toListingViewFilters
 } from '../view-models/listingBrowseViewModel.js';
+import {
+    listingUrl,
+    parseListingRouteId
+} from '../view-helpers/listingUrls.js';
 
 export const createListingController = ({ listingUseCases, favoriteUseCases }) => {
     const renderBrowseView = async (req, res, viewKey = 'browse') => {
@@ -61,7 +65,13 @@ export const createListingController = ({ listingUseCases, favoriteUseCases }) =
     async getDetails(req, res) {
         try {
             const currentUser = getCurrentUser(req);
-            const result = await listingUseCases.viewListing(req.params.id, currentUser);
+            const listingId = parseListingRouteId(req.params.id);
+            if (!listingId) {
+                req.flash('error_msg', 'Listing not found.');
+                return res.redirect('/listings');
+            }
+
+            const result = await listingUseCases.viewListing(listingId, currentUser);
 
             if (!result.ok) {
                 req.flash('error_msg', result.error.message);
@@ -70,7 +80,7 @@ export const createListingController = ({ listingUseCases, favoriteUseCases }) =
 
             const canSave = Boolean(currentUser && currentUser.role === 'student' && !result.value.isOwner);
             const isSaved = canSave
-                ? await favoriteUseCases.isFavorited(req.params.id, currentUser)
+                ? await favoriteUseCases.isFavorited(listingId, currentUser)
                 : false;
 
             res.render('listings/details', {
@@ -189,7 +199,7 @@ export const createListingController = ({ listingUseCases, favoriteUseCases }) =
             }
 
             req.flash('success_msg', 'Listing updated successfully.');
-            res.redirect(`/listings/${result.value.listing._id}`);
+            res.redirect(listingUrl(result.value.listing));
         } catch (error) {
             console.error('Edit Listing Error:', error);
             req.flash('error_msg', 'Error updating listing.');

@@ -174,7 +174,7 @@
     <div class="row row-cols-2 row-cols-md-4 g-3">
         <% relatedListings.forEach(item => { %>
             <div class="col">
-                <a href="/listings/<%= item._id %>" class="text-decoration-none">
+                <a href="<%= listingUrl(item) %>" class="text-decoration-none">
                     <div class="ux-card p-0 overflow-hidden hover-lift h-100">
                         <div class="listing-mini-media <%= item.images && item.images[0] ? '' : 'is-empty' %>">
                             <span class="listing-mini-fallback" aria-hidden="true"><i class="bi bi-image"></i></span>

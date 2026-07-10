@@ -88,10 +88,11 @@ git diff --check
 - All `1px solid` borders across the 16 `public/css` files converted to `0.5px`
   (only intentional `1px dashed` decoratives remain). DESIGN.md §9 updated.
 
-### 4. Optional: hybrid slug URLs for listings
-- `/listings/13-essential-calculus` — parse the leading integer id, ignore the
-  slug tail (GitHub-style). No DB migration; old `/listings/13` keeps working.
-  Touches link generation + `listingController.getDetails` (`parseInt`).
+### 4. Hybrid slug URLs for listings — DONE (Session 9u, 2026-07-10)
+- Listing detail links now use `/listings/13-essential-calculus` style URLs.
+- Old numeric URLs like `/listings/13` still work.
+- Parsing/generation lives in `src/interfaces/web/view-helpers/listingUrls.js`.
+- No DB migration was required.
 
 ### 5. Smaller candidates
 - Richer seed data (an edit-request + a multi-photo listing) so the approvals
@@ -132,3 +133,4 @@ git diff --check
 - Session 9r (Opus) — hairline-border migration COMPLETE (Next work #3). Scope grew beyond the 3 named files (marketplace/landing/messaging) because "so the whole app matches" required it: converted every `1px solid` border → `0.5px solid` across all 16 public/css files (90 occurrences) via `sed s/1px solid/0.5px solid/g`. Left the 6 `1px dashed` decoratives (polaroid torn-edges in landing.css, empty-state dashed cards). Braces balanced, 31/31 tests, views compile. QA: marketplace browse renders clean hairline borders on cards/search-board/inputs (0.5px visible on high-DPI). DESIGN.md §9 migration note flipped to complete.
 - Session 9s (Codex) — password-reset transaction hardening + stale docs cleanup. `mysqlUnitOfWork` now includes `passwordResetTokenRepository`; `resetPasswordWithToken` updates the user password and marks the reset token used inside the same transaction, preventing a reusable-token edge case if token consumption failed after the password update. README dev URL corrected to localhost:3002. This handoff was cleaned to remove stale uncommitted-work and Vue-CDN notes. Verified: targeted password-reset + messaging tests, architecture check, EJS compile, `git diff --check`.
 - Session 9t (Codex) — Notification Center implemented. Added `notifications` schema (`database/schema.sql`, `database/migrate.js`, `database/migrations/003_add_notifications.sql`), `notificationRepository`, notification use cases, controller/routes, `/notifications` history view, token-based styles, and persistent header bell actions. Listing image submission, student category proposals/updates, and message sends now create notifications inside their existing unit-of-work transactions. Header bell is available to any authenticated user, shows latest notifications, supports mark all read and per-item ⋮ actions, and links to history. Existing databases need `npm run db:migrate`. Verified with targeted notification/messaging tests, architecture check, EJS compile, and `git diff --check`.
+- Session 9u (Codex) — Hybrid listing slug URLs implemented. Added `listingUrls.js` helper with `listingUrl`, `slugifyListingTitle`, and `parseListingRouteId`; listing detail route now parses the leading numeric id so `/listings/13` and `/listings/13-essential-calculus` both work. Detail links across browse, home, saved items, dashboards, category/profile pages, approvals, upload/edit, and message views now generate slug URLs. No schema change. Verified with helper tests, EJS compile, architecture check, and `git diff --check`.

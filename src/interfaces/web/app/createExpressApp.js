@@ -11,6 +11,7 @@ import {
     normalizeLucideIconName,
     renderLucideIcon
 } from '../view-helpers/lucideIcons.js';
+import { listingUrl } from '../view-helpers/listingUrls.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -47,6 +48,7 @@ export const createExpressApp = () => {
         conditions: ['New', 'Like New', 'Good', 'Fair', 'Poor'],
         lucideIcon: renderLucideIcon,
         lucideIconName: normalizeLucideIconName,
+        listingUrl,
         formatDate: (date) => date ? new Date(date).toLocaleDateString() : 'N/A',
         formatDateTime: (date) => date ? new Date(date).toLocaleString() : 'N/A',
         timeAgo: () => 'Unknown'

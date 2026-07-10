@@ -93,11 +93,11 @@
 
         <div class="listing-board">
             <% boardListings.forEach((listing, index) => {
-                const listingUrl = featuredListings && featuredListings.length > 0 ? `/listings/${listing._id}` : '/listings';
+                const listingHref = featuredListings && featuredListings.length > 0 ? listingUrl(listing) : '/listings';
                 const retail = listing.price && listing.price.retail ? listing.price.retail : 0;
                 const asking = listing.price && listing.price.asking ? listing.price.asking : 0;
             %>
-                <a href="<%= listingUrl %>" class="paper-card listing-polaroid listing-polaroid--<%= index + 1 %>">
+                <a href="<%= listingHref %>" class="paper-card listing-polaroid listing-polaroid--<%= index + 1 %>">
                     <div class="listing-status <%= String(listing.status).toLowerCase() === 'sold' ? 'listing-status--dark' : '' %>"><%= listing.status %></div>
                     <div class="pattern-block pattern-<%= ['blue', 'ash', 'sun', 'ash', 'blue', 'ash', 'sun', 'blue'][index] %>"></div>
                     <span class="listing-category"><%= listing.category ? listing.category.name : 'Campus' %></span>
