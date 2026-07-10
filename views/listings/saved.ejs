@@ -3,12 +3,15 @@
         <div>
             <p class="uc-kicker mb-2">Student Board</p>
             <h2 class="fw-bold mb-0">Saved Items</h2>
-            <p class="text-muted small mb-0">Listings you bookmarked while browsing.</p>
+            <p class="text-muted small mb-0">
+                <% if (listings.length > 0) { %>
+                    <%= listings.length %> item<%= listings.length !== 1 ? 's' : '' %> you bookmarked while browsing.
+                <% } else { %>
+                    Listings you bookmarked while browsing.
+                <% } %>
+            </p>
         </div>
         <div class="student-header-actions">
-            <% if (listings.length > 0) { %>
-                <span class="status-chip badge-soft-info"><%= listings.length %> Saved</span>
-            <% } %>
             <a href="/listings" class="btn btn-uc-subtle px-4">
                 <i class="bi bi-shop me-2" aria-hidden="true"></i>Browse Marketplace
             </a>
@@ -16,62 +19,72 @@
     </div>
 
     <% if (listings.length > 0) { %>
-        <div class="saved-listing-grid">
-            <% listings.forEach((item, index) => {
-                const image = item.images && item.images[0] ? item.images[0].path : null;
-                const asking = Number(item.price.asking || 0);
-                const retail = Number(item.price.retail || 0);
-                const savings = retail > asking ? Math.round(((retail - asking) / retail) * 100) : 0;
-            %>
-                <article class="saved-listing-card">
-                    <a href="<%= listingUrl(item) %>" class="saved-listing-link">
-                        <div class="saved-listing-media <%= image ? '' : 'is-empty' %>">
-                            <span class="saved-listing-fallback" aria-hidden="true">
-                                <i class="bi bi-image"></i>
-                            </span>
-                            <% if (image) { %>
-                                <img src="<%= image %>"
-                                     alt="<%= item.title %>"
-                                     loading="lazy"
-                                     onerror="this.closest('.saved-listing-media').classList.add('is-empty');">
-                            <% } %>
-                            <span class="saved-listing-index">Item / <%= String(index + 1).padStart(2, '0') %></span>
-                            <span class="status-chip saved-listing-status <%= item.status === 'Active' ? 'status-active' : 'status-approved' %>">
+        <div class="row g-4">
+            <% listings.forEach(item => { %>
+                <div class="col-md-6 col-lg-4 col-xl-3">
+                    <div class="ux-card h-100 p-0 overflow-hidden">
+                        <% const cardImgPath = item.images && item.images[0] ? item.images[0].path : null; %>
+                        <div class="position-relative">
+                            <div class="listing-thumb--card-wrap <%= cardImgPath ? '' : 'is-empty' %>">
+                                <span class="listing-thumb--card-fallback" aria-hidden="true"><i class="bi bi-image"></i></span>
+                                <% if (cardImgPath) { %>
+                                    <img src="<%= cardImgPath %>"
+                                         class="listing-thumb listing-thumb--card"
+                                         alt="<%= item.title %>"
+                                         onerror="this.closest('.listing-thumb--card-wrap').classList.add('is-empty');">
+                                <% } %>
+                            </div>
+
+                            <span class="status-chip position-absolute top-0 end-0 m-2 z-3 <%= item.status === 'Active' ? 'status-active' : 'status-approved' %>">
                                 <%= item.status %>
                             </span>
+
+                            <% if (item.category) { %>
+                                <span class="status-chip position-absolute bottom-0 start-0 m-2 z-3 text-white bg-dark bg-opacity-75">
+                                    <%= item.category.name %>
+                                </span>
+                            <% } %>
+
+                            <span class="status-chip position-absolute bottom-0 end-0 m-2 z-3 text-white bg-dark bg-opacity-75">
+                                <i class="bi bi-eye me-1" aria-hidden="true"></i><%= item.views || 0 %>
+                            </span>
                         </div>
 
-                        <div class="saved-listing-body">
-                            <div class="saved-listing-meta">
-                                <span><%= item.category ? item.category.name : 'Campus' %></span>
-                                <% if (savings > 0) { %>
-                                    <span><%= savings %>% Off</span>
-                                <% } else { %>
-                                    <span><%= item.condition || 'Good' %></span>
+                        <div class="p-3">
+                            <h6 class="fw-bold text-truncate mb-2"><%= item.title %></h6>
+
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <div>
+                                    <span class="price-text">$<%= item.price.asking %></span>
+                                    <% if (item.price.retail > item.price.asking) { %>
+                                        <span class="text-muted small text-decoration-line-through ms-1">$<%= item.price.retail %></span>
+                                    <% } %>
+                                </div>
+
+                                <%
+                                    const discount = item.price.retail > 0
+                                        ? Math.round(((item.price.retail - item.price.asking) / item.price.retail) * 100)
+                                        : 0;
+                                %>
+                                <% if (discount > 0) { %>
+                                    <span class="badge-pill badge-soft-success small"><%= discount %>% Off</span>
                                 <% } %>
                             </div>
-                            <h3><%= item.title %></h3>
-                            <div class="saved-listing-price">
-                                <strong>$<%= asking %></strong>
-                                <% if (retail > asking) { %>
-                                    <s>$<%= retail %></s>
-                                <% } %>
+
+                            <div class="d-flex gap-2">
+                                <a href="<%= listingUrl(item) %>" class="btn btn-sm btn-uc-main flex-grow-1">
+                                    <i class="bi bi-eye me-1" aria-hidden="true"></i>View
+                                </a>
+                                <form action="/listings/favorite/<%= item._id %>" method="POST" class="flex-grow-1 m-0">
+                                    <button type="submit" class="btn btn-sm btn-uc-subtle w-100"
+                                            title="Remove from saved" aria-label="Remove <%= item.title %> from saved items">
+                                        <i class="bi bi-bookmark-x me-1" aria-hidden="true"></i>Remove
+                                    </button>
+                                </form>
                             </div>
                         </div>
-                    </a>
-
-                    <div class="saved-listing-actions">
-                        <a href="<%= listingUrl(item) %>" class="btn btn-sm btn-uc-main">
-                            <i class="bi bi-eye me-1" aria-hidden="true"></i>View
-                        </a>
-                        <form action="/listings/favorite/<%= item._id %>" method="POST" class="m-0">
-                            <button type="submit" class="btn btn-sm btn-uc-subtle"
-                                    title="Remove from saved" aria-label="Remove <%= item.title %> from saved items">
-                                <i class="bi bi-bookmark-x" aria-hidden="true"></i>
-                            </button>
-                        </form>
                     </div>
-                </article>
+                </div>
             <% }) %>
         </div>
     <% } else { %>
