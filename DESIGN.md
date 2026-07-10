@@ -328,9 +328,39 @@ Breadcrumbs:
 
 - Portal header uses compact workspace breadcrumb text.
 
-Tabs:
+Tabs — segmented control (updated 2026-07-10):
 
-- Bootstrap tabs are allowed for admin split workflows but should not use pill styling unless converted to a segmented control.
+- `.nav-tabs` is styled as a compact segmented control (NOT Bootstrap's blue
+  underline tabs): no track background/border; each tab is a softly-rounded
+  rectangle (`--UC-RADIUS-SM`); the active tab is a raised white pill
+  (`--UC-BG-CARD` + the one sanctioned light shadow `0 1px 2px`); inactive tabs
+  are transparent. Label weight is 600.
+- The tab may carry a **count badge** (`badge-pill badge-soft-warning`): default
+  `.badge-pill` size (do NOT shrink it inside tabs — a shorter badge makes the
+  8px radius read as an oval). On the active tab the badge is full colour; on
+  inactive tabs it is muted (`--UC-SURFACE-2` fill).
+- `.nav-tabs .nav-link` is `display: inline-flex` with a fixed `line-height` so a
+  `<button>` (client-side toggle, e.g. Approvals Listings/Categories) and an
+  `<a>` (server-side filter link, e.g. My Listings status tabs) render pixel-
+  identically. Choose the element by behaviour: **button** when it toggles
+  already-loaded panes; **link with a query string** (`?status=…`) when it
+  re-queries the server for a filtered subset (bookmarkable, back-button-safe).
+
+Filters and sort controls (My Listings pattern):
+
+- A management list uses a single toolbar row: **filter tabs on the left**
+  (status segmented control with count badges) + **sort on the right**. No
+  separate filter form, no "Apply" button.
+- Sort is an inline dropdown, NOT a native `<select>` (a select sizes to its
+  longest option, leaving a gap on short values). Markup: a borderless
+  `.uc-sort-toggle` button reading `Sort by <value> ⌄` where the chevron always
+  sits next to the value; the menu items are links that preserve the active
+  filter. Selected menu item uses the brand tint (`.dropdown-item.active` →
+  `--UC-PRIMARY` 16%), never Bootstrap blue.
+- Result counts live in the page-header subline ("Managing N listings."), not a
+  standalone footer line.
+- Do not add search/filters to lightweight personal lists (e.g. Saved Items) —
+  controls are justified by the data model, not by cross-page symmetry.
 
 Back navigation:
 
