@@ -274,15 +274,15 @@
 
                                     <div class="approval-footerbar">
                                         <a href="<%= listingUrl(item) %>" class="btn btn-uc-subtle approval-footerbar-preview" target="_blank" rel="noopener">
-                                            <i class="bi bi-eye me-1" aria-hidden="true"></i>Preview
+                                            <i class="bi bi-eye me-2" aria-hidden="true"></i>Preview
                                         </a>
                                         <button type="button" class="btn btn-danger approval-footerbar-reject"
                                                 data-bs-toggle="modal" data-bs-target="#rejectModal<%= item._id %>">
-                                            <i class="bi bi-x-lg me-1" aria-hidden="true"></i>Reject
+                                            <i class="bi bi-x-lg me-2" aria-hidden="true"></i>Reject
                                         </button>
                                         <form action="/admin/approve/<%= item._id %>" method="POST" class="approval-footerbar-approve">
                                             <button type="submit" class="btn btn-uc-main w-100">
-                                                <i class="bi bi-check-lg me-1" aria-hidden="true"></i>Approve
+                                                <i class="bi bi-check-lg me-2" aria-hidden="true"></i>Approve
                                             </button>
                                         </form>
                                     </div>
@@ -378,16 +378,16 @@
                             <% } %>
 
                             <!-- Actions -->
-                            <div class="d-flex gap-2 mt-auto pt-3 border-top">
+                             <div class="d-flex gap-2 mt-auto pt-3 border-top">
                                 <form action="/admin/category/approve/<%= cat._id %>" method="POST" class="flex-grow-1">
                                     <button type="submit" class="btn btn-uc-main w-100">
-                                        <i class="bi bi-check-lg me-1" aria-hidden="true"></i>Approve
+                                        <i class="bi bi-check-lg me-2" aria-hidden="true"></i>Approve
                                     </button>
                                 </form>
                                 <button type="button" class="btn btn-danger flex-grow-1"
                                         data-bs-toggle="modal"
                                         data-bs-target="#rejectCategoryModal<%= cat._id %>">
-                                    <i class="bi bi-x-lg me-1" aria-hidden="true"></i>Reject
+                                    <i class="bi bi-x-lg me-2" aria-hidden="true"></i>Reject
                                 </button>
                             </div>
                         </div>

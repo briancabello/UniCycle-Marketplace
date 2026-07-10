@@ -72,12 +72,12 @@
 
                             <div class="d-flex gap-2">
                                 <a href="<%= listingUrl(item) %>" class="btn btn-sm btn-uc-main flex-grow-1">
-                                    <i class="bi bi-eye me-1" aria-hidden="true"></i>View
+                                    <i class="bi bi-eye me-2" aria-hidden="true"></i>View
                                 </a>
                                 <form action="/listings/favorite/<%= item._id %>" method="POST" class="flex-grow-1 m-0">
                                     <button type="submit" class="btn btn-sm btn-uc-subtle w-100"
                                             title="Remove from saved" aria-label="Remove <%= item.title %> from saved items">
-                                        <i class="bi bi-bookmark-x me-1" aria-hidden="true"></i>Remove
+                                        <i class="bi bi-bookmark-x me-2" aria-hidden="true"></i>Remove
                                     </button>
                                 </form>
                             </div>
