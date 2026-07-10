@@ -107,7 +107,7 @@
     gap: 0.7rem;
     min-height: 3.5rem;
     border-color: transparent;
-    border-radius: 999px;
+    border-radius: var(--UC-RADIUS-SM);
     background: var(--UC-GRAPHITE);
     color: var(--UC-PAPER) !important;
     box-shadow: none;
@@ -651,7 +651,7 @@
 .listing-category {
     right: 0.8rem;
     bottom: 7.7rem;
-    border-radius: 999px;
+    border-radius: var(--UC-RADIUS-SM);
     background: #fff;
     color: var(--UC-CHARCOAL);
 }

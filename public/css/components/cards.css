@@ -70,7 +70,7 @@
     gap: 0.4rem;
     width: fit-content;
     border: 1px solid color-mix(in srgb, var(--UC-TUSCAN-SUN) 38%, transparent);
-    border-radius: 999px;
+    border-radius: var(--UC-RADIUS-SM);
     background: color-mix(in srgb, var(--UC-TUSCAN-SUN) 13%, transparent);
     color: var(--UC-PRIMARY-DARK);
     font-size: 0.78rem;

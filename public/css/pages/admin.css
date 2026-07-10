@@ -185,7 +185,7 @@
     align-items: center;
     gap: 0.05rem;
     padding: 0.16rem 0.55rem 0.16rem 0.35rem;
-    border-radius: var(--UC-RADIUS-PILL);
+    border-radius: var(--UC-RADIUS-SM);
     background: color-mix(in srgb, var(--UC-SUCCESS) 16%, transparent);
     color: var(--UC-SUCCESS);
     font-size: 0.78rem;
@@ -514,7 +514,7 @@
     align-items: center;
     gap: 0.3rem;
     padding: 0.25rem 0.6rem;
-    border-radius: var(--UC-RADIUS-PILL);
+    border-radius: var(--UC-RADIUS-SM);
     background: color-mix(in srgb, var(--UC-GRAPHITE) 80%, transparent);
     color: #fff;
     font-size: 0.72rem;
@@ -573,7 +573,7 @@
     color: var(--UC-SUCCESS);
     background: color-mix(in srgb, var(--UC-SUCCESS) 14%, transparent);
     padding: 0.16rem 0.5rem;
-    border-radius: var(--UC-RADIUS-PILL);
+    border-radius: var(--UC-RADIUS-SM);
 }
 
 /* Spec grid */

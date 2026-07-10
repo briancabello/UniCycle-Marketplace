@@ -316,7 +316,7 @@
         justify-content: center;
         width: 100%;
         border: 1px solid var(--UC-BORDER);
-        border-radius: 999px;
+        border-radius: var(--UC-RADIUS-SM);
         padding: 0.85rem 1.2rem;
     }
 

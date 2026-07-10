@@ -197,7 +197,7 @@
     align-items: center;
     gap: 0.3rem;
     padding: 0.25rem 0.6rem;
-    border-radius: var(--UC-RADIUS-PILL);
+    border-radius: var(--UC-RADIUS-SM);
     background: color-mix(in srgb, var(--UC-GRAPHITE) 80%, transparent);
     color: #fff;
     font-size: 0.72rem;

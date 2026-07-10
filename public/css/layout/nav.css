@@ -157,7 +157,7 @@
     display: inline-flex;
     align-items: center;
     min-height: 2.45rem;
-    border-radius: 999px;
+    border-radius: var(--UC-RADIUS-SM);
     background: var(--UC-GRAPHITE);
     color: var(--UC-PAPER);
     box-shadow: none;
