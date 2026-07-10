@@ -194,7 +194,7 @@
                                     aria-label="Actions for <%= cat.pendingName || cat.name %>">
                                 <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
                             </button>
-                            <ul class="dropdown-menu dropdown-menu-end">
+                            <ul class="dropdown-menu dropdown-menu-end admin-action-menu">
                                 <li>
                                     <form action="/admin/category/approve/<%= cat._id %>" method="POST">
                                         <button type="submit" class="dropdown-item">
