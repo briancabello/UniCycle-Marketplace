@@ -14,6 +14,64 @@
     </div>
 
     <div class="d-flex align-items-center gap-2">
+        <% if (userRole === 'admin') {
+            const notifCount = (typeof pendingApprovalsCount !== 'undefined') ? pendingApprovalsCount : 0;
+            const nListings = (typeof pendingListingsCount !== 'undefined') ? pendingListingsCount : 0;
+            const nCats = (typeof pendingCategoriesCount !== 'undefined') ? pendingCategoriesCount : 0;
+        %>
+            <!-- Notification bell + panel -->
+            <div class="dropdown">
+                <button type="button" id="notifyBell"
+                        class="portal-bell <%= notifCount > 0 ? 'has-alerts' : '' %>"
+                        data-bs-toggle="dropdown" data-bs-auto-close="true"
+                        data-notify-count="<%= notifCount %>"
+                        aria-expanded="false"
+                        aria-label="<%= notifCount %> notifications">
+                    <i class="bi bi-bell" aria-hidden="true"></i>
+                    <% if (notifCount > 0) { %>
+                        <span class="portal-bell-badge" data-notify-badge><%= notifCount > 9 ? '9+' : notifCount %></span>
+                    <% } %>
+                </button>
+
+                <div class="dropdown-menu dropdown-menu-end portal-notify" aria-labelledby="notifyBell">
+                    <div class="portal-notify-head">
+                        <span class="portal-notify-title">Notifications</span>
+                        <% if (notifCount > 0) { %>
+                            <button type="button" class="portal-notify-clear" data-notify-clear>Mark all read</button>
+                        <% } %>
+                    </div>
+
+                    <div class="portal-notify-body">
+                        <% if (nListings > 0) { %>
+                            <a href="/admin/approvals?tab=listings" class="portal-notify-item">
+                                <span class="portal-notify-icon"><i class="bi bi-clipboard-check" aria-hidden="true"></i></span>
+                                <span class="portal-notify-copy">
+                                    <span class="portal-notify-line"><strong><%= nListings %></strong> listing<%= nListings !== 1 ? 's' : '' %> awaiting review</span>
+                                    <span class="portal-notify-sub">Open the moderation queue</span>
+                                </span>
+                            </a>
+                        <% } %>
+                        <% if (nCats > 0) { %>
+                            <a href="/admin/approvals?tab=categories" class="portal-notify-item">
+                                <span class="portal-notify-icon"><i class="bi bi-tags" aria-hidden="true"></i></span>
+                                <span class="portal-notify-copy">
+                                    <span class="portal-notify-line"><strong><%= nCats %></strong> category proposal<%= nCats !== 1 ? 's' : '' %></span>
+                                    <span class="portal-notify-sub">Student suggestions to review</span>
+                                </span>
+                            </a>
+                        <% } %>
+                    </div>
+
+                    <div class="portal-notify-empty" data-notify-empty<%= notifCount > 0 ? ' hidden' : '' %>>
+                        <i class="bi bi-check2-circle" aria-hidden="true"></i>
+                        <span>You're all caught up</span>
+                    </div>
+
+                    <a href="/admin/approvals" class="portal-notify-foot">Open approvals <i class="bi bi-arrow-right-short" aria-hidden="true"></i></a>
+                </div>
+            </div>
+        <% } %>
+
         <!-- Theme Toggle (shared .uc-theme-toggle pill component) -->
         <button id="theme-toggle" class="uc-theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">
             <i class="bi bi-sun-fill d-none" id="theme-icon" aria-hidden="true"></i>
@@ -30,3 +88,25 @@
         </button>
     </div>
 </header>
+
+<script>
+    (() => {
+        const bell = document.getElementById('notifyBell');
+        if (!bell) return;
+        const badge = bell.querySelector('[data-notify-badge]');
+        const count = Number(bell.dataset.notifyCount || 0);
+        const KEY = 'uc-notify-seen';
+        const readSeen = () => { try { return Number(localStorage.getItem(KEY)); } catch (_) { return NaN; } };
+        const hideBadge = () => { if (badge) badge.style.display = 'none'; bell.classList.remove('has-alerts'); };
+        const markSeen = () => { try { localStorage.setItem(KEY, String(count)); } catch (_) {} hideBadge(); };
+
+        // Badge = "unseen items". If this exact set was already acknowledged, keep it hidden.
+        if (count > 0 && readSeen() === count) hideBadge();
+        // Opening the bell counts as seeing them.
+        bell.addEventListener('click', () => { if (count > 0) markSeen(); });
+        const clearBtn = document.querySelector('[data-notify-clear]');
+        if (clearBtn) {
+            clearBtn.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); markSeen(); });
+        }
+    })();
+</script>

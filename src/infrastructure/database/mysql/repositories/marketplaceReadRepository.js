@@ -269,6 +269,24 @@ export const createMarketplaceReadRepository = (dbClient) => ({
         return Number(rows[0].total || 0);
     },
 
+    // Lightweight counts for the approvals badge (match getPendingListings /
+    // getPendingCategories WHERE clauses).
+    async countPendingListings() {
+        const [rows] = await dbClient.query(
+            `SELECT COUNT(*) AS total FROM listings
+             WHERE status = 'Pending' OR pending_status = 'Pending Review'`
+        );
+        return Number(rows[0].total || 0);
+    },
+
+    async countPendingCategories() {
+        const [rows] = await dbClient.query(
+            `SELECT COUNT(*) AS total FROM categories
+             WHERE status = 'Proposed' OR pending_status = 'Pending Review'`
+        );
+        return Number(rows[0].total || 0);
+    },
+
     async getWeeklySignups(weeks = 8) {
         const [rows] = await dbClient.query(
             `SELECT YEARWEEK(created_at, 3) AS bucket,

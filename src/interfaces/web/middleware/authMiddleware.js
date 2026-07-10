@@ -1,7 +1,7 @@
 import { ACCOUNT_STATUSES } from '../../../domain/users/userRules.js';
 import { clearSessionUser } from '../session/currentUser.js';
 
-export const createAuthMiddleware = ({ userRepository, messagingRepository = null }) => {
+export const createAuthMiddleware = ({ userRepository, messagingRepository = null, marketplaceReadRepository = null }) => {
     const isAuthenticated = (req, res, next) => {
         if (!req.session.userId) {
             req.flash('error_msg', 'Please log in to view that resource.');
@@ -65,6 +65,16 @@ export const createAuthMiddleware = ({ userRepository, messagingRepository = nul
 
                 if (messagingRepository && req.session.userRole === 'student') {
                     res.locals.unreadMessages = await messagingRepository.countUnreadForUser(req.session.userId);
+                }
+
+                if (marketplaceReadRepository && req.session.userRole === 'admin') {
+                    const [pendingListings, pendingCategories] = await Promise.all([
+                        marketplaceReadRepository.countPendingListings(),
+                        marketplaceReadRepository.countPendingCategories()
+                    ]);
+                    res.locals.pendingListingsCount = pendingListings;
+                    res.locals.pendingCategoriesCount = pendingCategories;
+                    res.locals.pendingApprovalsCount = pendingListings + pendingCategories;
                 }
             } catch (error) {
                 console.error('attachUser Error:', error);
