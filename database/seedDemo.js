@@ -34,12 +34,82 @@ const listings = [
     { title: 'Organic Chemistry Model Kit', category: 'Textbooks', owner: 'lenak', retail: 45, asking: 15, condition: 'Like New', status: 'Active', description: 'All pieces present. Used for one lab section.' },
     { title: 'IKEA Desk Lamp + LED Bulb', category: 'Dorm & Furniture', owner: 'samw', retail: 25, asking: 8, condition: 'Fair', status: 'Active', description: 'Shade has a small scuff. Bulb included, warm white.' },
     { title: 'Wacom Intuos S Drawing Tablet', category: 'Electronics', owner: 'lenak', retail: 80, asking: 40, condition: 'Like New', status: 'Pending', description: 'Barely used, bought for a digital art elective. Pen and USB cable included.' },
+    { title: 'Canon DSLR Starter Kit for Media Class', category: 'Electronics', owner: 'aisham', retail: 620, asking: 280, condition: 'Good', status: 'Pending', description: 'Camera body, kit lens, charger, strap, and padded sleeve. Great for intro media production classes.' },
     { title: 'Physics for Scientists & Engineers Vol. 2', category: 'Textbooks', owner: 'devono', retail: 210, asking: 50, condition: 'Fair', status: 'Pending', description: 'Cover wear, binding solid. All chapters intact.' },
     { title: 'Longboard 41" Pintail', category: 'Bikes & Transport', owner: 'jordanb', retail: 120, asking: 45, condition: 'Good', status: 'Pending', description: 'Wheels recently replaced. Great for campus commutes.' },
     { title: 'Acrylic Paint Set (24 tubes) + Easel', category: 'Art & Supplies', owner: 'aisham', retail: 95, asking: 35, condition: 'Good', status: 'Draft', description: 'About 80% of paint remaining. Tabletop easel, folds flat.' },
     { title: 'Dorm Bookshelf, 3-tier', category: 'Dorm & Furniture', owner: 'mayar', retail: 60, asking: 20, condition: 'Good', status: 'Sold', description: 'Solid wood, assembled. You haul from North Quad.' },
     { title: 'Noise Cancelling Headphones (worn cable)', category: 'Electronics', owner: 'samw', retail: 200, asking: 30, condition: 'Poor', status: 'Rejected', rejectionReason: 'Please add photos showing the cable damage so buyers can judge condition.', description: 'Left channel cuts out sometimes. Sold as-is for parts or repair.' }
 ];
+
+const approvalGalleryImages = [
+    '/uploads/listings/12-1783665051129-73e81c755fdc6b8117060b0cfa158a1d.png',
+    '/uploads/listings/12-1783665090661-1964fd6e04b002f4ff341b75e85b3b39.png',
+    '/uploads/listings/12-1783665134010-6a4240208c5d3cfb4ff19ff98cb1c4f0.png',
+    '/uploads/listings/12-1783665190840-6c9eb53bd5f4287a0c7c9781964ba19a.png',
+    '/uploads/listings/12-1783665236155-a43e74aa05b11e953827167525582a3b.png'
+];
+
+const editRequestImages = [
+    '/uploads/listings/3-1783658630768-9bdba74b89719dbeae403e609d989cdd.png',
+    '/uploads/listings/3-1783658630771-29402cd0589a605e0f82991bf3a27158.png'
+];
+
+const editRequestListing = {
+    title: 'Compact Rolling Cart for Dorm Storage',
+    pendingTitle: 'Compact Rolling Cart + Laundry Basket Set',
+    category: 'Dorm & Furniture',
+    owner: 'priyan',
+    retail: 88,
+    asking: 34,
+    condition: 'Good',
+    description: 'Three-tier rolling cart for snacks, toiletries, or studio supplies. Wheels lock and shelves are clean.',
+    pendingRetail: 98,
+    pendingAsking: 42,
+    pendingCondition: 'Like New',
+    pendingMeetupLocation: 'Library lobby after 5 PM',
+    pendingDescription: 'Three-tier rolling cart bundled with a collapsible laundry basket. Clean shelves, locking wheels, and no rust.'
+};
+
+const filenameFromPath = (imagePath) => imagePath.split('/').pop();
+
+const ensureListingImages = async (listingId, imagePaths, { approved = false, pending = false } = {}) => {
+    for (const imagePath of imagePaths) {
+        const [existing] = await db.query(
+            'SELECT id FROM listing_images WHERE listing_id = ? AND path = ? LIMIT 1',
+            [listingId, imagePath]
+        );
+
+        if (existing.length > 0) {
+            await db.query(
+                'UPDATE listing_images SET is_approved = ?, is_pending = ? WHERE id = ?',
+                [approved, pending, existing[0].id]
+            );
+            console.log(`image exists:    listing ${listingId} ${filenameFromPath(imagePath)}`);
+            continue;
+        }
+
+        await db.query(
+            `INSERT INTO listing_images (listing_id, path, filename, is_approved, is_pending)
+             VALUES (?, ?, ?, ?, ?)`,
+            [listingId, imagePath, filenameFromPath(imagePath), approved, pending]
+        );
+        console.log(`image created:   listing ${listingId} ${filenameFromPath(imagePath)}`);
+    }
+};
+
+const findListingByTitles = async (titles) => {
+    const placeholders = titles.map(() => '?').join(', ');
+    const [rows] = await db.query(
+        `SELECT id, title, status, pending_status
+         FROM listings
+         WHERE title IN (${placeholders})
+         ORDER BY id ASC
+         LIMIT 1`,
+        titles
+    );
+    return rows[0] || null;
+};
 
 const run = async () => {
     const hashedPassword = await bcryptPasswordHasher.hash(DEMO_PASSWORD);
@@ -113,6 +183,79 @@ const run = async () => {
             ]
         );
         console.log(`listing created: ${l.title} [${l.status}]`);
+    }
+
+    // Approval QA: a pending multi-photo listing exercises the image-forward
+    // review gallery and thumbnail swapping in /admin/approvals.
+    const [multiPhotoRows] = await db.query(
+        'SELECT id, status FROM listings WHERE title = ? LIMIT 1',
+        ['Canon DSLR Starter Kit for Media Class']
+    );
+    if (multiPhotoRows.length > 0 && multiPhotoRows[0].status === 'Pending') {
+        await ensureListingImages(multiPhotoRows[0].id, approvalGalleryImages, { approved: false, pending: false });
+    } else if (multiPhotoRows.length > 0) {
+        console.log('multi-photo QA listing already moved out of Pending; images left unchanged.');
+    }
+
+    // Approval QA: an active listing with pending edits exercises the diff view.
+    let editListing = await findListingByTitles([editRequestListing.title, editRequestListing.pendingTitle]);
+
+    if (!editListing) {
+        const [result] = await db.query(
+            `INSERT INTO listings
+                (title, description, category_id, owner_id, retail_price, asking_price,
+                 item_condition, status, views, meetup_location, moderated_by, moderated_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, 'Active', 37, 'Campus Center', ?, NOW())`,
+            [
+                editRequestListing.title,
+                editRequestListing.description,
+                categoryIds[editRequestListing.category],
+                userIds[editRequestListing.owner],
+                editRequestListing.retail,
+                editRequestListing.asking,
+                editRequestListing.condition,
+                adminId
+            ]
+        );
+        editListing = {
+            id: result.insertId,
+            title: editRequestListing.title,
+            status: 'Active',
+            pending_status: 'None'
+        };
+        console.log(`listing created: ${editRequestListing.title} [Active edit QA]`);
+    }
+
+    await ensureListingImages(editListing.id, editRequestImages, { approved: true, pending: false });
+
+    if (editListing.status === 'Active' && editListing.pending_status === 'None' && editListing.title === editRequestListing.title) {
+        await db.query(
+            `UPDATE listings
+             SET pending_title = ?,
+                 pending_description = ?,
+                 pending_category_id = ?,
+                 pending_retail_price = ?,
+                 pending_asking_price = ?,
+                 pending_condition = ?,
+                 pending_meetup_location = ?,
+                 pending_status = 'Pending Review'
+             WHERE id = ?`,
+            [
+                editRequestListing.pendingTitle,
+                editRequestListing.pendingDescription,
+                categoryIds[editRequestListing.category],
+                editRequestListing.pendingRetail,
+                editRequestListing.pendingAsking,
+                editRequestListing.pendingCondition,
+                editRequestListing.pendingMeetupLocation,
+                editListing.id
+            ]
+        );
+        console.log(`edit request seeded: ${editRequestListing.title}`);
+    } else if (editListing.pending_status === 'Pending Review') {
+        console.log(`edit request exists: ${editListing.title}`);
+    } else {
+        console.log(`edit request skipped: ${editListing.title} has already moved past the seed state.`);
     }
 
     console.log(`\nDone. Demo student password: ${DEMO_PASSWORD}`);

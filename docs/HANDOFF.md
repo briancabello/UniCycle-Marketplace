@@ -95,8 +95,9 @@ git diff --check
 - No DB migration was required.
 
 ### 5. Smaller candidates
-- Richer seed data (an edit-request + a multi-photo listing) so the approvals
-  diff view and interactive gallery can be QA'd live.
+- Richer seed data — DONE (Session 9v, 2026-07-10): `npm run db:seed:demo`
+  now seeds a pending multi-photo listing and an active listing with a pending
+  edit request for approvals QA.
 - Commit the UX polish phase in logical chunks (see Blocking §1).
 
 ## Gotchas
@@ -134,3 +135,4 @@ git diff --check
 - Session 9s (Codex) — password-reset transaction hardening + stale docs cleanup. `mysqlUnitOfWork` now includes `passwordResetTokenRepository`; `resetPasswordWithToken` updates the user password and marks the reset token used inside the same transaction, preventing a reusable-token edge case if token consumption failed after the password update. README dev URL corrected to localhost:3002. This handoff was cleaned to remove stale uncommitted-work and Vue-CDN notes. Verified: targeted password-reset + messaging tests, architecture check, EJS compile, `git diff --check`.
 - Session 9t (Codex) — Notification Center implemented. Added `notifications` schema (`database/schema.sql`, `database/migrate.js`, `database/migrations/003_add_notifications.sql`), `notificationRepository`, notification use cases, controller/routes, `/notifications` history view, token-based styles, and persistent header bell actions. Listing image submission, student category proposals/updates, and message sends now create notifications inside their existing unit-of-work transactions. Header bell is available to any authenticated user, shows latest notifications, supports mark all read and per-item ⋮ actions, and links to history. Existing databases need `npm run db:migrate`. Verified with targeted notification/messaging tests, architecture check, EJS compile, and `git diff --check`.
 - Session 9u (Codex) — Hybrid listing slug URLs implemented. Added `listingUrls.js` helper with `listingUrl`, `slugifyListingTitle`, and `parseListingRouteId`; listing detail route now parses the leading numeric id so `/listings/13` and `/listings/13-essential-calculus` both work. Detail links across browse, home, saved items, dashboards, category/profile pages, approvals, upload/edit, and message views now generate slug URLs. No schema change. Verified with helper tests, EJS compile, architecture check, and `git diff --check`.
+- Session 9v (Codex) — richer approvals QA seed data implemented. `database/seedDemo.js` now creates `Canon DSLR Starter Kit for Media Class` as a Pending listing with five tracked image rows for the approvals gallery/thumb-strip QA, and `Compact Rolling Cart for Dorm Storage` as an Active listing with `pending_status='Pending Review'` plus pending title/description/price/condition/meetup fields for the edit-request diff view. Image rows are idempotent by listing/path. Ran `npm run db:seed:demo` locally and verified: Canon has 5 images and Compact Rolling Cart is Active/Pending Review with 2 images.
