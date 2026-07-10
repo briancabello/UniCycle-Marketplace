@@ -692,7 +692,7 @@ small,
     border-radius: var(--UC-RADIUS-SM) !important;
     color: var(--UC-TEXT-MUTED) !important;
     background: transparent !important;
-    font-weight: 700 !important;
+    font-weight: 600 !important;
     padding: 0.4rem 0.85rem !important;
 }
 
