@@ -460,6 +460,14 @@ input[type="reset"] {
     min-height: 2.65rem;
     color: var(--UC-TEXT-MAIN);
 }
+
+/* Selected dropdown item uses the brand tint, not Bootstrap's default blue. */
+.dropdown-item.active,
+.dropdown-item:active {
+    background-color: color-mix(in srgb, var(--UC-PRIMARY) 16%, transparent) !important;
+    color: var(--UC-TEXT-MAIN) !important;
+    font-weight: 600;
+}
 /* .dropdown-item:hover/:focus lives in components/tables.css (identical rule
    removed here to avoid the same element being styled in two files). */
 
@@ -701,19 +709,26 @@ small,
     font-size: 0.7rem;
 }
 
-/* Inline "Sort by" select: borderless value + native chevron sitting close to
-   the value (Bootstrap reserves ~2.25rem right padding, which reads as a big gap). */
-.uc-sort-select.form-select {
-    width: auto;
+/* Inline "Sort by <value> v" dropdown toggle: borderless, chevron always sits
+   next to the value (a dropdown tracks the selected value's width, unlike a
+   native <select> which sizes to its longest option). */
+.uc-sort-toggle.btn {
     border: 0 !important;
-    background-color: transparent !important;
-    background-position: right center;
-    background-size: 0.7rem;
-    color: var(--UC-TEXT-MUTED) !important;
-    font-weight: 600;
-    /* left 0 (label owns the gap), right = just enough for the chevron */
-    padding: 0.2rem 0.9rem 0.2rem 0;
+    background: transparent !important;
     box-shadow: none !important;
+    padding: 0.2rem 0.25rem;
+    font-weight: 400;
+    color: var(--UC-TEXT-MAIN);
+}
+
+.uc-sort-toggle .uc-sort-value {
+    color: var(--UC-TEXT-MAIN);
+    font-weight: 600;
+}
+
+.uc-sort-toggle .bi {
+    font-size: 0.8rem;
+    color: var(--UC-TEXT-MAIN);
 }
 
 /* The badge is full-colour on the active tab; on the inactive tab it stays a

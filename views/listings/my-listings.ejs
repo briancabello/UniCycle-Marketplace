@@ -43,17 +43,29 @@
         <% }) %>
     </ul>
 
-    <form action="/listings/my-listings" method="GET" class="d-flex align-items-center m-0">
-        <% if (filters.status) { %>
-            <input type="hidden" name="status" value="<%= filters.status %>">
-        <% } %>
-        <label for="myListingsSort" class="mb-0 text-nowrap me-1">Sort by</label>
-        <select id="myListingsSort" name="sort" class="form-select form-select-sm uc-sort-select" onchange="this.form.submit()">
-            <option value="">Newest</option>
-            <option value="price_asc" <%= filters.sort === 'price_asc' ? 'selected' : '' %>>Price: Low to High</option>
-            <option value="price_desc" <%= filters.sort === 'price_desc' ? 'selected' : '' %>>Price: High to Low</option>
-        </select>
-    </form>
+    <%
+        const sortLabels = { '': 'Newest', price_asc: 'Price: Low to High', price_desc: 'Price: High to Low' };
+        const currentSort = filters.sort || '';
+        const sortHref = (s) => {
+            const q = [];
+            if (filters.status) q.push('status=' + encodeURIComponent(filters.status));
+            if (s) q.push('sort=' + encodeURIComponent(s));
+            return '/listings/my-listings' + (q.length ? '?' + q.join('&') : '');
+        };
+    %>
+    <div class="dropdown">
+        <button type="button" class="btn uc-sort-toggle" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Sort listings">
+            <span class="me-1">Sort by</span><span class="uc-sort-value"><%= sortLabels[currentSort] || 'Newest' %></span>
+            <i class="bi bi-chevron-down ms-1" aria-hidden="true"></i>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+            <% Object.keys(sortLabels).forEach(s => { %>
+                <li>
+                    <a class="dropdown-item <%= currentSort === s ? 'active' : '' %>" href="<%= sortHref(s) %>"><%= sortLabels[s] %></a>
+                </li>
+            <% }) %>
+        </ul>
+    </div>
 </div>
 
 <!-- Listings -->
