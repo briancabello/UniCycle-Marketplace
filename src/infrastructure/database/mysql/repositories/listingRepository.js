@@ -219,6 +219,32 @@ export const createListingRepository = (dbClient) => ({
         return this.findById(id);
     },
 
+    async submitPendingChanges(id, data) {
+        await dbClient.query(
+            `UPDATE listings
+             SET pending_title = ?,
+                 pending_description = ?,
+                 pending_category_id = ?,
+                 pending_retail_price = ?,
+                 pending_asking_price = ?,
+                 pending_condition = ?,
+                 pending_meetup_location = ?,
+                 pending_status = 'Pending Review'
+             WHERE id = ?`,
+            [
+                data.title,
+                data.description,
+                data.category,
+                data.price.retail,
+                data.price.asking,
+                data.condition,
+                data.meetupLocation,
+                id
+            ]
+        );
+        return this.findById(id);
+    },
+
     async addImages(listingId, images) {
         if (!images.length) return;
 

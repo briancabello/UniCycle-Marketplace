@@ -13,8 +13,10 @@ that tracks real unread/read state in MySQL.
   message, `read_at`, and `created_at`.
 - Generate notifications when:
   - a listing enters pending review,
+  - a student submits changes to an active listing for review,
   - a student proposes a new category,
   - a student submits category changes for review,
+  - a public or authenticated user submits a support inquiry,
   - a user sends a marketplace message.
 - Show latest notifications in the portal header bell for any authenticated user.
 - Provide a `/notifications` history page.
@@ -35,7 +37,15 @@ composition/container.js
 
 Event creation happens inside the same unit-of-work transaction as the triggering
 workflow. This keeps notification rows consistent with listing submission,
-category proposal, category update, and message-send writes.
+listing update requests, category proposals or updates, support inquiries, and
+message-send writes.
+
+Admin notifications are reserved for admin-actionable workflows. Private
+marketplace messages notify their recipient, not administrators. Support inquiry
+notifications link administrators directly to the matching support ticket.
+
+Notification action redirects accept internal application paths only. Absolute,
+protocol-relative, and malformed external targets fall back to `/notifications`.
 
 ## Migration
 

@@ -42,6 +42,7 @@ const createUseCases = (overrides = {}) => createMessagingUseCases({
     unitOfWork: {
         run: async (work) => work({
             messagingRepository: {
+                createInquiry: async (data) => ({ id: 1, ...data }),
                 findOrCreateThread: async () => ({ id: 12, listingId: 3, buyerId: 7, sellerId: 9 }),
                 createMessage: async (data) => ({ id: 20, ...data }),
                 touchThread: async () => {},
@@ -50,6 +51,10 @@ const createUseCases = (overrides = {}) => createMessagingUseCases({
             notificationRepository: {
                 createForUsers: async () => {},
                 ...overrides.transactionalNotificationRepository
+            },
+            userRepository: {
+                listActiveAdminIds: async () => [1],
+                ...overrides.transactionalUserRepository
             }
         }),
         ...overrides.unitOfWork
@@ -229,13 +234,21 @@ test('submitInquiry rejects missing contact details', async () => {
     assert.equal(result.error.code, 'INVALID_INQUIRY');
 });
 
-test('submitInquiry stores a valid public inquiry', async () => {
-    const stored = [];
+test('submitInquiry stores a valid public inquiry and notifies active admins', async () => {
+    const events = [];
     const messagingUseCases = createUseCases({
-        messagingRepository: {
+        transactionalMessagingRepository: {
             createInquiry: async (data) => {
-                stored.push(data);
+                events.push(['inquiry', data]);
                 return { id: 1, ...data };
+            }
+        },
+        transactionalUserRepository: {
+            listActiveAdminIds: async () => [2, 3]
+        },
+        transactionalNotificationRepository: {
+            createForUsers: async (data) => {
+                events.push(['notification', data]);
             }
         }
     });
@@ -248,14 +261,24 @@ test('submitInquiry stores a valid public inquiry', async () => {
     });
 
     assert.equal(result.ok, true);
-    assert.deepEqual(stored, [{
-        email: 'student@example.com',
-        subject: 'Need help',
-        message: 'I cannot upload a listing image.',
-        inquiryType: INQUIRY_TYPES.TECHNICAL,
-        userId: null,
-        status: INQUIRY_STATUSES.UNRESOLVED
-    }]);
+    assert.deepEqual(events, [
+        ['inquiry', {
+            email: 'student@example.com',
+            subject: 'Need help',
+            message: 'I cannot upload a listing image.',
+            inquiryType: INQUIRY_TYPES.TECHNICAL,
+            userId: null,
+            status: INQUIRY_STATUSES.UNRESOLVED
+        }],
+        ['notification', {
+            userIds: [2, 3],
+            type: NOTIFICATION_TYPES.SUPPORT_INQUIRY,
+            actorId: null,
+            targetType: NOTIFICATION_TARGET_TYPES.INQUIRY,
+            targetId: 1,
+            message: 'New support request: "Need help".'
+        }]
+    ]);
 });
 
 test('updateInquiry rejects invalid support statuses', async () => {

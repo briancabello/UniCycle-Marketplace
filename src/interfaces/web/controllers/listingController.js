@@ -199,7 +199,12 @@ export const createListingController = ({ listingUseCases, favoriteUseCases }) =
                 return res.redirect('/dashboard');
             }
 
-            req.flash('success_msg', 'Listing updated successfully.');
+            req.flash(
+                'success_msg',
+                result.value.pendingReview
+                    ? 'Listing changes submitted for review.'
+                    : 'Listing updated successfully.'
+            );
             res.redirect(listingUrl(result.value.listing));
         } catch (error) {
             console.error('Edit Listing Error:', error);

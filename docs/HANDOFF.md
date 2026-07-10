@@ -82,8 +82,12 @@ git diff --check
 ### 1. Notification Center — DONE (Session 9t, 2026-07-10)
 - Persistent `notifications` table, migration, repository, use cases, controller,
   routes, header bell, and `/notifications` history page are implemented.
-- Events are generated for pending listings, category proposals, category update
-  requests, and marketplace messages.
+- Events are generated for pending listings, active-listing update requests,
+  category proposals, category update requests, support inquiries, and
+  marketplace messages. Admin-actionable events notify active admins; private
+  marketplace messages notify only their recipient.
+- Notification action redirects are restricted to internal application paths;
+  unsafe protocol-relative or external targets fall back to `/notifications`.
 - Header localStorage state was replaced with real `read_at` state.
 - Brief: `docs/NOTIFICATION-CENTER-BRIEF.md`.
 - Existing databases require `npm run db:migrate`.

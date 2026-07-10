@@ -69,13 +69,29 @@ export const createMessagingUseCases = ({
             return fail(validationMessage, 'INVALID_INQUIRY');
         }
 
-        const inquiry = await messagingRepository.createInquiry({
-            email: input.email,
-            subject: input.subject,
-            message: input.message,
-            inquiryType: input.inquiryType || INQUIRY_TYPES.GENERAL,
-            userId: input.userId || null,
-            status: INQUIRY_STATUSES.UNRESOLVED
+        const inquiry = await unitOfWork.run(async ({
+            messagingRepository: transactionalMessagingRepository,
+            notificationRepository: transactionalNotificationRepository,
+            userRepository: transactionalUserRepository
+        }) => {
+            const createdInquiry = await transactionalMessagingRepository.createInquiry({
+                email: input.email,
+                subject: input.subject,
+                message: input.message,
+                inquiryType: input.inquiryType || INQUIRY_TYPES.GENERAL,
+                userId: input.userId || null,
+                status: INQUIRY_STATUSES.UNRESOLVED
+            });
+            const adminIds = await transactionalUserRepository.listActiveAdminIds();
+            await transactionalNotificationRepository.createForUsers({
+                userIds: adminIds,
+                type: NOTIFICATION_TYPES.SUPPORT_INQUIRY,
+                actorId: input.userId || null,
+                targetType: NOTIFICATION_TARGET_TYPES.INQUIRY,
+                targetId: createdInquiry.id,
+                message: `New support request: "${createdInquiry.subject}".`
+            });
+            return createdInquiry;
         });
 
         return ok({ inquiry });

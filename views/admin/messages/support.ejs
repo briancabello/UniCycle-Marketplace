@@ -52,7 +52,7 @@
 <div class="support-board">
     <% if (inquiries.length > 0) { %>
         <% inquiries.forEach(inquiry => { %>
-            <details class="support-ticket" <%= inquiry.status !== 'Resolved' ? 'open' : '' %>>
+            <details id="inquiry-<%= inquiry.id %>" class="support-ticket" <%= inquiry.status !== 'Resolved' ? 'open' : '' %>>
                 <summary>
                     <span class="support-ticket-main">
                         <span class="status-chip <%= statusClass(inquiry.status) %>"><%= inquiry.status %></span>

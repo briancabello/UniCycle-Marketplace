@@ -9,8 +9,9 @@ import { fail, ok } from '../../shared/result.js';
 const PAGE_SIZE = 12;
 
 const notificationIcon = (type) => {
-    if (type === NOTIFICATION_TYPES.LISTING_PENDING) return 'bi-clipboard-check';
+    if (type === NOTIFICATION_TYPES.LISTING_PENDING || type === NOTIFICATION_TYPES.LISTING_UPDATE) return 'bi-clipboard-check';
     if (type === NOTIFICATION_TYPES.CATEGORY_PROPOSAL || type === NOTIFICATION_TYPES.CATEGORY_UPDATE) return 'bi-tags';
+    if (type === NOTIFICATION_TYPES.SUPPORT_INQUIRY) return 'bi-life-preserver';
     if (type === NOTIFICATION_TYPES.NEW_MESSAGE) return 'bi-chat-dots';
     return 'bi-bell';
 };
@@ -22,6 +23,10 @@ const notificationHref = (notification) => {
 
     if (notification.targetType === NOTIFICATION_TARGET_TYPES.CATEGORY) {
         return '/admin/approvals?tab=categories';
+    }
+
+    if (notification.targetType === NOTIFICATION_TARGET_TYPES.INQUIRY) {
+        return `/admin/support#inquiry-${notification.targetId}`;
     }
 
     if (notification.targetType === NOTIFICATION_TARGET_TYPES.THREAD) {

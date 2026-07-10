@@ -68,6 +68,27 @@ test('listNotifications returns pagination and mapped target links', async () =>
     assert.equal(result.value.notifications[0].href, '/admin/approvals?tab=listings');
 });
 
+test('support inquiry notifications link admins to the requested ticket', async () => {
+    const result = await createUseCases({
+        notificationRepository: {
+            listForUser: async () => ({
+                notifications: [makeNotification({
+                    type: NOTIFICATION_TYPES.SUPPORT_INQUIRY,
+                    targetType: NOTIFICATION_TARGET_TYPES.INQUIRY,
+                    targetId: 18
+                })],
+                total: 1,
+                page: 1,
+                pageSize: 12
+            })
+        }
+    }).listNotifications(7);
+
+    assert.equal(result.ok, true);
+    assert.equal(result.value.notifications[0].href, '/admin/support#inquiry-18');
+    assert.equal(result.value.notifications[0].icon, 'bi-life-preserver');
+});
+
 test('markRead rejects notifications outside the current user scope', async () => {
     const result = await createUseCases({
         notificationRepository: {

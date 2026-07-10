@@ -117,6 +117,28 @@ export const createListingUseCases = ({
             return fail('You do not have permission to edit this listing.', 'LISTING_FORBIDDEN');
         }
 
+        if (listing.status === LISTING_STATUSES.ACTIVE && currentUser.role !== 'admin') {
+            const updatedListing = await unitOfWork.run(async ({
+                listingRepository: transactionalListingRepository,
+                notificationRepository: transactionalNotificationRepository,
+                userRepository: transactionalUserRepository
+            }) => {
+                const pendingListing = await transactionalListingRepository.submitPendingChanges(id, command);
+                const adminIds = await transactionalUserRepository.listActiveAdminIds();
+                await transactionalNotificationRepository.createForUsers({
+                    userIds: adminIds,
+                    type: NOTIFICATION_TYPES.LISTING_UPDATE,
+                    actorId: currentUser.id,
+                    targetType: NOTIFICATION_TARGET_TYPES.LISTING,
+                    targetId: listing.id,
+                    message: `Listing update for "${command.title || listing.title}" needs review.`
+                });
+                return pendingListing;
+            });
+
+            return ok({ listing: updatedListing, pendingReview: true });
+        }
+
         const updatedListing = await listingRepository.update(id, command);
         return ok({ listing: updatedListing || listing });
     },

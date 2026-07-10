@@ -1,13 +1,16 @@
 export const NOTIFICATION_TYPES = Object.freeze({
     LISTING_PENDING: 'listing_pending',
+    LISTING_UPDATE: 'listing_update',
     CATEGORY_PROPOSAL: 'category_proposal',
     CATEGORY_UPDATE: 'category_update',
+    SUPPORT_INQUIRY: 'support_inquiry',
     NEW_MESSAGE: 'new_message'
 });
 
 export const NOTIFICATION_TARGET_TYPES = Object.freeze({
     LISTING: 'listing',
     CATEGORY: 'category',
+    INQUIRY: 'inquiry',
     THREAD: 'thread'
 });
 

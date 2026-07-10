@@ -1,9 +1,23 @@
 import { getCurrentUser } from '../session/currentUser.js';
 
+const REDIRECT_BASE_URL = 'http://unicycle.local';
+
+export const isSafeNotificationRedirect = (target) => {
+    if (typeof target !== 'string' || !target.startsWith('/')) {
+        return false;
+    }
+
+    try {
+        return new URL(target, REDIRECT_BASE_URL).origin === REDIRECT_BASE_URL;
+    } catch {
+        return false;
+    }
+};
+
 const redirectBack = (req, res) => {
     const fallback = '/notifications';
     const target = req.body.redirectTo || req.get('referer') || fallback;
-    res.redirect(target.startsWith('/') ? target : fallback);
+    res.redirect(isSafeNotificationRedirect(target) ? target : fallback);
 };
 
 export const createNotificationController = ({ notificationUseCases }) => ({
