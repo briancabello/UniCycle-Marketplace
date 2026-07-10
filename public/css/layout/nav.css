@@ -280,23 +280,18 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 2.6rem;
-    height: 2.6rem;
-    min-height: 0;         /* release the global button min-height (was ovaling it) */
-    padding: 0;
+    padding: 0.25rem;
     border: 0;
-    border-radius: 50%;
     background: transparent;
     color: var(--UC-TEXT-MAIN);
-    font-size: 0.85rem;
-    font-weight: var(--UC-FONT-WEIGHT-SEMIBOLD);
-    transition: background-color 0.18s ease, color 0.18s ease;
+    font-size: 1.45rem;
+    transition: color 0.18s ease;
 }
 
 .portal-bell:hover,
 .portal-bell:focus-visible {
-    background: var(--UC-SURFACE);
-    color: var(--UC-TEXT-MAIN);
+    background: transparent;
+    color: var(--UC-PRIMARY-DARK);
 }
 
 .portal-bell:focus,
@@ -307,8 +302,8 @@
 
 .portal-bell-badge {
     position: absolute;
-    top: 0.3rem;
-    right: 0.24rem;
+    top: -0.1rem;
+    right: -0.1rem;
     min-width: 1.05rem;
     height: 1.05rem;
     padding: 0 0.28rem;
@@ -318,8 +313,8 @@
     border-radius: var(--UC-RADIUS-PILL);
     background: var(--UC-PRIMARY);
     color: var(--UC-GRAPHITE);
-    font-size: 0.66rem;
-    font-weight: var(--UC-FONT-WEIGHT-EXTRABOLD);
+    font-size: 0.7rem;
+    font-weight: var(--UC-FONT-WEIGHT-BOLD);
     line-height: 1;
     border: 2px solid var(--UC-BG-CARD);
 }
