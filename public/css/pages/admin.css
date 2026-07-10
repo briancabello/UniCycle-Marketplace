@@ -752,6 +752,21 @@
     white-space: nowrap;
 }
 
+/* Campus-email trust check next to the seller name. */
+.approval-seller-verified {
+    color: var(--UC-TEXT-PRIMARY);
+    font-size: 0.85rem;
+    margin-left: 0.15rem;
+    vertical-align: baseline;
+}
+
+/* "Member since" — quick account-age signal for moderation. */
+.approval-seller-since {
+    margin-top: 0.15rem;
+    font-size: 0.72rem;
+    color: var(--UC-TEXT-MUTED);
+}
+
 .approval-seller-tag {
     margin-left: auto;
     font-size: 0.68rem;
