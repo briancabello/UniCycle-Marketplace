@@ -1,76 +1,58 @@
 <div class="uc-page-header">
     <div>
         <h2 class="fw-bold mb-0">My Listings</h2>
-        <p class="text-muted small mb-0">Manage all your marketplace items.</p>
+        <p class="text-muted small mb-0">
+            <% if (stats.total > 0) { %>
+                Managing <%= stats.total %> listing<%= stats.total !== 1 ? 's' : '' %>.
+            <% } else { %>
+                Manage all your marketplace items.
+            <% } %>
+        </p>
     </div>
     <a href="/listings/create" class="btn btn-uc-main px-4">
         <i class="bi bi-plus-lg me-2"></i>Sell New Item
     </a>
 </div>
 
-<!-- Stats -->
-<div class="row g-3 mb-4">
-    <div class="col">
-        <div class="ux-card d-flex align-items-center gap-2 py-3 justify-content-center">
-            <div class="fs-5 fw-bold"><%= stats.total %></div>
-            <div class="small text-muted fw-semibold">Total</div>
-        </div>
-    </div>
-    <div class="col">
-        <div class="ux-card d-flex align-items-center gap-2 py-3 justify-content-center">
-            <div class="fs-5 fw-bold"><%= stats.active %></div>
-            <div class="small text-muted fw-semibold">Active</div>
-        </div>
-    </div>
-    <div class="col">
-        <div class="ux-card d-flex align-items-center gap-2 py-3 justify-content-center">
-            <div class="fs-5 fw-bold"><%= stats.pending %></div>
-            <div class="small text-muted fw-semibold">Pending</div>
-        </div>
-    </div>
-    <div class="col">
-        <div class="ux-card d-flex align-items-center gap-2 py-3 justify-content-center">
-            <div class="fs-5 fw-bold"><%= stats.drafts %></div>
-            <div class="small text-muted fw-semibold">Drafts</div>
-        </div>
-    </div>
-    <div class="col">
-        <div class="ux-card d-flex align-items-center gap-2 py-3 justify-content-center">
-            <div class="fs-5 fw-bold"><%= stats.sold %></div>
-            <div class="small text-muted fw-semibold">Sold</div>
-        </div>
-    </div>
-</div>
-
-<!-- Filters -->
-<% const hasActiveFilters = Boolean(filters.status || filters.sort); %>
-<div class="ux-card mb-4 py-3">
-    <form action="/listings/my-listings" method="GET" class="row g-2 align-items-end">
-        <div class="col-md-4">
-            <label class="form-label small fw-bold" for="myListingsStatus">Status</label>
-            <select id="myListingsStatus" name="status" class="form-select">
-                <option value="">All statuses</option>
-                <% ['Draft', 'Pending', 'Active', 'Sold', 'Rejected'].forEach(s => { %>
-                    <option value="<%= s %>" <%= filters.status === s ? 'selected' : '' %>><%= s %></option>
-                <% }) %>
-            </select>
-        </div>
-        <div class="col-md-4">
-            <label class="form-label small fw-bold" for="myListingsSort">Sort by</label>
-            <select id="myListingsSort" name="sort" class="form-select">
-                <option value="">Newest first</option>
-                <option value="price_asc" <%= filters.sort === 'price_asc' ? 'selected' : '' %>>Price: Low to High</option>
-                <option value="price_desc" <%= filters.sort === 'price_desc' ? 'selected' : '' %>>Price: High to Low</option>
-            </select>
-        </div>
-        <div class="col-md-4 d-flex gap-2">
-            <button type="submit" class="btn btn-uc-main flex-grow-1">Apply</button>
-            <% if (hasActiveFilters) { %>
-                <a href="/listings/my-listings" class="btn btn-uc-subtle" title="Clear filters" aria-label="Clear filters">
-                    <i class="bi bi-x-lg" aria-hidden="true"></i>
+<!-- Status filter tabs (left) + Sort (right) -->
+<%
+    const activeStatus = filters.status || '';
+    const statusTabs = [
+        { key: '', label: 'All', count: stats.total },
+        { key: 'Active', label: 'Active', count: stats.active },
+        { key: 'Pending', label: 'Pending', count: stats.pending },
+        { key: 'Draft', label: 'Drafts', count: stats.drafts },
+        { key: 'Sold', label: 'Sold', count: stats.sold }
+    ];
+    const tabHref = (statusKey) => {
+        const q = [];
+        if (statusKey) q.push('status=' + encodeURIComponent(statusKey));
+        if (filters.sort) q.push('sort=' + encodeURIComponent(filters.sort));
+        return '/listings/my-listings' + (q.length ? '?' + q.join('&') : '');
+    };
+%>
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <ul class="nav nav-tabs mb-0" aria-label="Filter listings by status">
+        <% statusTabs.forEach(t => { %>
+            <li class="nav-item">
+                <a class="nav-link <%= activeStatus === t.key ? 'active' : '' %>" href="<%= tabHref(t.key) %>">
+                    <%= t.label %>
+                    <span class="badge-pill badge-soft-warning ms-2"><%= t.count %></span>
                 </a>
-            <% } %>
-        </div>
+            </li>
+        <% }) %>
+    </ul>
+
+    <form action="/listings/my-listings" method="GET" class="d-flex align-items-center m-0">
+        <% if (filters.status) { %>
+            <input type="hidden" name="status" value="<%= filters.status %>">
+        <% } %>
+        <label for="myListingsSort" class="mb-0 text-nowrap me-1">Sort by</label>
+        <select id="myListingsSort" name="sort" class="form-select form-select-sm uc-sort-select" onchange="this.form.submit()">
+            <option value="">Newest</option>
+            <option value="price_asc" <%= filters.sort === 'price_asc' ? 'selected' : '' %>>Price: Low to High</option>
+            <option value="price_desc" <%= filters.sort === 'price_desc' ? 'selected' : '' %>>Price: High to Low</option>
+        </select>
     </form>
 </div>
 
@@ -170,9 +152,6 @@
         <% }) %>
     </div>
 
-    <div class="text-muted small mt-4">
-        Showing <%= listings.length %> listing<%= listings.length !== 1 ? 's' : '' %>
-    </div>
 <% } else { %>
     <div class="ux-card text-center py-5">
         <h5 class="fw-bold">No listings found</h5>

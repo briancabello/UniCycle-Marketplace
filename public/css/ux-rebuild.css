@@ -661,6 +661,7 @@ small,
    count badge signals what's pending. */
 .nav-tabs {
     display: inline-flex;
+    flex-wrap: wrap;
     gap: 0.2rem;
     padding: 0.2rem;
     border: 0 !important;
@@ -690,6 +691,29 @@ small,
     color: var(--UC-TEXT-MAIN) !important;
     background: var(--UC-BG-CARD) !important;
     box-shadow: 0 1px 2px color-mix(in srgb, var(--UC-GRAPHITE) 12%, transparent) !important;
+}
+
+/* Compact count badge inside a tab so it doesn't inflate the pill's padding. */
+.nav-tabs .nav-link .badge-pill {
+    min-width: 1.2rem;
+    justify-content: center;
+    padding: 0.1rem 0.35rem !important;
+    font-size: 0.7rem;
+}
+
+/* Inline "Sort by" select: borderless value + native chevron sitting close to
+   the value (Bootstrap reserves ~2.25rem right padding, which reads as a big gap). */
+.uc-sort-select.form-select {
+    width: auto;
+    border: 0 !important;
+    background-color: transparent !important;
+    background-position: right center;
+    background-size: 0.7rem;
+    color: var(--UC-TEXT-MUTED) !important;
+    font-weight: 600;
+    /* left 0 (label owns the gap), right = just enough for the chevron */
+    padding: 0.2rem 0.9rem 0.2rem 0;
+    box-shadow: none !important;
 }
 
 /* The badge is full-colour on the active tab; on the inactive tab it stays a
