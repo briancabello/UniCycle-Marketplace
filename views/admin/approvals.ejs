@@ -41,9 +41,18 @@
                                    href="#review-<%= item._id %>"
                                    role="tab"
                                    aria-controls="review-<%= item._id %>">
-                                    <img src="<%= (isEditRequest && item.pendingImages && item.pendingImages[0]) ? item.pendingImages[0].path : (item.images && item.images[0] ? item.images[0].path : '/img/placeholder.jpg') %>"
-                                         class="rounded listing-thumb listing-thumb--queue"
-                                         alt="">
+                                    <%
+                                        const queueImgPath = (isEditRequest && item.pendingImages && item.pendingImages[0]) ? item.pendingImages[0].path : (item.images && item.images[0] ? item.images[0].path : null);
+                                    %>
+                                    <span class="listing-thumb--queue-wrap <%= queueImgPath ? '' : 'is-empty' %>">
+                                        <span class="listing-thumb--queue-fallback" aria-hidden="true"><i class="bi bi-image"></i></span>
+                                        <% if (queueImgPath) { %>
+                                            <img src="<%= queueImgPath %>"
+                                                 class="listing-thumb listing-thumb--queue"
+                                                 alt=""
+                                                 onerror="this.closest('.listing-thumb--queue-wrap').classList.add('is-empty');">
+                                        <% } %>
+                                    </span>
                                     <span class="flex-grow-1 min-w-0">
                                         <span class="d-flex align-items-center gap-2">
                                             <span class="fw-bold text-truncate"><%= item.pendingTitle || item.title %></span>
@@ -81,9 +90,6 @@
                                     <!-- Detail header -->
                                     <div class="approval-actionbar">
                                         <div class="min-w-0">
-                                            <% if (isEditRequest) { %>
-                                                <span class="status-chip badge-soft-info mb-2">Modification request</span>
-                                            <% } %>
                                             <h5 class="fw-bold mb-1 text-truncate"><%= item.pendingTitle || item.title %></h5>
                                             <div class="small text-muted">
                                                 <%= item.owner ? item.owner.firstName + ' ' + item.owner.lastName : 'Unknown' %>
@@ -95,14 +101,19 @@
 
                                     <% if (isEditRequest) { %>
                                         <!-- Comparison view -->
-                                        <div class="row g-3">
-                                            <div class="col-md-6">
-                                                <div class="diff-panel diff-panel--current">
+                                        <div class="row g-3 align-items-stretch">
+                                            <div class="col-md-6 d-flex flex-column">
+                                                <div class="diff-panel diff-panel--current flex-grow-1">
                                                     <div class="small text-muted fw-bold mb-3">CURRENT VERSION</div>
                                                     <div class="d-flex gap-3">
-                                                        <img src="<%= item.images && item.images[0] ? item.images[0].path : '/img/placeholder.jpg' %>"
-                                                             class="listing-thumb listing-thumb--review"
-                                                             alt="Current listing photo">
+                                                        <div class="review-thumb-wrap <%= (item.images && item.images[0]) ? '' : 'is-empty' %>">
+                                                            <span class="review-thumb-fallback" aria-hidden="true"><i class="bi bi-image"></i></span>
+                                                            <% if (item.images && item.images[0]) { %>
+                                                                <img src="<%= item.images[0].path %>"
+                                                                     alt="Current listing photo"
+                                                                     onerror="this.closest('.review-thumb-wrap').classList.add('is-empty');">
+                                                            <% } %>
+                                                        </div>
                                                         <div class="flex-grow-1 min-w-0">
                                                             <h6 class="fw-bold mb-1"><%= item.title %></h6>
                                                             <p class="small text-muted mb-1">
@@ -113,20 +124,23 @@
                                                             <span class="text-muted small ms-2">Retail: $<%= item.price.retail %></span>
                                                         </div>
                                                     </div>
-                                                    <p class="small text-muted mt-2 mb-0 text-preline"><%= item.description %></p>
+                                                    <p class="small text-muted mt-auto mb-0 text-preline pt-3"><%= item.description %></p>
                                                 </div>
                                             </div>
-                                            <div class="col-md-6">
-                                                <div class="diff-panel diff-panel--pending">
+                                            <div class="col-md-6 d-flex flex-column">
+                                                <div class="diff-panel diff-panel--pending flex-grow-1">
                                                     <div class="small diff-changed mb-3">REQUESTED CHANGES</div>
                                                     <div class="d-flex gap-3">
                                                         <% if (item.pendingImages && item.pendingImages.length > 0) { %>
-                                                            <img src="<%= item.pendingImages[0].path %>"
-                                                                 class="listing-thumb listing-thumb--review"
-                                                                 alt="Requested listing photo">
+                                                            <div class="review-thumb-wrap">
+                                                                <span class="review-thumb-fallback" aria-hidden="true"><i class="bi bi-image"></i></span>
+                                                                <img src="<%= item.pendingImages[0].path %>"
+                                                                     alt="Requested listing photo"
+                                                                     onerror="this.closest('.review-thumb-wrap').classList.add('is-empty');">
+                                                            </div>
                                                         <% } else { %>
                                                             <div class="review-thumb-empty">
-                                                                <span class="small">No change</span>
+                                                                <span class="small text-muted">No change</span>
                                                             </div>
                                                         <% } %>
                                                         <div class="flex-grow-1 min-w-0">
@@ -149,7 +163,7 @@
                                                             </span>
                                                         </div>
                                                     </div>
-                                                    <p class="small mt-2 mb-0 text-preline <%= item.pendingDescription && item.pendingDescription !== item.description ? 'diff-changed' : 'text-muted' %>">
+                                                    <p class="small mt-auto mb-0 text-preline pt-3 <%= item.pendingDescription && item.pendingDescription !== item.description ? 'diff-changed' : 'text-muted' %>">
                                                         <%= item.pendingDescription || item.description %>
                                                     </p>
                                                 </div>

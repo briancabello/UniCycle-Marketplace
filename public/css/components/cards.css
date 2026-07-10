@@ -87,6 +87,8 @@
 
 /* Moderation diff panels: current vs requested comparison (admin review) */
 .diff-panel {
+    display: flex;
+    flex-direction: column;
     height: 100%;
     padding: 1rem;
     border: 0.5px solid var(--UC-BORDER);
