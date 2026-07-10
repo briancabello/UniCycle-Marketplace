@@ -132,7 +132,7 @@
                                 </span>
                                 <% if (listing.images && listing.images[0]) { %>
                                     <img src="<%= listing.images[0].path %>" alt="<%= listing.title %>" loading="lazy"
-                                         onerror="this.style.display='none';">
+                                         onerror="this.closest('.market-listing-media').classList.add('is-empty');">
                                 <% } %>
                                 <span class="market-listing-tag"><%= listing.category ? listing.category.name : 'Campus' %></span>
                             </div>

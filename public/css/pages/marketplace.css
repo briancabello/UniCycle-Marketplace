@@ -326,6 +326,10 @@
     object-fit: cover;
 }
 
+.market-listing-media.is-empty img {
+    display: none;
+}
+
 /* My Listings cards reuse the marketplace board grid; clamp the media height so
    tall images don't blow the card up (matching the browse card proportions). */
 .listing-card-media {

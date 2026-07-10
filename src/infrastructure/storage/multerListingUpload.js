@@ -3,6 +3,7 @@ import fs from 'fs';
 import multer from 'multer';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { MAX_LISTING_IMAGES } from '../../domain/listings/listingRules.js';
 
 const ALLOWED_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.webp']);
 
@@ -45,7 +46,7 @@ export const uploadListingImages = multer({
     fileFilter,
     limits: {
         fileSize: 5 * 1024 * 1024,
-        files: 5
+        files: MAX_LISTING_IMAGES
     }
 });
 
@@ -54,7 +55,7 @@ export const handleUploadError = (err, req, res, next) => {
         if (err.code === 'LIMIT_FILE_SIZE') {
             req.flash('error_msg', 'File too large. Maximum size is 5MB.');
         } else if (err.code === 'LIMIT_FILE_COUNT') {
-            req.flash('error_msg', 'Too many files. Maximum is 5 images.');
+            req.flash('error_msg', `Too many files. Maximum is ${MAX_LISTING_IMAGES} images.`);
         } else {
             req.flash('error_msg', `Upload error: ${err.message}`);
         }

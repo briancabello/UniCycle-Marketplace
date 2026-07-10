@@ -36,7 +36,7 @@
                                 <img src="<%= thread.listing.image %>"
                                      alt="<%= thread.listing.title %>"
                                      loading="lazy"
-                                     onerror="this.style.display='none';this.closest('.message-listing-thumb').classList.add('is-empty');">
+                                     onerror="this.closest('.message-listing-thumb').classList.add('is-empty');">
                             <% } %>
                         </span>
                         <span class="thread-item-copy">
@@ -74,7 +74,7 @@
                             <img src="<%= activeThread.listing.image %>"
                                  alt="<%= activeThread.listing.title %>"
                                  loading="lazy"
-                                 onerror="this.style.display='none';this.closest('.message-listing-thumb').classList.add('is-empty');">
+                                 onerror="this.closest('.message-listing-thumb').classList.add('is-empty');">
                         <% } %>
                     </span>
                     <div>

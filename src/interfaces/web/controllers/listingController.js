@@ -3,6 +3,7 @@ import {
     toUpdateListingCommand
 } from '../commands/listingCommandMapper.js';
 import { getCurrentUser } from '../session/currentUser.js';
+import { MAX_LISTING_IMAGES } from '../../../domain/listings/listingRules.js';
 import {
     getListingView,
     getListingViewLinks,
@@ -237,7 +238,8 @@ export const createListingController = ({ listingUseCases, favoriteUseCases }) =
             res.render('listings/upload', {
                 title: 'Upload Images',
                 listing: result.value.listing,
-                user: getCurrentUser(req)
+                user: getCurrentUser(req),
+                maxListingImages: MAX_LISTING_IMAGES
             });
         } catch (error) {
             console.error('Upload Page Error:', error);

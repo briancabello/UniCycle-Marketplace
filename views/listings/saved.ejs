@@ -33,7 +33,7 @@
                                 <img src="<%= image %>"
                                      alt="<%= item.title %>"
                                      loading="lazy"
-                                     onerror="this.style.display='none';this.closest('.saved-listing-media').classList.add('is-empty');">
+                                     onerror="this.closest('.saved-listing-media').classList.add('is-empty');">
                             <% } %>
                             <span class="saved-listing-index">Item / <%= String(index + 1).padStart(2, '0') %></span>
                             <span class="status-chip saved-listing-status <%= item.status === 'Active' ? 'status-active' : 'status-approved' %>">
