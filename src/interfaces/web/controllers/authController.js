@@ -3,6 +3,19 @@ import {
     syncSessionUser
 } from '../session/currentUser.js';
 
+const REDIRECT_BASE_URL = 'http://unicycle.local';
+
+export const isSafeRedirect = (target) => {
+    if (typeof target !== 'string' || !target.startsWith('/') || target.startsWith('//') || target.startsWith('/\\')) {
+        return false;
+    }
+    try {
+        return new URL(target, REDIRECT_BASE_URL).origin === REDIRECT_BASE_URL;
+    } catch {
+        return false;
+    }
+};
+
 export const createAuthController = ({ authUseCases }) => ({
     getRegister(req, res) {
         if (req.session.userId) {
@@ -57,7 +70,15 @@ export const createAuthController = ({ authUseCases }) => ({
 
             syncSessionUser(req, result.value.user);
             req.flash('success_msg', 'Welcome back.');
-            res.redirect('/dashboard');
+
+            const returnTo = req.session.returnTo;
+            delete req.session.returnTo;
+
+            if (returnTo && isSafeRedirect(returnTo)) {
+                res.redirect(returnTo);
+            } else {
+                res.redirect('/dashboard');
+            }
         } catch (error) {
             console.error('Login Error:', error);
             req.flash('error_msg', 'An error occurred during login.');

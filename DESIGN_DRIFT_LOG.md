@@ -428,11 +428,12 @@ Correction:
 - Increased general empty state card icon container dimensions to `3.25rem` width/height and `1.45rem` font-size for optimal visual prominence.
 - Translocated the primary `.message-empty` thread empty state panel (containing the "No Message Threads Yet" title and the "Find Listings" CTA button) from the narrow left sidebar to the wide right conversation panel when `threads.length === 0`, ensuring a cleaner, less cramped visual layout.
 - Added a `.thread-search` input group at the top of the sidebar panel, enabling instant client-side query filtering of conversations by peer names, listing titles, or message previews. Added a simple `.sidebar-empty-fallback` message when the inbox has zero threads.
+- Consolidated search and sorting into one compact top toolbar. Search now reuses the gray form-control surface with a `0.5px` semantic outer border and a fixed icon segment separated by a matching vertical divider, while Recent and Unread use adjacent icon-over-label controls with quiet gray active states instead of a separate pinned footer.
 - Restricted the `.message-empty i` and `.conversation-empty i` selectors in `public/css/pages/messaging.css` to use direct child combinators (`> i`). This prevents illustration icon styles from leaking into nested button icons, ensuring standard button icon sizes are preserved.
 - Kept explicit color and font-size inheritance rules (`color: inherit !important` and `font-size: inherit !important`) for all standard `.empty-icon` inner icon elements to prevent muted overrides.
 
 Rule updated:
-General empty state cards use a prominent `3.25rem` square-rounded, sage-tinted icon container with a darkened, inherited foreground color and no border. Student Messages empty states translocate their detailed CTA panels to the wide right conversation pane when the inbox is empty, display a clean disabled search bar and simple "Inbox is empty" label on the left sidebar, and use a real-time JS query search to filter threads dynamically when conversations exist.
+General empty state cards use a prominent `3.25rem` square-rounded, sage-tinted icon container with a darkened, inherited foreground color and no border. Student Messages empty states translocate their detailed CTA panels to the wide right conversation pane when the inbox is empty, display a clean disabled search bar and simple "Inbox is empty" label on the left sidebar, and use a real-time JS query search to filter threads dynamically when conversations exist. Search, Recent, and Unread share one compact control rail with the standard gray form surface, `0.5px` semantic borders, and icon-over-label sort controls.
 
 Files affected:
 `public/css/ux-rebuild.css`, `public/css/pages/messaging.css`, and `views/student/messages/index.ejs`.
@@ -470,3 +471,75 @@ Moderation queue list items and Category proposals use a consistent 2-line metad
 
 Files affected:
 `public/css/utilities.css`, `views/admin/dashboard.ejs`, and `views/admin/approvals.ejs`.
+
+## Public Profile Category Icon & Listing Detail Campus Email Removals (2026-07-11)
+
+Date: 2026-07-11
+Component/page: Public user profile page (`views/profile/public.ejs`) and Listing details page (`views/listings/details.ejs`).
+
+Observed inconsistency:
+* The user's active listings listed on the public profile detail stack contained a small category icon that added unnecessary visual weight.
+* The listing details preview page displayed a "Campus email" verified indicator, which was redundant/unnecessary for student-facing listing previews.
+
+Correction:
+* Removed the category icon Lucide call from listing rows on the public profile page.
+* Removed the "Campus email" dot and text block indicator from the listing details seller info block.
+
+Rule updated:
+* Public seller profiles present user listings in a clean, text-only description stack without category icons.
+* The student-facing listing details page presents simple member registration metadata without moderation verification markers like "Campus email".
+* User active listings on the public profile stack use `3rem` square thumbnail blocks (aligned with moderation queue row thumbnails).
+
+Files affected:
+`views/profile/public.ejs`, `views/listings/details.ejs`, and `public/css/pages/student-pages.css`.
+
+## Student Messages per-user inbox removal (2026-07-11)
+
+Date: 2026-07-11
+Component/page: Student Messages thread list.
+
+Observed inconsistency:
+Students had no way to clear a conversation from their own inbox without implying that the shared buyer/seller message history should be deleted for both participants.
+
+Correction:
+Added a quiet vertical-dot action to each thread row with a “Remove from inbox” command confirmed through the shared UniCycle Bootstrap modal pattern. The centered modal uses a static backdrop, standard alert header and dividers, Cancel-first action order, and destructive-styled Remove button. The action stores visibility per student, marks that student’s existing messages read, leaves the other participant’s conversation intact, and automatically restores the thread for the recipient when a new message arrives.
+
+Rule updated:
+Thread cleanup is per-user and reversible. Student-facing message controls must never imply ownership over or deletion of the other participant’s history, and destructive confirmations must use the project modal system rather than native browser dialogs.
+
+Files affected:
+`database/schema.sql`, `database/migrate.js`, `src/infrastructure/database/mysql/repositories/messagingRepository.js`, `src/application/messaging/messagingUseCases.js`, `src/interfaces/web/controllers/messageController.js`, `src/interfaces/web/routes/messageRoutes.js`, `views/student/messages/index.ejs`, and `public/css/pages/messaging.css`.
+
+## Student Messages composer context and live limit (2026-07-11)
+
+Date: 2026-07-11
+Component/page: Student Messages conversation composer.
+
+Observed inconsistency:
+The empty conversation composer was labelled “Reply” before any conversation existed, and the static `MAX 1500` note sat away from the textarea without communicating remaining capacity while typing.
+
+Correction:
+The composer now uses “Message” with the editable prefilled starter “Hi, is this item still available?” before the first message, then “Reply” with an empty value and “Write your reply.” placeholder afterward. The initial remaining count is rendered server-side with the starter already included, then a red monospace counter continues decreasing to `0 LEFT` on input; textarea padding reserves space for it.
+
+Rule updated:
+Composer labels and starter content must reflect conversation state. Prefilled text counts against the limit immediately, and character limits use an in-control live remaining count when immediate writing feedback is useful.
+
+Files affected:
+`views/student/messages/index.ejs`, `public/css/pages/messaging.css`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
+
+## Student Messages unified conversation header (2026-07-11)
+
+Date: 2026-07-11
+Component/page: Student Messages conversation header.
+
+Observed inconsistency:
+Listing identity and conversation metadata were split across two equally weighted full-width rows, each with its own divider. This made one conversation header read like unrelated table rows and added unnecessary visual fragmentation.
+
+Correction:
+Merged listing identity, peer name, and started date into one header block. Removed the system-like `LISTING / ACTIVE` label and replaced the fragmented metadata with `Conversation with <peer> · Started <date>` beneath the listing title. One divider separates the complete header from the message stream, and View opens the listing in a secure, clearly labelled new tab so the Messages workspace stays open.
+
+Rule updated:
+Conversation identity and metadata form one hierarchy, use natural-language phrasing, and share one boundary. Avoid system-style status strings when existing content already communicates the context. New-tab actions must communicate their behavior accessibly and include `rel="noopener"`.
+
+Files affected:
+`views/student/messages/index.ejs`, `public/css/pages/messaging.css`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.

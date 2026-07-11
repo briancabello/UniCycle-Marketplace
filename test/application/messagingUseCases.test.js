@@ -46,6 +46,9 @@ const createUseCases = (overrides = {}) => createMessagingUseCases({
                 findOrCreateThread: async () => ({ id: 12, listingId: 3, buyerId: 7, sellerId: 9 }),
                 createMessage: async (data) => ({ id: 20, ...data }),
                 touchThread: async () => {},
+                hideThreadForUser: async () => {},
+                restoreThreadForUser: async () => {},
+                markThreadRead: async () => {},
                 updateInquiry: async (id, data) => ({ id, ...data }),
                 ...overrides.transactionalMessagingRepository
             },
@@ -114,8 +117,11 @@ test('startListingThread reuses an existing listing thread from the repository',
     const messagingUseCases = createUseCases({
         transactionalMessagingRepository: {
             findOrCreateThread: async (data) => {
-                events.push(data);
+                events.push(['open', data]);
                 return { id: 44, ...data };
+            },
+            restoreThreadForUser: async (threadId, userId) => {
+                events.push(['restore', threadId, userId]);
             }
         }
     });
@@ -124,7 +130,10 @@ test('startListingThread reuses an existing listing thread from the repository',
 
     assert.equal(result.ok, true);
     assert.equal(result.value.thread.id, 44);
-    assert.deepEqual(events, [{ listingId: 3, buyerId: 7, sellerId: 9 }]);
+    assert.deepEqual(events, [
+        ['open', { listingId: 3, buyerId: 7, sellerId: 9 }],
+        ['restore', 44, 7]
+    ]);
 });
 
 test('getStudentInbox rejects a selected thread that does not belong to the user', async () => {
@@ -171,6 +180,9 @@ test('sendMessage creates a message and updates the thread timestamp', async () 
             },
             touchThread: async (threadId) => {
                 events.push(['touch', threadId]);
+            },
+            restoreThreadForUser: async (threadId, userId) => {
+                events.push(['restore', threadId, userId]);
             }
         },
         transactionalNotificationRepository: {
@@ -191,6 +203,7 @@ test('sendMessage creates a message and updates the thread timestamp', async () 
             body: 'Can we meet after class?'
         }],
         ['touch', 12],
+        ['restore', 12, 9],
         ['notification', {
             userIds: [9],
             type: NOTIFICATION_TYPES.NEW_MESSAGE,
@@ -200,6 +213,73 @@ test('sendMessage creates a message and updates the thread timestamp', async () 
             message: 'New message about "Desk Lamp".'
         }]
     ]);
+});
+
+test('sendMessage notifies the buyer when the seller replies', async () => {
+    const notifications = [];
+    const seller = { ...student, id: 9, _id: 9 };
+    const messagingUseCases = createUseCases({
+        messagingRepository: {
+            findThreadForUser: async () => ({
+                id: 12,
+                buyerId: 7,
+                sellerId: 9,
+                listing: { title: 'Desk Lamp' }
+            })
+        },
+        transactionalNotificationRepository: {
+            createForUsers: async (data) => {
+                notifications.push(data);
+            }
+        }
+    });
+
+    const result = await messagingUseCases.sendMessage(12, { body: 'Yes, it is available.' }, seller);
+
+    assert.equal(result.ok, true);
+    assert.deepEqual(notifications, [{
+        userIds: [7],
+        type: NOTIFICATION_TYPES.NEW_MESSAGE,
+        actorId: 9,
+        targetType: NOTIFICATION_TARGET_TYPES.THREAD,
+        targetId: 12,
+        message: 'New message about "Desk Lamp".'
+    }]);
+});
+
+test('removeThreadFromInbox hides the thread only for the current user', async () => {
+    const events = [];
+    const messagingUseCases = createUseCases({
+        transactionalMessagingRepository: {
+            markThreadRead: async (threadId, userId) => {
+                events.push(['read', threadId, userId]);
+            },
+            hideThreadForUser: async (threadId, userId) => {
+                events.push(['hide', threadId, userId]);
+            }
+        }
+    });
+
+    const result = await messagingUseCases.removeThreadFromInbox(12, student);
+
+    assert.equal(result.ok, true);
+    assert.deepEqual(events, [
+        ['read', 12, 7],
+        ['hide', 12, 7]
+    ]);
+});
+
+test('removeThreadFromInbox rejects a thread outside the current user scope', async () => {
+    const messagingUseCases = createUseCases({
+        messagingRepository: {
+            findThreadForUser: async () => null
+        }
+    });
+
+    const result = await messagingUseCases.removeThreadFromInbox(99, student);
+
+    assert.equal(result.ok, false);
+    assert.equal(result.error.code, 'THREAD_NOT_FOUND');
 });
 
 test('getStudentInbox marks the selected thread as read', async () => {

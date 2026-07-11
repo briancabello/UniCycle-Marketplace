@@ -39,7 +39,7 @@ export const createMessageController = ({ messagingUseCases }) => ({
         }
     },
 
-    async postStartThread(req, res) {
+    async openListingThread(req, res) {
         try {
             const result = await messagingUseCases.startListingThread(req.params.listingId, getCurrentUser(req));
 
@@ -97,6 +97,25 @@ export const createMessageController = ({ messagingUseCases }) => ({
             req.flash('error_msg', 'Error sending message.');
             res.redirect(`/dashboard/messages?thread=${req.params.threadId}`);
         }
+    },
+
+    async postRemoveThread(req, res) {
+        try {
+            const result = await messagingUseCases.removeThreadFromInbox(
+                req.params.threadId,
+                getCurrentUser(req)
+            );
+
+            req.flash(
+                result.ok ? 'success_msg' : 'error_msg',
+                result.ok ? 'Conversation removed from your inbox.' : result.error.message
+            );
+        } catch (error) {
+            console.error('Remove Message Thread Error:', error);
+            req.flash('error_msg', 'Error removing the conversation from your inbox.');
+        }
+
+        res.redirect('/dashboard/messages');
     },
 
     async getAdminSupport(req, res) {

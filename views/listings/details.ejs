@@ -110,7 +110,6 @@
         </div>
 
         <!-- Seller Info -->
-        <% const hasCampusEmail = isCampusEmailAddress(listing.owner?.email); %>
         <div class="ux-card p-3 mb-4">
             <div class="d-flex align-items-center gap-3">
                 <div class="portal-user-avatar">
@@ -122,9 +121,6 @@
                     </div>
                     <small class="approval-seller-since d-block">
                         Member since <%= new Date(listing.owner.createdAt).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) %>
-                        <% if (hasCampusEmail) { %>
-                            <span class="approval-seller-campus-email">&middot; <i class="bi bi-envelope" aria-hidden="true"></i> Campus email</span>
-                        <% } %>
                     </small>
                 </div>
                 <span class="approval-seller-tag flex-shrink-0">Seller</span>
@@ -148,11 +144,9 @@
             </div>
         <% } else if (listing.status === 'Active') { %>
             <div class="d-grid gap-2">
-                <form action="/dashboard/messages/start/<%= listing._id %>" method="POST">
-                    <button type="submit" class="btn btn-uc-main btn-lg w-100">
-                        <i class="bi bi-chat-dots me-2"></i>Message Seller
-                    </button>
-                </form>
+                <a href="/dashboard/messages/start/<%= listing._id %>" class="btn btn-uc-main btn-lg w-100">
+                    <i class="bi bi-chat-dots me-2"></i>Message Seller
+                </a>
                 <% if (typeof canSave !== 'undefined' && canSave) { %>
                     <form action="/listings/favorite/<%= listing._id %>" method="POST">
                         <button type="submit" class="btn btn-uc-subtle w-100">

@@ -162,6 +162,24 @@ try {
         console.log('Skipped messages table. Table already exists.');
     }
 
+    const hasMessageThreadHidesTable = await tableExists('message_thread_hides');
+
+    if (!hasMessageThreadHidesTable) {
+        await db.query(
+            `CREATE TABLE message_thread_hides (
+                thread_id INT NOT NULL,
+                user_id INT NOT NULL,
+                hidden_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY (thread_id, user_id),
+                CONSTRAINT fk_message_thread_hides_thread FOREIGN KEY (thread_id) REFERENCES message_threads(id) ON DELETE CASCADE,
+                CONSTRAINT fk_message_thread_hides_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+            )`
+        );
+        console.log('Added message_thread_hides table.');
+    } else {
+        console.log('Skipped message_thread_hides table. Table already exists.');
+    }
+
     const hasNotificationsTable = await tableExists('notifications');
 
     if (!hasNotificationsTable) {

@@ -248,7 +248,7 @@ export const createMessagingRepository = (dbClient) => ({
                 seller_id,
                 status,
                 last_message_at
-             ) VALUES (?, ?, ?, 'Open', NOW())
+             ) VALUES (?, ?, ?, 'Open', NULL)
              ON DUPLICATE KEY UPDATE updated_at = CURRENT_TIMESTAMP`,
             [data.listingId, data.buyerId, data.sellerId]
         );
@@ -276,10 +276,16 @@ export const createMessagingRepository = (dbClient) => ({
                     ) AS unread_count
              FROM message_threads mt
              ${threadJoins}
+             LEFT JOIN message_thread_hides hidden
+               ON hidden.thread_id = mt.id AND hidden.user_id = ?
              WHERE mt.id = ?
-               AND (mt.buyer_id = ? OR mt.seller_id = ?)
+               AND hidden.user_id IS NULL
+               AND (
+                   mt.buyer_id = ?
+                   OR (mt.seller_id = ? AND last_msg.id IS NOT NULL)
+               )
              LIMIT 1`,
-            [userId, threadId, userId, userId]
+            [userId, userId, threadId, userId, userId]
         );
         return rows[0] ? mapThread(rows[0]) : null;
     },
@@ -296,9 +302,15 @@ export const createMessagingRepository = (dbClient) => ({
                     ) AS unread_count
              FROM message_threads mt
              ${threadJoins}
-             WHERE mt.buyer_id = ? OR mt.seller_id = ?
+             LEFT JOIN message_thread_hides hidden
+               ON hidden.thread_id = mt.id AND hidden.user_id = ?
+             WHERE hidden.user_id IS NULL
+               AND (
+                   mt.buyer_id = ?
+                   OR (mt.seller_id = ? AND last_msg.id IS NOT NULL)
+               )
              ORDER BY COALESCE(mt.last_message_at, mt.created_at) DESC, mt.id DESC`,
-            [userId, userId, userId]
+            [userId, userId, userId, userId]
         );
         return rows.map(mapThread);
     },
@@ -351,6 +363,23 @@ export const createMessagingRepository = (dbClient) => ({
             [threadId]
         );
         return getThreadById(dbClient, threadId);
+    },
+
+    async hideThreadForUser(threadId, userId) {
+        await dbClient.query(
+            `INSERT INTO message_thread_hides (thread_id, user_id, hidden_at)
+             VALUES (?, ?, NOW())
+             ON DUPLICATE KEY UPDATE hidden_at = CURRENT_TIMESTAMP`,
+            [threadId, userId]
+        );
+    },
+
+    async restoreThreadForUser(threadId, userId) {
+        await dbClient.query(
+            `DELETE FROM message_thread_hides
+             WHERE thread_id = ? AND user_id = ?`,
+            [threadId, userId]
+        );
     },
 
     async markThreadRead(threadId, userId) {

@@ -109,11 +109,13 @@ export const createMessagingUseCases = ({
         }
 
         const thread = await unitOfWork.run(async ({ messagingRepository: transactionalMessagingRepository }) => {
-            return transactionalMessagingRepository.findOrCreateThread({
+            const openedThread = await transactionalMessagingRepository.findOrCreateThread({
                 listingId: listing.id,
                 buyerId: currentUser.id,
                 sellerId: listing.ownerId
             });
+            await transactionalMessagingRepository.restoreThreadForUser(openedThread.id, currentUser.id);
+            return openedThread;
         });
 
         return ok({ thread });
@@ -180,6 +182,7 @@ export const createMessagingUseCases = ({
                 body: input.body
             });
             await transactionalMessagingRepository.touchThread(thread.id);
+            await transactionalMessagingRepository.restoreThreadForUser(thread.id, recipientId);
             await transactionalNotificationRepository.createForUsers({
                 userIds: [recipientId],
                 type: NOTIFICATION_TYPES.NEW_MESSAGE,
@@ -192,6 +195,20 @@ export const createMessagingUseCases = ({
         });
 
         return ok({ message });
+    },
+
+    async removeThreadFromInbox(threadId, currentUser) {
+        const thread = await messagingRepository.findThreadForUser(threadId, currentUser.id);
+        if (!thread || !isThreadParticipant(thread, currentUser)) {
+            return fail('Message thread not found.', 'THREAD_NOT_FOUND');
+        }
+
+        await unitOfWork.run(async ({ messagingRepository: transactionalMessagingRepository }) => {
+            await transactionalMessagingRepository.markThreadRead(thread.id, currentUser.id);
+            await transactionalMessagingRepository.hideThreadForUser(thread.id, currentUser.id);
+        });
+
+        return ok({ threadId: thread.id });
     },
 
     async listSupportInquiries(filters = {}) {

@@ -12,11 +12,23 @@ export const createMessageRoutes = ({ messageController, authMiddleware }) => {
         authMiddleware.isStudent,
         messageController.getStudentMessages
     );
+    router.get(
+        '/dashboard/messages/start/:listingId',
+        authMiddleware.isAuthenticated,
+        authMiddleware.isStudent,
+        messageController.openListingThread
+    );
     router.post(
         '/dashboard/messages/start/:listingId',
         authMiddleware.isAuthenticated,
         authMiddleware.isStudent,
-        messageController.postStartThread
+        messageController.openListingThread
+    );
+    router.post(
+        '/dashboard/messages/:threadId/remove',
+        authMiddleware.isAuthenticated,
+        authMiddleware.isStudent,
+        messageController.postRemoveThread
     );
     router.post(
         '/dashboard/messages/:threadId',

@@ -2,6 +2,9 @@
     const activePeer = activeThread
         ? (String(activeThread.buyerId) === String(userId) ? activeThread.seller : activeThread.buyer)
         : null;
+    const firstMessageStarter = 'Hi, is this item still available?';
+    const initialMessageBody = activeThread && messages.length === 0 ? firstMessageStarter : '';
+    const initialMessageCharactersRemaining = 1500 - initialMessageBody.length;
 %>
 
 <div class="uc-page-header">
@@ -21,10 +24,20 @@
             <strong><%= threads.length %></strong>
         </div>
 
-        <div class="thread-search">
-            <div class="input-group">
-                <span class="input-group-text bg-transparent border-end-0 py-2"><i class="bi bi-search text-muted small"></i></span>
-                <input type="text" id="threadSearchInput" class="form-control bg-transparent border-start-0 py-2" placeholder="Search conversations..." aria-label="Search threads" <%= threads.length === 0 ? 'disabled' : '' %>>
+        <div class="thread-tools">
+            <div class="thread-search">
+                <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
+                <input type="text" id="threadSearchInput" class="form-control" placeholder="Search" aria-label="Search conversations" <%= threads.length === 0 ? 'disabled' : '' %>>
+            </div>
+            <div class="thread-filter-group" role="group" aria-label="Sort conversations">
+                <button type="button" class="thread-filter active" id="sortRecentBtn" aria-pressed="true" <%= threads.length === 0 ? 'disabled' : '' %>>
+                    <i class="bi bi-clock-history" aria-hidden="true"></i>
+                    <span>Recent</span>
+                </button>
+                <button type="button" class="thread-filter" id="sortUnreadBtn" aria-pressed="false" <%= threads.length === 0 ? 'disabled' : '' %>>
+                    <i class="bi bi-envelope" aria-hidden="true"></i>
+                    <span>Unread</span>
+                </button>
             </div>
         </div>
 
@@ -34,30 +47,55 @@
                     const peer = String(thread.buyerId) === String(userId) ? thread.seller : thread.buyer;
                     const isActive = activeThread && String(activeThread.id) === String(thread.id);
                 %>
-                    <a href="/dashboard/messages?thread=<%= thread.id %>"
-                       class="thread-item <%= isActive ? 'is-active' : '' %>">
-                        <span class="message-listing-thumb <%= thread.listing.image ? '' : 'is-empty' %>">
-                            <span class="message-listing-fallback" aria-hidden="true"><i class="bi bi-image"></i></span>
-                            <% if (thread.listing.image) { %>
-                                <img src="<%= thread.listing.image %>"
-                                     alt="<%= thread.listing.title %>"
-                                     loading="lazy"
-                                     onerror="this.closest('.message-listing-thumb').classList.add('is-empty');">
-                            <% } %>
-                        </span>
-                        <span class="thread-item-copy">
-                            <span class="thread-item-topline">
-                                <strong><%= peer.firstName %> <%= peer.lastName %></strong>
-                                <% if (thread.unreadCount > 0) { %>
-                                    <span class="message-count"><%= thread.unreadCount %></span>
+                    <div class="thread-item <%= isActive ? 'is-active' : '' %> <%= thread.lastMessage ? '' : 'thread-item--no-messages' %>">
+                        <a href="/dashboard/messages?thread=<%= thread.id %>" class="thread-item-link">
+                            <span class="message-listing-thumb <%= thread.listing.image ? '' : 'is-empty' %>">
+                                <span class="message-listing-fallback" aria-hidden="true"><i class="bi bi-image"></i></span>
+                                <% if (thread.listing.image) { %>
+                                    <img src="<%= thread.listing.image %>"
+                                         alt="<%= thread.listing.title %>"
+                                         loading="lazy"
+                                         onerror="this.closest('.message-listing-thumb').classList.add('is-empty');">
                                 <% } %>
                             </span>
-                            <span class="thread-item-title"><%= thread.listing.title %></span>
-                            <span class="thread-item-preview">
-                                <%= thread.lastMessage ? thread.lastMessage.body : 'Thread opened. Send the first note.' %>
+                            <span class="thread-item-copy">
+                                <span class="thread-item-topline">
+                                    <strong><%= peer.firstName %> <%= peer.lastName %></strong>
+                                    <% if (thread.unreadCount > 0) { %>
+                                        <span class="message-count"><%= thread.unreadCount %></span>
+                                    <% } %>
+                                </span>
+                                <span class="thread-item-title"><%= thread.listing.title %></span>
+                                <% if (thread.lastMessage) { %>
+                                    <span class="thread-item-preview"><%= thread.lastMessage.body %></span>
+                                <% } %>
                             </span>
-                        </span>
-                    </a>
+                        </a>
+                        <div class="dropdown thread-item-actions">
+                            <button type="button"
+                                    class="thread-action-toggle"
+                                    data-bs-toggle="dropdown"
+                                    data-bs-boundary="viewport"
+                                    aria-expanded="false"
+                                    aria-label="Actions for conversation with <%= peer.firstName %> <%= peer.lastName %>">
+                                <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end thread-action-menu">
+                                <li>
+                                    <button type="button"
+                                            class="dropdown-item"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#removeThreadModal"
+                                            data-remove-url="/dashboard/messages/<%= thread.id %>/remove"
+                                            data-peer-name="<%= peer.firstName %> <%= peer.lastName %>"
+                                            data-listing-title="<%= thread.listing.title %>">
+                                        <i class="bi bi-eye-slash" aria-hidden="true"></i>
+                                        Remove from inbox
+                                    </button>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
                 <% }) %>
             </div>
         <% } else { %>
@@ -66,17 +104,6 @@
             </div>
         <% } %>
 
-        <div class="thread-sort-footer">
-            <span class="small text-muted fw-bold text-uppercase">Sort</span>
-            <div class="btn-group" role="group" aria-label="Sort threads">
-                <button type="button" class="btn active" id="sortRecentBtn" <%= threads.length === 0 ? 'disabled' : '' %>>
-                    Recent
-                </button>
-                <button type="button" class="btn" id="sortUnreadBtn" <%= threads.length === 0 ? 'disabled' : '' %>>
-                    Unread
-                </button>
-            </div>
-        </div>
     </aside>
 
     <section class="conversation-panel">
@@ -92,20 +119,23 @@
                                  onerror="this.closest('.message-listing-thumb').classList.add('is-empty');">
                         <% } %>
                     </span>
-                    <div>
-                        <span class="uc-font-mono small text-muted">LISTING / <%= activeThread.listing.status.toUpperCase() %></span>
+                    <div class="conversation-listing-copy">
                         <h3><%= activeThread.listing.title %></h3>
+                        <div class="conversation-context">
+                            <span>Conversation with <strong><%= activePeer.firstName %> <%= activePeer.lastName %></strong></span>
+                            <span class="conversation-context-separator" aria-hidden="true">&middot;</span>
+                            <span>Started <%= formatDate(activeThread.createdAt) %></span>
+                        </div>
                     </div>
                 </div>
-                <a href="<%= listingUrl(activeThread.listing) %>" class="btn btn-uc-subtle px-4">
-                    <i class="bi bi-eye me-2" aria-hidden="true"></i>View
+                <a href="<%= listingUrl(activeThread.listing) %>"
+                   class="btn btn-uc-subtle px-4 flex-shrink-0"
+                   target="_blank"
+                   rel="noopener"
+                   aria-label="View <%= activeThread.listing.title %> in a new tab">
+                    <i class="bi bi-box-arrow-up-right me-2" aria-hidden="true"></i>View
                 </a>
             </header>
-
-            <div class="conversation-meta">
-                <span>With <strong><%= activePeer.firstName %> <%= activePeer.lastName %></strong></span>
-                <span>Opened <%= formatDate(activeThread.createdAt) %></span>
-            </div>
 
             <div class="message-stream" aria-live="polite">
                 <% if (messages.length > 0) { %>
@@ -130,16 +160,19 @@
             </div>
 
             <form action="/dashboard/messages/<%= activeThread.id %>" method="POST" class="message-compose">
-                <label class="form-label" for="messageBody">Reply</label>
-                <textarea id="messageBody"
-                          name="body"
-                          class="form-control"
-                          rows="3"
-                          maxlength="1500"
-                          required
-                          placeholder="Write a clear campus handoff message."></textarea>
-                <div class="message-compose-actions">
-                    <span class="uc-font-mono small text-muted">MAX 1500</span>
+                <label class="form-label" for="messageBody"><%= messages.length > 0 ? 'Reply' : 'Message' %></label>
+                <div class="message-compose-field">
+                    <textarea id="messageBody"
+                              name="body"
+                              class="form-control"
+                              rows="3"
+                              maxlength="1500"
+                              aria-describedby="messageCharacterCount"
+                              required
+                              placeholder="<%= messages.length > 0 ? 'Write your reply.' : 'Edit your starter message.' %>"><%= initialMessageBody %></textarea>
+                    <span id="messageCharacterCount" class="message-character-count"><%= initialMessageCharactersRemaining %> LEFT</span>
+                </div>
+                <div class="message-compose-actions message-compose-actions--send">
                     <button type="submit" class="btn btn-uc-main px-4">
                         <i class="bi bi-send me-2" aria-hidden="true"></i>Send
                     </button>
@@ -166,11 +199,81 @@
     </section>
 </section>
 
+<div class="modal fade" id="removeThreadModal" tabindex="-1"
+     aria-labelledby="removeThreadModalLabel" aria-hidden="true"
+     data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0 pb-3 d-flex align-items-center gap-3">
+                <div class="modal-alert-icon flex-shrink-0">
+                    <i class="bi bi-exclamation-triangle fs-5" aria-hidden="true"></i>
+                </div>
+                <div>
+                    <h5 class="modal-title fw-bold" id="removeThreadModalLabel">
+                        Remove Conversation
+                    </h5>
+                    <p class="text-muted small mb-0">This affects only your inbox.</p>
+                </div>
+            </div>
+            <div class="modal-divider"></div>
+            <div class="modal-body py-4">
+                <p class="mb-2">
+                    Remove your conversation with <strong id="removeThreadPeer">this student</strong>
+                    about <strong id="removeThreadListing">this listing</strong>?
+                </p>
+                <p class="text-muted small mb-0">
+                    The other student keeps the conversation. It will return to your inbox if a new message arrives.
+                </p>
+            </div>
+            <div class="modal-divider"></div>
+            <div class="modal-footer border-0 pt-4 pb-3 d-flex justify-content-end align-items-center gap-2">
+                <button type="button" class="btn btn-uc-subtle px-4" data-bs-dismiss="modal">
+                    Cancel
+                </button>
+                <form id="removeThreadForm" action="" method="POST" class="m-0">
+                    <button type="submit" class="btn btn-danger px-4">
+                        <i class="bi bi-eye-slash me-2" aria-hidden="true"></i>Remove
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
 <script>
 document.addEventListener('DOMContentLoaded', () => {
     const searchInput = document.getElementById('threadSearchInput');
     const threadItems = Array.from(document.querySelectorAll('.thread-item'));
     const threadList = document.querySelector('.thread-list');
+    const removeThreadModal = document.getElementById('removeThreadModal');
+    const messageBody = document.getElementById('messageBody');
+    const messageCharacterCount = document.getElementById('messageCharacterCount');
+
+    if (messageBody && messageCharacterCount) {
+        const updateMessageCharacterCount = () => {
+            const maximumLength = messageBody.maxLength > 0 ? messageBody.maxLength : 1500;
+            const remainingCharacters = Math.max(0, maximumLength - messageBody.value.length);
+            messageCharacterCount.textContent = `${remainingCharacters} LEFT`;
+        };
+
+        messageBody.addEventListener('input', updateMessageCharacterCount);
+        updateMessageCharacterCount();
+    }
+
+    if (removeThreadModal) {
+        removeThreadModal.addEventListener('show.bs.modal', (event) => {
+            const trigger = event.relatedTarget;
+            const removeForm = document.getElementById('removeThreadForm');
+            const peerName = document.getElementById('removeThreadPeer');
+            const listingTitle = document.getElementById('removeThreadListing');
+
+            if (!trigger || !removeForm || !peerName || !listingTitle) return;
+
+            removeForm.action = trigger.dataset.removeUrl || '';
+            peerName.textContent = trigger.dataset.peerName || 'this student';
+            listingTitle.textContent = trigger.dataset.listingTitle || 'this listing';
+        });
+    }
 
     if (searchInput) {
         searchInput.addEventListener('input', (e) => {
@@ -200,6 +303,8 @@ document.addEventListener('DOMContentLoaded', () => {
         sortRecentBtn.addEventListener('click', () => {
             sortRecentBtn.classList.add('active');
             sortUnreadBtn.classList.remove('active');
+            sortRecentBtn.setAttribute('aria-pressed', 'true');
+            sortUnreadBtn.setAttribute('aria-pressed', 'false');
 
             originalOrder.forEach(obj => {
                 threadList.appendChild(obj.item);
@@ -209,6 +314,8 @@ document.addEventListener('DOMContentLoaded', () => {
         sortUnreadBtn.addEventListener('click', () => {
             sortUnreadBtn.classList.add('active');
             sortRecentBtn.classList.remove('active');
+            sortUnreadBtn.setAttribute('aria-pressed', 'true');
+            sortRecentBtn.setAttribute('aria-pressed', 'false');
 
             const sorted = [...threadItems].sort((a, b) => {
                 const aHasUnread = a.querySelector('.message-count') ? 1 : 0;

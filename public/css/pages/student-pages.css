@@ -272,6 +272,12 @@
     font-weight: var(--UC-FONT-WEIGHT-BOLD);
 }
 
+.profile-meta-list dd.profile-bio-text {
+    font-size: 0.9rem;
+    line-height: 1.5;
+    margin-top: 0.25rem;
+}
+
 .profile-actions {
     display: grid;
     gap: 0.5rem;
@@ -447,7 +453,7 @@
 
 .profile-listing-row {
     display: grid;
-    grid-template-columns: 5rem minmax(0, 1fr) auto;
+    grid-template-columns: 3rem minmax(0, 1fr) auto;
     gap: 0.85rem;
     align-items: center;
     color: var(--UC-TEXT-MAIN);
@@ -466,14 +472,15 @@
 }
 
 .profile-listing-media {
-    width: 5rem;
-    aspect-ratio: 4 / 3;
+    width: 3rem;
+    height: 3rem;
     border: 0.5px solid var(--UC-BORDER);
     border-radius: var(--UC-RADIUS-SM);
+    flex-shrink: 0;
 }
 
 .profile-listing-fallback {
-    font-size: 1.2rem;
+    font-size: 1.1rem;
 }
 
 .profile-listing-copy {
@@ -562,7 +569,7 @@
     }
 
     .profile-listing-row {
-        grid-template-columns: 4.5rem minmax(0, 1fr);
+        grid-template-columns: 3rem minmax(0, 1fr);
     }
 
     .profile-listing-row .price-mark {

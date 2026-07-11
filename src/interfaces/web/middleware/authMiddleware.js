@@ -9,12 +9,14 @@ export const createAuthMiddleware = ({
 }) => {
     const isAuthenticated = (req, res, next) => {
         if (!req.session.userId) {
+            req.session.returnTo = req.originalUrl;
             req.flash('error_msg', 'Please log in to view that resource.');
             return res.redirect('/login');
         }
 
         if (!req.user) {
             clearSessionUser(req);
+            req.session.returnTo = req.originalUrl;
             req.flash('error_msg', 'Please log in to view that resource.');
             return res.redirect('/login');
         }
@@ -34,6 +36,7 @@ export const createAuthMiddleware = ({
 
     const isStudent = (req, res, next) => {
         if (!req.session.userId) {
+            req.session.returnTo = req.originalUrl;
             req.flash('error_msg', 'Please log in to view that resource.');
             return res.redirect('/login');
         }
@@ -48,6 +51,7 @@ export const createAuthMiddleware = ({
 
     const isAdmin = (req, res, next) => {
         if (!req.session.userId) {
+            req.session.returnTo = req.originalUrl;
             return res.redirect('/login');
         }
 

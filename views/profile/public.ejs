@@ -37,11 +37,13 @@
                     <dt>Active Listings</dt>
                     <dd><%= listings.length %></dd>
                 </div>
+                <% if (profile.bio) { %>
+                    <div>
+                        <dt>Bio</dt>
+                        <dd class="profile-bio-text"><%= profile.bio %></dd>
+                    </div>
+                <% } %>
             </dl>
-
-            <% if (profile.bio) { %>
-                <p class="profile-bio"><%= profile.bio %></p>
-            <% } %>
         </aside>
 
         <div class="profile-detail-stack">
@@ -69,7 +71,7 @@
                                 <span class="profile-listing-copy">
                                     <strong><%= item.title %></strong>
                                     <% if (item.category) { %>
-                                        <span><%- lucideIcon(item.category.icon || 'tag', '', 14) %><%= item.category.name %></span>
+                                        <span><%= item.category.name %></span>
                                     <% } else { %>
                                         <span>Campus Listing</span>
                                     <% } %>
