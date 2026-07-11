@@ -299,9 +299,14 @@
             </div>
         <% } else { %>
             <div class="admin-empty">
-                <span class="admin-empty-icon"><i class="bi bi-check2-circle" aria-hidden="true"></i></span>
-                <h6 class="fw-bold mb-0">No listings to review</h6>
-                <p class="text-muted small mb-0">Every submission has been reviewed. New ones will land here.</p>
+                <div class="admin-empty-icon">
+                    <i class="bi bi-check2-circle" aria-hidden="true"></i>
+                </div>
+                <h5>No listings to review</h5>
+                <p>Every submission has been reviewed. New ones will land here.</p>
+                <a href="/admin/approvals?tab=listings" class="btn btn-uc-subtle px-4">
+                    <i class="bi bi-arrow-clockwise me-2" aria-hidden="true"></i>Refresh Queue
+                </a>
             </div>
         <% } %>
     </div>
@@ -400,9 +405,14 @@
             </div>
         <% } else { %>
             <div class="admin-empty">
-                <span class="admin-empty-icon"><i class="bi bi-check2-circle" aria-hidden="true"></i></span>
-                <h6 class="fw-bold mb-0">No category proposals</h6>
-                <p class="text-muted small mb-0">Student category suggestions will appear here for review.</p>
+                <div class="admin-empty-icon">
+                    <i class="bi bi-check2-circle" aria-hidden="true"></i>
+                </div>
+                <h5>No category proposals</h5>
+                <p>Student category suggestions will appear here for review.</p>
+                <a href="/admin/approvals?tab=categories" class="btn btn-uc-subtle px-4">
+                    <i class="bi bi-arrow-clockwise me-2" aria-hidden="true"></i>Refresh Proposals
+                </a>
             </div>
         <% } %>
     </div>

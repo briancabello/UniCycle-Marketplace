@@ -55,10 +55,14 @@
             </div>
         <% } else { %>
             <div class="message-empty">
-                <i class="bi bi-inbox"></i>
+                <div class="empty-icon">
+                    <i class="bi bi-inbox" aria-hidden="true"></i>
+                </div>
                 <h3>No Message Threads Yet</h3>
                 <p>Open an active listing and message the seller to start a thread.</p>
-                <a href="/listings" class="btn btn-uc-main btn-sm">Browse Listings</a>
+                <a href="/listings" class="btn btn-uc-main px-4">
+                    <i class="bi bi-shop me-2" aria-hidden="true"></i>Browse Listings
+                </a>
             </div>
         <% } %>
     </aside>
@@ -131,9 +135,14 @@
             </form>
         <% } else { %>
             <div class="conversation-empty">
-                <i class="bi bi-chat-left-dots"></i>
+                <div class="empty-icon">
+                    <i class="bi bi-chat-left-dots" aria-hidden="true"></i>
+                </div>
                 <h3>Select a Listing Conversation</h3>
                 <p>Your buyer and seller messages will appear here once a thread exists.</p>
+                <a href="/listings" class="btn btn-uc-subtle px-4">
+                    <i class="bi bi-shop me-2" aria-hidden="true"></i>Browse Marketplace
+                </a>
             </div>
         <% } %>
     </section>
