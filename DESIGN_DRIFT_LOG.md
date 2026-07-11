@@ -561,6 +561,57 @@ The primary unread-notification interaction must persist the read state before n
 Files affected:
 `views/partials/portal-header.ejs`, `public/css/layout/nav.css`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
 
+## Notification header density (2026-07-11)
+
+Date: 2026-07-11
+Component/page: Portal notification dropdown header.
+
+Observed inconsistency:
+The Notifications title row used generous vertical container padding, making the compact dropdown header feel visually detached from its notification list.
+
+Correction:
+The header now uses a single standard control-height row with no additional vertical padding. The read-all action fills that row to preserve its accessible touch target.
+
+Rule updated:
+Compact portal dropdown headers use the standard control height as their vertical rhythm instead of combining a text line with extra top and bottom padding.
+
+Files affected:
+`public/css/layout/nav.css`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
+
+## Notification icon read-state hierarchy (2026-07-11)
+
+Date: 2026-07-11
+Component/page: Portal notification dropdown rows.
+
+Observed inconsistency:
+Unread rows combined a separate yellow dot with an already tinted icon tile, duplicating the same state signal and adding uneven left indentation.
+
+Correction:
+Removed the standalone dot and moved the complete state treatment onto the icon tile. Unread icons use a soft primary-yellow tint blended into the neutral surface with the calibrated primary-dark accent foreground; read icons use the neutral grey surface with theme-aware main text.
+
+Rule updated:
+Notification read state uses one icon-tile indicator only. Use a quiet tint for unread state and reserve the solid primary fill for primary actions. Do not combine the icon state with an additional dot or badge unless it communicates different information.
+
+Files affected:
+`public/css/layout/nav.css`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
+
+## Student dashboard secondary link treatment (2026-07-11)
+
+Date: 2026-07-11
+Component/page: Student Dashboard recent-listings header.
+
+Observed inconsistency:
+The secondary “View all” navigation was presented as an outlined button even though it supports exploration rather than a primary workflow action.
+
+Correction:
+Reused the established `board-link` treatment from the landing-page “List an item” link, including its directional arrow and understated Tuscan underline interaction.
+
+Rule updated:
+Section-level navigation such as “View all” uses the regular directional text-link pattern rather than competing with primary or secondary buttons.
+
+Files affected:
+`views/student/dashboard.ejs` and `DESIGN_DRIFT_LOG.md`.
+
 ## Student Messages unified conversation header (2026-07-11)
 
 Date: 2026-07-11

@@ -253,6 +253,8 @@ Elevation:
 - Public paper effects may use documented paper surfaces and optional paper motion.
 - Dropdowns and modals use elevated surfaces, not heavy shadows.
 - Header notification action menus open beside their three-dot trigger and remain within the notification row’s vertical footprint. They must not expand the scrollable notification body, introduce horizontal scrolling, or render beneath the footer; use the elevated surface and semantic `0.5px` border without a shadow.
+- The portal notification header is one compact `--UC-CONTROL-HEIGHT` row. Center its title and read-all action without adding vertical container padding; the action itself retains the full-height touch target.
+- Notification read state is carried by the icon tile, not a separate status dot: unread icons use a soft Tuscan Sun tint mixed into the neutral surface with the calibrated `--UC-PRIMARY-DARK` accent-text foreground, while read icons use the neutral surface with theme-aware main text. Reserve the solid primary fill for primary actions.
 - Selecting an unread notification must mark it read on the server before redirecting to its destination. Keep already-read notifications as direct links and avoid client-side mark-read/navigation races.
 
 ## 10. Layout System
