@@ -1,13 +1,20 @@
+<%
+    // Prefer flashed form values (validation retry); otherwise the saved profile.
+    const hasForm = formData && Object.keys(formData).length > 0;
+    const src = hasForm ? formData : profile;
+    const addr = hasForm
+        ? (formData.address || {})
+        : { street: profile.street, city: profile.city, state: profile.state, zipCode: profile.zipCode };
+%>
 <section class="student-page profile-page">
     <div class="uc-page-header">
         <div>
-            <h2 class="fw-bold mb-0">My Profile</h2>
+            <h2 class="fw-bold mb-0">Settings</h2>
             <p class="text-muted small mb-0">Manage your campus identity, contact details, and account access.</p>
         </div>
-        <a href="/profile/edit" class="btn btn-uc-main px-4">
-            <i class="bi bi-pencil me-2" aria-hidden="true"></i>Edit Profile
-        </a>
     </div>
+
+    <%- include('../partials/settings-tabs', { active: 'profile' }) %>
 
     <div class="profile-shell">
         <aside class="profile-summary-panel">
@@ -25,11 +32,11 @@
                 </span>
             </div>
 
-            <% if (profile.bio) { %>
-                <p class="profile-bio"><%= profile.bio %></p>
-            <% } %>
-
             <dl class="profile-meta-list">
+                <div>
+                    <dt>Email</dt>
+                    <dd class="text-truncate"><%= profile.email %></dd>
+                </div>
                 <div>
                     <dt>Member Since</dt>
                     <dd><%= profile.memberSince %></dd>
@@ -39,12 +46,6 @@
                     <dd><%= profile.lastLogin %></dd>
                 </div>
             </dl>
-
-            <div class="profile-actions">
-                <a href="/profile/password" class="btn btn-uc-subtle">
-                    <i class="bi bi-shield-lock me-2" aria-hidden="true"></i>Change Password
-                </a>
-            </div>
         </aside>
 
         <div class="profile-detail-stack">
@@ -71,83 +72,118 @@
                 </article>
             </section>
 
-            <section class="profile-panel">
-                <div class="profile-panel-head">
-                    <h3>Contact Information</h3>
-                </div>
-                <div class="profile-field-grid">
-                    <div class="profile-field">
-                        <span>Email</span>
-                        <strong><%= profile.email %></strong>
+            <form action="/profile/edit" method="POST" class="needs-validation profile-detail-stack" novalidate>
+                <section class="profile-panel">
+                    <div class="profile-panel-head">
+                        <h3>Personal Information</h3>
                     </div>
-                    <div class="profile-field">
-                        <span>Phone</span>
-                        <strong><%= profile.phoneNumber %></strong>
-                    </div>
-                </div>
-            </section>
 
-            <section class="profile-panel">
-                <div class="profile-panel-head">
-                    <h3>Campus Handoff Address</h3>
-                </div>
-                <p class="profile-address"><%= profile.displayAddress || 'Address not set' %></p>
-            </section>
+                    <div class="row g-3">
+                        <div class="col-md-5">
+                            <label class="form-label fw-bold" for="profileFirstName">First Name</label>
+                            <input type="text" id="profileFirstName" name="firstName" class="form-control"
+                                   value="<%= src.firstName || '' %>" required>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label fw-bold" for="profileMiddleName">M.I.</label>
+                            <input type="text" id="profileMiddleName" name="middleName" class="form-control"
+                                   value="<%= src.middleName || '' %>">
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label fw-bold" for="profileLastName">Last Name</label>
+                            <input type="text" id="profileLastName" name="lastName" class="form-control"
+                                   value="<%= src.lastName || '' %>" required>
+                        </div>
 
-            <% if (userRole !== 'admin') { %>
-                <section class="profile-danger-panel">
-                    <div>
-                        <h3>Deactivate Account</h3>
-                        <p>This is only available when your account has no connected listings or categories.</p>
-                    </div>
-                    <button type="button" class="btn btn-danger px-4"
-                            data-bs-toggle="modal" data-bs-target="#deleteAccountModal">
-                        <i class="bi bi-lock me-2" aria-hidden="true"></i>Deactivate Account
-                    </button>
-                </section>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold" for="phoneNumber">Phone Number</label>
+                            <input type="tel" name="phoneNumber" id="phoneNumber" class="form-control"
+                                   value="<%= src.phoneNumber || '' %>" required
+                                   placeholder="e.g., (555) 555-5555"
+                                   pattern="\([0-9]{3}\) [0-9]{3}-[0-9]{4}" maxlength="14">
+                            <div class="invalid-feedback">Use a US phone number, like (555) 555-5555.</div>
+                        </div>
 
-                <div class="modal fade" id="deleteAccountModal" tabindex="-1"
-                     aria-labelledby="deleteAccountModalLabel" aria-hidden="true"
-                     data-bs-backdrop="static" data-bs-keyboard="false">
-                    <div class="modal-dialog modal-dialog-centered">
-                        <div class="modal-content">
-                            <div class="modal-header border-0 pb-0">
-                                <div>
-                                    <h5 class="modal-title fw-bold" id="deleteAccountModalLabel">
-                                        Deactivate Your Account
-                                    </h5>
-                                    <p class="text-muted small mb-0">You will be signed out after this action.</p>
-                                </div>
-                            </div>
-                            <div class="modal-body">
-                                <div class="d-flex align-items-start gap-3">
-                                    <div class="portal-user-avatar text-danger flex-shrink-0">
-                                        <i class="bi bi-exclamation-triangle fs-5" aria-hidden="true"></i>
-                                    </div>
-                                    <div>
-                                        <p class="mb-2">
-                                            Are you sure you want to deactivate your UniCycle account?
-                                        </p>
-                                        <p class="text-muted small mb-0">
-                                            If your account is connected to listings or categories, deactivation will be blocked.
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="modal-footer border-0 pt-0">
-                                <button type="button" class="btn btn-uc-subtle px-4" data-bs-dismiss="modal">
-                                    Cancel
-                                </button>
-                                <form action="/profile/delete" method="POST" class="m-0">
-                                    <button type="submit" class="btn btn-danger px-4">
-                                        <i class="bi bi-lock me-2" aria-hidden="true"></i>Deactivate Account
-                                    </button>
-                                </form>
-                            </div>
+                        <div class="col-12">
+                            <label class="form-label fw-bold" for="profileBio">Bio <span class="text-muted fw-normal">(optional)</span></label>
+                            <textarea id="profileBio" name="bio" class="form-control" rows="3"
+                                      placeholder="Tell others about yourself..."><%= src.bio || '' %></textarea>
                         </div>
                     </div>
+                </section>
+
+                <section class="profile-panel">
+                    <div class="profile-panel-head">
+                        <h3>Campus Handoff Address</h3>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label" for="profileStreet">Street Address</label>
+                            <input type="text" id="profileStreet" name="address[street]" class="form-control"
+                                   value="<%= addr.street || '' %>" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="profileCity">City</label>
+                            <input type="text" id="profileCity" name="address[city]" class="form-control"
+                                   value="<%= addr.city || '' %>" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label" for="profileState">State</label>
+                            <select id="profileState" name="address[state]" class="form-select" required>
+                                <% states.forEach(state => { %>
+                                    <option value="<%= state %>" <%= (addr.state === state) ? 'selected' : '' %>><%= state %></option>
+                                <% }) %>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label" for="zipCode">Zip Code</label>
+                            <input type="text" name="address[zipCode]" id="zipCode" class="form-control"
+                                   autocomplete="postal-code" inputmode="numeric"
+                                   pattern="[0-9]{5}(-[0-9]{4})?" maxlength="10"
+                                   value="<%= addr.zipCode || '' %>" required>
+                            <div class="invalid-feedback">Use a US ZIP code, like 12345 or 12345-6789.</div>
+                        </div>
+                    </div>
+                </section>
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a href="/dashboard" class="btn btn-uc-subtle px-4">Cancel</a>
+                    <button type="submit" class="btn btn-uc-main px-4">
+                        <i class="bi bi-check-lg me-2" aria-hidden="true"></i>Save Changes
+                    </button>
                 </div>
-            <% } %>
+            </form>
         </div>
     </div>
 </section>
+
+<script>
+    (() => {
+        'use strict';
+        const form = document.querySelector('.needs-validation');
+        const phoneInput = document.getElementById('phoneNumber');
+        const zipInput = document.getElementById('zipCode');
+
+        phoneInput.addEventListener('input', event => {
+            let x = event.target.value.replace(/\D/g, '').match(/(\d{0,3})(\d{0,3})(\d{0,4})/);
+            event.target.value = !x[2] ? x[1] : '(' + x[1] + ') ' + x[2] + (x[3] ? '-' + x[3] : '');
+        });
+
+        zipInput.addEventListener('input', event => {
+            const numbers = event.target.value.replace(/\D/g, '').slice(0, 9);
+            event.target.value = numbers.length > 5 ? numbers.slice(0, 5) + '-' + numbers.slice(5) : numbers;
+        });
+
+        phoneInput.dispatchEvent(new Event('input'));
+        zipInput.dispatchEvent(new Event('input'));
+
+        form.addEventListener('submit', event => {
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            form.classList.add('was-validated');
+        }, false);
+    })();
+</script>

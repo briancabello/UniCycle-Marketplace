@@ -28,27 +28,10 @@ export const createProfileController = ({ profileUseCases, authUseCases }) => ({
         }
     },
 
-    async getEditProfile(req, res) {
-        try {
-            const result = await profileUseCases.getProfile(req.session.userId);
-
-            if (!result.ok) {
-                req.flash('error_msg', result.error.message);
-                return res.redirect('/dashboard');
-            }
-
-            res.render('profile/edit', {
-                title: 'Edit Profile',
-                profile: result.value.user,
-                formData: Object.keys(res.locals.formData || {}).length > 0
-                    ? res.locals.formData
-                    : result.value.user,
-                user: getCurrentUser(req)
-            });
-        } catch (error) {
-            console.error('Edit Profile Error:', error);
-            res.redirect('/profile');
-        }
+    // Editing is now inline on the Profile settings tab (GET /profile).
+    // Keep this route so existing links/bookmarks still resolve.
+    getEditProfile(req, res) {
+        res.redirect('/profile');
     },
 
     async postEditProfile(req, res) {
@@ -58,7 +41,7 @@ export const createProfileController = ({ profileUseCases, authUseCases }) => ({
             if (!result.ok) {
                 req.flash('error_msg', result.error.message);
                 req.flash('formData', req.body);
-                return res.redirect('/profile/edit');
+                return res.redirect('/profile');
             }
 
             syncSessionUser(req, result.value.user);
@@ -68,7 +51,7 @@ export const createProfileController = ({ profileUseCases, authUseCases }) => ({
             console.error('Update Profile Error:', error);
             req.flash('error_msg', 'Error updating profile.');
             req.flash('formData', req.body);
-            res.redirect('/profile/edit');
+            res.redirect('/profile');
         }
     },
 
@@ -89,7 +72,7 @@ export const createProfileController = ({ profileUseCases, authUseCases }) => ({
             }
 
             req.flash('success_msg', 'Password changed successfully.');
-            res.redirect('/profile');
+            res.redirect('/profile/password');
         } catch (error) {
             console.error('Change Password Error:', error);
             req.flash('error_msg', 'Error changing password.');
