@@ -14,71 +14,40 @@
     </a>
 </div>
 
-<!-- Work tiles: every number links to the filtered list -->
-<div class="row g-3 mb-4">
-    <div class="col-6 col-lg">
-        <a href="/listings/my-listings?status=Active" class="text-decoration-none">
-            <div class="ux-card hover-lift h-100 d-flex align-items-center justify-content-between gap-2">
-                <div>
-                    <div class="fs-4 fw-bold text-uc-main"><%= stats.active %></div>
-                    <div class="small text-muted fw-semibold">Active</div>
-                </div>
-                <i class="bi bi-chevron-right arrow-icon" aria-hidden="true"></i>
-            </div>
-        </a>
-    </div>
-    <div class="col-6 col-lg">
-        <a href="/listings/my-listings?status=Pending" class="text-decoration-none">
-            <div class="ux-card hover-lift h-100 d-flex align-items-center justify-content-between gap-2">
-                <div>
-                    <div class="fs-4 fw-bold text-uc-main"><%= stats.pending %></div>
-                    <div class="small text-muted fw-semibold">In review</div>
-                </div>
-                <% if (stats.pending > 0) { %>
-                    <span class="status-chip status-pending">Waiting</span>
-                <% } else { %>
-                    <i class="bi bi-chevron-right arrow-icon" aria-hidden="true"></i>
-                <% } %>
-            </div>
-        </a>
-    </div>
-    <div class="col-6 col-lg">
-        <a href="/listings/my-listings?status=Draft" class="text-decoration-none">
-            <div class="ux-card hover-lift h-100 d-flex align-items-center justify-content-between gap-2">
-                <div>
-                    <div class="fs-4 fw-bold text-uc-main"><%= stats.drafts %></div>
-                    <div class="small text-muted fw-semibold">Drafts</div>
-                </div>
-                <% if (stats.drafts > 0) { %>
-                    <span class="status-chip status-pending">Finish</span>
-                <% } else { %>
-                    <i class="bi bi-chevron-right arrow-icon" aria-hidden="true"></i>
-                <% } %>
-            </div>
-        </a>
-    </div>
-    <div class="col-6 col-lg">
-        <a href="/listings/my-listings?status=Sold" class="text-decoration-none">
-            <div class="ux-card hover-lift h-100 d-flex align-items-center justify-content-between gap-2">
-                <div>
-                    <div class="fs-4 fw-bold text-uc-main"><%= stats.sold %></div>
-                    <div class="small text-muted fw-semibold">Sold</div>
-                </div>
-                <i class="bi bi-chevron-right arrow-icon" aria-hidden="true"></i>
-            </div>
-        </a>
-    </div>
-    <div class="col-6 col-lg">
-        <a href="/listings/saved" class="text-decoration-none">
-            <div class="ux-card hover-lift h-100 d-flex align-items-center justify-content-between gap-2">
-                <div>
-                    <div class="fs-4 fw-bold text-uc-main"><%= stats.saved %></div>
-                    <div class="small text-muted fw-semibold">Saved</div>
-                </div>
-                <i class="bi bi-bookmark-fill arrow-icon" aria-hidden="true"></i>
-            </div>
-        </a>
-    </div>
+<!-- KPI row (shared stat-card component). Drafts/rejections live in "Needs
+     attention" below, so they're not duplicated here. -->
+<div class="stat-card-grid">
+    <%- include('../partials/admin-stat-card', { card: {
+        href: '/listings/my-listings?status=Active',
+        icon: 'bi-bag',
+        value: stats.active,
+        label: 'Active Listings',
+        variant: 'positive'
+    } }) %>
+
+    <%- include('../partials/admin-stat-card', { card: {
+        href: '/listings/my-listings?status=Pending',
+        icon: 'bi-hourglass-split',
+        value: stats.pending,
+        label: 'In Review',
+        variant: 'neutral'
+    } }) %>
+
+    <%- include('../partials/admin-stat-card', { card: {
+        href: '/listings/my-listings?status=Sold',
+        icon: 'bi-bag-check',
+        value: stats.sold,
+        label: 'Items Sold',
+        variant: 'positive'
+    } }) %>
+
+    <%- include('../partials/admin-stat-card', { card: {
+        href: '/listings/saved',
+        icon: 'bi-bookmark-fill',
+        value: stats.saved,
+        label: 'Saved Items',
+        variant: 'neutral'
+    } }) %>
 </div>
 
 <!-- Potential Earnings -->

@@ -439,6 +439,29 @@ Price display (added 2026-07-10):
 - Asking price gold (`--UC-TEXT-PRIMARY`); retail muted + strikethrough; discount
   a green `badge-soft-success` pill reading **"X% off"** — one wording everywhere.
 
+Dashboard stat cards / KPIs (added 2026-07-10):
+
+- Reusable partial `views/partials/admin-stat-card.ejs` + `.stat-card*` CSS. Used
+  by BOTH the admin and student dashboards (data-driven).
+- Layout is horizontal: text block (left) — label on top, value + change/action
+  beneath — and a **solid colour icon tile on the right**. NO gradients/neon
+  (solid brand colours only: gold `--UC-PRIMARY` for `attention`, glaucous
+  `--UC-GLAUCOUS` for `positive`, muted for `neutral`).
+- Flat + compact: `--UC-RADIUS-MD`, 0.5px border, NO shadows, NO card motion
+  (hover = border-colour change only), content-driven height, tabular numerals,
+  value ≈1.65rem. Grid is 4/2/1 responsive (`.stat-card-grid`).
+- Variants: `attention` (warm — action required, uses a "Review →" text action),
+  `positive` (growth — cool tile + a "+N This Week" change), `neutral`. Status is
+  never colour-only (the text carries it).
+- **KPIs carry unique numbers only.** Pending/actionable work belongs in the
+  queues + the notification bell, NOT duplicated as KPI cards; the KPI row is the
+  marketplace-health snapshot (Total Users, Active Listings, Items Sold, Total
+  Listings on admin; Active, In Review, Sold, Saved on student). No count is
+  shown twice on a page.
+- **No charts/sparklines on KPI cards.** A KPI card answers "how many"; trends
+  live on the Analytics page (`/admin/stats`, which has the `.trend-bars`
+  pattern). Keep the cards to number + delta.
+
 Links:
 
 - Purpose: navigation or low-emphasis action.

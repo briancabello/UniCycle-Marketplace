@@ -5,9 +5,11 @@ export const createDashboardUseCases = ({ userRepository, marketplaceReadReposit
         if (currentUser.role === 'admin') {
             const pendingListings = await marketplaceReadRepository.getPendingListings();
             const pendingCategories = await marketplaceReadRepository.getPendingCategories();
-            const [totalUsers, totalListings, weeklySignups, weeklyNewListings, moderation] = await Promise.all([
+            const [totalUsers, totalListings, soldListings, allListings, weeklySignups, weeklyNewListings, moderation] = await Promise.all([
                 userRepository.countAll(),
                 marketplaceReadRepository.countListingsByStatus('Active'),
+                marketplaceReadRepository.countListingsByStatus('Sold'),
+                marketplaceReadRepository.countAllListings(),
                 marketplaceReadRepository.getWeeklySignups(1),
                 marketplaceReadRepository.getWeeklyNewListings(1),
                 marketplaceReadRepository.getModerationSummary(30)
@@ -19,7 +21,9 @@ export const createDashboardUseCases = ({ userRepository, marketplaceReadReposit
 
             const stats = {
                 totalUsers,
-                totalListings,
+                totalListings,       // active listings (label: "Active Listings")
+                soldListings,        // completed sales
+                allListings,         // every listing, all statuses
                 pendingListings: pendingListings.length,
                 pendingCategories: pendingCategories.length,
                 totalPending: pendingListings.length + pendingCategories.length,

@@ -5,46 +5,41 @@
     </div>
 </div>
 
-<!-- KPI row: reusable stat cards — attention (amber) for work, positive (blue) for growth -->
+<!-- KPI row: marketplace-health reference metrics (pending work lives in the
+     queues below + the notification bell, so it's not duplicated here). -->
 <div class="stat-card-grid">
-    <%- include('../partials/admin-stat-card', { card: {
-        href: '/admin/approvals?tab=listings',
-        icon: 'bi-clipboard-check',
-        value: stats.pendingListings,
-        label: 'Pending listings',
-        context: stats.pendingListings > 0 ? 'Awaiting your review' : 'All caught up',
-        variant: stats.pendingListings > 0 ? 'attention' : 'neutral',
-        action: stats.pendingListings > 0 ? 'Review' : null
-    } }) %>
-
-    <%- include('../partials/admin-stat-card', { card: {
-        href: '/admin/approvals?tab=categories',
-        icon: 'bi-tags',
-        value: stats.pendingCategories,
-        label: 'Category proposals',
-        context: stats.pendingCategories > 0 ? 'Student suggestions' : 'None pending',
-        variant: stats.pendingCategories > 0 ? 'attention' : 'neutral',
-        action: stats.pendingCategories > 0 ? 'Review' : null
-    } }) %>
-
     <%- include('../partials/admin-stat-card', { card: {
         href: '/admin/users',
         icon: 'bi-people',
         value: stats.totalUsers,
-        label: 'Total users',
-        context: 'Registered members',
+        label: 'Total Users',
         variant: stats.newUsersThisWeek > 0 ? 'positive' : 'neutral',
-        delta: stats.newUsersThisWeek > 0 ? ('+' + stats.newUsersThisWeek + ' this week') : null
+        delta: stats.newUsersThisWeek > 0 ? ('+' + stats.newUsersThisWeek + ' This Week') : null
     } }) %>
 
     <%- include('../partials/admin-stat-card', { card: {
         href: '/listings',
         icon: 'bi-grid',
         value: stats.totalListings,
-        label: 'Active listings',
-        context: 'Live on the board',
+        label: 'Active Listings',
         variant: stats.newListingsThisWeek > 0 ? 'positive' : 'neutral',
-        delta: stats.newListingsThisWeek > 0 ? ('+' + stats.newListingsThisWeek + ' this week') : null
+        delta: stats.newListingsThisWeek > 0 ? ('+' + stats.newListingsThisWeek + ' This Week') : null
+    } }) %>
+
+    <%- include('../partials/admin-stat-card', { card: {
+        href: '/admin/stats',
+        icon: 'bi-bag-check',
+        value: stats.soldListings,
+        label: 'Items Sold',
+        variant: 'neutral'
+    } }) %>
+
+    <%- include('../partials/admin-stat-card', { card: {
+        href: '/admin/stats',
+        icon: 'bi-collection',
+        value: stats.allListings,
+        label: 'Total Listings',
+        variant: 'neutral'
     } }) %>
 </div>
 
@@ -53,7 +48,6 @@
     <div class="col-lg-8">
         <div class="admin-section-head">
             <h5 class="fw-bold mb-0">Moderation Queue</h5>
-            <span class="status-chip status-pending"><%= queue.length %> items</span>
         </div>
 
         <% if (queue.length > 0) { %>
@@ -153,7 +147,6 @@
     <div class="col-lg-4">
         <div class="admin-section-head">
             <h5 class="fw-bold mb-0">Category Proposals</h5>
-            <span class="status-chip status-pending"><%= pendingCategories.length %> items</span>
         </div>
 
         <% if (pendingCategories.length > 0) { %>
