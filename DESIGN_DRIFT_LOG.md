@@ -372,3 +372,23 @@ Empty states utilize transparent backgrounds, a dashed `1px` border thickness, a
 
 Files affected:
 `public/css/ux-rebuild.css`, `views/listings/my-listings.ejs`, `views/student/dashboard.ejs`, `views/categories/details.ejs`, `views/categories/index.ejs`, `views/admin/messages/support.ejs`, `views/listings/saved.ejs`, `views/admin/dashboard.ejs`, `views/admin/approvals.ejs`, `views/notifications/index.ejs`, `views/profile/public.ejs`, and `views/student/messages/index.ejs`.
+
+## Unified grey icon background and darkened foreground colors (2026-07-11)
+
+Date: 2026-07-11
+Component/page: All grey background icon wrappers (Empty states, fallbacks, notification rows, picker controls, thumbnails, neutral KPI stat-cards, and Category Proposals queues).
+
+Observed inconsistency:
+Fallback listing media, empty state containers, notification row indicators, category icon picker buttons, neutral KPI stat-cards, and Category Proposals queues used soft grey backgrounds (`var(--UC-SURFACE)`) but rendered their foreground icons with different muted colors (`var(--UC-TEXT-SOFT)`, `var(--UC-TEXT-MUTED)`, `var(--UC-PRIMARY-DARK)`, `var(--UC-ACCENT)`), resulting in inconsistent visibility and density.
+
+Root cause:
+Foreground icon colors were composed ad-hoc across page-specific CSS files rather than inheriting the main text color from the shared visual theme.
+
+Correction:
+Unified all fallback media, empty state icons, picker buttons, notification row wrapper icons, Category Proposals queue `.icon-box` containers, and neutral KPI stat-card icons to use `color: var(--UC-TEXT-MAIN) !important` (or variable equivalents) and remove borders (`border: none !important`), establishing identical visual density matching the `.uc-cat-icon` style.
+
+Rule updated:
+Visual icon elements that render over a grey background (`var(--UC-SURFACE)`) use a dark foreground color (`var(--UC-TEXT-MAIN)`) rather than muted or colored styling and have no borders, ensuring unified high-contrast legibility.
+
+Files affected:
+`public/css/ux-rebuild.css` and `public/css/pages/admin.css`.

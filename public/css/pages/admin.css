@@ -193,8 +193,8 @@
     width: 2.9rem;
     height: 2.9rem;
     border-radius: var(--UC-RADIUS-MD);
-    background: var(--stat-icon-bg, var(--UC-SURFACE-2));
-    color: var(--stat-icon-fg, var(--UC-TEXT-MUTED));
+    background: var(--stat-icon-bg, var(--UC-SURFACE));
+    color: var(--stat-icon-fg, var(--UC-TEXT-MAIN));
     font-size: 1.2rem;
 }
 
@@ -215,8 +215,8 @@
 
 /* Variant: neutral — muted tile. */
 .stat-card--neutral {
-    --stat-icon-bg: var(--UC-SURFACE-2);
-    --stat-icon-fg: var(--UC-TEXT-MUTED);
+    --stat-icon-bg: var(--UC-SURFACE);
+    --stat-icon-fg: var(--UC-TEXT-MAIN);
     --stat-border-hover: var(--UC-BORDER-STRONG);
 }
 

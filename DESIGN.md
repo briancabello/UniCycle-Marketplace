@@ -696,6 +696,7 @@ Icon rules:
 - Default icon size: 18px to 24px.
 - Use one visual style within a component group.
 - Standalone icons should use an icon tile when repeated.
+- Icons placed over a grey background wrapper (`var(--UC-SURFACE)`) must use a dark, high-contrast foreground color (`var(--UC-TEXT-MAIN)`) rather than muted tones and have no borders, matching the `.uc-cat-icon` style.
 - Decorative icons must be removed if they add no meaning.
 
 Imagery:

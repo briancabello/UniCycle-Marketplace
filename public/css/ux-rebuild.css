@@ -513,7 +513,8 @@ button:disabled {
 .icon-box,
 .avatar-tile {
     background: var(--UC-SURFACE) !important;
-    color: var(--UC-ACCENT) !important;
+    color: var(--UC-TEXT-MAIN) !important;
+    border: none !important;
 }
 
 .form-text,
@@ -939,19 +940,35 @@ small,
 .ux-card--empty .empty-icon,
 .admin-empty .admin-empty-icon,
 .message-empty .empty-icon,
-.conversation-empty .empty-icon {
+.conversation-empty .empty-icon,
+.notification-row-icon,
+.message-listing-fallback,
+.listing-thumb--card-fallback,
+.listing-thumb--queue-fallback,
+.review-thumb-fallback,
+.listing-gallery-fallback,
+.listing-mini-fallback,
+.category-icon-picker-btn,
+.saved-listing-fallback,
+.profile-listing-fallback {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    border-radius: var(--UC-RADIUS-SM) !important;
+    border: none !important;
+    background: var(--UC-SURFACE) !important;
+    color: var(--UC-TEXT-MAIN) !important;
+    flex-shrink: 0;
+}
+
+.ux-card--empty .empty-icon,
+.admin-empty .admin-empty-icon,
+.message-empty .empty-icon,
+.conversation-empty .empty-icon {
     width: 3rem;
     height: 3rem;
-    border-radius: var(--UC-RADIUS-SM) !important;
-    border: 0.5px solid var(--UC-BORDER) !important;
-    background: var(--UC-SURFACE) !important;
-    color: var(--UC-TEXT-MUTED) !important;
     font-size: 1.35rem;
     margin-bottom: 0.5rem;
-    flex-shrink: 0;
 }
 
 .admin-empty--sm .admin-empty-icon {
