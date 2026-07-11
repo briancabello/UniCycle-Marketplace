@@ -348,3 +348,27 @@ Workspace forms place Cancel buttons in the footer next to the submit button (Op
 
 Files affected:
 `views/categories/edit.ejs`, `views/categories/create.ejs`, `views/categories/_form.ejs`, `views/listings/edit.ejs`, `views/profile/edit.ejs`, `views/admin/user-form.ejs`, and `public/css/components/forms.css`.
+
+## Unified empty states and call-to-action alignment (2026-07-11)
+
+Date: 2026-07-11
+Component/page: All empty state displays (Browse Categories, Category Details, My Listings, Saved Items, Dashboard, Approvals, Notifications, Profile Public, Messages, Support Inbox).
+
+Observed inconsistency:
+Empty state layout styling, spacing, borders, icon treatments, and button composition differed across views. Some views had card background fills while others used straight borders, and some buttons lacked descriptive icons or text labels.
+
+Root cause:
+Empty state views were built on ad-hoc Bootstrap utility classes instead of using a unified global design pattern for empty states.
+
+Correction:
+- Established unified premium empty state styling rules `.ux-card--empty` and `.admin-empty` inside `public/css/ux-rebuild.css`.
+- Removed card background fills and borders; they now display a transparent background with a subtle `1px dashed var(--UC-BORDER)` border.
+- Standardized content structure: `Icon` -> `Heading (h5/h3)` -> `Subtitle (p)` -> `Action Button`.
+- Set empty icons inside a square-rounded sage-background container (`var(--UC-SURFACE)`) styled with a thin `0.5px` border.
+- Guaranteed that every empty state has exactly one call-to-action button containing both a descriptive icon and text (e.g. `bi-plus-lg` for creation actions, `bi-x-circle` for filter clears, `bi-arrow-clockwise` for refresh).
+
+Rule updated:
+Empty states utilize transparent backgrounds, a dashed `1px` border thickness, and center-aligned, square-rounded, sage-tinted icon containers. Every empty state must display exactly one call-to-action button showing both an icon and text.
+
+Files affected:
+`public/css/ux-rebuild.css`, `views/listings/my-listings.ejs`, `views/student/dashboard.ejs`, `views/categories/details.ejs`, `views/categories/index.ejs`, `views/admin/messages/support.ejs`, `views/listings/saved.ejs`, `views/admin/dashboard.ejs`, `views/admin/approvals.ejs`, `views/notifications/index.ejs`, `views/profile/public.ejs`, and `views/student/messages/index.ejs`.
