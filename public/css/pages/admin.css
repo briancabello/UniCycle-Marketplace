@@ -408,6 +408,248 @@
     color: var(--UC-ACCENT);
 }
 
+/* ============== Shared admin register + Manage Users controls ============== */
+
+.admin-users-surface,
+.admin-category-surface {
+    overflow: visible;
+}
+
+.admin-register-table .admin-action-toggle {
+    width: var(--UC-CONTROL-HEIGHT);
+    height: var(--UC-CONTROL-HEIGHT);
+    min-height: var(--UC-CONTROL-HEIGHT);
+    padding: 0;
+    border-radius: var(--UC-RADIUS-SM);
+}
+
+.admin-category-table {
+    min-width: 44rem;
+}
+
+.admin-category-table tbody td {
+    padding-block: 0.9rem;
+}
+
+.admin-category-identity {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 13rem;
+}
+
+.admin-users-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.admin-user-search {
+    flex: 1 1 24rem;
+    max-width: 34rem;
+    min-width: 16rem;
+}
+
+.admin-user-search-control .input-group-text {
+    background: var(--UC-CONTROL-BG);
+    color: var(--UC-TEXT-MUTED);
+    border-color: var(--UC-CONTROL-BORDER);
+}
+
+.admin-user-search-control .form-control {
+    border-inline-start: 0;
+}
+
+.admin-user-search-control .btn {
+    min-width: 5rem;
+}
+
+.admin-users-filters {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+}
+
+.admin-user-filter-toggle {
+    gap: 0.4rem;
+    min-height: var(--UC-CONTROL-HEIGHT);
+    padding-inline: 0.55rem !important;
+}
+
+.admin-user-filter-label {
+    color: var(--UC-TEXT-MUTED);
+    font-weight: var(--UC-FONT-WEIGHT-REGULAR);
+}
+
+.admin-user-filter-toggle .bi {
+    color: var(--UC-TEXT-MUTED);
+    font-size: 0.72rem;
+}
+
+.admin-user-sort-toggle {
+    min-height: var(--UC-CONTROL-HEIGHT);
+    padding-inline: 0.55rem !important;
+}
+
+.admin-users-reset {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--UC-CONTROL-HEIGHT);
+    padding-inline: 0.35rem;
+    color: var(--UC-TEXT-MUTED);
+    font-size: 0.82rem;
+    font-weight: var(--UC-FONT-WEIGHT-SEMIBOLD);
+    text-decoration: none;
+}
+
+.admin-users-reset:hover,
+.admin-users-reset:focus-visible {
+    color: var(--UC-DANGER);
+}
+
+.admin-users-table {
+    min-width: 54rem;
+}
+
+.admin-users-table tbody td {
+    padding-block: 0.9rem;
+}
+
+.admin-user-identity {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 12rem;
+}
+
+.admin-user-name-line {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+}
+
+.admin-user-name {
+    color: var(--UC-TEXT-MAIN);
+    font-weight: var(--UC-FONT-WEIGHT-BOLD);
+    text-decoration: none;
+}
+
+.admin-users-table tbody tr:hover .admin-user-name,
+.admin-user-name:hover,
+.admin-user-name:focus-visible {
+    color: var(--UC-PRIMARY-DARK);
+}
+
+.admin-user-meta {
+    display: block;
+    margin-top: 0.12rem;
+    color: var(--UC-TEXT-MUTED);
+    font-size: 0.75rem;
+}
+
+.admin-user-contact {
+    min-width: 12rem;
+}
+
+.admin-user-contact > a {
+    display: block;
+    max-width: 17rem;
+    overflow: hidden;
+    color: var(--UC-TEXT-MAIN);
+    font-size: 0.88rem;
+    font-weight: var(--UC-FONT-WEIGHT-MEDIUM);
+    text-decoration: none;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.admin-user-contact > a:hover,
+.admin-user-contact > a:focus-visible {
+    color: var(--UC-INFO);
+}
+
+.admin-user-access {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    min-width: 10rem;
+}
+
+.admin-user-listing-count {
+    color: var(--UC-TEXT-MAIN);
+    font-family: var(--UC-FONT-MONO);
+    font-size: 1rem;
+    font-weight: var(--UC-FONT-WEIGHT-BOLD);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+}
+
+.admin-user-joined {
+    min-width: 7.25rem;
+    color: var(--UC-TEXT-MUTED) !important;
+    font-size: 0.78rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.admin-users-pagination {
+    padding: 0.75rem 1rem;
+    border-top: 0.5px solid var(--UC-BORDER);
+}
+
+.admin-users-pagination nav {
+    margin-top: 0 !important;
+}
+
+@media (max-width: 991.98px) {
+    .admin-users-toolbar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .admin-user-search {
+        flex-basis: auto;
+        width: 100%;
+        max-width: none;
+        min-width: 0;
+    }
+
+    .admin-users-filters {
+        justify-content: flex-start;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .admin-user-search-control .btn {
+        min-width: auto;
+        padding-inline: 0.75rem;
+    }
+
+    .admin-users-filters {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: 100%;
+    }
+
+    .admin-user-filter-toggle,
+    .admin-user-sort-toggle,
+    .admin-users-reset {
+        justify-content: center;
+        width: 100%;
+        white-space: nowrap;
+    }
+
+    .admin-user-filter-label,
+    .admin-user-sort-label {
+        display: none;
+    }
+}
+
 /* ================= Listing Approvals — Shopify-style review ================= */
 
 /* Sticky action bar at the top of the review detail */

@@ -52,3 +52,12 @@ UniCycle v2 uses a flat campus-market workspace language: practical, student-foc
 - New page-specific styles should be scoped under `public/css/pages/`.
 - Prefer existing `.btn-uc-main`, `.btn-uc-subtle`, `.status-chip`, `.ux-card`, `.form-control`, and `.form-select` classes.
 - Keep cards/panels at existing project radii through `--UC-RADIUS-SM` and `--UC-RADIUS-MD`.
+
+## Admin Register Tables
+
+- Collection pages rely on the portal sidebar; reserve Back for detail, create, and edit flows.
+- Use a semantic `h1` in the Space Grotesk page-title role. Identity, controls, statuses, and menu labels use DM Sans. Uppercase headers, counts, and dates use the `--UC-FONT-MONO` system monospace stack with tabular figures.
+- The table is one border-defined surface. Search/filter/sort, when backed by real query behavior, sit in a separate background-free rail above it.
+- Keep provenance dates in their own column and show Listings as one centered total count; center the header and numeric cells, and do not add a second label that repeats the header.
+- Use compact 0.9rem row padding and 0.75rem identity gaps. A vertical-dot action trigger is 44px, has a row-specific accessible name, opens worded items, and uses fixed Popper positioning inside responsive tables.
+- Categories is the lightweight five-column reference; Manage Users is the searchable six-column reference. The detailed contract is `docs/ADMIN-TABLE-PATTERN.md`.

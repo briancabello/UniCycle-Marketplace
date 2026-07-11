@@ -106,57 +106,16 @@
 }
 
 .uc-cat-count {
+    font-family: var(--UC-FONT-MONO);
+    font-size: 1rem;
     font-weight: var(--UC-FONT-WEIGHT-BOLD);
     font-variant-numeric: tabular-nums;
     color: var(--UC-TEXT-MAIN);
 }
 
 .uc-cat-date {
+    font-family: var(--UC-FONT-MONO);
     font-size: 0.8rem;
     color: var(--UC-TEXT-MUTED);
     font-variant-numeric: tabular-nums;
-}
-
-/* Actions: icon + word, no chrome — colour carries the meaning.
-   Blue = edit, gray = show/hide, red = delete. Hover darkens the colour. */
-.uc-cat-act {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-    padding: 0.2rem 0.1rem;
-    border: none;
-    background: transparent;
-    font-size: 0.8rem;
-    font-weight: var(--UC-FONT-WEIGHT-SEMIBOLD);
-    line-height: 1;
-    text-decoration: none;
-    cursor: pointer;
-    transition: color var(--UC-MOTION-FAST) var(--UC-EASE-OUT);
-}
-
-.uc-cat-act--edit {
-    color: var(--UC-INFO);
-}
-
-.uc-cat-act--toggle {
-    color: var(--UC-TEXT-MUTED);
-}
-
-.uc-cat-act--delete {
-    color: var(--UC-DANGER);
-}
-
-.uc-cat-act--edit:hover,
-.uc-cat-act--edit:focus-visible {
-    color: color-mix(in srgb, var(--UC-INFO) 72%, black);
-}
-
-.uc-cat-act--toggle:hover,
-.uc-cat-act--toggle:focus-visible {
-    color: var(--UC-TEXT-MAIN);
-}
-
-.uc-cat-act--delete:hover,
-.uc-cat-act--delete:focus-visible {
-    color: color-mix(in srgb, var(--UC-DANGER) 72%, black);
 }

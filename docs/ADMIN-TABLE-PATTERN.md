@@ -1,7 +1,8 @@
 # Admin Data Table — Component Spec
 
 A reusable pattern for admin tables (Categories, Manage Users, and future
-admin lists). Built and proven on `views/categories/index.ejs`. The goal is a
+admin lists). Built and proven across `views/categories/index.ejs` and
+`views/admin/users.ejs`. The goal is a
 **neutral, white/gray-leaning table where colour only appears to carry
 meaning** — status, review state, and action type — never as decoration.
 
@@ -36,7 +37,7 @@ add/remove only for a genuine reason.
 | Status     | Worded badge (lifecycle state)                    | "Is this live / hidden / awaiting approval?"     |
 | Metric     | The one number that drives pruning decisions      | e.g. Listings count — which categories are used  |
 | Date       | Created / added date                              | Provenance & sorting                            |
-| Actions    | Labeled, colored, borderless action set           | Edit / toggle / delete                          |
+| Actions    | `⋮` menu with worded items                        | View / edit / toggle / delete                   |
 
 **Column-trimming rules learned here:**
 
@@ -56,7 +57,7 @@ add/remove only for a genuine reason.
 ```html
 <div class="ux-card overflow-hidden p-0">
   <div class="table-responsive">
-    <table class="table align-middle mb-0 uc-cat-table">
+    <table class="table align-middle mb-0 admin-register-table admin-category-table uc-cat-table">
       <thead>
         <tr>
           <th class="ps-4">Category</th>
@@ -99,16 +100,20 @@ add/remove only for a genuine reason.
 
           <!-- Actions (stopPropagation so row-click doesn't fire) -->
           <td class="text-end pe-4" onclick="event.stopPropagation();">
-            <div class="uc-cat-actions d-inline-flex align-items-center justify-content-end gap-3">
-              <a href="/…/edit/ID" class="uc-cat-act uc-cat-act--edit">
-                <i class="bi bi-pencil" aria-hidden="true"></i>Edit
-              </a>
-              <button class="uc-cat-act uc-cat-act--toggle">
-                <i class="bi bi-eye-slash" aria-hidden="true"></i>Hide
+            <div class="dropdown">
+              <button class="btn btn-sm btn-uc-subtle admin-action-toggle"
+                      data-bs-toggle="dropdown" aria-expanded="false"
+                      aria-label="Actions for Category name">
+                <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
               </button>
-              <button class="uc-cat-act uc-cat-act--delete" data-bs-toggle="modal" data-bs-target="#…">
-                <i class="bi bi-trash" aria-hidden="true"></i>Delete
-              </button>
+              <ul class="dropdown-menu dropdown-menu-end admin-action-menu">
+                <li><a class="dropdown-item" href="/…/ID">View Category</a></li>
+                <li><a class="dropdown-item" href="/…/edit/ID">Edit Category</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><button class="dropdown-item">Hide Category</button></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><button class="dropdown-item text-danger" data-bs-toggle="modal" data-bs-target="#…">Delete Category</button></li>
+              </ul>
             </div>
           </td>
 
@@ -208,49 +213,82 @@ it marks rows that need admin action. Keep it compact:
 
 ---
 
-## 6. Actions — decision matrix
+## 6. Actions — shared register menu
 
-Pick the treatment by available space and action count. All three are valid;
-mixing them **by context** is correct, not inconsistent.
-
-| Situation                        | Treatment                              | Example                         |
-|----------------------------------|----------------------------------------|---------------------------------|
-| Roomy table, ≤3 actions          | Borderless **icon + word, colored**    | Categories table (this spec)    |
-| Roomy table, want more weight     | Labeled buttons (`btn-sm btn-uc-*`)    | Acceptable alternative          |
-| Tight rows, or 4+ actions        | `⋮` overflow menu with worded items    | Dashboard Moderation Queue      |
-
-**Never** ship bare icon-only actions — users can't tell them apart.
-
-The chosen treatment here is **borderless, colored, icon + word**. No border, no
-background at rest; hover darkens the color. Color is semantic:
+Admin register rows use one **vertical-dot menu with worded items**. This keeps
+the Actions column stable as commands grow and gives Categories and Manage
+Users the same scan rhythm. The trigger is visually bare at rest but keeps a
+44px target. Hover, focus, and open states reveal the neutral surface and
+hairline border.
 
 ```css
-.uc-cat-act {
-  display: inline-flex; align-items: center; gap: 0.3rem;
-  padding: 0.2rem 0.1rem;
-  border: none; background: transparent;
-  font-size: 0.8rem; font-weight: var(--UC-FONT-WEIGHT-SEMIBOLD);
-  line-height: 1; text-decoration: none; cursor: pointer;
-  transition: color var(--UC-MOTION-FAST) var(--UC-EASE-OUT);
+.admin-register-table .admin-action-toggle {
+  width: var(--UC-CONTROL-HEIGHT);
+  height: var(--UC-CONTROL-HEIGHT);
+  min-height: var(--UC-CONTROL-HEIGHT);
+  padding: 0;
+  border-radius: var(--UC-RADIUS-SM);
 }
-.uc-cat-act--edit   { color: var(--UC-INFO); }        /* blue  — edit/primary */
-.uc-cat-act--toggle { color: var(--UC-TEXT-MUTED); }  /* gray  — passive     */
-.uc-cat-act--delete { color: var(--UC-DANGER); }      /* red   — destructive */
-
-.uc-cat-act--edit:hover,
-.uc-cat-act--edit:focus-visible   { color: color-mix(in srgb, var(--UC-INFO)   72%, black); }
-.uc-cat-act--toggle:hover,
-.uc-cat-act--toggle:focus-visible { color: var(--UC-TEXT-MAIN); }
-.uc-cat-act--delete:hover,
-.uc-cat-act--delete:focus-visible { color: color-mix(in srgb, var(--UC-DANGER) 72%, black); }
+.admin-action-menu .dropdown-item {
+  display: flex; align-items: center; gap: 0.6rem;
+  padding: 0.5rem 0.9rem;
+  font-weight: var(--UC-FONT-WEIGHT-SEMIBOLD);
+}
 ```
 
-Order: **primary action first → passive → destructive last.** Destructive
-always opens a confirm modal; it never fires directly from the row.
+Order: **view → edit → lifecycle → destructive** with dividers between command
+groups. Destructive is red, stays last, and always opens a confirm modal.
+Initialize Bootstrap dropdowns with fixed Popper positioning so menus escape
+the `.table-responsive` clipping boundary.
 
 ---
 
-## 7. Table header
+## 7. Typography contract
+
+The register uses the existing three-family system; page CSS must not introduce
+a local font stack.
+
+| Element | Token / family | Size and weight | Additional treatment |
+|---|---|---|---|
+| Route title | `--UC-FONT-DISPLAY` / Space Grotesk | Bootstrap `.h2`, 700 | Semantic `<h1>`; compact admin scale |
+| Header subline | `--UC-FONT-BODY` / DM Sans | `.small`, 400 | `--UC-TEXT-MUTED` |
+| Search, filters, buttons | `--UC-FONT-BODY` / DM Sans | inherited control size, 600 where actionable | Sentence case |
+| Identity name | `--UC-FONT-BODY` / DM Sans | inherited body size, 700 | `--UC-TEXT-MAIN`; primary-dark on hover/focus |
+| Identity metadata | `--UC-FONT-BODY` / DM Sans | `0.75rem`, 400 | `--UC-TEXT-MUTED` |
+| Table headers | `--UC-FONT-MONO` / system monospace | `0.75rem`, 700 | uppercase, `0.08em` tracking |
+| Listing counts | `--UC-FONT-MONO` / system monospace | `1rem`, 700 | tabular numerals, one total value |
+| Created / Joined dates | `--UC-FONT-MONO` / system monospace | `0.78–0.8rem`, 400 | tabular numerals, no wrapping |
+| Status chips | `--UC-FONT-BODY` / DM Sans | shared chip token | worded state plus icon where useful |
+| Action-menu items | `--UC-FONT-BODY` / DM Sans | inherited menu size, 600 | icon + explicit verb and object |
+
+Space Grotesk gives the route a clear page-level anchor. DM Sans remains the
+comfortable operational reading face. `--UC-FONT-MONO` resolves to
+`ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+monospace`; it is reserved for table scaffolding and values that benefit from
+stable character widths, not email addresses, names, or long prose.
+
+---
+
+## 8. Spacing, surface, and density
+
+- Page header: existing `.uc-page-header`; title and subline remain one compact
+  stack, with the single creation action aligned opposite on wide screens.
+- Control rail: background-free, full width, `1rem` below it before the table.
+  Omit the rail completely when the route exposes no real query controls.
+- Register surface: one `.ux-card`, `padding: 0`, border-defined, no portal
+  shadow. Its responsive wrapper owns horizontal overflow.
+- Table header cells: `1rem 0.75rem`; first and last cells retain Bootstrap
+  `ps-4` / `pe-4` edge breathing room.
+- Body cells: `0.9rem` vertically and `0.75rem` horizontally.
+- Identity cluster: `0.75rem` gap; category icon tile is `2.25rem` square.
+- Action trigger: `--UC-CONTROL-HEIGHT` (`44px`) square with
+  `--UC-RADIUS-SM`.
+- Users minimum table width: `54rem`; Categories: `44rem`. Below that width,
+  the table scrolls inside its wrapper rather than widening the page.
+
+---
+
+## 9. Table header
 
 Keep `thead` **muted**, not colored. Headers are scaffolding; muting them pushes
 the data forward. If the muted tone reads too faint on a given screen, darken it
@@ -269,7 +307,7 @@ one notch — do **not** colorize it. Current shared rule:
 
 ---
 
-## 8. Dates — one formatter
+## 10. Dates — one formatter
 
 Do **not** define `formatDate` per-controller. There's one shared helper
 (`dateHelpers` in `src/interfaces/web/middleware/globalMiddleware.js`) that
@@ -279,12 +317,12 @@ controller had this bug; it was removed. Let views inherit the global helper.
 
 ---
 
-## 9. Accessibility
+## 11. Accessibility
 
 - Every action carries an `aria-label` naming the row it acts on
   (e.g. `aria-label="Delete Textbooks category"`).
-- If you ever go **icon-only** (e.g. a `⋮` toggle), add a `visually-hidden`
-  label and a native `title`.
+- The `⋮` glyph is decorative; the button must carry a row-specific accessible
+  name such as `aria-label="Actions for Textbooks"`.
 - Row-click navigation is a convenience layer only — the name is a real `<a>`,
   so keyboard and screen-reader users have a proper link. Never make the row the
   *only* way to open the record.
@@ -293,17 +331,17 @@ controller had this bug; it was removed. Let views inherit the global helper.
 
 ---
 
-## 10. Responsive
+## 12. Responsive
 
 The table lives inside `.table-responsive`, which scrolls horizontally on narrow
 screens — acceptable for an admin surface. Do **not** put dropdown menus that
 must escape the row inside `.table-responsive` without a fixed Popper strategy;
-its `overflow` will clip them. (This is why the roomy-table pattern favors inline
-actions over dropdowns.)
+its `overflow` will clip them. The shared register script initializes each
+Bootstrap dropdown with `config.strategy = 'fixed'`.
 
 ---
 
-## 11. Reuse checklist
+## 13. Reuse checklist
 
 When applying this to a new admin table:
 
@@ -311,15 +349,61 @@ When applying this to a new admin table:
 - [ ] Trim columns — drop anything that only duplicates a signal or links away.
 - [ ] Status = worded `.status-chip` + icon; use `.status-neutral` for passive states.
 - [ ] Actionable/attention states → compact inline flag, not a whole column.
-- [ ] Actions: pick from the §6 matrix; label everything; destructive last + modal.
+- [ ] Actions use the §6 vertical-dot menu; label the trigger; destructive last + modal.
 - [ ] Colors are semantic only (blue/gray/red actions; gold for "needs review").
 - [ ] `thead` stays muted.
 - [ ] Dates come from the shared `dateHelpers` formatter — no per-controller override.
 - [ ] `aria-label` on every action; name stays a real link.
-- [ ] Verify: EJS compiles, CSS braces balanced, `npm test`, `git diff --check`.
+- [ ] Typography follows §7; no page-local font family or synthetic weight.
+- [ ] Body cells use 0.9rem vertical padding; action target remains 44px.
+- [ ] Verify: touched EJS compiles, CSS braces balance, and `git diff --check`.
+
+---
+
+## 14. Searchable register variant — Manage Users
+
+Use this variant when the dataset needs search plus multiple filters and each
+row carries four or more actions.
+
+- **Control rail + register:** search, filters, and sort occupy one
+  background-free full-width rail. The table and pagination share the
+  `.ux-card` below it; do not add a second card around the controls.
+- **Header:** route title + result count on the left, one primary creation action
+  on the right. Do not add a Back button when the portal sidebar already owns
+  navigation.
+- **Search:** explicit GET form with a visible Search button. Search preserves
+  the active filter/sort values through hidden fields.
+- **Filters:** Role, Status, and Sort all use the My Listings borderless
+  `.uc-sort-toggle` pattern. Selecting an option applies it immediately and
+  keeps the remaining search/filter state. No Apply button.
+- **Six-column model:** User; Contact; Access (role + account status); Listings
+  (one total count); Joined; Actions. Contact and Joined answer different admin
+  questions, so keeping the date separate produces cleaner row rhythm. The
+  column header already explains the metric; do not repeat “Total” below it.
+  Center both the Listings header and its numeric cells so the short values form
+  a stable vertical measure instead of appearing stranded against the left edge.
+- **Action menu:** a 44px `⋮` button with a row-specific accessible name opens
+  worded actions in priority order. Destructive actions stay last and retain
+  confirmation. Use fixed Popper strategy so the menu escapes
+  `.table-responsive` clipping.
+- **Responsive:** the toolbar stacks before the table. On small screens Role,
+  Status, and Sort form a two-column control grid; only the table scrolls
+  horizontally, never the page.
+
+Reference implementation: `views/admin/users.ejs` and the
+`.admin-users-*` rules in `public/css/pages/admin.css`.
+
+### Lightweight register variant — Categories
+
+Categories uses Category; Status; Listings; Created; Actions. It shares the
+register surface, typography, 0.9rem row density, and vertical-dot menu, but has
+no control rail because `listCategories()` currently accepts no search, filter,
+sort, or pagination state. This is intentional: visual consistency does not
+justify controls that do not have a real route contract.
 
 ---
 
 *Reference implementation: `views/categories/index.ejs`,
+`views/partials/admin-register-menu-script.ejs`,
 `public/css/components/tables.css` (`.uc-cat-*`),
 `public/css/components/badges.css` (`.status-neutral`).*

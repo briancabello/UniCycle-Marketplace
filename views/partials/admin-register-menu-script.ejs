@@ -1,0 +1,13 @@
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        if (!window.bootstrap) return;
+        document.querySelectorAll('.admin-register-table .admin-action-toggle').forEach(function (toggle) {
+            bootstrap.Dropdown.getOrCreateInstance(toggle, {
+                popperConfig: function (config) {
+                    config.strategy = 'fixed';
+                    return config;
+                }
+            });
+        });
+    });
+</script>

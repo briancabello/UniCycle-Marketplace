@@ -259,3 +259,70 @@ Files affected:
 `public/css/components/badges.css`, `public/css/pages/messaging.css`,
 `public/css/pages/landing-footer.css`, `public/css/layout/nav.css`, and
 `public/css/components/tables.css`, and `public/css/pages/marketplace.css`.
+
+## Detached admin filters and duplicated navigation (2026-07-11)
+
+Date: 2026-07-11
+Component/page: Admin Manage Users.
+
+Observed inconsistency:
+Manage Users placed five form groups in a separate filter card, required an
+Apply button for every filter/sort change, repeated portal navigation with a
+generic Back button, used seven narrow table columns, and labelled the row menu
+with a wide Actions button.
+
+Root cause:
+The page grew from a Bootstrap grid form and table before the My Listings
+toolbar and high-volume admin-table decision rules were documented together.
+
+Correction:
+Search, link-based Role/Status filters, and My Listings-style sort now form one
+background-free control rail; Role, Status, and Sort use the same borderless
+dropdown treatment. The table and pagination form the user-register surface
+below it. Related access data is grouped while Contact and Joined remain
+separate in a six-column model. The Back button is removed,
+the primary Add User action stays in the header, and row commands use a 44px
+accessible vertical-dot menu with fixed Popper positioning.
+
+Rule updated:
+High-volume admin collections use a background-free control rail above one data
+register surface. Search submits explicitly; filters and sort share one visual
+language and apply through state-preserving links; persistent sidebar navigation
+replaces generic Back buttons; four or more row actions use a named vertical-dot
+menu.
+
+Files affected:
+`views/admin/users.ejs`, `public/css/pages/admin.css`, `DESIGN.md`, and
+`docs/ADMIN-TABLE-PATTERN.md`.
+
+## Admin register inconsistency — Categories and Listings metric (2026-07-11)
+
+Drift:
+Manage Users displayed an `Active / Total` fraction plus a second-line label,
+while Categories used one listing count and exposed three inline row actions.
+The two admin registers therefore had different density, action rhythm, and
+numeric typography despite serving the same operational shell.
+
+Root cause:
+Categories predated the high-volume register decisions, and the Users metric
+attempted to expose available repository data without proving that both values
+supported an admin decision.
+
+Correction:
+Both registers now render one monospace, tabular Listings count. Categories
+uses the same compact row spacing, semantic page-title hierarchy, dedicated
+Created column, 44px vertical-dot action trigger, worded menu items, destructive
+confirmation, and fixed Popper positioning as Manage Users. Its existing
+five-column information model remains intact. No search, filter, or sort rail
+was added because the category list use case does not accept query state.
+
+Rule updated:
+Shared admin styling does not imply invented functionality. Reuse the register
+surface, typography, density, numeric treatment, date column, and action-menu
+behavior; add collection controls only when the route contract supports them.
+
+Files affected:
+`views/admin/users.ejs`, `views/categories/index.ejs`,
+`views/partials/admin-register-menu-script.ejs`,
+`public/css/pages/admin.css`, `public/css/components/tables.css`, `DESIGN.md`,
+and `docs/ADMIN-TABLE-PATTERN.md`.

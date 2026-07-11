@@ -380,9 +380,44 @@ Filters and sort controls (My Listings pattern):
 - Do not add search/filters to lightweight personal lists (e.g. Saved Items) —
   controls are justified by the data model, not by cross-page symmetry.
 
+Admin register variant (Manage Users and Categories pattern, updated 2026-07-11):
+
+- Search, filters, and sort form one background-free control rail that uses the
+  full content width. The table and pagination share the bordered register
+  surface below it; do not wrap the control rail in a second card.
+- Search remains an explicit server-side GET form with a visible Search button;
+  Enter and submit produce a bookmarkable query. Preserve active Role, Status,
+  and Sort values as hidden fields.
+- Role, Status, and Sort share the same borderless `.uc-sort-toggle` treatment.
+  Their link-based dropdowns apply immediately and preserve the other query
+  values. There is no shared Apply button.
+- Merge only data that answers the same question: Access owns role + account
+  status. Contact stays email-only, Joined keeps its own date column, and
+  Listings shows one total count. Do not repeat the column meaning beneath the
+  number or introduce an `Active / Total` fraction unless an admin workflow
+  demonstrably needs both values. Center the Listings header and numeric cells
+  so short counts scan as one stable vertical measure.
+- Lightweight registers such as Categories do not inherit search, filters, or
+  sort merely for visual symmetry. Add the background-free control rail only
+  when the route and use case provide real query behavior.
+- Four or more row actions use a named `⋮` menu. The button remains 44px,
+  carries `aria-label="Actions for <name>"`, and uses fixed Popper positioning
+  when the table is inside `.table-responsive`.
+- Persistent portal navigation replaces a generic Back button on collection
+  pages. Back navigation remains required for detail, create, and edit flows.
+- Route titles are semantic `<h1>` elements styled with the compact page-title
+  role (`class="h2"` where needed to preserve the existing visual scale).
+- Register typography is fixed by role: Space Grotesk (`--UC-FONT-DISPLAY`) for
+  the route title; DM Sans (`--UC-FONT-BODY`) for controls, identity, status,
+  and menu labels; the system monospace stack (`--UC-FONT-MONO`: ui-monospace,
+  SFMono-Regular, Menlo, Monaco, Consolas, Liberation Mono, monospace) for
+  uppercase table headers, counts, and dates. Numeric cells use tabular figures.
+
 Back navigation:
 
-- Detail and edit pages should include a clear return path.
+- Detail, create, and edit pages should include a clear return path.
+- Portal collection/index pages should not duplicate the sidebar with a generic
+  Back button.
 
 Active states:
 
