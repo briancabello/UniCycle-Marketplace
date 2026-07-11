@@ -436,3 +436,37 @@ General empty state cards use a prominent `3.25rem` square-rounded, sage-tinted 
 
 Files affected:
 `public/css/ux-rebuild.css`, `public/css/pages/messaging.css`, and `views/student/messages/index.ejs`.
+
+## 404 Page Browse Listings Button Icon Exception (2026-07-11)
+
+Date: 2026-07-11
+Component/page: `views/404.ejs` error view.
+
+Observed inconsistency:
+The "Browse Listings" button on the 404 page was text-only and lacked the standard marketplace shop icon (`bi-shop`), disrupting the visual balance of the page's dual action buttons.
+
+Correction:
+Added the `bi-shop` icon with standard spacing (`me-2`) inside the `Browse Listings` secondary action button on the 404 page.
+
+Rule updated:
+The 404 error page is a design exception where the secondary "Browse Listings" action button must include the themed shop icon to maintain visual equilibrium alongside the primary "Go Home" button.
+
+Files affected:
+`views/404.ejs`.
+
+## Admin Panel Moderation Queue Thumbnail Resizing (2026-07-11)
+
+Date: 2026-07-11
+Component/page: Admin dashboard and queue templates (`views/admin/dashboard.ejs` and `views/admin/approvals.ejs`).
+
+Observed inconsistency:
+The moderation queue listing thumbnail was sized at `5rem` square, which was taller than the three lines of metadata text (title, seller name + price, date) next to it. This created mismatched height alignments and unnecessary row height spacing.
+
+Correction:
+Resized `.listing-thumb--queue-wrap` and `.listing-thumb--queue` from `5rem` to `3.5rem` square, aligning its height perfectly with the text lines. The fallback image icon was scaled to `1.2rem` to match.
+
+Rule updated:
+Moderation queue list items use `3.5rem` square thumbnails to maintain vertical height balance with the metadata block. Category proposals use `3rem` square icon boxes and matching `3rem` locked height text blocks.
+
+Files affected:
+`public/css/utilities.css` and `views/admin/dashboard.ejs`.

@@ -578,6 +578,7 @@ Moderation triage (split-pane):
 - Active row: `--UC-SURFACE-2` background plus a 3px `--UC-PRIMARY` left rule. No shadows.
 - The detail pane is the review surface: descriptions are shown in full, never clamped.
 - Styles live in `public/css/pages/admin.css` (`.triage-list`, `.triage-detail`).
+- Queue listing thumbnails must be sized at `3.5rem` square (via `.listing-thumb--queue-wrap` and `.listing-thumb--queue`) with fallback icons scaled to `1.2rem` to align perfectly with the three lines of metadata text. Category proposal items use `3rem` square icon boxes and matching `3rem` locked height text blocks.
 
 Moderation diff panels:
 
@@ -624,6 +625,7 @@ Loading states and skeletons:
 Error states:
 
 - Explain what happened and how to recover.
+- On the 404 error page, both the primary "Go Home" and secondary "Browse Listings" buttons must include descriptive icons (`bi-house-door` and `bi-shop` respectively) to maintain visual balance and layout symmetry.
 
 ## 14. Forms and Validation
 

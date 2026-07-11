@@ -50,8 +50,8 @@
 }
 
 .icon-box--lg {
-    width: 3.125rem;
-    height: 3.125rem;
+    width: 3rem;
+    height: 3rem;
 }
 
 .portal-user-avatar {
@@ -132,8 +132,8 @@
 }
 
 .listing-thumb--queue {
-    width: 5rem;
-    height: 5rem;
+    width: 3.5rem;
+    height: 3.5rem;
     flex-shrink: 0;
     object-fit: cover;
     /* !important to override Bootstrap's .rounded (4px) so queue thumbs match the
@@ -175,8 +175,8 @@
 
 .listing-thumb--queue-wrap {
     position: relative;
-    width: 5rem;
-    height: 5rem;
+    width: 3.5rem;
+    height: 3.5rem;
     border-radius: var(--UC-RADIUS-SM);
     overflow: hidden;
     background: var(--UC-SURFACE);
@@ -202,7 +202,7 @@
     align-items: center;
     justify-content: center;
     color: var(--UC-TEXT-SOFT);
-    font-size: 1.5rem;
+    font-size: 1.2rem;
     z-index: 0;
 }
 

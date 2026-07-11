@@ -160,10 +160,10 @@
                     <% pendingCategories.forEach(cat => { %>
                         <div class="list-group-item d-flex align-items-center gap-3">
                             <div class="icon-box icon-box--lg flex-shrink-0">
-                                <%- lucideIcon(cat.pendingIcon || cat.icon || 'tag', '', 24) %>
+                                <%- lucideIcon(cat.pendingIcon || cat.icon || 'tag', '', 20) %>
                             </div>
 
-                            <div class="flex-grow-1 min-w-0">
+                            <div class="flex-grow-1 min-w-0 d-flex flex-column justify-content-between" style="height: 3rem;">
                                 <h6 class="fw-bold mb-0 text-truncate">
                                     <%= cat.pendingName || cat.name %>
                                     <% if (cat.status === 'Proposed') { %>
@@ -172,7 +172,7 @@
                                         <span class="status-chip badge-soft-info ms-1">Edit</span>
                                     <% } %>
                                 </h6>
-                                <small class="text-muted">
+                                <small class="text-muted text-truncate mb-0">
                                     By <%= cat.createdBy ? cat.createdBy.firstName : 'Unknown' %><% if (cat.createdAt) { %>
                                     <span class="mx-1">&bull;</span><%= new Date(cat.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) %><% } %>
                                 </small>
