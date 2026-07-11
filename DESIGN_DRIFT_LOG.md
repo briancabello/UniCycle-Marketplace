@@ -527,6 +527,40 @@ Composer labels and starter content must reflect conversation state. Prefilled t
 Files affected:
 `views/student/messages/index.ejs`, `public/css/pages/messaging.css`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
 
+## Header notification action-menu overflow (2026-07-11)
+
+Date: 2026-07-11
+Component/page: Portal notification dropdown.
+
+Observed inconsistency:
+Opening a notification’s three-dot action menu positioned the panel below its trigger inside the scrollable notification body. The panel increased the scroll area, produced a heavy scrollbar, and collided visually with the footer.
+
+Correction:
+Positioned the action panel beside the trigger within the notification row’s vertical footprint, reserved enough row height while it is open, prevented horizontal overflow, and removed the unsupported dropdown shadow.
+
+Rule updated:
+Nested notification actions must overlay within the panel without changing its scroll geometry. Header dropdowns use elevated surfaces and semantic borders, not decorative shadows.
+
+Files affected:
+`public/css/layout/nav.css`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
+
+## Notification destination read state (2026-07-11)
+
+Date: 2026-07-11
+Component/page: Portal notification dropdown.
+
+Observed inconsistency:
+Selecting an unread notification opened the correct destination but bypassed the existing mark-read action, so the notification remained visually active and continued contributing to the unread count.
+
+Correction:
+Unread notification rows now submit through the existing user-scoped mark-read endpoint and pass the notification destination as the safe redirect target. Already-read rows remain direct links.
+
+Rule updated:
+The primary unread-notification interaction must persist the read state before navigation; it must not depend on a client-side request racing against a page redirect.
+
+Files affected:
+`views/partials/portal-header.ejs`, `public/css/layout/nav.css`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
+
 ## Student Messages unified conversation header (2026-07-11)
 
 Date: 2026-07-11

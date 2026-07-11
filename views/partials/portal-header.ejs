@@ -47,13 +47,26 @@
                     <div class="portal-notify-body">
                         <% notifyItems.forEach((notification) => { %>
                             <div class="portal-notify-item <%= notification.isUnread ? 'is-unread' : '' %>">
-                                <a href="<%= notification.href %>" class="portal-notify-link">
-                                    <span class="portal-notify-icon"><i class="bi <%= notification.icon %>" aria-hidden="true"></i></span>
-                                    <span class="portal-notify-copy">
-                                        <span class="portal-notify-line"><%= notification.message %></span>
-                                        <span class="portal-notify-sub"><%= timeAgo(notification.createdAt) %></span>
-                                    </span>
-                                </a>
+                                <% if (notification.isUnread) { %>
+                                    <form action="/notifications/<%= notification.id %>/read" method="POST" class="portal-notify-link-form">
+                                        <input type="hidden" name="redirectTo" value="<%= notification.href %>">
+                                        <button type="submit" class="portal-notify-link">
+                                            <span class="portal-notify-icon"><i class="bi <%= notification.icon %>" aria-hidden="true"></i></span>
+                                            <span class="portal-notify-copy">
+                                                <span class="portal-notify-line"><%= notification.message %></span>
+                                                <span class="portal-notify-sub"><%= timeAgo(notification.createdAt) %></span>
+                                            </span>
+                                        </button>
+                                    </form>
+                                <% } else { %>
+                                    <a href="<%= notification.href %>" class="portal-notify-link">
+                                        <span class="portal-notify-icon"><i class="bi <%= notification.icon %>" aria-hidden="true"></i></span>
+                                        <span class="portal-notify-copy">
+                                            <span class="portal-notify-line"><%= notification.message %></span>
+                                            <span class="portal-notify-sub"><%= timeAgo(notification.createdAt) %></span>
+                                        </span>
+                                    </a>
+                                <% } %>
 
                                 <details class="portal-notify-menu">
                                     <summary aria-label="Notification actions">

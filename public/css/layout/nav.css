@@ -363,6 +363,7 @@
 .portal-notify-body {
     max-height: 20rem;
     overflow-y: auto;
+    overflow-x: hidden;
 }
 
 .portal-notify-item {
@@ -385,6 +386,10 @@
     background: var(--UC-SURFACE);
 }
 
+.portal-notify-item:has(.portal-notify-menu[open]) {
+    min-height: 5rem;
+}
+
 .portal-notify-item.is-unread::before {
     content: "";
     position: absolute;
@@ -396,14 +401,27 @@
     background: var(--UC-PRIMARY);
 }
 
+.portal-notify-link-form {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    margin: 0;
+}
+
 .portal-notify-link {
     display: flex;
     align-items: flex-start;
     gap: 0.75rem;
     min-width: 0;
     flex: 1;
+    width: 100%;
     padding: 0.8rem 0.35rem 0.8rem 1rem;
+    border: 0;
+    background: transparent;
     color: inherit;
+    cursor: pointer;
+    font: inherit;
+    text-align: left;
     text-decoration: none;
 }
 
@@ -476,15 +494,15 @@
 
 .portal-notify-menu-panel {
     position: absolute;
-    top: calc(100% + 0.25rem);
-    right: 0;
+    top: 0;
+    right: calc(100% + 0.3rem);
     z-index: 4;
     min-width: 8.75rem;
     padding: 0.3rem;
     border: 0.5px solid var(--UC-BORDER);
     border-radius: var(--UC-RADIUS-SM);
     background: var(--UC-BG-ELEVATED);
-    box-shadow: 0 12px 28px color-mix(in srgb, var(--UC-GRAPHITE) 14%, transparent);
+    box-shadow: none;
 }
 
 .portal-notify-menu-panel button {
