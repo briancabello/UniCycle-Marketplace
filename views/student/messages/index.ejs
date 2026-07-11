@@ -21,6 +21,13 @@
             <strong><%= threads.length %></strong>
         </div>
 
+        <div class="thread-search">
+            <div class="input-group">
+                <span class="input-group-text bg-transparent border-end-0 py-2"><i class="bi bi-search text-muted small"></i></span>
+                <input type="text" id="threadSearchInput" class="form-control bg-transparent border-start-0 py-2" placeholder="Search conversations..." aria-label="Search threads" <%= threads.length === 0 ? 'disabled' : '' %>>
+            </div>
+        </div>
+
         <% if (threads.length > 0) { %>
             <div class="thread-list">
                 <% threads.forEach(thread => {
@@ -54,15 +61,22 @@
                 <% }) %>
             </div>
         <% } else { %>
-            <div class="message-empty">
-                <i class="bi bi-inbox" aria-hidden="true"></i>
-                <h3>No Message Threads Yet</h3>
-                <p>Open an active listing and message the seller to start a thread.</p>
-                <a href="/listings" class="btn btn-uc-main px-4">
-                    <i class="bi bi-shop me-2" aria-hidden="true"></i>Browse Listings
-                </a>
+            <div class="sidebar-empty-fallback">
+                <p>Inbox is empty</p>
             </div>
         <% } %>
+
+        <div class="thread-sort-footer">
+            <span class="small text-muted fw-bold text-uppercase">Sort</span>
+            <div class="btn-group" role="group" aria-label="Sort threads">
+                <button type="button" class="btn active" id="sortRecentBtn" <%= threads.length === 0 ? 'disabled' : '' %>>
+                    Recent
+                </button>
+                <button type="button" class="btn" id="sortUnreadBtn" <%= threads.length === 0 ? 'disabled' : '' %>>
+                    Unread
+                </button>
+            </div>
+        </div>
     </aside>
 
     <section class="conversation-panel">
@@ -132,14 +146,80 @@
                 </div>
             </form>
         <% } else { %>
-            <div class="conversation-empty">
-                <i class="bi bi-chat-left-dots" aria-hidden="true"></i>
-                <h3>Select a Listing Conversation</h3>
-                <p>Your buyer and seller messages will appear here once a thread exists.</p>
-                <a href="/listings" class="btn btn-uc-subtle px-4">
-                    <i class="bi bi-shop me-2" aria-hidden="true"></i>Browse Marketplace
-                </a>
-            </div>
+            <% if (threads.length > 0) { %>
+                <div class="conversation-empty">
+                    <i class="bi bi-chat-left-dots" aria-hidden="true"></i>
+                    <h3>Select a Listing Conversation</h3>
+                    <p>Your buyer and seller messages will appear here once a thread exists.</p>
+                </div>
+            <% } else { %>
+                <div class="message-empty">
+                    <i class="bi bi-inbox" aria-hidden="true"></i>
+                    <h3>No Message Threads Yet</h3>
+                    <p>Open an active listing and message the seller to start a thread.</p>
+                    <a href="/listings" class="btn btn-uc-main px-4">
+                        <i class="bi bi-search me-2" aria-hidden="true"></i>Find Listings
+                    </a>
+                </div>
+            <% } %>
         <% } %>
     </section>
 </section>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const searchInput = document.getElementById('threadSearchInput');
+    const threadItems = Array.from(document.querySelectorAll('.thread-item'));
+    const threadList = document.querySelector('.thread-list');
+
+    if (searchInput) {
+        searchInput.addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase().trim();
+            threadItems.forEach(item => {
+                const peerName = item.querySelector('.thread-item-topline strong')?.textContent.toLowerCase() || '';
+                const listingTitle = item.querySelector('.thread-item-title')?.textContent.toLowerCase() || '';
+                const lastMsg = item.querySelector('.thread-item-preview')?.textContent.toLowerCase() || '';
+
+                if (peerName.includes(query) || listingTitle.includes(query) || lastMsg.includes(query)) {
+                    item.setAttribute('style', 'display: grid !important');
+                } else {
+                    item.setAttribute('style', 'display: none !important');
+                }
+            });
+        });
+    }
+
+    // Sorting Logic
+    const sortRecentBtn = document.getElementById('sortRecentBtn');
+    const sortUnreadBtn = document.getElementById('sortUnreadBtn');
+
+    if (sortRecentBtn && sortUnreadBtn && threadList) {
+        // Store original order of threads (Recent)
+        const originalOrder = threadItems.map((item, index) => ({ item, index }));
+
+        sortRecentBtn.addEventListener('click', () => {
+            sortRecentBtn.classList.add('active');
+            sortUnreadBtn.classList.remove('active');
+
+            originalOrder.forEach(obj => {
+                threadList.appendChild(obj.item);
+            });
+        });
+
+        sortUnreadBtn.addEventListener('click', () => {
+            sortUnreadBtn.classList.add('active');
+            sortRecentBtn.classList.remove('active');
+
+            const sorted = [...threadItems].sort((a, b) => {
+                const aHasUnread = a.querySelector('.message-count') ? 1 : 0;
+                const bHasUnread = b.querySelector('.message-count') ? 1 : 0;
+                return bHasUnread - aHasUnread;
+            });
+
+            sorted.forEach(item => {
+                threadList.appendChild(item);
+            });
+        });
+    }
+});
+</script>

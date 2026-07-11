@@ -146,6 +146,10 @@
 
 .thread-list-panel {
     border-right: 0.5px solid var(--UC-BORDER);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
 }
 
 .thread-list-header,
@@ -167,6 +171,9 @@
 
 .thread-list {
     display: grid;
+    flex: 1 1 0%;
+    overflow-y: auto;
+    min-height: 0;
 }
 
 .thread-item {
@@ -370,8 +377,8 @@
     flex: 1;
 }
 
-.message-empty i,
-.conversation-empty i {
+.message-empty > i,
+.conversation-empty > i {
     color: var(--UC-TEXT-SOFT);
     font-size: 2rem;
 }
@@ -517,4 +524,98 @@
     .support-resolution-actions .btn {
         width: 100%;
     }
+}
+
+/* Sidebar Search Input & Fallback */
+.thread-search {
+    padding: 0.75rem 1rem;
+    border-bottom: 0.5px solid var(--UC-BORDER);
+}
+
+.thread-search .input-group {
+    background: var(--UC-SURFACE);
+    border: 1.5px solid var(--UC-BORDER);
+    border-radius: var(--UC-RADIUS-SM);
+    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+.thread-search .input-group:focus-within {
+    border-color: var(--UC-PRIMARY);
+    box-shadow: 0 0 0 2px rgba(var(--UC-PRIMARY-RGB), 0.15);
+}
+
+.thread-search .form-control {
+    border: none !important;
+    box-shadow: none !important;
+    font-size: 0.88rem;
+    color: var(--UC-TEXT-MAIN) !important;
+    background: transparent !important;
+}
+
+.thread-search .input-group-text {
+    border: none !important;
+    background: transparent !important;
+    padding-right: 0.25rem;
+    color: var(--UC-TEXT-MUTED);
+}
+
+.sidebar-empty-fallback {
+    flex: 1 1 0%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2.5rem 1rem;
+    text-align: center;
+    min-height: 0;
+}
+
+.sidebar-empty-fallback p {
+    color: var(--UC-TEXT-MUTED);
+    font-size: 0.88rem;
+    margin: 0;
+}
+
+/* Sidebar Pinned Sort Footer */
+.thread-sort-footer {
+    padding: 0.75rem 1rem;
+    border-top: 0.5px solid var(--UC-BORDER);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--UC-SURFACE);
+    flex-shrink: 0;
+}
+
+.thread-sort-footer .btn-group {
+    border: 1px solid var(--UC-BORDER);
+    border-radius: var(--UC-RADIUS-SM);
+    overflow: hidden;
+    display: flex;
+}
+
+.thread-sort-footer .btn {
+    border: none !important;
+    border-radius: 0 !important;
+    font-size: 0.78rem !important;
+    font-weight: var(--UC-FONT-WEIGHT-BOLD) !important;
+    padding: 0.25rem 0.75rem !important;
+    background: transparent !important;
+    color: var(--UC-TEXT-MUTED) !important;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.thread-sort-footer .btn.active {
+    background: var(--UC-BACKGROUND-MAIN) !important;
+    color: var(--UC-TEXT-MAIN) !important;
+}
+
+/* Perfect Right Panel Empty Centering */
+.conversation-panel .message-empty,
+.conversation-panel .conversation-empty {
+    margin: auto !important;
+    max-width: 28rem;
+    display: flex !important;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
 }

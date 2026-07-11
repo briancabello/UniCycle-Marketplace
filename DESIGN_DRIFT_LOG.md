@@ -426,11 +426,13 @@ General empty state card properties were coupled with page-specific split-pane c
 
 Correction:
 - Increased general empty state card icon container dimensions to `3.25rem` width/height and `1.45rem` font-size for optimal visual prominence.
-- Restored Student Messages empty states (`.message-empty` and `.conversation-empty` in `views/student/messages/index.ejs`) to their custom layout forms (grid centering, no borders, no gray containers) so they remain independent and isolated from the main dashboard empty card layout.
+- Translocated the primary `.message-empty` thread empty state panel (containing the "No Message Threads Yet" title and the "Find Listings" CTA button) from the narrow left sidebar to the wide right conversation panel when `threads.length === 0`, ensuring a cleaner, less cramped visual layout.
+- Added a `.thread-search` input group at the top of the sidebar panel, enabling instant client-side query filtering of conversations by peer names, listing titles, or message previews. Added a simple `.sidebar-empty-fallback` message when the inbox has zero threads.
+- Restricted the `.message-empty i` and `.conversation-empty i` selectors in `public/css/pages/messaging.css` to use direct child combinators (`> i`). This prevents illustration icon styles from leaking into nested button icons, ensuring standard button icon sizes are preserved.
 - Kept explicit color and font-size inheritance rules (`color: inherit !important` and `font-size: inherit !important`) for all standard `.empty-icon` inner icon elements to prevent muted overrides.
 
 Rule updated:
-General empty state cards use a prominent `3.25rem` square-rounded, sage-tinted icon container with a darkened, inherited foreground color and no border. Student Messages empty states remain isolated in their layout designs to prevent workspace grid interference.
+General empty state cards use a prominent `3.25rem` square-rounded, sage-tinted icon container with a darkened, inherited foreground color and no border. Student Messages empty states translocate their detailed CTA panels to the wide right conversation pane when the inbox is empty, display a clean disabled search bar and simple "Inbox is empty" label on the left sidebar, and use a real-time JS query search to filter threads dynamically when conversations exist.
 
 Files affected:
 `public/css/ux-rebuild.css`, `public/css/pages/messaging.css`, and `views/student/messages/index.ejs`.

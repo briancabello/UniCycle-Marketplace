@@ -915,9 +915,7 @@ small,
 
 /* Premium Unified Empty State Styling */
 .ux-card--empty,
-.admin-empty,
-.message-empty,
-.conversation-empty {
+.admin-empty {
     display: flex;
     flex-direction: column;
     align-items: center;
