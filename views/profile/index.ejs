@@ -49,6 +49,7 @@
         </aside>
 
         <div class="profile-detail-stack">
+            <% if (userRole !== 'admin') { %>
             <section class="profile-stats-grid" aria-label="Listing summary">
                 <article class="profile-stat">
                     <span class="profile-stat-label">Listings</span>
@@ -71,6 +72,7 @@
                     <span>Sold Listings</span>
                 </article>
             </section>
+            <% } %>
 
             <form action="/profile/edit" method="POST" class="needs-validation profile-detail-stack" novalidate>
                 <section class="profile-panel">
