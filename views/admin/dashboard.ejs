@@ -67,22 +67,22 @@
                                 <% } %>
                             </span>
 
-                            <div class="flex-grow-1 min-w-0 lh-sm">
-                                <div class="d-flex align-items-center gap-2 mb-1">
+                            <div class="flex-grow-1 min-w-0 d-flex flex-column justify-content-between" style="height: 3.5rem;">
+                                <div class="d-flex align-items-center gap-2 text-truncate">
                                     <h6 class="fw-bold mb-0 text-truncate"><%= item.pendingTitle || item.title %></h6>
                                     <% if (isEditRequest) { %>
-                                        <span class="status-chip badge-soft-info">Edit</span>
+                                        <span class="status-chip badge-soft-info flex-shrink-0">Edit</span>
                                     <% } else { %>
-                                        <span class="status-chip status-pending">New</span>
+                                        <span class="status-chip status-pending flex-shrink-0">New</span>
                                     <% } %>
                                 </div>
-                                <p class="text-muted small mb-1 text-truncate">
+                                <p class="text-muted small mb-0 text-truncate">
                                     <%= item.owner ? item.owner.firstName + ' ' + item.owner.lastName : 'Unknown' %>
                                     <span class="mx-1">&bull;</span>
                                     <span class="price-mark">$<%= item.pendingPrice && item.pendingPrice.asking ? item.pendingPrice.asking : item.price.asking %></span>
                                 </p>
                                 <% if (item.createdAt) { %>
-                                    <p class="text-muted x-small mb-0">
+                                    <p class="text-muted x-small mb-0 text-truncate">
                                         <i class="bi bi-clock me-1" aria-hidden="true"></i><%= isEditRequest ? 'Edit requested' : 'Listed' %> <%= new Date(item.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) %>
                                     </p>
                                 <% } %>

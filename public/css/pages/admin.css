@@ -9,7 +9,7 @@
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    padding: 0.85rem 1rem;
+    padding: 0.7rem 1rem;
     border: 0;
     border-bottom: 0.5px solid var(--UC-BORDER);
     background: transparent;
