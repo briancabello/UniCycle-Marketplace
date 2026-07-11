@@ -436,8 +436,9 @@ Buttons:
 
 - Purpose: trigger actions or navigate to clear destinations.
 - Variants: `.btn-uc-main`, `.btn-uc-subtle`, `.btn-uc-outline`, `.btn-danger`.
-- Height: at least `--UC-CONTROL-HEIGHT`.
+- Height: standard `--UC-CONTROL-HEIGHT` of 2.75rem.
 - Radius: `--UC-RADIUS-SM`.
+- Typography: unified font size (`var(--UC-TYPE-BUTTON)` / 0.95rem) and font weight (`var(--UC-FONT-WEIGHT-BOLD)` / 700) for standard and small (`.btn-sm`) buttons.
 - States: default, hover, focus, active, disabled.
 - `.btn` is `inline-flex` centred with a fixed line-height so a `<button>` and an
   `<a>` render identically. Choose the element by behaviour (button = action /

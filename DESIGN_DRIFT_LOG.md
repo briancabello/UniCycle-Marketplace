@@ -392,3 +392,23 @@ Visual icon elements that render over a grey background (`var(--UC-SURFACE)`) us
 
 Files affected:
 `public/css/ux-rebuild.css` and `public/css/pages/admin.css`.
+
+## Unified button typography and sizing consistency (2026-07-11)
+
+Date: 2026-07-11
+Component/page: All standard and small buttons (`.btn` and `.btn-sm`).
+
+Observed inconsistency:
+Buttons rendered with inconsistent font sizing, font weights, and layout paddings across components. The `.btn-sm` class, despite having its height normalized to `2.75rem`, retained smaller Bootstrap font sizes (`0.875rem`) and tighter paddings, leading to a stretched appearance with disproportionately small text and icons compared to standard buttons.
+
+Root cause:
+Buttons inherited differing font weights and font sizes from parent elements or Bootstrap defaults due to a lack of explicit font-size and weight declarations in components styles.
+
+Correction:
+Defined explicit typography, weight, and padding rules for `.btn` and `.btn-sm` in `public/css/components/buttons.css` using `font-size: var(--UC-TYPE-BUTTON) !important` and `font-weight: var(--UC-FONT-WEIGHT-BOLD) !important`, guaranteeing that all buttons share matching text sizes, font weights (700), and proportional icon scaling.
+
+Rule updated:
+All action buttons, including those styled with `.btn-sm`, utilize a unified font size (`var(--UC-TYPE-BUTTON)` / `0.95rem`), font weight (`700`), and height (`2.75rem`) to maintain perfect typographic consistency.
+
+Files affected:
+`public/css/components/buttons.css`.
