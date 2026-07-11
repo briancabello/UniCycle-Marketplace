@@ -132,8 +132,8 @@
 }
 
 .listing-thumb--queue {
-    width: 3.5rem;
-    height: 3.5rem;
+    width: 3rem;
+    height: 3rem;
     flex-shrink: 0;
     object-fit: cover;
     /* !important to override Bootstrap's .rounded (4px) so queue thumbs match the
@@ -175,8 +175,8 @@
 
 .listing-thumb--queue-wrap {
     position: relative;
-    width: 3.5rem;
-    height: 3.5rem;
+    width: 3rem;
+    height: 3rem;
     border-radius: var(--UC-RADIUS-SM);
     overflow: hidden;
     background: var(--UC-SURFACE);
@@ -202,7 +202,7 @@
     align-items: center;
     justify-content: center;
     color: var(--UC-TEXT-SOFT);
-    font-size: 1.2rem;
+    font-size: 1.1rem;
     z-index: 0;
 }
 

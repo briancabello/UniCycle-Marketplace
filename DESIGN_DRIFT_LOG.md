@@ -460,13 +460,13 @@ Date: 2026-07-11
 Component/page: Admin dashboard and queue templates (`views/admin/dashboard.ejs` and `views/admin/approvals.ejs`).
 
 Observed inconsistency:
-The moderation queue listing thumbnail was sized at `5rem` square, which was taller than the three lines of metadata text (title, seller name + price, date) next to it. This created mismatched height alignments and unnecessary row height spacing.
+The moderation queue listing thumbnail was taller than the metadata block. Having the listing date ("Listed Jul 10") inside the compact sidebar queue row created a cluttered 3-line layout that disrupted visual alignment with the 2-line Category Proposals layout.
 
 Correction:
-Resized `.listing-thumb--queue-wrap` and `.listing-thumb--queue` from `5rem` to `3.5rem` square, aligning its height perfectly with the text lines. The fallback image icon was scaled to `1.2rem` to match.
+Removed the creation/listing date line from the sidebar queue row and relocated it to the main review details pane header (in `views/admin/approvals.ejs`). Resized both Moderation Queue list items and Category Proposals to a simplified 2-line layout with a height of exactly `3rem` (matching the `3rem` square thumbnail and icon box).
 
 Rule updated:
-Moderation queue list items use `3.5rem` square thumbnails to maintain vertical height balance with the metadata block. Category proposals use `3rem` square icon boxes and matching `3rem` locked height text blocks.
+Moderation queue list items and Category proposals use a consistent 2-line metadata layout with a height of exactly `3rem`, paired with `3rem` square thumbnails/icon boxes for optimal design balance.
 
 Files affected:
-`public/css/utilities.css` and `views/admin/dashboard.ejs`.
+`public/css/utilities.css`, `views/admin/dashboard.ejs`, and `views/admin/approvals.ejs`.

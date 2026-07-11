@@ -578,7 +578,7 @@ Moderation triage (split-pane):
 - Active row: `--UC-SURFACE-2` background plus a 3px `--UC-PRIMARY` left rule. No shadows.
 - The detail pane is the review surface: descriptions are shown in full, never clamped.
 - Styles live in `public/css/pages/admin.css` (`.triage-list`, `.triage-detail`).
-- Queue listing thumbnails must be sized at `3.5rem` square (via `.listing-thumb--queue-wrap` and `.listing-thumb--queue`) with fallback icons scaled to `1.2rem` to align perfectly with the three lines of metadata text. Category proposal items use `3rem` square icon boxes and matching `3rem` locked height text blocks.
+- Queue listing thumbnails must be sized at `3rem` square (via `.listing-thumb--queue-wrap` and `.listing-thumb--queue`) with fallback icons scaled to `1.1rem` to align perfectly with the two lines of metadata text. Both moderation queue items and category proposals use `3rem` square thumbnails/icon boxes and matching `3rem` locked height, 2-line text blocks. Listing creation dates are displayed in the review detail pane header.
 
 Moderation diff panels:
 

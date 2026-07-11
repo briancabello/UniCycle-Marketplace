@@ -51,7 +51,7 @@
                                                  onerror="this.closest('.listing-thumb--queue-wrap').classList.add('is-empty');">
                                         <% } %>
                                     </span>
-                                    <span class="flex-grow-1 min-w-0 d-flex flex-column justify-content-between" style="height: 3.5rem;">
+                                    <span class="flex-grow-1 min-w-0 d-flex flex-column justify-content-between" style="height: 3rem;">
                                         <span class="d-flex align-items-center gap-2 text-truncate">
                                             <span class="fw-bold text-truncate"><%= item.pendingTitle || item.title %></span>
                                             <% if (isEditRequest) { %>
@@ -65,11 +65,6 @@
                                             <span class="mx-1">&bull;</span>
                                             <span class="price-mark">$<%= item.pendingPrice && item.pendingPrice.asking ? item.pendingPrice.asking : item.price.asking %></span>
                                         </span>
-                                        <% if (item.createdAt) { %>
-                                            <span class="d-block text-muted x-small text-truncate mb-0">
-                                                <i class="bi bi-clock me-1" aria-hidden="true"></i><%= isEditRequest ? 'Edit requested' : 'Listed' %> <%= new Date(item.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) %>
-                                            </span>
-                                        <% } %>
                                     </span>
                                 </a>
                             <% }) %>
@@ -105,6 +100,10 @@
                                                 <%= item.owner ? item.owner.firstName + ' ' + item.owner.lastName : 'Unknown' %>
                                                 <span class="mx-1">&bull;</span>
                                                 <%= item.owner ? item.owner.email : '' %>
+                                                <% if (item.createdAt) { %>
+                                                    <span class="mx-1">&bull;</span>
+                                                    <%= isEditRequest ? 'Edit requested' : 'Listed' %> <%= new Date(item.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) %>
+                                                <% } %>
                                             </div>
                                         </div>
                                     </div>
