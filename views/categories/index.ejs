@@ -15,9 +15,15 @@
 <% if (!user || user.role !== 'admin') { %>
     
     <% if (categories.length === 0) { %>
-        <div class="ux-card text-center py-5">
-            <h5 class="fw-bold">No categories available yet</h5>
-            <p class="text-muted small mb-0">Suggest a new category to help organize the marketplace.</p>
+        <div class="ux-card--empty">
+            <div class="empty-icon">
+                <i class="bi bi-tags" aria-hidden="true"></i>
+            </div>
+            <h5>No categories available yet</h5>
+            <p>Suggest a new category to help organize the marketplace.</p>
+            <a href="/categories/create" class="btn btn-uc-main px-4">
+                <i class="bi bi-lightbulb me-2" aria-hidden="true"></i>Suggest Category
+            </a>
         </div>
     <% } %>
 

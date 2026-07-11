@@ -30,11 +30,14 @@
 </div>
 
 <% if (listings.length === 0) { %>
-    <div class="ux-card text-center py-5 mt-4">
-        <h5 class="fw-bold">No items yet</h5>
-        <p class="text-muted small mb-3">Be the first to list something in <%= category.name %>.</p>
-        <a href="/listings/create" class="btn btn-sm btn-uc-main">
-            Sell Item
+    <div class="ux-card--empty mt-4">
+        <div class="empty-icon">
+            <%- lucideIcon(category.icon || 'tag', '', 20) %>
+        </div>
+        <h5>No items yet</h5>
+        <p>Be the first to list something in <%= category.name %>.</p>
+        <a href="/listings/create" class="btn btn-uc-main px-4">
+            <i class="bi bi-plus-lg me-2" aria-hidden="true"></i>Sell Item
         </a>
     </div>
 <% } else { %>

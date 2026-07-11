@@ -168,9 +168,12 @@
     </div>
 
 <% } else { %>
-    <div class="ux-card text-center py-5">
-        <h5 class="fw-bold">No listings found</h5>
-        <p class="text-muted mb-4">
+    <div class="ux-card--empty">
+        <div class="empty-icon">
+            <i class="bi bi-card-list" aria-hidden="true"></i>
+        </div>
+        <h5>No listings found</h5>
+        <p>
             <% if (filters.status) { %>
                 No listings with status "<%= filters.status %>".
             <% } else { %>
@@ -178,10 +181,12 @@
             <% } %>
         </p>
         <% if (filters.status) { %>
-            <a href="/listings/my-listings" class="btn btn-uc-subtle px-4">Clear Filter</a>
+            <a href="/listings/my-listings" class="btn btn-uc-subtle px-4">
+                <i class="bi bi-x-circle me-2" aria-hidden="true"></i>Clear Filters
+            </a>
         <% } else { %>
             <a href="/listings/create" class="btn btn-uc-main px-4">
-                <i class="bi bi-plus-lg me-2"></i>Create First Listing
+                <i class="bi bi-plus-lg me-2" aria-hidden="true"></i>Post Item
             </a>
         <% } %>
     </div>

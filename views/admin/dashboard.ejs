@@ -128,9 +128,14 @@
             </div>
         <% } else { %>
             <div class="admin-empty">
-                <span class="admin-empty-icon"><i class="bi bi-check2-circle" aria-hidden="true"></i></span>
-                <h6 class="fw-bold mb-0">You're all caught up</h6>
-                <p class="text-muted small mb-0">New submissions and edit requests will land here for review.</p>
+                <div class="admin-empty-icon">
+                    <i class="bi bi-check2-circle" aria-hidden="true"></i>
+                </div>
+                <h5>You're all caught up</h5>
+                <p>New submissions and edit requests will land here for review.</p>
+                <a href="/dashboard" class="btn btn-uc-subtle px-4">
+                    <i class="bi bi-arrow-clockwise me-2" aria-hidden="true"></i>Refresh Queue
+                </a>
             </div>
         <% } %>
 
@@ -206,9 +211,15 @@
                 </div>
             </div>
         <% } else { %>
-            <div class="admin-empty admin-empty--sm">
-                <span class="admin-empty-icon"><i class="bi bi-tags" aria-hidden="true"></i></span>
-                <p class="text-muted small mb-0">No pending proposals yet. Student suggestions show up here.</p>
+            <div class="admin-empty">
+                <div class="admin-empty-icon">
+                    <i class="bi bi-tags" aria-hidden="true"></i>
+                </div>
+                <h5>No pending proposals yet</h5>
+                <p>Student suggestions show up here for review.</p>
+                <a href="/dashboard" class="btn btn-uc-subtle px-4">
+                    <i class="bi bi-arrow-clockwise me-2" aria-hidden="true"></i>Refresh Proposals
+                </a>
             </div>
         <% } %>
 

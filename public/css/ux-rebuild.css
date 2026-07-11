@@ -911,3 +911,73 @@ small,
     margin-inline: 1rem;
     border-top: 0.5px solid var(--UC-BORDER);
 }
+
+/* Premium Unified Empty State Styling */
+.ux-card--empty,
+.admin-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 3rem 1.5rem !important;
+    background: transparent !important;
+    border: 1px dashed var(--UC-BORDER) !important;
+    border-radius: var(--UC-RADIUS-LG) !important;
+    box-shadow: none !important;
+    gap: 0.5rem;
+}
+
+/* Small variation */
+.admin-empty--sm {
+    padding: 2rem 1.25rem !important;
+}
+
+/* Consistent Muted Empty Icons */
+.ux-card--empty .empty-icon,
+.admin-empty .admin-empty-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: var(--UC-RADIUS-SM) !important;
+    border: 0.5px solid var(--UC-BORDER) !important;
+    background: var(--UC-SURFACE) !important;
+    color: var(--UC-TEXT-MUTED) !important;
+    font-size: 1.35rem;
+    margin-bottom: 0.5rem;
+    flex-shrink: 0;
+}
+
+.admin-empty--sm .admin-empty-icon {
+    width: 2.4rem;
+    height: 2.4rem;
+    font-size: 1.1rem;
+}
+
+/* Titles and subtitles inside empty cards */
+.ux-card--empty h5,
+.ux-card--empty h3,
+.admin-empty h3,
+.admin-empty h5 {
+    font-size: 1.1rem !important;
+    font-weight: var(--UC-FONT-WEIGHT-BOLD) !important;
+    color: var(--UC-TEXT-MAIN) !important;
+    margin-top: 0.5rem !important;
+    margin-bottom: 0.25rem !important;
+}
+
+.ux-card--empty p,
+.admin-empty p {
+    color: var(--UC-TEXT-MUTED) !important;
+    font-size: 0.88rem !important;
+    margin-bottom: 1.25rem !important;
+    max-width: 28rem;
+}
+
+/* Action button spacing inside empty state */
+.ux-card--empty .btn,
+.admin-empty .btn {
+    margin-top: 0.25rem;
+}

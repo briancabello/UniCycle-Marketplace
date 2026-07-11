@@ -109,14 +109,22 @@
             </details>
         <% }) %>
     <% } else { %>
-        <div class="ux-card text-center py-5">
-            <h5 class="fw-bold">No support inquiries<%= hasActiveFilters ? ' match these filters' : '' %></h5>
-            <% if (hasActiveFilters) { %>
-                <p class="text-muted small mb-3">Try a different search or status.</p>
-                <a href="/admin/support" class="btn btn-sm btn-uc-subtle">Clear filters</a>
-            <% } else { %>
-                <p class="text-muted small mb-0">New contact-form submissions will appear here.</p>
-            <% } %>
+    <div class="ux-card--empty">
+        <div class="empty-icon">
+            <i class="bi bi-question-circle" aria-hidden="true"></i>
         </div>
+        <h5>No support inquiries<%= hasActiveFilters ? ' match these filters' : '' %></h5>
+        <% if (hasActiveFilters) { %>
+            <p>Try a different search or status.</p>
+            <a href="/admin/support" class="btn btn-uc-subtle px-4">
+                <i class="bi bi-x-circle me-2" aria-hidden="true"></i>Clear Filters
+            </a>
+        <% } else { %>
+            <p>New contact-form submissions will appear here.</p>
+            <a href="/dashboard" class="btn btn-uc-subtle px-4">
+                <i class="bi bi-speedometer2 me-2" aria-hidden="true"></i>Return to Dashboard
+            </a>
+        <% } %>
+    </div>
     <% } %>
 </div>
