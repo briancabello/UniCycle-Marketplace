@@ -891,3 +891,23 @@ small,
     color: var(--UC-TEXT-MAIN);
     box-shadow: inset 0 -2px 0 var(--UC-PRIMARY);
 }
+
+/* Modal Alert Icon Wrapper */
+.modal-alert-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: var(--UC-RADIUS-SM);
+    border: 0.5px solid var(--UC-BORDER);
+    background: var(--UC-STATE-DANGER-BG);
+    color: var(--UC-DANGER);
+    flex: 0 0 auto;
+}
+
+/* Inset Modal Divider */
+.modal-divider {
+    margin-inline: 1rem;
+    border-top: 0.5px solid var(--UC-BORDER);
+}
