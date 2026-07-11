@@ -412,3 +412,25 @@ All action buttons, including those styled with `.btn-sm`, utilize a unified fon
 
 Files affected:
 `public/css/components/buttons.css`.
+
+## Unified empty state icon dimensions and color override protection (2026-07-11)
+
+Date: 2026-07-11
+Component/page: All general empty state card components (My Listings, Categories, Saved, Dashboard, Approvals, Notifications) and Student Messages panel layouts.
+
+Observed inconsistency:
+Empty state icons were styled too small (`2.25rem`), making them feel lost inside large blank card spaces. In addition, Student Messages empty states were affected by general empty state styles (such as dashed borders and margin resets), which disrupted the messaging workspace's side-by-side layout.
+
+Root cause:
+General empty state card properties were coupled with page-specific split-pane components.
+
+Correction:
+- Increased general empty state card icon container dimensions to `3.25rem` width/height and `1.45rem` font-size for optimal visual prominence.
+- Restored Student Messages empty states (`.message-empty` and `.conversation-empty` in `views/student/messages/index.ejs`) to their custom layout forms (grid centering, no borders, no gray containers) so they remain independent and isolated from the main dashboard empty card layout.
+- Kept explicit color and font-size inheritance rules (`color: inherit !important` and `font-size: inherit !important`) for all standard `.empty-icon` inner icon elements to prevent muted overrides.
+
+Rule updated:
+General empty state cards use a prominent `3.25rem` square-rounded, sage-tinted icon container with a darkened, inherited foreground color and no border. Student Messages empty states remain isolated in their layout designs to prevent workspace grid interference.
+
+Files affected:
+`public/css/ux-rebuild.css`, `public/css/pages/messaging.css`, and `views/student/messages/index.ejs`.

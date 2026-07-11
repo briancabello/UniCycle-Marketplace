@@ -613,7 +613,7 @@ Empty states:
 
 - State what is empty and provide the next useful action.
 - Use a transparent background card (`.ux-card--empty` or `.admin-empty`) with a `1px dashed var(--UC-BORDER)` border and no box shadow.
-- Include a square-rounded `.empty-icon` / `.admin-empty-icon` container (`width: 3rem; height: 3rem;`) styled with the sage-tinted custom background color (`var(--UC-SURFACE)`) and a muted text color (`var(--UC-TEXT-MUTED)`).
+- Include a square-rounded `.empty-icon` / `.admin-empty-icon` container (`width: 3.25rem; height: 3.25rem;` and `font-size: 1.45rem;`) styled with the sage-tinted custom background color (`var(--UC-SURFACE)`) and a darkened text color (`var(--UC-TEXT-MAIN)`) with no border, matching the `.uc-cat-icon` style. Nested icons must inherit color and font size.
 - Every empty state card must feature exactly one call-to-action button containing both a descriptive icon and text (e.g. `bi-plus-lg` for posting, `bi-x-circle` for clearing filters, `bi-arrow-clockwise` for moderation queues).
 
 Loading states and skeletons:

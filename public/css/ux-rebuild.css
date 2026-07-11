@@ -939,8 +939,6 @@ small,
 /* Consistent Muted Empty Icons */
 .ux-card--empty .empty-icon,
 .admin-empty .admin-empty-icon,
-.message-empty .empty-icon,
-.conversation-empty .empty-icon,
 .notification-row-icon,
 .message-listing-fallback,
 .listing-thumb--card-fallback,
@@ -962,13 +960,19 @@ small,
 }
 
 .ux-card--empty .empty-icon,
-.admin-empty .admin-empty-icon,
-.message-empty .empty-icon,
-.conversation-empty .empty-icon {
-    width: 3rem;
-    height: 3rem;
-    font-size: 1.35rem;
-    margin-bottom: 0.5rem;
+.admin-empty .admin-empty-icon {
+    width: 3.25rem !important;
+    height: 3.25rem !important;
+    font-size: 1.45rem !important;
+    margin-bottom: 0.75rem !important;
+}
+
+.ux-card--empty .empty-icon i,
+.admin-empty .admin-empty-icon i,
+.empty-state .empty-icon i,
+.notification-empty .empty-icon i {
+    color: inherit !important;
+    font-size: inherit !important;
 }
 
 .admin-empty--sm .admin-empty-icon {
