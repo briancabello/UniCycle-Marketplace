@@ -5,71 +5,47 @@
     </div>
 </div>
 
-<!-- KPI row: pending work reads with accent; reference metrics stay calm -->
-<div class="admin-kpi-grid">
-    <a href="/admin/approvals?tab=listings" class="admin-kpi <%= stats.pendingListings > 0 ? 'admin-kpi--priority' : '' %>">
-        <div class="admin-kpi-top">
-            <span class="admin-kpi-icon"><i class="bi bi-clipboard-check" aria-hidden="true"></i></span>
-            <% if (stats.pendingListings > 0) { %>
-                <span class="status-chip status-pending">Review</span>
-            <% } else { %>
-                <i class="bi bi-chevron-right admin-kpi-go" aria-hidden="true"></i>
-            <% } %>
-        </div>
-        <div class="admin-kpi-value"><%= stats.pendingListings %></div>
-        <div>
-            <div class="admin-kpi-label">Pending listings</div>
-            <div class="admin-kpi-meta"><%= stats.pendingListings > 0 ? 'Awaiting your review' : 'All caught up' %></div>
-        </div>
-    </a>
+<!-- KPI row: reusable stat cards — attention (amber) for work, positive (blue) for growth -->
+<div class="stat-card-grid">
+    <%- include('../partials/admin-stat-card', { card: {
+        href: '/admin/approvals?tab=listings',
+        icon: 'bi-clipboard-check',
+        value: stats.pendingListings,
+        label: 'Pending listings',
+        context: stats.pendingListings > 0 ? 'Awaiting your review' : 'All caught up',
+        variant: stats.pendingListings > 0 ? 'attention' : 'neutral',
+        action: stats.pendingListings > 0 ? 'Review' : null
+    } }) %>
 
-    <a href="/admin/approvals?tab=categories" class="admin-kpi <%= stats.pendingCategories > 0 ? 'admin-kpi--priority' : '' %>">
-        <div class="admin-kpi-top">
-            <span class="admin-kpi-icon"><i class="bi bi-tags" aria-hidden="true"></i></span>
-            <% if (stats.pendingCategories > 0) { %>
-                <span class="status-chip badge-soft-info">Review</span>
-            <% } else { %>
-                <i class="bi bi-chevron-right admin-kpi-go" aria-hidden="true"></i>
-            <% } %>
-        </div>
-        <div class="admin-kpi-value"><%= stats.pendingCategories %></div>
-        <div>
-            <div class="admin-kpi-label">Category proposals</div>
-            <div class="admin-kpi-meta"><%= stats.pendingCategories > 0 ? 'Student suggestions' : 'None pending' %></div>
-        </div>
-    </a>
+    <%- include('../partials/admin-stat-card', { card: {
+        href: '/admin/approvals?tab=categories',
+        icon: 'bi-tags',
+        value: stats.pendingCategories,
+        label: 'Category proposals',
+        context: stats.pendingCategories > 0 ? 'Student suggestions' : 'None pending',
+        variant: stats.pendingCategories > 0 ? 'attention' : 'neutral',
+        action: stats.pendingCategories > 0 ? 'Review' : null
+    } }) %>
 
-    <a href="/admin/users" class="admin-kpi">
-        <div class="admin-kpi-top">
-            <span class="admin-kpi-icon"><i class="bi bi-people" aria-hidden="true"></i></span>
-            <% if (stats.newUsersThisWeek > 0) { %>
-                <span class="admin-kpi-delta"><i class="bi bi-arrow-up-short" aria-hidden="true"></i><%= stats.newUsersThisWeek %></span>
-            <% } else { %>
-                <i class="bi bi-chevron-right admin-kpi-go" aria-hidden="true"></i>
-            <% } %>
-        </div>
-        <div class="admin-kpi-value"><%= stats.totalUsers %></div>
-        <div>
-            <div class="admin-kpi-label">Total users</div>
-            <div class="admin-kpi-meta"><%= stats.newUsersThisWeek > 0 ? stats.newUsersThisWeek + ' joined this week' : 'Registered members' %></div>
-        </div>
-    </a>
+    <%- include('../partials/admin-stat-card', { card: {
+        href: '/admin/users',
+        icon: 'bi-people',
+        value: stats.totalUsers,
+        label: 'Total users',
+        context: 'Registered members',
+        variant: stats.newUsersThisWeek > 0 ? 'positive' : 'neutral',
+        delta: stats.newUsersThisWeek > 0 ? ('+' + stats.newUsersThisWeek + ' this week') : null
+    } }) %>
 
-    <a href="/listings" class="admin-kpi">
-        <div class="admin-kpi-top">
-            <span class="admin-kpi-icon"><i class="bi bi-grid" aria-hidden="true"></i></span>
-            <% if (stats.newListingsThisWeek > 0) { %>
-                <span class="admin-kpi-delta"><i class="bi bi-arrow-up-short" aria-hidden="true"></i><%= stats.newListingsThisWeek %></span>
-            <% } else { %>
-                <i class="bi bi-chevron-right admin-kpi-go" aria-hidden="true"></i>
-            <% } %>
-        </div>
-        <div class="admin-kpi-value"><%= stats.totalListings %></div>
-        <div>
-            <div class="admin-kpi-label">Active listings</div>
-            <div class="admin-kpi-meta"><%= stats.newListingsThisWeek > 0 ? stats.newListingsThisWeek + ' new this week' : 'Live on the board' %></div>
-        </div>
-    </a>
+    <%- include('../partials/admin-stat-card', { card: {
+        href: '/listings',
+        icon: 'bi-grid',
+        value: stats.totalListings,
+        label: 'Active listings',
+        context: 'Live on the board',
+        variant: stats.newListingsThisWeek > 0 ? 'positive' : 'neutral',
+        delta: stats.newListingsThisWeek > 0 ? ('+' + stats.newListingsThisWeek + ' this week') : null
+    } }) %>
 </div>
 
 <div class="row g-4">

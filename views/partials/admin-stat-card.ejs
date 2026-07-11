@@ -1,0 +1,24 @@
+<%
+    // Reusable admin dashboard stat card — horizontal: text (left) + icon tile (right).
+    // Expects `card`: { href, icon, value, label, variant, action?, delta? }
+    const variant = card.variant || 'neutral';
+    const isLink = Boolean(card.href);
+    const tag = isLink ? 'a' : 'div';
+    const ariaBits = [card.label + ': ' + card.value];
+    if (card.delta) ariaBits.push(card.delta);
+    if (card.action) ariaBits.push(card.action);
+%>
+<<%= tag %> class="stat-card stat-card--<%= variant %>"<% if (isLink) { %> href="<%= card.href %>" aria-label="<%= ariaBits.join(', ') %>"<% } %>>
+    <div class="stat-card__body">
+        <div class="stat-card__label"><%= card.label %></div>
+        <div class="stat-card__metric">
+            <span class="stat-card__value"><%= card.value %></span>
+            <% if (card.action) { %>
+                <span class="stat-card__action"><%= card.action %><i class="bi bi-arrow-right stat-card__arrow" aria-hidden="true"></i></span>
+            <% } else if (card.delta) { %>
+                <span class="stat-card__change"><%= card.delta %></span>
+            <% } %>
+        </div>
+    </div>
+    <span class="stat-card__icon"><i class="bi <%= card.icon %>" aria-hidden="true"></i></span>
+</<%= tag %>>

@@ -84,118 +84,140 @@
     text-overflow: ellipsis;
 }
 
-/* ---------- Admin dashboard KPI cards ---------- */
-.admin-kpi-grid {
+/* ---------- Admin dashboard stat cards (compact, flat, data-driven) ----------
+   Reusable component: views/partials/admin-stat-card.ejs. Variants:
+   --attention (subtle warm border + amber icon), --positive (cool delta
+   indicator), --neutral. Flat + border-first (no shadows, no card motion);
+   height is content-driven; radius uses the standard --UC-RADIUS-MD token. */
+.stat-card-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 1rem;
     margin-bottom: 1.75rem;
 }
 
-.admin-kpi {
-    display: flex;
-    flex-direction: column;
-    gap: 0.9rem;
-    min-height: 9rem;
-    padding: 1.3rem 1.35rem;
-    background: var(--UC-BG-CARD);
-    border: 0.5px solid var(--UC-BORDER);
-    border-radius: var(--UC-RADIUS-LG);
-    text-decoration: none;
-    color: inherit;
-    transition: border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+@media (max-width: 991.98px) {
+    .stat-card-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
-.admin-kpi:hover,
-.admin-kpi:focus-visible {
-    border-color: var(--UC-BORDER-STRONG);
-    transform: translateY(-2px);
-    box-shadow: 0 12px 26px color-mix(in srgb, var(--UC-GRAPHITE) 10%, transparent);
-    outline: none;
+@media (max-width: 575.98px) {
+    .stat-card-grid { grid-template-columns: 1fr; }
 }
 
-.admin-kpi-top {
+.stat-card {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 0.9rem;
+    padding: 1rem 1.15rem;
+    border-radius: var(--UC-RADIUS-MD);
+    background: var(--UC-BG-CARD);
+    border: 0.5px solid var(--UC-BORDER);
+    color: inherit;
+    text-decoration: none;
+    transition: border-color var(--UC-MOTION-FAST) var(--UC-EASE-STANDARD);
 }
 
-.admin-kpi-icon {
+/* Clickable cards get a subtle border-colour change only — no elevation/motion. */
+.stat-card:hover {
+    border-color: var(--stat-border-hover, var(--UC-BORDER-STRONG));
+}
+
+.stat-card:focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--UC-PRIMARY) 55%, transparent);
+    outline-offset: 2px;
+}
+
+/* Text block: label on top, value + change/action beneath. */
+.stat-card__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    min-width: 0;
+}
+
+.stat-card__label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--UC-TEXT-MUTED);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.stat-card__metric {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.1rem 0.45rem;
+}
+
+.stat-card__value {
+    font-family: var(--UC-FONT-DISPLAY);
+    font-size: 1.65rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--UC-TEXT-MAIN);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Growth change, inline after the value (e.g. "+9 this week"). */
+.stat-card__change {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--UC-SUCCESS);
+    white-space: nowrap;
+}
+
+/* Compact "Review ->" action in the change slot for attention cards. */
+.stat-card__action {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--UC-PRIMARY-DARK);
+    white-space: nowrap;
+}
+
+.stat-card__arrow {
+    font-size: 0.78rem;
+}
+
+/* Colored icon tile on the right (solid brand colour — no gradient/neon). */
+.stat-card__icon {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 2.6rem;
-    height: 2.6rem;
-    border-radius: 0.85rem;
-    background: var(--UC-SURFACE);
-    color: var(--UC-TEXT-MAIN);
-    font-size: 1.15rem;
+    flex-shrink: 0;
+    width: 2.9rem;
+    height: 2.9rem;
+    border-radius: var(--UC-RADIUS-MD);
+    background: var(--stat-icon-bg, var(--UC-SURFACE-2));
+    color: var(--stat-icon-fg, var(--UC-TEXT-MUTED));
+    font-size: 1.2rem;
 }
 
-.admin-kpi-go {
-    color: var(--UC-TEXT-SOFT);
-    font-size: 1.05rem;
-    transition: transform 0.18s ease, color 0.18s ease;
+/* Variant: attention — warm gold tile + subtle warm border. */
+.stat-card--attention {
+    --stat-icon-bg: var(--UC-PRIMARY);
+    --stat-icon-fg: var(--UC-GRAPHITE);
+    --stat-border-hover: color-mix(in srgb, var(--UC-PRIMARY) 45%, var(--UC-BORDER));
+    border-color: color-mix(in srgb, var(--UC-PRIMARY) 22%, var(--UC-BORDER));
 }
 
-.admin-kpi:hover .admin-kpi-go {
-    color: var(--UC-TEXT-MAIN);
-    transform: translateX(3px);
+/* Variant: positive — cool glaucous tile; growth change reads in the accent. */
+.stat-card--positive {
+    --stat-icon-bg: var(--UC-GLAUCOUS);
+    --stat-icon-fg: #f8f9f4;
+    --stat-border-hover: var(--UC-BORDER-STRONG);
 }
 
-.admin-kpi-value {
-    font-family: var(--UC-FONT-DISPLAY);
-    font-size: 2.5rem;
-    font-weight: 700;
-    line-height: 1;
-    color: var(--UC-TEXT-MAIN);
-    margin-top: auto;
-}
-
-.admin-kpi-label {
-    font-size: 0.8rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--UC-TEXT-MUTED);
-}
-
-.admin-kpi-meta {
-    margin-top: 0.15rem;
-    font-size: 0.8rem;
-    color: var(--UC-TEXT-SOFT);
-}
-
-/* Priority variant: only when there is pending work to act on. */
-.admin-kpi--priority {
-    border-color: color-mix(in srgb, var(--UC-PRIMARY) 55%, var(--UC-BORDER));
-    background:
-        linear-gradient(180deg, color-mix(in srgb, var(--UC-PRIMARY) 8%, transparent), transparent 70%),
-        var(--UC-BG-CARD);
-}
-
-.admin-kpi--priority .admin-kpi-icon {
-    background: color-mix(in srgb, var(--UC-PRIMARY) 22%, transparent);
-    color: var(--UC-TEXT-PRIMARY);
-}
-
-/* "+N this week" delta pill on the reference KPI cards */
-.admin-kpi-delta {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.05rem;
-    padding: 0.16rem 0.55rem 0.16rem 0.35rem;
-    border-radius: var(--UC-RADIUS-SM);
-    background: color-mix(in srgb, var(--UC-SUCCESS) 16%, transparent);
-    color: var(--UC-SUCCESS);
-    font-size: 0.78rem;
-    font-weight: 700;
-    line-height: 1;
-}
-
-.admin-kpi-delta i {
-    font-size: 1.05rem;
-    margin-right: -0.15rem;
+/* Variant: neutral — muted tile. */
+.stat-card--neutral {
+    --stat-icon-bg: var(--UC-SURFACE-2);
+    --stat-icon-fg: var(--UC-TEXT-MUTED);
+    --stat-border-hover: var(--UC-BORDER-STRONG);
 }
 
 /* ---------- Marketplace pulse panel (replaces redundant nav shortcuts) ---------- */
@@ -446,16 +468,6 @@
     font-size: 1.1rem;
     background: var(--UC-SURFACE);
     color: var(--UC-ACCENT);
-}
-
-@media (max-width: 767.98px) {
-    .admin-kpi-grid {
-        grid-template-columns: repeat(2, 1fr);
-    }
-
-    .admin-kpi-value {
-        font-size: 2.1rem;
-    }
 }
 
 /* ================= Listing Approvals — Shopify-style review ================= */
