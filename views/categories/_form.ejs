@@ -4,13 +4,13 @@
         <input type="hidden" id="iconInput" name="icon" value="<%= lucideIconName(category.icon || 'tag') %>">
 
         <button type="button" 
-                class="avatar-picker-btn" 
+                class="category-icon-picker-btn"
                 data-bs-toggle="modal" 
                 data-bs-target="#iconPickerModal"
                 aria-label="Choose category icon">
             
             <div id="triggerIconDisplay">
-                <%- lucideIcon(category.icon || 'tag', '', 56) %>
+                <%- lucideIcon(category.icon || 'tag', '', 44) %>
             </div>
 
             <div class="avatar-edit-badge">
@@ -53,25 +53,39 @@
 
     <% if (user && user.role === 'admin') { %>
         <div class="col-12">
-            <fieldset class="p-3 rounded border border-dashed" style="background-color: var(--UC-SURFACE);">
-                <legend class="form-label fw-bold small text-uppercase text-muted mb-2">
-                    <i class="bi bi-shield-lock-fill me-1" style="color: var(--UC-PRIMARY);"></i> Admin Control: Visibility
-                </legend>
-                <div class="d-flex gap-3">
-                    <div class="form-check">
-                        <input class="form-check-input" type="radio" name="status" id="statusActive" value="Active" <%= category.status === 'Active' ? 'checked' : '' %>>
-                        <label class="form-check-label text-success" for="statusActive">Active</label>
-                    </div>
-                    <div class="form-check">
-                        <input class="form-check-input" type="radio" name="status" id="statusProposed" value="Proposed" <%= category.status === 'Proposed' ? 'checked' : '' %>>
-                        <label class="form-check-label text-warning" for="statusProposed">Proposed</label>
-                    </div>
-                    <div class="form-check">
-                        <input class="form-check-input" type="radio" name="status" id="statusHidden" value="Hidden" <%= category.status === 'Hidden' ? 'checked' : '' %>>
-                        <label class="form-check-label text-muted" for="statusHidden">Hidden</label>
-                    </div>
+            <label class="form-label fw-bold small text-uppercase text-muted mb-3 d-block">Visibility</label>
+            <div class="row g-2">
+                <div class="col-md-4">
+                    <input type="radio" class="btn-check" name="status" id="statusActive" value="Active" <%= category.status === 'Active' ? 'checked' : '' %>>
+                    <label class="status-radio-tile status-radio-tile--active w-100 p-2 px-3 h-100 text-start" for="statusActive">
+                        <span class="tile-icon text-success"><i class="bi bi-check-circle-fill" aria-hidden="true"></i></span>
+                        <div>
+                            <span class="tile-title d-block">Active</span>
+                            <span class="tile-desc x-small text-muted d-block">Visible to all students</span>
+                        </div>
+                    </label>
                 </div>
-            </fieldset>
+                <div class="col-md-4">
+                    <input type="radio" class="btn-check" name="status" id="statusProposed" value="Proposed" <%= category.status === 'Proposed' ? 'checked' : '' %>>
+                    <label class="status-radio-tile status-radio-tile--proposed w-100 p-2 px-3 h-100 text-start" for="statusProposed">
+                        <span class="tile-icon text-warning"><i class="bi bi-question-circle-fill" aria-hidden="true"></i></span>
+                        <div>
+                            <span class="tile-title d-block">Proposed</span>
+                            <span class="tile-desc x-small text-muted d-block">Awaiting admin review</span>
+                        </div>
+                    </label>
+                </div>
+                <div class="col-md-4">
+                    <input type="radio" class="btn-check" name="status" id="statusHidden" value="Hidden" <%= category.status === 'Hidden' ? 'checked' : '' %>>
+                    <label class="status-radio-tile status-radio-tile--hidden w-100 p-2 px-3 h-100 text-start" for="statusHidden">
+                        <span class="tile-icon text-muted"><i class="bi bi-eye-slash-fill" aria-hidden="true"></i></span>
+                        <div>
+                            <span class="tile-title d-block">Hidden</span>
+                            <span class="tile-desc x-small text-muted d-block">Archived/hidden listings</span>
+                        </div>
+                    </label>
+                </div>
+            </div>
         </div>
     <% } %>
 

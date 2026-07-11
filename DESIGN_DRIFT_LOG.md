@@ -326,3 +326,25 @@ Files affected:
 `views/partials/admin-register-menu-script.ejs`,
 `public/css/pages/admin.css`, `public/css/components/tables.css`, `DESIGN.md`,
 and `docs/ADMIN-TABLE-PATTERN.md`.
+
+## Unified workspace form actions and visibility controls (2026-07-11)
+
+Date: 2026-07-11
+Component/page: Category Edit/Create, Listings Edit, Profile Edit, Admin User Form.
+
+Observed inconsistency:
+Circular avatar triggers inside category forms conflicted with the square category card style. Form visibility settings used basic segmented buttons with colored background borders, and duplicate Cancel buttons existed in both the header and footer of multiple edit screens.
+
+Root cause:
+Quick Bootstrap utilities were composed without standardizing where Abort actions belong, and visibility options lacked descriptive contexts.
+
+Correction:
+- Standardized form actions (Option B): Removed the Cancel button from page headers on all workspace edit/create forms. The Cancel button now resides next to the submit button in the footer card, grouping final form decisions together.
+- Simplified Category Icon trigger: Style changed to a square-rounded `.category-icon-picker-btn` with a `0.5px` border thickness matching the design system standard.
+- Simplified Visibility Selector: Removed the colored shield icon, simplified the text to a plain "Visibility" label, removed the dashed container background, and styled options as clean horizontal flex tiles (`.status-radio-tile`) with a `0.5px` border thickness and plain surface highlights on selection.
+
+Rule updated:
+Workspace forms place Cancel buttons in the footer next to the submit button (Option B), leaving headers clean. Form picker buttons and descriptive status selectors use `0.5px` borders, plain backgrounds, and horizontal layouts to prevent vertical layout growth.
+
+Files affected:
+`views/categories/edit.ejs`, `views/categories/create.ejs`, `views/categories/_form.ejs`, `views/listings/edit.ejs`, `views/profile/edit.ejs`, `views/admin/user-form.ejs`, and `public/css/components/forms.css`.

@@ -1,35 +1,34 @@
-<div class="container py-4 uc-form-shell">
+<div class="row justify-content-center">
+    <div class="col-lg-8">
 
-    <div class="uc-page-header">
-        <div>
-            <h2 class="fw-bold mb-0">
-                <%= user.role === 'admin' ? 'Add Category' : 'Suggest New Category' %>
-            </h2>
-            <p class="text-muted small mb-0">
-                <%= user.role === 'admin' ? 'Create a new taxonomy for items.' : 'Help us expand the marketplace structure.' %>
-            </p>
-        </div>
-        <a href="/categories" class="btn btn-uc-subtle px-4">
-            <i class="bi bi-x-lg me-1" aria-hidden="true"></i>Cancel
-        </a>
-    </div>
-
-    <div class="ux-card">
-        <form id="categoryForm" action="/categories/create" method="POST" class="needs-validation" novalidate>
-
-            <%- include('_form', { category: category || {} }) %>
-
-            <hr class="my-4 border-secondary-subtle opacity-25">
-
-            <div class="d-flex justify-content-end gap-2">
-                <a href="/categories" class="btn btn-uc-subtle px-4">Cancel</a>
-
-                <button type="submit" class="btn btn-uc-main px-4">
-                    <i class="bi bi-plus-lg me-2" aria-hidden="true"></i>
-                    <%= user.role === 'admin' ? 'Create Category' : 'Submit Suggestion' %>
-                </button>
+        <div class="uc-page-header">
+            <div>
+                <h2 class="fw-bold mb-0">
+                    <%= user.role === 'admin' ? 'Add Category' : 'Suggest New Category' %>
+                </h2>
+                <p class="text-muted small mb-0">
+                    <%= user.role === 'admin' ? 'Create a new taxonomy for items.' : 'Help us expand the marketplace structure.' %>
+                </p>
             </div>
+        </div>
 
-        </form>
+        <div class="ux-card">
+            <form id="categoryForm" action="/categories/create" method="POST" class="needs-validation" novalidate>
+
+                <%- include('_form', { category: category || {} }) %>
+
+                <hr class="my-4 border-secondary-subtle opacity-25">
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a href="/categories" class="btn btn-uc-subtle px-4">Cancel</a>
+
+                    <button type="submit" class="btn btn-uc-main px-4">
+                        <i class="bi bi-plus-lg me-2" aria-hidden="true"></i>
+                        <%= user.role === 'admin' ? 'Create Category' : 'Submit Suggestion' %>
+                    </button>
+                </div>
+
+            </form>
+        </div>
     </div>
 </div>

@@ -345,3 +345,78 @@
     box-shadow: var(--UC-SHADOW-SOFT);
     font-size: 1rem;
 }
+
+.category-icon-picker-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    width: 6.5rem;
+    height: 6.5rem;
+    border: 0.5px solid var(--UC-BORDER);
+    border-radius: var(--UC-RADIUS-MD);
+    background: var(--UC-SURFACE) !important;
+    color: var(--UC-ACCENT) !important;
+    cursor: pointer;
+    padding: 0;
+    transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+.category-icon-picker-btn:hover {
+    transform: scale(1.03);
+    border-color: var(--UC-BORDER-STRONG) !important;
+}
+
+.category-icon-picker-btn .avatar-edit-badge {
+    right: -0.5rem;
+    bottom: -0.5rem;
+}
+
+/* Status Radio Tiles */
+.status-radio-tile {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    border: 0.5px solid var(--UC-BORDER);
+    border-radius: var(--UC-RADIUS-SM);
+    background: var(--UC-BG-CARD);
+    cursor: pointer;
+    transition: all 0.18s ease;
+}
+
+.status-radio-tile:hover {
+    border-color: var(--UC-BORDER-STRONG);
+}
+
+.btn-check:checked + .status-radio-tile--active {
+    border-color: var(--UC-SUCCESS) !important;
+    background: var(--UC-SURFACE) !important;
+}
+
+.btn-check:checked + .status-radio-tile--proposed {
+    border-color: var(--UC-TEXT-PRIMARY) !important;
+    background: var(--UC-SURFACE) !important;
+}
+
+.btn-check:checked + .status-radio-tile--hidden {
+    border-color: var(--UC-TEXT-MUTED) !important;
+    background: var(--UC-SURFACE) !important;
+}
+
+.status-radio-tile .tile-icon {
+    font-size: 1.15rem;
+    display: inline-flex;
+    flex-shrink: 0;
+}
+
+.status-radio-tile .tile-title {
+    font-size: 0.88rem;
+    font-weight: var(--UC-FONT-WEIGHT-SEMIBOLD);
+    color: var(--UC-TEXT-MAIN);
+}
+
+.status-radio-tile .tile-desc {
+    font-size: 0.75rem;
+    line-height: 1.3;
+    color: var(--UC-TEXT-MUTED);
+}

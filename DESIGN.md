@@ -302,6 +302,8 @@ Form layouts:
 - Labels above fields.
 - Two-column only when fields are short and related.
 - Stack on mobile.
+- Abort actions (Cancel) placed next to commit actions in the form card footer, leaving the page header clean of duplicate actions. These actions must have no icon and be consistently labeled "Cancel".
+- Descriptive selections and triggers (such as visibility status or category icons) use compact inline flex rows, thin 0.5px borders, and plain background shifts on selection to prevent vertical layout bloat.
 
 Dashboard layouts:
 
