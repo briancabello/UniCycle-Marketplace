@@ -515,6 +515,15 @@
     min-width: 54rem;
 }
 
+.admin-users-table tbody tr {
+    cursor: pointer;
+    transition: background-color var(--UC-MOTION-FAST) var(--UC-EASE-STANDARD);
+}
+
+.admin-users-table tbody tr:hover {
+    background-color: var(--UC-SURFACE-2) !important;
+}
+
 .admin-users-table tbody td {
     padding-block: 0.9rem;
 }

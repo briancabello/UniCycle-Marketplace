@@ -138,7 +138,7 @@
 
                 <% users.forEach(u => { %>
                     <% const isSelf = user && u._id && user._id && u._id.toString() === user._id.toString(); %>
-                    <tr>
+                    <tr data-user-id="<%= u._id %>">
                         <td class="ps-4">
                             <div class="admin-user-identity">
                                 <div class="portal-user-avatar">
@@ -320,3 +320,25 @@
 <% }) %>
 
 <%- include('../partials/admin-register-menu-script') %>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const tableBody = document.querySelector('.admin-users-table tbody');
+    if (tableBody) {
+        tableBody.addEventListener('click', (e) => {
+            const target = e.target;
+            // Ignore if clicking a link, button, or dropdown actions
+            if (target.closest('a') || target.closest('button') || target.closest('.dropdown-menu')) {
+                return;
+            }
+            const row = target.closest('tr');
+            if (row) {
+                const userId = row.getAttribute('data-user-id');
+                if (userId) {
+                    window.location.href = `/profile/user/${userId}`;
+                }
+            }
+        });
+    }
+});
+</script>
