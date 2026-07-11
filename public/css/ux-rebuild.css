@@ -901,7 +901,7 @@ small,
     height: 2.75rem;
     border-radius: var(--UC-RADIUS-SM);
     border: 0.5px solid var(--UC-BORDER);
-    background: var(--UC-STATE-DANGER-BG);
+    background: var(--UC-SURFACE);
     color: var(--UC-DANGER);
     flex: 0 0 auto;
 }
