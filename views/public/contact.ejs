@@ -21,7 +21,7 @@
 
         <form action="/contact" method="POST" class="contact-form-panel">
             <div>
-                <label class="form-label" for="contactEmail">Email</label>
+                <label class="form-label fw-bold small text-uppercase text-muted" for="contactEmail">Email</label>
                 <input id="contactEmail"
                        type="email"
                        name="email"
@@ -33,7 +33,7 @@
             </div>
 
             <div>
-                <label class="form-label" for="contactSubject">Subject</label>
+                <label class="form-label fw-bold small text-uppercase text-muted" for="contactSubject">Subject</label>
                 <input id="contactSubject"
                        type="text"
                        name="subject"
@@ -44,19 +44,36 @@
                        placeholder="Question about my account">
             </div>
 
-            <div class="contact-checkbox">
-                <input id="technicalSupport"
-                       type="checkbox"
-                       name="technicalSupport"
-                       <%= formData.technicalSupport === 'on' || formData.inquiryType === 'technical' ? 'checked' : '' %>>
-                <label for="technicalSupport">
-                    <strong>This is technical support</strong>
-                    <span>Use this for login, listing upload, or account access issues.</span>
-                </label>
+            <div>
+                <span class="form-label fw-bold small text-uppercase text-muted d-block mb-2">Inquiry Type</span>
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <input type="radio" name="inquiryType" id="inquiryTypeGeneral" value="general" class="btn-check"
+                               <%= formData.technicalSupport !== 'on' && formData.inquiryType !== 'technical' ? 'checked' : '' %>>
+                        <label for="inquiryTypeGeneral" class="status-radio-tile status-radio-tile--proposed p-3 h-100 d-flex flex-column align-items-start text-start">
+                            <span class="tile-title d-flex align-items-center gap-2 mb-1">
+                                <i class="bi bi-envelope text-uc-primary tile-icon"></i>
+                                General Inquiry
+                            </span>
+                            <span class="tile-desc">Questions about listings, accounts, or campus operations.</span>
+                        </label>
+                    </div>
+                    <div class="col-sm-6">
+                        <input type="radio" name="inquiryType" id="inquiryTypeTechnical" value="technical" class="btn-check"
+                               <%= formData.technicalSupport === 'on' || formData.inquiryType === 'technical' ? 'checked' : '' %>>
+                        <label for="inquiryTypeTechnical" class="status-radio-tile status-radio-tile--active p-3 h-100 d-flex flex-column align-items-start text-start">
+                            <span class="tile-title d-flex align-items-center gap-2 mb-1">
+                                <i class="bi bi-tools text-uc-primary tile-icon"></i>
+                                Technical Support
+                            </span>
+                            <span class="tile-desc">Use this for login, listing upload, or account access issues.</span>
+                        </label>
+                    </div>
+                </div>
             </div>
 
             <div>
-                <label class="form-label" for="contactMessage">Message</label>
+                <label class="form-label fw-bold small text-uppercase text-muted" for="contactMessage">Message</label>
                 <textarea id="contactMessage"
                           name="message"
                           class="form-control"
@@ -67,7 +84,7 @@
             </div>
 
             <div class="contact-form-actions">
-                <button type="submit" class="btn btn-uc-main">
+                <button type="submit" class="btn btn-uc-main px-4">
                     <i class="bi bi-send me-2"></i>Send Inquiry
                 </button>
                 <a href="/safety" class="board-link">Safety tips <i class="bi bi-arrow-right"></i></a>
