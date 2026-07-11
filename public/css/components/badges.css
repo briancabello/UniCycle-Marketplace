@@ -58,8 +58,8 @@
     box-shadow: none !important;
 }
 
-/* Premium flash banners: card surface + a colored left accent + colored icon,
-   instead of a washed-out full-width tint. */
+/* Flash banners use the shared card surface with a quiet semantic border and
+   icon. The full perimeter keeps status visible without a side-stripe accent. */
 .alert-custom-success,
 .alert-dismissible.alert-danger {
     display: flex;
@@ -75,11 +75,11 @@
 }
 
 .alert-custom-success {
-    border-left: 3px solid var(--UC-SUCCESS) !important;
+    border-color: color-mix(in srgb, var(--UC-SUCCESS) 42%, var(--UC-BORDER)) !important;
 }
 
 .alert-dismissible.alert-danger {
-    border-left: 3px solid var(--UC-DANGER) !important;
+    border-color: color-mix(in srgb, var(--UC-DANGER) 42%, var(--UC-BORDER)) !important;
 }
 
 .alert-custom-success > .bi,
@@ -112,10 +112,12 @@
     margin: 0;
 }
 
-/* Kill Bootstrap's blue focus ring on the alert dismiss button. */
-.alert .btn-close:focus,
-.alert .btn-close:focus-visible,
-.alert .btn-close:active {
+/* Replace Bootstrap's blue ring with the shared, visible keyboard focus ring. */
+.alert .btn-close:focus {
     box-shadow: none !important;
-    outline: none !important;
+}
+
+.alert .btn-close:focus-visible {
+    outline: 3px solid var(--UC-FOCUS-RING) !important;
+    outline-offset: 2px;
 }

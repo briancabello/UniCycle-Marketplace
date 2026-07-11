@@ -523,7 +523,8 @@
 }
 
 .market-board-section .page-link {
-    min-width: 2.5rem;
+    min-width: var(--UC-CONTROL-HEIGHT);
+    min-height: var(--UC-CONTROL-HEIGHT);
     text-align: center;
     color: var(--UC-GRAPHITE);
     background: transparent;

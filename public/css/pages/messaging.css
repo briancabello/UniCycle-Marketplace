@@ -188,8 +188,8 @@
 }
 
 .thread-item.is-active {
-    border-left: 3px solid var(--UC-PRIMARY);
-    padding-left: calc(1rem - 3px);
+    background: var(--UC-STATE-WARNING-BG);
+    border-bottom-color: var(--UC-BORDER-STRONG);
 }
 
 .message-listing-thumb {

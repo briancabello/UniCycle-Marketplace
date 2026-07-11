@@ -66,7 +66,7 @@
                 <form action="/listings/upload/<%= listing._id %>" method="POST" enctype="multipart/form-data" id="uploadForm">
                     
                     <div class="mb-4">
-                        <label class="form-label fw-bold">Add New Images</label>
+                        <span class="form-label fw-bold d-block" id="imageInputLabel">Add New Images</span>
                         
                         <!-- Drop Zone -->
                         <div class="upload-zone border border-2 border-dashed rounded-3 p-5 text-center" 
@@ -85,6 +85,7 @@
                                name="images" 
                                id="imageInput" 
                                class="d-none" 
+                               aria-labelledby="imageInputLabel"
                                accept="image/jpeg,image/jpg,image/png,image/webp"
                                multiple
                                required>

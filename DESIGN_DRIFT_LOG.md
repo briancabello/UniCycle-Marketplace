@@ -227,3 +227,35 @@ Rule updated:
 
 Files affected:
 `public/css/tokens.css`, `public/css/base.css`, `public/css/layout/nav.css`, `public/css/pages/student-pages.css`, `public/css/pages/notifications.css`, `public/css/ux-rebuild.css`, `DESIGN.md`, `BrandGuidelines.md`, `DESIGN_AUDIT.md`, `.interface-design/system.md`, `docs/CHANGELOG-UX.md`, and `docs/HANDOFF.md`.
+
+## Status accents and focus suppression (2026-07-11)
+
+Date: 2026-07-11
+Component/page: Shared flash alerts, portal notification bell, student message
+threads, public theme toggle, and shared pagination.
+
+Observed inconsistency:
+Success/error alerts and the selected message thread used thick coloured side
+stripes, the theme-toggle thumb used bounce easing, and shared alert/bell rules
+removed the keyboard outline while trying to suppress Bootstrap's blue focus
+effect. Pagination controls also rendered below the documented 44px target.
+
+Root cause:
+Local polish rules solved each component visually without rechecking the shared
+anti-pattern, motion, focus, and target-size contracts.
+
+Correction:
+Alerts now use a quiet semantic full-perimeter border plus their existing icon;
+the selected message uses a semantic surface and standard border; the toggle
+uses the shared fast ease-out motion; alert and bell controls retain the shared
+focus ring; pagination links have a 44px minimum box.
+
+Rule updated:
+Semantic status may use a full border, surface, icon, and text, but not a thick
+one-sided accent. Replacing a framework focus effect must always preserve the
+project focus ring. Compact navigation controls still meet the 44px target.
+
+Files affected:
+`public/css/components/badges.css`, `public/css/pages/messaging.css`,
+`public/css/pages/landing-footer.css`, `public/css/layout/nav.css`, and
+`public/css/components/tables.css`, and `public/css/pages/marketplace.css`.

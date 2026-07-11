@@ -296,8 +296,12 @@
 
 .portal-bell:focus,
 .portal-bell:active {
-    outline: none;
     box-shadow: none;
+}
+
+.portal-bell:focus-visible {
+    outline: 3px solid var(--UC-FOCUS-RING);
+    outline-offset: 3px;
 }
 
 .portal-bell-badge {

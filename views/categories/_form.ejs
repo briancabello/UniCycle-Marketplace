@@ -1,5 +1,5 @@
     <div class="col-12 d-flex flex-column align-items-center mb-4">
-        <label class="form-label fw-bold small text-uppercase text-muted mb-3">Category Icon</label>
+        <span class="form-label fw-bold small text-uppercase text-muted mb-3">Category Icon</span>
         
         <input type="hidden" id="iconInput" name="icon" value="<%= lucideIconName(category.icon || 'tag') %>">
 
@@ -53,10 +53,10 @@
 
     <% if (user && user.role === 'admin') { %>
         <div class="col-12">
-            <div class="p-3 rounded border border-dashed" style="background-color: var(--UC-SURFACE);">
-                <label for="status" class="form-label fw-bold small text-uppercase text-muted mb-2">
+            <fieldset class="p-3 rounded border border-dashed" style="background-color: var(--UC-SURFACE);">
+                <legend class="form-label fw-bold small text-uppercase text-muted mb-2">
                     <i class="bi bi-shield-lock-fill me-1" style="color: var(--UC-PRIMARY);"></i> Admin Control: Visibility
-                </label>
+                </legend>
                 <div class="d-flex gap-3">
                     <div class="form-check">
                         <input class="form-check-input" type="radio" name="status" id="statusActive" value="Active" <%= category.status === 'Active' ? 'checked' : '' %>>
@@ -71,7 +71,7 @@
                         <label class="form-check-label text-muted" for="statusHidden">Hidden</label>
                     </div>
                 </div>
-            </div>
+            </fieldset>
         </div>
     <% } %>
 
@@ -80,6 +80,7 @@
 <div class="modal fade" 
      id="iconPickerModal" 
      tabindex="-1" 
+     aria-labelledby="iconPickerModalLabel"
      aria-hidden="true" 
      data-bs-backdrop="static" 
      data-bs-keyboard="false">
@@ -88,7 +89,7 @@
         <div class="modal-content shadow-lg">
             
             <div class="modal-header">
-                <h5 class="modal-title fw-bold">Select Category Icon</h5>
+                <h5 class="modal-title fw-bold" id="iconPickerModalLabel">Select Category Icon</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             

@@ -16,8 +16,8 @@
                 
                 <!-- Category -->
                 <div class="mb-4">
-                    <label class="form-label fw-bold">Category</label>
-                    <select name="category" class="form-select" required>
+                    <label class="form-label fw-bold" for="listingCategory">Category</label>
+                    <select id="listingCategory" name="category" class="form-select" required>
                         <% categories.forEach(cat => { %>
                             <option value="<%= cat._id %>" <%= listing.category && listing.category._id.toString() === cat._id.toString() ? 'selected' : '' %>>
                                 <%= cat.name %>
@@ -28,30 +28,30 @@
 
                 <!-- Title -->
                 <div class="mb-4">
-                    <label class="form-label fw-bold">Title</label>
-                    <input type="text" name="title" class="form-control" 
+                    <label class="form-label fw-bold" for="listingTitle">Title</label>
+                    <input type="text" id="listingTitle" name="title" class="form-control"
                            value="<%= listing.title %>" required maxlength="100">
                 </div>
 
                 <!-- Description -->
                 <div class="mb-4">
-                    <label class="form-label fw-bold">Description</label>
-                    <textarea name="description" class="form-control" rows="5" required maxlength="2000"><%= listing.description %></textarea>
+                    <label class="form-label fw-bold" for="listingDescription">Description</label>
+                    <textarea id="listingDescription" name="description" class="form-control" rows="5" required maxlength="2000"><%= listing.description %></textarea>
                 </div>
 
                 <!-- Condition & Location -->
                 <div class="row g-3 mb-4">
                     <div class="col-md-6">
-                        <label class="form-label fw-bold">Condition</label>
-                        <select name="condition" class="form-select">
+                        <label class="form-label fw-bold" for="listingCondition">Condition</label>
+                        <select id="listingCondition" name="condition" class="form-select">
                             <% ['New', 'Like New', 'Good', 'Fair', 'Poor'].forEach(c => { %>
                                 <option value="<%= c %>" <%= listing.condition === c ? 'selected' : '' %>><%= c %></option>
                             <% }) %>
                         </select>
                     </div>
                     <div class="col-md-6">
-                        <label class="form-label fw-bold">Meetup Location</label>
-                        <input type="text" name="meetupLocation" class="form-control" 
+                        <label class="form-label fw-bold" for="listingMeetupLocation">Meetup Location</label>
+                        <input type="text" id="listingMeetupLocation" name="meetupLocation" class="form-control"
                                value="<%= listing.meetupLocation || '' %>" placeholder="e.g., Student Union">
                     </div>
                 </div>
@@ -59,18 +59,18 @@
                 <!-- Pricing -->
                 <div class="row g-3 mb-4">
                     <div class="col-md-6">
-                        <label class="form-label fw-bold">Retail Price</label>
+                        <label class="form-label fw-bold" for="listingRetailPrice">Retail Price</label>
                         <div class="input-group">
                             <span class="input-group-text">$</span>
-                            <input type="number" name="retailPrice" class="form-control" 
+                            <input type="number" id="listingRetailPrice" name="retailPrice" class="form-control"
                                    value="<%= listing.price.retail %>" step="0.01" min="0" required>
                         </div>
                     </div>
                     <div class="col-md-6">
-                        <label class="form-label fw-bold">Asking Price</label>
+                        <label class="form-label fw-bold" for="listingAskingPrice">Asking Price</label>
                         <div class="input-group">
                             <span class="input-group-text">$</span>
-                            <input type="number" name="askingPrice" class="form-control" 
+                            <input type="number" id="listingAskingPrice" name="askingPrice" class="form-control"
                                    value="<%= listing.price.asking %>" step="0.01" min="0" required>
                         </div>
                     </div>

@@ -32,6 +32,14 @@
     background-color: var(--UC-SURFACE);
 }
 
+.pagination .page-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+}
+
 .modal-content,
 .dropdown-menu {
     border: 0.5px solid var(--UC-BORDER);

@@ -251,3 +251,121 @@ The portal is now a fixed application shell, not a long-scrolling page.
   `<button>` and an `<a>` styled as `.nav-link` render identically.
 - **Segmented tabs bug:** the footerbar/tab-pane used negative margins that
   overflowed the card — replaced with a simple inset top-bordered action row.
+
+---
+
+## 7. Current implementation audit and next program (2026-07-11)
+
+This is a fresh code-and-browser audit of the current checkout, not a restatement
+of the original `DESIGN_AUDIT.md`. It covers the public board, marketplace,
+shared shell, portal templates, component CSS, design tokens, responsive rules,
+and representative form flows.
+
+### Audit health score
+
+| Dimension | Score | Current finding |
+|---|---:|---|
+| Accessibility | 2/4 | Strong landmarks, labels on most forms, skip link, and reduced-motion coverage; contrast tokens, route-title semantics, and error association still need a systematic pass. |
+| Performance | 3/4 | Server-rendered pages, self-hosted dependencies, fixed media frames, and lazy listing imagery are solid; repeated inline scripts and some eager workflow thumbnails remain. |
+| Responsive design | 3/4 | No horizontal overflow at 375px in live checks and structural breakpoints are intentional; compact footer links and a few dense action groups still miss the internal 44px target. |
+| Theming | 2/4 | Semantic tokens and light/dark elevation are well established, but several text-role tokens do not meet AA in their current contexts and raw public-page colours remain outside `tokens.css`. |
+| Anti-patterns | 3/4 | The current detector is clean after this pass. Public numbered section scaffolding remains visually repetitive, but it is currently part of the documented bulletin-board language rather than an accidental portal pattern. |
+| **Total** | **13/20** | **Acceptable — the foundation is strong, but accessibility and token cleanup are release-critical.** |
+
+Severity count: **P0 0 · P1 3 · P2 6 · P3 2**.
+
+### Anti-pattern verdict
+
+The product does not read as a generic SaaS dashboard. The public-board versus
+portal-desk split is distinctive, the portal is restrained, and status/action
+colour is purposeful. The remaining risk is repetition: numbered public
+eyebrows and equal-weight content blocks can become a recognizable scaffold if
+they spread beyond the current landing narrative. Portal work should continue
+to reject decorative metric grids, side-stripe accents, bounce easing, and
+unnecessary cards.
+
+### P1 findings
+
+1. **Theme token contrast is below WCAG AA in common text contexts.** Light-mode
+   calculated ratios on `--UC-BG-BODY` include muted text at about 4.00:1, soft
+   text at 2.72:1, `--UC-PRIMARY-DARK` at 2.57:1, info at 3.59:1, and danger at
+   4.10:1. Dark soft text is about 4.02:1 on the body and 3.41:1 on cards.
+   Correct the primitive/token values first, then visually QA every semantic
+   consumer in both themes. Do not patch individual components around this.
+2. **Route titles use `<h2>` without a preceding `<h1>` across authenticated
+   pages.** This is documented visual behavior but weak document structure.
+   Standardize route titles as semantic `<h1>` elements while preserving the
+   existing page-title visual token and compact size.
+3. **Validation feedback is not consistently programmatically associated.**
+   This pass fixed the admin user form and listing edit/upload associations.
+   The remaining auth, profile, contact, listing-create, and category forms need
+   stable feedback IDs, `aria-describedby`, and `aria-invalid` when the server
+   returns field errors.
+
+### P2 findings
+
+- The alert dismiss button and portal notification bell previously suppressed
+  visible keyboard focus. This pass restores the shared focus ring.
+- Pagination links rendered at 30px high on mobile. This pass raises the shared
+  target to the documented 44px minimum.
+- Forty-six raw colour values remain outside `tokens.css`. Many belong to the
+  named public paper/board world, but each must either map to a semantic public
+  token or be documented as an intentional one-off.
+- `views/500.ejs` uses a `javascript:history.back()` link. Replace it with a
+  real button plus progressive fallback to a safe route.
+- Client validation, phone/ZIP formatting, galleries, and modal helpers are
+  repeated as inline scripts. Consolidate by behavior only when at least two
+  active pages share the same contract; do not introduce a frontend framework.
+- Footer text links and several compact table actions do not consistently meet
+  the project's 44px internal touch-target rule. Preserve the dense visual
+  treatment while increasing the clickable box.
+
+### Positive findings to preserve
+
+- Clean Architecture boundaries remain visible in the web layer; the UX can be
+  polished without moving business logic into EJS.
+- Public and portal navigation have clear landmarks, skip navigation, active
+  context, and responsive structural behavior.
+- Listing cards keep price, condition, seller, image fallback, and next action
+  visible instead of sacrificing inspection for decoration.
+- The app is self-hosted, server-rendered, and uses one CSS entry point with a
+  real semantic token system and global reduced-motion fallback.
+- Empty states are generally task-led, especially dashboards, approvals,
+  notifications, saved items, and messages.
+
+### Implementation program
+
+1. **Accessibility foundation (next):** adjust contrast tokens with a visual
+   regression matrix, migrate route titles to semantic H1s without changing
+   their appearance, complete field-error associations, and finish 44px target
+   coverage. Suggested commands: `$impeccable audit accessibility` then
+   `$impeccable harden forms`.
+2. **Core student journey:** verify browse → detail → save/message → create →
+   upload → moderation response at 375, 768, 1024, and wide desktop, light and
+   dark. Focus on task order, recovery copy, disabled states, and back paths.
+   Suggested commands: `$impeccable adapt student journey` and
+   `$impeccable clarify listing forms`.
+3. **Admin operational journey:** verify dashboard → approvals → users → support
+   → analytics with realistic populated, empty, error, and long-content data.
+   Keep tables/lists dense and actions visible. Suggested command:
+   `$impeccable harden admin workflows`.
+4. **CSS consolidation:** move approved public palette roles into tokens, shrink
+   `ux-rebuild.css`, and consolidate only genuinely shared client behaviors.
+   Suggested commands: `$impeccable extract shared UI patterns` then
+   `$impeccable polish portal consistency`.
+5. **Release gate:** re-run the five-dimension audit, compile every EJS view,
+   run architecture checks, perform the light/dark responsive browser matrix,
+   and finish with `$impeccable polish`.
+
+### Completed in this pass
+
+- Added `PRODUCT.md` as the strategic context source consumed by design tools.
+- Removed all four current detector findings: two alert side accents, the
+  active-message side stripe, and bounce easing on the theme toggle.
+- Restored visible focus for alert dismiss and notification bell controls.
+- Added explicit label/control associations to admin user and listing-edit
+  forms; corrected category status grouping and upload labelling.
+- Raised shared pagination controls to 44px minimum targets.
+
+Re-run `$impeccable audit` after each phase to measure progress. The phases may
+be implemented one at a time or as a coordinated accessibility-first pass.
