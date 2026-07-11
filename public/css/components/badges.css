@@ -45,6 +45,12 @@
     color: var(--UC-DANGER) !important;
 }
 
+/* Neutral status (e.g. Hidden) — quiet gray, no accent colour. */
+.status-neutral {
+    background: var(--UC-SURFACE) !important;
+    color: var(--UC-TEXT-MUTED) !important;
+}
+
 .alert,
 .uc-alert {
     border-radius: var(--UC-RADIUS-MD);

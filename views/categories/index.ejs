@@ -75,21 +75,20 @@
 
     <div class="ux-card overflow-hidden p-0">
         <div class="table-responsive">
-            <table class="table align-middle mb-0 table-hover">
+            <table class="table align-middle mb-0 uc-cat-table">
                 <thead>
                     <tr>
-                        <th class="ps-4">Name</th>
+                        <th class="ps-4">Category</th>
                         <th>Status</th>
-                        <th>Review</th>
                         <th class="text-center">Listings</th>
-                        <th>Created By</th>
+                        <th>Created</th>
                         <th class="text-end pe-4">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
                     <% if (categories.length === 0) { %>
                         <tr>
-                            <td colspan="6" class="text-center py-5">
+                            <td colspan="5" class="text-center py-5">
                                 <p class="fw-bold mb-1">No categories yet</p>
                                 <p class="text-muted small mb-3">Create the first category to organize the marketplace.</p>
                                 <a href="/categories/create" class="btn btn-sm btn-uc-main">Add Category</a>
@@ -98,82 +97,83 @@
                     <% } %>
 
                     <% categories.forEach(cat => { %>
-                        <tr onclick="window.location='/categories/<%= cat._id %>'" class="cursor-pointer">
+                        <tr onclick="window.location='/categories/<%= cat._id %>'" class="uc-cat-row cursor-pointer">
                             <td class="ps-4">
-                                <div class="d-flex align-items-center">
-                                    <div class="portal-user-avatar me-3">
+                                <div class="d-flex align-items-center gap-3">
+                                    <span class="uc-cat-icon flex-shrink-0">
                                         <%- lucideIcon(cat.icon || 'tag', '', 20) %>
-                                    </div>
-                                    <div>
-                                        <a href="/categories/<%= cat._id %>" class="fw-bold text-dark text-decoration-none">
-                                            <%= cat.name %>
-                                        </a>
-                                        <small class="text-muted x-small d-block">
-                                            <%= formatDate(cat.createdAt) %>
-                                        </small>
+                                    </span>
+                                    <div class="min-w-0">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <a href="/categories/<%= cat._id %>" class="uc-cat-name text-decoration-none">
+                                                <%= cat.name %>
+                                            </a>
+                                            <% if (cat.reviewStatus === 'New Proposal') { %>
+                                                <span class="status-chip status-pending uc-cat-flag" title="New proposal awaiting review">New</span>
+                                            <% } else if (cat.reviewStatus === 'Update Requested') { %>
+                                                <span class="status-chip badge-soft-info uc-cat-flag" title="Edit request awaiting review">Edit</span>
+                                            <% } %>
+                                        </div>
+                                        <span class="uc-cat-meta d-block text-truncate">
+                                            <% if (cat.createdBy) { %>By <%= cat.createdBy.fullName || (cat.createdBy.firstName ? cat.createdBy.firstName : 'Unknown') %><% } else { %>System<% } %>
+                                        </span>
                                     </div>
                                 </div>
                             </td>
 
-                            <td onclick="event.stopPropagation();">
-                                <div class="d-flex align-items-center gap-2">
-                                    <% if(cat.status === 'Active') { %>
-                                        <span class="status-chip status-active">Active</span>
-                                        <form action="/categories/status/<%= cat._id %>" method="POST" class="m-0">
-                                            <input type="hidden" name="status" value="Hidden">
-                                            <button type="submit" class="btn btn-sm btn-uc-subtle"
-                                                    title="Hide category" aria-label="Hide <%= cat.name %>">
-                                                <i class="bi bi-eye-slash" aria-hidden="true"></i>
-                                            </button>
-                                        </form>
-                                    <% } else if(cat.status === 'Proposed') { %>
-                                        <span class="status-chip status-pending">Proposed</span>
-                                    <% } else { %>
-                                        <span class="status-chip status-inactive">Hidden</span>
-                                        <form action="/categories/status/<%= cat._id %>" method="POST" class="m-0">
-                                            <input type="hidden" name="status" value="Active">
-                                            <button type="submit" class="btn btn-sm btn-uc-subtle"
-                                                    title="Make active" aria-label="Make <%= cat.name %> active">
-                                                <i class="bi bi-eye" aria-hidden="true"></i>
-                                            </button>
-                                        </form>
-                                    <% } %>
-                                </div>
-                            </td>
-
-                            <td onclick="event.stopPropagation();">
-                                <% if (cat.reviewStatus === 'Update Requested') { %>
-                                    <a href="/admin/approvals" class="status-chip badge-soft-info text-decoration-none"
-                                       title="Open pending approvals">Update Request</a>
-                                <% } else if (cat.reviewStatus === 'New Proposal') { %>
-                                    <a href="/admin/approvals" class="status-chip status-pending text-decoration-none"
-                                       title="Open pending approvals">New</a>
+                            <td>
+                                <% if (cat.status === 'Active') { %>
+                                    <span class="status-chip status-active">
+                                        <i class="bi bi-check-circle" aria-hidden="true"></i>Active
+                                    </span>
+                                <% } else if (cat.status === 'Proposed') { %>
+                                    <span class="status-chip status-pending">
+                                        <i class="bi bi-hourglass-split" aria-hidden="true"></i>Proposed
+                                    </span>
                                 <% } else { %>
-                                    <span class="text-muted small">&mdash;</span>
+                                    <span class="status-chip status-neutral">
+                                        <i class="bi bi-eye-slash" aria-hidden="true"></i>Hidden
+                                    </span>
                                 <% } %>
                             </td>
 
                             <td class="text-center">
-                                <span class="fw-bold"><%= cat.listingCount || 0 %></span>
+                                <span class="uc-cat-count"><%= cat.listingCount || 0 %></span>
                             </td>
 
-                            <td class="small text-muted">
-                                <% if (cat.createdBy) { %>
-                                    <span><%= cat.createdBy.fullName || (cat.createdBy.firstName ? cat.createdBy.firstName : 'Unknown') %></span>
-                                <% } else { %>
-                                    <span class="fst-italic">System</span>
-                                <% } %>
+                            <td class="uc-cat-date text-nowrap">
+                                <%= formatDate(cat.createdAt) %>
                             </td>
 
                             <td class="text-end pe-4" onclick="event.stopPropagation();">
-                                <a href="/categories/edit/<%= cat._id %>" class="btn btn-sm btn-uc-subtle me-1">
-                                    Edit
-                                </a>
-                                <button type="button" class="btn btn-sm btn-danger"
-                                        data-bs-toggle="modal" data-bs-target="#deleteCategoryModal-<%= cat._id %>"
-                                        aria-label="Delete <%= cat.name %> category">
-                                    <i class="bi bi-trash" aria-hidden="true"></i>
-                                </button>
+                                <div class="uc-cat-actions d-inline-flex align-items-center justify-content-end gap-3">
+                                    <a href="/categories/edit/<%= cat._id %>" class="uc-cat-act uc-cat-act--edit"
+                                       aria-label="Edit <%= cat.name %>">
+                                        <i class="bi bi-pencil" aria-hidden="true"></i>Edit
+                                    </a>
+
+                                    <% if (cat.status === 'Active') { %>
+                                        <form action="/categories/status/<%= cat._id %>" method="POST" class="m-0 d-inline">
+                                            <input type="hidden" name="status" value="Hidden">
+                                            <button type="submit" class="uc-cat-act uc-cat-act--toggle" aria-label="Hide <%= cat.name %>">
+                                                <i class="bi bi-eye-slash" aria-hidden="true"></i>Hide
+                                            </button>
+                                        </form>
+                                    <% } else if (cat.status === 'Hidden') { %>
+                                        <form action="/categories/status/<%= cat._id %>" method="POST" class="m-0 d-inline">
+                                            <input type="hidden" name="status" value="Active">
+                                            <button type="submit" class="uc-cat-act uc-cat-act--toggle" aria-label="Show <%= cat.name %>">
+                                                <i class="bi bi-eye" aria-hidden="true"></i>Show
+                                            </button>
+                                        </form>
+                                    <% } %>
+
+                                    <button type="button" class="uc-cat-act uc-cat-act--delete"
+                                            data-bs-toggle="modal" data-bs-target="#deleteCategoryModal-<%= cat._id %>"
+                                            aria-label="Delete <%= cat.name %> category">
+                                        <i class="bi bi-trash" aria-hidden="true"></i>Delete
+                                    </button>
+                                </div>
                             </td>
                         </tr>
                     <% }) %>

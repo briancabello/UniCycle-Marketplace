@@ -22,8 +22,7 @@ export const createCategoryController = ({ categoryUseCases }) => ({
             res.render('categories/index', {
                 title: 'Categories',
                 categories: withCategoryViewModels(result.value.categories),
-                user: getCurrentUser(req),
-                formatDate: (date) => date ? new Date(date).toLocaleDateString() : 'N/A'
+                user: getCurrentUser(req)
             });
         } catch (error) {
             console.error('Category Index Error:', error);
@@ -45,8 +44,7 @@ export const createCategoryController = ({ categoryUseCases }) => ({
                 title: result.value.category.name,
                 category: result.value.category,
                 listings: result.value.listings,
-                user: getCurrentUser(req),
-                formatDate: (date) => date ? new Date(date).toLocaleDateString() : 'N/A'
+                user: getCurrentUser(req)
             });
         } catch (error) {
             console.error('Category Details Error:', error);
