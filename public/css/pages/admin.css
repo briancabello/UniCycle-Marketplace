@@ -220,70 +220,11 @@
     --stat-border-hover: var(--UC-BORDER-STRONG);
 }
 
-/* ---------- Marketplace pulse panel (replaces redundant nav shortcuts) ---------- */
-.admin-pulse-link {
-    font-size: 0.82rem;
-    font-weight: 600;
-    color: var(--UC-TEXT-MUTED);
-    text-decoration: none;
-    white-space: nowrap;
-    transition: color 0.18s ease;
-}
-
-.admin-pulse-link:hover,
-.admin-pulse-link:focus {
-    color: var(--UC-TEXT-MAIN);
-}
-
-.admin-pulse {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.75rem;
-}
-
-.admin-pulse-stat {
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
-    padding: 1rem 1.05rem;
-    background: var(--UC-BG-CARD);
-    border: 0.5px solid var(--UC-BORDER);
-    border-radius: var(--UC-RADIUS-MD);
-}
-
-.admin-pulse-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 2.05rem;
-    height: 2.05rem;
-    border-radius: 0.6rem;
-    background: var(--UC-SURFACE);
-    color: var(--UC-ACCENT);
-    font-size: 0.95rem;
-}
-
-.admin-pulse-value {
-    font-family: var(--UC-FONT-DISPLAY);
-    font-size: 1.75rem;
-    font-weight: 700;
-    line-height: 1;
-    color: var(--UC-TEXT-MAIN);
-    margin-top: 0.2rem;
-}
-
-.admin-pulse-label {
-    font-size: 0.76rem;
-    font-weight: 600;
-    letter-spacing: 0.02em;
-    color: var(--UC-TEXT-MUTED);
-}
-
+/* ---------- Moderation throughput strip (under the Moderation Queue) ---------- */
 .admin-pulse-mod {
     display: flex;
     align-items: center;
     gap: 1rem;
-    margin-top: 0.85rem;
     padding: 0.7rem 0.95rem;
     background: var(--UC-SURFACE);
     border-radius: var(--UC-RADIUS-MD);
@@ -301,10 +242,7 @@
 .admin-pulse-mod-note {
     margin-left: auto;
     color: var(--UC-TEXT-SOFT);
-    font-family: var(--UC-FONT-MONO);
-    font-size: 0.68rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+    font-size: 0.74rem;
 }
 
 .admin-dot {

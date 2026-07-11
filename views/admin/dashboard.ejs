@@ -139,6 +139,14 @@
                 <p class="text-muted small mb-0">New submissions and edit requests will land here for review.</p>
             </div>
         <% } %>
+
+        <!-- Moderation throughput (unique signal; the weekly new-listing/member
+             counts already live in the KPI cards, so only this remains). -->
+        <div class="admin-pulse-mod mt-3">
+            <span class="admin-pulse-mod-item"><span class="admin-dot admin-dot--ok"></span><%= pulse.approved %> approved</span>
+            <span class="admin-pulse-mod-item"><span class="admin-dot admin-dot--bad"></span><%= pulse.rejected %> rejected</span>
+            <span class="admin-pulse-mod-note">Moderated · 30d</span>
+        </div>
     </div>
 
     <!-- Pending Categories + Quick Actions -->
@@ -211,33 +219,6 @@
             </div>
         <% } %>
 
-        <!-- Marketplace pulse: a live snapshot instead of nav shortcuts that
-             already live in the sidebar. -->
-        <div class="mt-4">
-            <div class="admin-section-head">
-                <h5 class="fw-bold mb-0">This week</h5>
-                <a href="/admin/stats" class="admin-pulse-link">Full analytics <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
-            </div>
-
-            <div class="admin-pulse">
-                <div class="admin-pulse-stat">
-                    <span class="admin-pulse-icon"><i class="bi bi-bag-plus" aria-hidden="true"></i></span>
-                    <span class="admin-pulse-value"><%= pulse.newListingsThisWeek %></span>
-                    <span class="admin-pulse-label">New listings</span>
-                </div>
-                <div class="admin-pulse-stat">
-                    <span class="admin-pulse-icon"><i class="bi bi-person-plus" aria-hidden="true"></i></span>
-                    <span class="admin-pulse-value"><%= pulse.newUsersThisWeek %></span>
-                    <span class="admin-pulse-label">New members</span>
-                </div>
-            </div>
-
-            <div class="admin-pulse-mod">
-                <span class="admin-pulse-mod-item"><span class="admin-dot admin-dot--ok"></span><%= pulse.approved %> approved</span>
-                <span class="admin-pulse-mod-item"><span class="admin-dot admin-dot--bad"></span><%= pulse.rejected %> rejected</span>
-                <span class="admin-pulse-mod-note">moderated · 30d</span>
-            </div>
-        </div>
     </div>
 </div>
 
