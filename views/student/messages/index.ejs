@@ -126,7 +126,7 @@
         </div>
 
         <% if (threads.length > 0) { %>
-            <div class="thread-list">
+            <div class="thread-list uc-scrollbar">
                 <% threads.forEach(thread => {
                     const peer = String(thread.buyerId) === String(userId) ? thread.seller : thread.buyer;
                     const isActive = activeThread && String(activeThread.id) === String(thread.id);
@@ -269,7 +269,7 @@
                 </a>
             </header>
 
-            <div class="message-stream" aria-live="polite">
+            <div class="message-stream uc-scrollbar" aria-live="polite">
                 <% if (messages.length > 0) { %>
                     <%
                         let lastDateKey = null;

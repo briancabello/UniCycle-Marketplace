@@ -417,6 +417,27 @@
     font-weight: var(--UC-FONT-WEIGHT-EXTRABOLD);
 }
 
+/* Shared internal-scroll treatment for compact portal panels. */
+.uc-scrollbar {
+    scrollbar-color: var(--UC-BORDER-STRONG) transparent;
+    scrollbar-width: thin;
+}
+
+.uc-scrollbar::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+.uc-scrollbar::-webkit-scrollbar-track,
+.uc-scrollbar::-webkit-scrollbar-corner {
+    background: transparent;
+}
+
+.uc-scrollbar::-webkit-scrollbar-thumb {
+    border-radius: var(--UC-RADIUS-PILL);
+    background: var(--UC-BORDER-STRONG);
+}
+
 @media (max-width: 767.98px) {
     main,
     .app-main {

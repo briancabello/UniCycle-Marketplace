@@ -172,6 +172,7 @@
     flex: 1 1 0%;
     grid-auto-rows: max-content;
     overflow-y: auto;
+    overflow-x: hidden;
     min-height: 0;
 }
 
@@ -248,6 +249,7 @@
 
 .thread-item-actions {
     align-self: center;
+    margin-right: var(--UC-SPACE-4);
     padding-right: 0;
 }
 
@@ -556,8 +558,6 @@
     overflow-y: auto;
     overscroll-behavior: contain;
     padding: 1rem;
-    scrollbar-color: var(--UC-BORDER-STRONG) transparent;
-    scrollbar-width: thin;
 }
 
 .message-bubble-row {
@@ -920,7 +920,8 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 0.5rem;
-    padding: 0.75rem 1rem;
+    min-height: 5rem;
+    padding: 1rem;
     border-bottom: 0.5px solid var(--UC-BORDER);
 }
 

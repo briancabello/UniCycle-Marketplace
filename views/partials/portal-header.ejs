@@ -44,7 +44,7 @@
                 </div>
 
                 <% if (notifyItems.length > 0) { %>
-                    <div class="portal-notify-body">
+                    <div class="portal-notify-body uc-scrollbar">
                         <% notifyItems.forEach((notification) => { %>
                             <div class="portal-notify-item <%= notification.isUnread ? 'is-unread' : '' %>">
                                 <% if (notification.isUnread) { %>
