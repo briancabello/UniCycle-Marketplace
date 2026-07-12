@@ -221,23 +221,19 @@
                                     <div class="message-avatar" title="<%= message.sender.firstName %> <%= message.sender.lastName %>">
                                         <img src="<%= message.sender.avatar %>" alt="<%= message.sender.firstName %>">
                                     </div>
-                                    <div class="message-bubble-wrapper">
-                                        <div class="message-bubble-header">
-                                            <span class="sender-name"><%= message.sender.firstName %></span>
-                                            <time class="message-time" datetime="<%= new Date(message.createdAt).toISOString() %>"><%= formatMessageTime(message.createdAt) %></time>
-                                        </div>
-                                        <div class="message-bubble message-bubble--theirs">
-                                            <p><%= message.body %></p>
-                                        </div>
+                                    <div class="message-bubble-header">
+                                        <span class="sender-name"><%= message.sender.firstName %></span>
+                                        <time class="message-time" datetime="<%= new Date(message.createdAt).toISOString() %>"><%= formatMessageTime(message.createdAt) %></time>
+                                    </div>
+                                    <div class="message-bubble message-bubble--theirs">
+                                        <p><%= message.body %></p>
                                     </div>
                                 <% } else { %>
-                                    <div class="message-bubble-wrapper">
-                                        <div class="message-bubble-header">
-                                            <time class="message-time" datetime="<%= new Date(message.createdAt).toISOString() %>"><%= formatMessageTime(message.createdAt) %></time>
-                                        </div>
-                                        <div class="message-bubble message-bubble--mine">
-                                            <p><%= message.body %></p>
-                                        </div>
+                                    <div class="message-bubble-header">
+                                        <time class="message-time" datetime="<%= new Date(message.createdAt).toISOString() %>"><%= formatMessageTime(message.createdAt) %></time>
+                                    </div>
+                                    <div class="message-bubble message-bubble--mine">
+                                        <p><%= message.body %></p>
                                     </div>
                                     <span class="message-status-icon">
                                         <% if (message.readAt) { %>
