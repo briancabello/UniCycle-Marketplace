@@ -108,17 +108,12 @@
 
 <section class="message-workspace" aria-label="Student messages">
     <aside class="thread-list-panel">
-        <div class="thread-list-header">
-            <span class="uc-font-mono small text-muted">THREADS</span>
-            <strong><%= threads.length %></strong>
-        </div>
-
         <div class="thread-tools">
             <div class="thread-search">
                 <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
                 <input type="text" id="threadSearchInput" class="form-control" placeholder="Search" aria-label="Search conversations" <%= threads.length === 0 ? 'disabled' : '' %>>
             </div>
-            <div class="thread-filter-group" role="group" aria-label="Sort conversations">
+            <div class="thread-filter-group" role="group" aria-label="Filter conversations">
                 <button type="button" class="thread-filter active" id="sortRecentBtn" aria-pressed="true" <%= threads.length === 0 ? 'disabled' : '' %>>
                     <i class="bi bi-clock-history" aria-hidden="true"></i>
                     <span>Recent</span>
@@ -225,6 +220,10 @@
                         </div>
                     </div>
                 <% }) %>
+                <div id="threadFilterEmpty" class="thread-filter-empty" hidden>
+                    <i class="bi bi-envelope-open" aria-hidden="true"></i>
+                    <p>No unread conversations.</p>
+                </div>
             </div>
         <% } else { %>
             <div class="sidebar-empty-fallback">
@@ -475,6 +474,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const searchInput = document.getElementById('threadSearchInput');
     const threadItems = Array.from(document.querySelectorAll('.thread-item'));
     const threadList = document.querySelector('.thread-list');
+    const threadFilterEmpty = document.getElementById('threadFilterEmpty');
     const removeThreadModal = document.getElementById('removeThreadModal');
     const reportThreadModal = document.getElementById('reportThreadModal');
     const threadActionStatus = document.getElementById('threadActionStatus');
@@ -666,57 +666,62 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    if (searchInput) {
-        searchInput.addEventListener('input', (e) => {
-            const query = e.target.value.toLowerCase().trim();
-            threadItems.forEach(item => {
-                const peerName = item.querySelector('.thread-item-topline strong')?.textContent.toLowerCase() || '';
-                const listingTitle = item.querySelector('.thread-item-title')?.textContent.toLowerCase() || '';
-                const lastMsg = item.querySelector('.thread-item-preview')?.textContent.toLowerCase() || '';
-
-                if (peerName.includes(query) || listingTitle.includes(query) || lastMsg.includes(query)) {
-                    item.setAttribute('style', 'display: grid !important');
-                } else {
-                    item.setAttribute('style', 'display: none !important');
-                }
-            });
-        });
-    }
-
-    // Sorting Logic
     const sortRecentBtn = document.getElementById('sortRecentBtn');
     const sortUnreadBtn = document.getElementById('sortUnreadBtn');
 
     if (sortRecentBtn && sortUnreadBtn && threadList) {
-        // Store original order of threads (Recent)
         const originalOrder = threadItems.map((item, index) => ({ item, index }));
+        let activeThreadFilter = 'recent';
+
+        const applyThreadFilters = () => {
+            const query = searchInput?.value.toLowerCase().trim() || '';
+            let visibleCount = 0;
+
+            originalOrder.forEach(({ item }) => {
+                const peerName = item.querySelector('.thread-item-topline strong')?.textContent.toLowerCase() || '';
+                const listingTitle = item.querySelector('.thread-item-title')?.textContent.toLowerCase() || '';
+                const lastMsg = item.querySelector('.thread-item-preview')?.textContent.toLowerCase() || '';
+                const matchesSearch = !query || peerName.includes(query) || listingTitle.includes(query) || lastMsg.includes(query);
+                const matchesUnread = activeThreadFilter !== 'unread' || item.classList.contains('is-unread');
+                const isVisible = matchesSearch && matchesUnread;
+
+                item.style.display = isVisible ? 'grid' : 'none';
+                if (isVisible) visibleCount += 1;
+                threadList.appendChild(item);
+            });
+
+            if (threadFilterEmpty) {
+                threadFilterEmpty.hidden = visibleCount > 0;
+                const message = threadFilterEmpty.querySelector('p');
+                if (message) {
+                    message.textContent = query
+                        ? 'No conversations match your search.'
+                        : 'No unread conversations.';
+                }
+                threadList.appendChild(threadFilterEmpty);
+            }
+        };
+
+        searchInput?.addEventListener('input', applyThreadFilters);
 
         sortRecentBtn.addEventListener('click', () => {
+            activeThreadFilter = 'recent';
             sortRecentBtn.classList.add('active');
             sortUnreadBtn.classList.remove('active');
             sortRecentBtn.setAttribute('aria-pressed', 'true');
             sortUnreadBtn.setAttribute('aria-pressed', 'false');
 
-            originalOrder.forEach(obj => {
-                threadList.appendChild(obj.item);
-            });
+            applyThreadFilters();
         });
 
         sortUnreadBtn.addEventListener('click', () => {
+            activeThreadFilter = 'unread';
             sortUnreadBtn.classList.add('active');
             sortRecentBtn.classList.remove('active');
             sortUnreadBtn.setAttribute('aria-pressed', 'true');
             sortRecentBtn.setAttribute('aria-pressed', 'false');
 
-            const sorted = [...threadItems].sort((a, b) => {
-                const aHasUnread = a.classList.contains('is-unread') ? 1 : 0;
-                const bHasUnread = b.classList.contains('is-unread') ? 1 : 0;
-                return bHasUnread - aHasUnread;
-            });
-
-            sorted.forEach(item => {
-                threadList.appendChild(item);
-            });
+            applyThreadFilters();
         });
     }
 });
