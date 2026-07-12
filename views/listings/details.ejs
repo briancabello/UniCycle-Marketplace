@@ -174,9 +174,14 @@
             const savings = retail > asking ? Math.round(((retail - asking) / retail) * 100) : 0;
             const paperTone = ['blue', 'ash', 'sun', 'paper'][index % 4];
             const cardImgPath = item.images && item.images[0] ? item.images[0].path : null;
+
+            const listingOwnerId = item.owner ? String(item.owner._id || item.owner.id || '') : '';
+            const canSaveCard = Boolean(user && user.role === 'student' && String(user._id || user.id) !== listingOwnerId);
+            const isSavedCard = canSaveCard && typeof favoriteIds !== 'undefined' && favoriteIds.includes(String(item._id));
         %>
             <div class="col">
-                <div class="ux-card h-100 p-0 overflow-hidden d-flex flex-column">
+                <div class="market-listing-wrap h-100">
+                    <div class="ux-card h-100 p-0 overflow-hidden d-flex flex-column">
                     <a href="<%= listingUrl(item) %>" class="text-decoration-none text-reset flex-grow-1 d-flex flex-column">
                         <div class="position-relative">
                             <div class="listing-thumb--card-wrap <%= cardImgPath ? '' : 'is-empty' %>">
@@ -227,6 +232,16 @@
                         </div>
                     </a>
                 </div>
+                <% if (canSaveCard) { %>
+                    <form action="/listings/favorite/<%= item._id %>" method="POST" class="market-save-form">
+                        <button type="submit" class="market-save-btn <%= isSavedCard ? 'is-saved' : '' %>"
+                                title="<%= isSavedCard ? 'Remove from saved items' : 'Save for later' %>"
+                                aria-label="<%= isSavedCard ? 'Remove ' + item.title + ' from saved items' : 'Save ' + item.title + ' for later' %>">
+                            <i class="bi <%= isSavedCard ? 'bi-bookmark-fill' : 'bi-bookmark' %>" aria-hidden="true"></i>
+                        </button>
+                    </form>
+                <% } %>
+                </div>
             </div>
         <% }) %>
     </div>
@@ -250,4 +265,68 @@
             });
         });
     })();
+</script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const saveForms = document.querySelectorAll('.market-save-form');
+        saveForms.forEach(form => {
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const btn = form.querySelector('.market-save-btn');
+                if (!btn) return;
+
+                const isSaved = btn.classList.contains('is-saved');
+                const icon = btn.querySelector('i');
+
+                // Toggle classes/attributes locally first (optimistic UI update)
+                if (isSaved) {
+                    btn.classList.remove('is-saved');
+                    if (icon) {
+                        icon.classList.remove('bi-bookmark-fill');
+                        icon.classList.add('bi-bookmark');
+                    }
+                    btn.setAttribute('title', 'Save for later');
+                } else {
+                    btn.classList.add('is-saved');
+                    if (icon) {
+                        icon.classList.remove('bi-bookmark');
+                        icon.classList.add('bi-bookmark-fill');
+                    }
+                    btn.setAttribute('title', 'Remove from saved items');
+                }
+
+                try {
+                    const response = await fetch(form.action, {
+                        method: 'POST',
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest'
+                        }
+                    });
+
+                    if (!response.ok) {
+                        throw new Error('Favorite request failed');
+                    }
+                } catch (err) {
+                    console.error('Error toggling favorite:', err);
+                    // Revert state if the request fails
+                    if (isSaved) {
+                        btn.classList.add('is-saved');
+                        if (icon) {
+                            icon.classList.remove('bi-bookmark');
+                            icon.classList.add('bi-bookmark-fill');
+                        }
+                        btn.setAttribute('title', 'Remove from saved items');
+                    } else {
+                        btn.classList.remove('is-saved');
+                        if (icon) {
+                            icon.classList.remove('bi-bookmark-fill');
+                            icon.classList.add('bi-bookmark');
+                        }
+                        btn.setAttribute('title', 'Save for later');
+                    }
+                }
+            });
+        });
+    });
 </script>

@@ -84,6 +84,10 @@ export const createListingController = ({ listingUseCases, favoriteUseCases }) =
                 ? await favoriteUseCases.isFavorited(listingId, currentUser)
                 : false;
 
+            const favoriteIds = (currentUser && currentUser.role === 'student')
+                ? await favoriteUseCases.listFavoriteIds(currentUser)
+                : [];
+
             res.render('listings/details', {
                 title: result.value.listing.title,
                 listing: result.value.listing,
@@ -91,6 +95,7 @@ export const createListingController = ({ listingUseCases, favoriteUseCases }) =
                 isOwner: result.value.isOwner,
                 canSave,
                 isSaved,
+                favoriteIds,
                 user: currentUser
             });
         } catch (error) {
