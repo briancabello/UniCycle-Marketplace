@@ -294,6 +294,13 @@
         visibility: visible;
     }
 
+    .thread-item:hover .thread-action-toggle,
+    .thread-item:focus-within .thread-action-toggle,
+    .thread-item:has(.thread-action-toggle.show) .thread-action-toggle {
+        background: var(--UC-SURFACE-2);
+        color: var(--UC-TEXT-MAIN);
+    }
+
     .thread-item-meta {
         transition: opacity var(--UC-MOTION-FAST) var(--UC-EASE-STANDARD);
     }
@@ -997,12 +1004,12 @@
     flex-direction: column;
     gap: 0.15rem;
     min-height: var(--UC-CONTROL-HEIGHT);
-    border: 0.5px solid var(--UC-CONTROL-BORDER);
+    border: 0;
     border-radius: var(--UC-RADIUS-SM);
     background: var(--UC-CONTROL-BG);
     color: var(--UC-TEXT-MUTED);
     padding: 0.25rem;
-    transition: border-color var(--UC-MOTION-FAST) var(--UC-EASE-STANDARD), background-color var(--UC-MOTION-FAST) var(--UC-EASE-STANDARD), color var(--UC-MOTION-FAST) var(--UC-EASE-STANDARD);
+    transition: background-color var(--UC-MOTION-FAST) var(--UC-EASE-STANDARD), color var(--UC-MOTION-FAST) var(--UC-EASE-STANDARD);
 }
 
 .thread-filter i {
@@ -1019,7 +1026,6 @@
 
 .thread-filter:not(:disabled):hover,
 .thread-filter.active {
-    border-color: var(--UC-CONTROL-BORDER-FOCUS);
     background: var(--UC-SURFACE-2);
     color: var(--UC-TEXT-MAIN);
 }
@@ -1030,7 +1036,6 @@
 }
 
 .thread-filter:disabled {
-    border-color: var(--UC-CONTROL-BORDER);
     background: var(--UC-CONTROL-DISABLED-BG);
     color: var(--UC-CONTROL-DISABLED-TEXT);
     cursor: default;
