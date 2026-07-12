@@ -371,6 +371,18 @@
     text-align: center;
 }
 
+.thread-item-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.thread-date {
+    color: var(--UC-TEXT-SOFT);
+    font-size: 0.75rem;
+    font-family: var(--UC-FONT-MONO, monospace);
+}
+
 .conversation-panel {
     display: flex;
     flex-direction: column;
