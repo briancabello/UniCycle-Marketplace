@@ -177,9 +177,10 @@
 }
 
 .thread-item {
+    position: relative;
     align-items: center;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
     border-bottom: 0.5px solid var(--UC-BORDER);
     color: var(--UC-TEXT-MAIN);
     transition: background-color 0.18s ease, border-color 0.18s ease;
@@ -217,7 +218,7 @@
     gap: 0.8rem;
     min-width: 0;
     color: var(--UC-TEXT-MAIN);
-    padding: 0.9rem 0.35rem 0.9rem 1rem;
+    padding: 0.9rem 1rem;
     text-decoration: none;
 }
 
@@ -248,9 +249,13 @@
 }
 
 .thread-item-actions {
-    align-self: center;
-    margin-right: var(--UC-SPACE-4);
+    position: absolute;
+    top: 50%;
+    right: var(--UC-SPACE-4);
+    z-index: 2;
+    margin-right: 0;
     padding-right: 0;
+    transform: translateY(-50%);
 }
 
 .thread-filter-empty {
@@ -289,6 +294,22 @@
         opacity: 1;
         pointer-events: auto;
         visibility: visible;
+    }
+
+    .thread-item-meta {
+        transition: opacity var(--UC-MOTION-FAST) var(--UC-EASE-STANDARD);
+    }
+
+    .thread-item:hover .thread-item-meta,
+    .thread-item:focus-within .thread-item-meta,
+    .thread-item:has(.thread-action-toggle.show) .thread-item-meta {
+        opacity: 0;
+    }
+}
+
+@media (hover: none), (pointer: coarse) {
+    .thread-item-link {
+        padding-right: calc(var(--UC-SPACE-4) + var(--UC-CONTROL-HEIGHT));
     }
 }
 
