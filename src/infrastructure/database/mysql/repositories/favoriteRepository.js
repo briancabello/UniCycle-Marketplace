@@ -10,6 +10,7 @@ const mapSavedListing = (row) => ({
     },
     category: row.category_name ? { name: row.category_name } : null,
     images: row.image_path ? [{ path: row.image_path }] : [],
+    views: Number(row.views || 0),
     favoritedAt: row.favorited_at
 });
 
@@ -52,6 +53,7 @@ export const createFavoriteRepository = (dbClient) => ({
                 l.status,
                 l.asking_price,
                 l.retail_price,
+                l.views,
                 c.name AS category_name,
                 f.created_at AS favorited_at,
                 (SELECT li.path FROM listing_images li

@@ -269,7 +269,9 @@
     gap: 0.8rem;
     min-width: 0;
     color: var(--UC-TEXT-MAIN);
-    padding: 0.65rem 1rem;
+    /* Right padding reserves the ⋮ gutter so the date/title/preview always stop
+       before the action toggle — no overlap on hover. */
+    padding: 0.65rem calc(var(--UC-CONTROL-HEIGHT) + 0.5rem) 0.65rem 1rem;
     text-decoration: none;
 }
 
@@ -308,21 +310,12 @@
     justify-content: center;
     width: var(--UC-CONTROL-HEIGHT);
     z-index: 2;
-    /* Row tint over the card over the OPAQUE body. This replicates the exact
-       stack the row sits on (tint → card → body), so it matches the row colour
-       with no seam — and because --UC-BG-BODY is fully opaque (--UC-BG-CARD is
-       only 0.92), the date/preview behind the ⋮ are hidden, not ghosted. */
-    background: var(--UC-SURFACE), var(--UC-BG-CARD), var(--UC-BG-BODY);
+    /* The ⋮ sits in a reserved gutter (see .thread-item-link padding), so no
+       text ever runs under it — the background can stay transparent and the row
+       colour shows through cleanly, with nothing to cover, ghost, or cut. */
+    background: transparent;
     margin-right: 0;
     padding-right: 0;
-}
-
-.thread-item.is-active .thread-item-actions {
-    background: var(--UC-STATE-WARNING-BG), var(--UC-BG-CARD), var(--UC-BG-BODY);
-}
-
-.thread-item.is-unread .thread-item-actions {
-    background: var(--UC-STATE-INFO-BG), var(--UC-BG-CARD), var(--UC-BG-BODY);
 }
 
 [data-bs-theme="dark"] .thread-item {
