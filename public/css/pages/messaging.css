@@ -318,8 +318,8 @@
     align-items: center;
     justify-content: center;
     position: relative;
-    width: 1.5rem;
-    height: 2rem;
+    width: 1.75rem;
+    height: 1.75rem;
     min-height: 0 !important;
     border: 0;
     border-radius: var(--UC-RADIUS-SM);
@@ -333,7 +333,7 @@
 .thread-action-toggle:focus-visible,
 .thread-action-toggle.show,
 .thread-action-toggle[aria-expanded="true"] {
-    background: transparent;
+    background: var(--UC-SURFACE-2);
     color: var(--UC-TEXT-MAIN);
 }
 
