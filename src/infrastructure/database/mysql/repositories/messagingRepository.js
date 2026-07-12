@@ -222,6 +222,13 @@ export const createMessagingRepository = (dbClient) => ({
         return rows.map(mapInquiry);
     },
 
+    async countUnresolvedInquiries() {
+        const [rows] = await dbClient.query(
+            "SELECT COUNT(*) AS total FROM inquiries WHERE status = 'Unresolved'"
+        );
+        return Number(rows[0]?.total || 0);
+    },
+
     async updateInquiry(id, data) {
         await dbClient.query(
             `UPDATE inquiries

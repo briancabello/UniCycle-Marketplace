@@ -108,6 +108,9 @@
                         <a class="nav-link d-flex align-items-center gap-3 <%= navActive('/admin/support') %>" href="/admin/support">
                             <i class="bi bi-life-preserver fs-5" aria-hidden="true"></i>
                             <span>Support</span>
+                            <% if (typeof unresolvedSupportCount !== 'undefined' && unresolvedSupportCount > 0) { %>
+                                <span class="badge-pill badge-soft-warning ms-auto"><%= unresolvedSupportCount %></span>
+                            <% } %>
                         </a>
                     </li>
                 <% } %>

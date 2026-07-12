@@ -12,7 +12,7 @@
         href: '/admin/users',
         icon: 'bi-people',
         value: stats.totalUsers,
-        label: 'Total Users',
+        label: 'Users',
         variant: stats.newUsersThisWeek > 0 ? 'positive' : 'neutral',
         delta: stats.newUsersThisWeek > 0 ? ('+' + stats.newUsersThisWeek + ' This Week') : null
     } }) %>
@@ -35,11 +35,11 @@
     } }) %>
 
     <%- include('../partials/admin-stat-card', { card: {
-        href: '/admin/stats',
-        icon: 'bi-collection',
-        value: stats.allListings,
-        label: 'Total Listings',
-        variant: 'neutral'
+        href: '/admin/support',
+        icon: 'bi-flag',
+        value: (typeof unresolvedSupportCount !== 'undefined' ? unresolvedSupportCount : 0),
+        label: 'Open Reports',
+        variant: (typeof unresolvedSupportCount !== 'undefined' && unresolvedSupportCount > 0) ? 'attention' : 'neutral'
     } }) %>
 </div>
 

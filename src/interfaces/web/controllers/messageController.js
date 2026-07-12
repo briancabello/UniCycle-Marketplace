@@ -30,7 +30,7 @@ export const createMessageController = ({ messagingUseCases }) => ({
                 return res.redirect('/contact');
             }
 
-            req.flash('success_msg', 'Your message was sent. An admin can now review it.');
+            req.flash('success_msg', 'Thanks for reaching out, our team will get back to you soon.');
             res.redirect('/contact');
         } catch (error) {
             console.error('Contact Inquiry Error:', error);
@@ -191,7 +191,7 @@ export const createMessageController = ({ messagingUseCases }) => ({
             req.flash(
                 result.ok ? 'success_msg' : 'error_msg',
                 result.ok
-                    ? 'Conversation reported. An admin can now review it in Support.'
+                    ? 'Thanks for the report — our admins will review this conversation shortly.'
                     : result.error.message
             );
         } catch (error) {
