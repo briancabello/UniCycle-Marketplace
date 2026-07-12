@@ -101,14 +101,26 @@ export const createListingController = ({ listingUseCases, favoriteUseCases }) =
     },
 
     async postToggleFavorite(req, res) {
+        const isAjax = req.headers['x-requested-with'] === 'XMLHttpRequest';
+        let isSuccess = false;
         try {
             const result = await favoriteUseCases.toggleFavorite(req.params.id, getCurrentUser(req));
-            req.flash(result.ok ? 'success_msg' : 'error_msg',
-                result.ok ? result.value.message : result.error.message);
+            isSuccess = result.ok;
+            if (!isAjax) {
+                req.flash(result.ok ? 'success_msg' : 'error_msg',
+                    result.ok ? result.value.message : result.error.message);
+            }
         } catch (error) {
             console.error('Toggle Favorite Error:', error);
-            req.flash('error_msg', 'Unable to update saved items. Please try again.');
+            if (!isAjax) {
+                req.flash('error_msg', 'Unable to update saved items. Please try again.');
+            }
         }
+
+        if (isAjax) {
+            return res.json({ success: isSuccess });
+        }
+
         const backTo = req.get('referer');
         res.redirect(backTo || `/listings/${req.params.id}`);
     },

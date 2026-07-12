@@ -53,7 +53,6 @@
                     <% } %>
                 </ol>
             </nav>
-            <span class="status-chip flex-shrink-0 <%= stClass %>"><%= listing.status %></span>
         </div>
 
         <!-- Title -->
@@ -193,14 +192,7 @@
                                 <% } %>
                             </div>
 
-                            <span class="status-chip position-absolute top-0 end-0 m-2 z-3
-                                <%= item.status === 'Active' ? 'status-active' : '' %>
-                                <%= item.status === 'Pending' ? 'status-pending' : '' %>
-                                <%= item.status === 'Draft' ? 'status-inactive' : '' %>
-                                <%= item.status === 'Sold' ? 'status-approved' : '' %>
-                                <%= item.status === 'Rejected' ? 'status-rejected' : '' %>">
-                                <%= item.status %>
-                            </span>
+
 
                             <span class="status-chip position-absolute bottom-0 start-0 m-2 z-3 text-white bg-dark bg-opacity-75">
                                 <%= item.category ? item.category.name : 'Campus' %>

@@ -142,14 +142,7 @@
                                         <% } %>
                                     </div>
 
-                                    <span class="status-chip position-absolute top-0 end-0 m-2 z-3
-                                        <%= listing.status === 'Active' ? 'status-active' : '' %>
-                                        <%= listing.status === 'Pending' ? 'status-pending' : '' %>
-                                        <%= listing.status === 'Draft' ? 'status-inactive' : '' %>
-                                        <%= listing.status === 'Sold' ? 'status-approved' : '' %>
-                                        <%= listing.status === 'Rejected' ? 'status-rejected' : '' %>">
-                                        <%= listing.status %>
-                                    </span>
+
 
                                     <span class="status-chip position-absolute bottom-0 start-0 m-2 z-3 text-white bg-dark bg-opacity-75">
                                         <%= listing.category ? listing.category.name : 'Campus' %>
@@ -212,3 +205,67 @@
         <% } %>
     </div>
 </section>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const saveForms = document.querySelectorAll('.market-save-form');
+    saveForms.forEach(form => {
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = form.querySelector('.market-save-btn');
+            if (!btn) return;
+
+            const isSaved = btn.classList.contains('is-saved');
+            const icon = btn.querySelector('i');
+
+            // Toggle classes/attributes locally first (optimistic UI update)
+            if (isSaved) {
+                btn.classList.remove('is-saved');
+                if (icon) {
+                    icon.classList.remove('bi-bookmark-fill');
+                    icon.classList.add('bi-bookmark');
+                }
+                btn.setAttribute('title', 'Save for later');
+            } else {
+                btn.classList.add('is-saved');
+                if (icon) {
+                    icon.classList.remove('bi-bookmark');
+                    icon.classList.add('bi-bookmark-fill');
+                }
+                btn.setAttribute('title', 'Remove from saved items');
+            }
+
+            try {
+                const response = await fetch(form.action, {
+                    method: 'POST',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error('Favorite request failed');
+                }
+            } catch (err) {
+                console.error('Error toggling favorite:', err);
+                // Revert state if the request fails
+                if (isSaved) {
+                    btn.classList.add('is-saved');
+                    if (icon) {
+                        icon.classList.remove('bi-bookmark');
+                        icon.classList.add('bi-bookmark-fill');
+                    }
+                    btn.setAttribute('title', 'Remove from saved items');
+                } else {
+                    btn.classList.remove('is-saved');
+                    if (icon) {
+                        icon.classList.remove('bi-bookmark-fill');
+                        icon.classList.add('bi-bookmark');
+                    }
+                    btn.setAttribute('title', 'Save for later');
+                }
+            }
+        });
+    });
+});
+</script>

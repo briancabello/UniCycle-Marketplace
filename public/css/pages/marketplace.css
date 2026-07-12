@@ -486,7 +486,7 @@
 .market-save-form {
     position: absolute;
     top: 0.5rem;
-    left: 0.5rem;
+    right: 0.5rem;
     z-index: 2;
 }
 
@@ -494,26 +494,31 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 2.75rem;
-    height: 2.75rem;
-    border: 0.5px solid var(--UC-BORDER-STRONG);
-    border-radius: var(--UC-RADIUS-PILL);
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: var(--UC-RADIUS-SM);
+    font-size: 0.95rem;
+    border: none;
+    transition: background-color var(--UC-MOTION-FAST) var(--UC-EASE-STANDARD),
+        color var(--UC-MOTION-FAST) var(--UC-EASE-STANDARD),
+        box-shadow var(--UC-MOTION-FAST) var(--UC-EASE-STANDARD);
+}
+
+.market-save-btn:not(.is-saved) {
     background: var(--UC-BG-ELEVATED);
-    color: var(--UC-TEXT-MUTED);
-    transition: color var(--UC-MOTION-FAST) var(--UC-EASE-STANDARD),
-        border-color var(--UC-MOTION-FAST) var(--UC-EASE-STANDARD);
+    color: var(--UC-TEXT-MAIN);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.market-save-btn.is-saved {
+    background: var(--UC-STATE-WARNING-BG) !important;
+    color: var(--UC-PRIMARY-DARK) !important;
 }
 
 .market-save-btn:hover,
 .market-save-btn:focus {
-    color: var(--UC-PRIMARY-DARK);
-    border-color: var(--UC-PRIMARY);
-}
-
-.market-save-btn.is-saved {
-    color: var(--UC-PRIMARY-DARK);
-    background: var(--UC-STATE-WARNING-BG);
-    border-color: var(--UC-PRIMARY);
+    filter: brightness(0.96);
+    outline: none;
 }
 
 /* Brand-aligned pagination for the public board (scoped so the portal's own
