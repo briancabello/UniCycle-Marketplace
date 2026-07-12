@@ -1,7 +1,7 @@
 <div class="uc-page-header">
     <div>
         <h1 class="h2 fw-bold mb-0">Manage Users</h1>
-        <p class="text-muted small mb-0">
+        <p class="text-muted small mb-0" id="adminUsersCount">
             Showing <%= users.length %> of <%= pagination.total %> user<%= pagination.total !== 1 ? 's' : '' %>.
         </p>
     </div>
@@ -279,6 +279,7 @@
     <% } %>
 </section>
 
+<div id="adminUserModals">
 <% users.forEach(u => { %>
     <div class="modal fade" id="deleteUserModal-<%= u._id %>" tabindex="-1"
          aria-labelledby="deleteUserModalLabel-<%= u._id %>" aria-hidden="true"
@@ -321,39 +322,67 @@
         </div>
     </div>
 <% }) %>
+</div>
 
 <%- include('../partials/admin-register-menu-script') %>
 
 <script>
 document.addEventListener('DOMContentLoaded', () => {
-    // Live search: debounce input and auto-submit the GET form (server-side
-    // filtering + pagination), so results update while typing.
     const searchForm = document.getElementById('adminUserSearchForm');
     const searchInput = document.getElementById('adminUserSearch');
+
+    // Re-bind the row ⋮ menus (fixed Popper) after a table swap.
+    function initRowMenus(scope) {
+        if (!window.bootstrap || !scope) return;
+        scope.querySelectorAll('.admin-register-table .admin-action-toggle').forEach((toggle) => {
+            bootstrap.Dropdown.getOrCreateInstance(toggle, {
+                popperConfig: (config) => { config.strategy = 'fixed'; return config; }
+            });
+        });
+    }
+
+    function swap(selector, doc) {
+        const fresh = doc.querySelector(selector);
+        const current = document.querySelector(selector);
+        if (fresh && current) { current.replaceWith(fresh); return fresh; }
+        return null;
+    }
+
+    // Live search: fetch results and swap the table/modals/count in place. The
+    // search input itself is never re-rendered, so it keeps focus while typing.
+    async function runSearch() {
+        const params = new URLSearchParams();
+        new FormData(searchForm).forEach((value, key) => { if (value) params.set(key, value); });
+        const query = params.toString();
+        const url = `${searchForm.action}${query ? `?${query}` : ''}`;
+        try {
+            const res = await fetch(url, { headers: { 'X-Requested-With': 'fetch' } });
+            if (!res.ok) throw new Error('Request failed');
+            const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+            const surface = swap('.admin-users-surface', doc);
+            swap('#adminUserModals', doc);
+            swap('#adminUsersCount', doc);
+            initRowMenus(surface);
+            window.history.replaceState(null, '', url);
+        } catch (err) {
+            searchForm.submit(); // graceful fallback to a full page load
+        }
+    }
+
     if (searchForm && searchInput) {
         let searchTimer;
         searchInput.addEventListener('input', () => {
             clearTimeout(searchTimer);
-            searchTimer = setTimeout(() => searchForm.submit(), 450);
+            searchTimer = setTimeout(runSearch, 350);
         });
     }
 
-    const tableBody = document.querySelector('.admin-users-table tbody');
-    if (tableBody) {
-        tableBody.addEventListener('click', (e) => {
-            const target = e.target;
-            // Ignore if clicking a link, button, or dropdown actions
-            if (target.closest('a') || target.closest('button') || target.closest('.dropdown-menu')) {
-                return;
-            }
-            const row = target.closest('tr');
-            if (row) {
-                const userId = row.getAttribute('data-user-id');
-                if (userId) {
-                    window.location.href = `/profile/user/${userId}`;
-                }
-            }
-        });
-    }
+    // Delegated row-click (survives table swaps): open the user's profile.
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('.admin-users-surface')) return;
+        if (e.target.closest('a, button, .dropdown-menu')) return;
+        const row = e.target.closest('tr[data-user-id]');
+        if (row) window.location.href = `/profile/user/${row.getAttribute('data-user-id')}`;
+    });
 });
 </script>

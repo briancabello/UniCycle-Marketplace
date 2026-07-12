@@ -54,9 +54,11 @@
         };
     %>
     <div class="dropdown">
-        <button type="button" class="btn uc-sort-toggle" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Sort listings">
-            <span class="me-1">Sort by</span><span class="uc-sort-value"><%= sortLabels[currentSort] || 'Newest' %></span>
-            <i class="bi bi-chevron-down ms-1" aria-hidden="true"></i>
+        <button type="button" class="btn uc-sort-toggle admin-user-filter-toggle" data-bs-toggle="dropdown" aria-expanded="false"
+                aria-label="Sort listings: <%= sortLabels[currentSort] || 'Newest' %>">
+            <span class="admin-user-filter-label">Sort by</span>
+            <span><%= sortLabels[currentSort] || 'Newest' %></span>
+            <i class="bi bi-chevron-down" aria-hidden="true"></i>
         </button>
         <ul class="dropdown-menu dropdown-menu-end">
             <% Object.keys(sortLabels).forEach(s => { %>

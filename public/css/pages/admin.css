@@ -320,11 +320,16 @@
 }
 
 .admin-action-toggle.btn:hover,
-.admin-action-toggle.btn:focus-visible,
-.admin-action-toggle.btn.show,
-.admin-action-toggle.btn[aria-expanded="true"] {
+.admin-action-toggle.btn:focus-visible {
     background: transparent !important;
     color: var(--UC-TEXT-MAIN) !important;
+}
+
+/* Menu open/active — highlight the trigger in gold. */
+.admin-action-toggle.btn.show,
+.admin-action-toggle.btn[aria-expanded="true"] {
+    background: var(--UC-STATE-WARNING-BG) !important;
+    color: var(--UC-PRIMARY-DARK) !important;
 }
 
 .admin-action-toggle.btn::before {
@@ -486,10 +491,12 @@
     background: var(--UC-CONTROL-BG);
     color: var(--UC-TEXT-MUTED);
     border-color: var(--UC-CONTROL-BORDER);
+    padding-inline-end: 0.25rem;
 }
 
 .admin-user-search-control .form-control {
     border-inline-start: 0;
+    padding-inline-start: 0.4rem;
 }
 
 .admin-user-search-control .btn {
@@ -902,7 +909,7 @@
     flex-shrink: 0;
     border-radius: 0.55rem;
     background: var(--UC-SURFACE);
-    color: var(--UC-TEXT-MUTED);
+    color: var(--UC-TEXT-MAIN);
     font-size: 0.85rem;
 }
 

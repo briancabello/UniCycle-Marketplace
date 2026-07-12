@@ -700,9 +700,13 @@ small,
     transition: background-color var(--UC-MOTION-FAST) var(--UC-EASE-OUT);
 }
 
-.portal-user-menu-btn:hover,
-.portal-user-menu-btn.show {
+.portal-user-menu-btn:hover {
     background: var(--UC-SURFACE);
+}
+
+/* Open state must not look "pressed" — only hover tints the surface. */
+.portal-user-menu-btn.show {
+    background: transparent;
 }
 
 .portal-user-menu-btn:focus,
