@@ -308,25 +308,21 @@
     justify-content: center;
     width: var(--UC-CONTROL-HEIGHT);
     z-index: 2;
-    background: color-mix(
-        in srgb,
-        var(--UC-ASH-GREY) var(--thread-action-surface-weight),
-        var(--UC-PUBLIC-SURFACE)
-    );
+    /* Row tint over the card over the OPAQUE body. This replicates the exact
+       stack the row sits on (tint → card → body), so it matches the row colour
+       with no seam — and because --UC-BG-BODY is fully opaque (--UC-BG-CARD is
+       only 0.92), the date/preview behind the ⋮ are hidden, not ghosted. */
+    background: var(--UC-SURFACE), var(--UC-BG-CARD), var(--UC-BG-BODY);
     margin-right: 0;
     padding-right: 0;
 }
 
 .thread-item.is-active .thread-item-actions {
-    background: color-mix(in srgb, var(--UC-TUSCAN-SUN) 18%, var(--UC-PUBLIC-SURFACE));
+    background: var(--UC-STATE-WARNING-BG), var(--UC-BG-CARD), var(--UC-BG-BODY);
 }
 
 .thread-item.is-unread .thread-item-actions {
-    background: color-mix(
-        in srgb,
-        var(--UC-GLAUCOUS) var(--thread-action-info-weight),
-        var(--UC-PUBLIC-SURFACE)
-    );
+    background: var(--UC-STATE-INFO-BG), var(--UC-BG-CARD), var(--UC-BG-BODY);
 }
 
 [data-bs-theme="dark"] .thread-item {
@@ -1016,44 +1012,11 @@
     border-bottom: 0.5px solid var(--UC-BORDER);
 }
 
+/* The thread search reuses the Manage Users control
+   (.input-group.admin-user-search-control) so the two look identical.
+   Only the grid placement remains bespoke here. */
 .thread-search {
-    display: flex;
-    align-items: center;
     min-width: 0;
-    min-height: var(--UC-CONTROL-HEIGHT);
-    background: var(--UC-CONTROL-BG);
-    border: 0.5px solid var(--UC-CONTROL-BORDER);
-    border-radius: var(--UC-RADIUS-SM);
-    overflow: hidden;
-    transition: border-color var(--UC-MOTION-FAST) var(--UC-EASE-STANDARD), background-color var(--UC-MOTION-FAST) var(--UC-EASE-STANDARD);
-}
-
-.thread-search:focus-within {
-    border-color: var(--UC-CONTROL-BORDER-FOCUS);
-}
-
-.thread-search .form-control {
-    min-width: 0;
-    min-height: calc(var(--UC-CONTROL-HEIGHT) - 1px);
-    border: none !important;
-    box-shadow: none !important;
-    font-size: 0.88rem;
-    color: var(--UC-TEXT-MAIN) !important;
-    background: transparent !important;
-    padding: 0.45rem 0.7rem;
-}
-
-.thread-search .input-group-text {
-    border: none !important;
-    border-right: 0.5px solid var(--UC-CONTROL-BORDER) !important;
-    background: transparent !important;
-    color: var(--UC-TEXT-MUTED);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    align-self: stretch;
-    flex: 0 0 2.4rem;
-    padding: 0;
 }
 
 .thread-filter-group {

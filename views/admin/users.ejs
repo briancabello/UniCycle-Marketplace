@@ -328,8 +328,7 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', () => {
-    const searchForm = document.getElementById('adminUserSearchForm');
-    const searchInput = document.getElementById('adminUserSearch');
+    const SURFACE = '.admin-users-surface';
 
     // Re-bind the row ⋮ menus (fixed Popper) after a table swap.
     function initRowMenus(scope) {
@@ -348,38 +347,55 @@ document.addEventListener('DOMContentLoaded', () => {
         return null;
     }
 
-    // Live search: fetch results and swap the table/modals/count in place. The
-    // search input itself is never re-rendered, so it keeps focus while typing.
-    async function runSearch() {
-        const params = new URLSearchParams();
-        new FormData(searchForm).forEach((value, key) => { if (value) params.set(key, value); });
-        const query = params.toString();
-        const url = `${searchForm.action}${query ? `?${query}` : ''}`;
+    // Fetch a users URL and swap the results in place — no full-page reload, so
+    // searching / filtering / sorting / paging all update without a flash.
+    async function loadUrl(url, { swapToolbar }) {
         try {
             const res = await fetch(url, { headers: { 'X-Requested-With': 'fetch' } });
             if (!res.ok) throw new Error('Request failed');
             const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
-            const surface = swap('.admin-users-surface', doc);
+            const surface = swap(SURFACE, doc);
             swap('#adminUserModals', doc);
             swap('#adminUsersCount', doc);
+            // Filter/sort/paging need the toolbar refreshed (selected labels +
+            // reset visibility). Search does NOT, so the field keeps focus.
+            if (swapToolbar) swap('.admin-users-toolbar', doc);
             initRowMenus(surface);
             window.history.replaceState(null, '', url);
         } catch (err) {
-            searchForm.submit(); // graceful fallback to a full page load
+            window.location.href = url; // graceful fallback to a full navigation
         }
     }
 
-    if (searchForm && searchInput) {
-        let searchTimer;
-        searchInput.addEventListener('input', () => {
-            clearTimeout(searchTimer);
-            searchTimer = setTimeout(runSearch, 350);
-        });
+    function searchUrl() {
+        const form = document.getElementById('adminUserSearchForm');
+        const params = new URLSearchParams();
+        new FormData(form).forEach((value, key) => { if (value) params.set(key, value); });
+        const query = params.toString();
+        return `${form.action}${query ? `?${query}` : ''}`;
     }
 
-    // Delegated row-click (survives table swaps): open the user's profile.
+    // Live search: `input` bubbles, so delegate — this survives toolbar swaps.
+    let searchTimer;
+    document.addEventListener('input', (e) => {
+        if (e.target.id !== 'adminUserSearch') return;
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(() => loadUrl(searchUrl(), { swapToolbar: false }), 350);
+    });
+
     document.addEventListener('click', (e) => {
-        if (!e.target.closest('.admin-users-surface')) return;
+        // Filters / sort / reset / pagination → AJAX in place (no flash).
+        const navLink = e.target.closest(
+            '.admin-users-filters .dropdown-item, .admin-users-reset, .admin-users-pagination a'
+        );
+        if (navLink && navLink.getAttribute('href')) {
+            e.preventDefault();
+            loadUrl(navLink.getAttribute('href'), { swapToolbar: true });
+            return;
+        }
+
+        // Row click → open the user's profile.
+        if (!e.target.closest(SURFACE)) return;
         if (e.target.closest('a, button, .dropdown-menu')) return;
         const row = e.target.closest('tr[data-user-id]');
         if (row) window.location.href = `/profile/user/${row.getAttribute('data-user-id')}`;

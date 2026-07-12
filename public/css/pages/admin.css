@@ -325,10 +325,11 @@
     color: var(--UC-TEXT-MAIN) !important;
 }
 
-/* Menu open/active — highlight the trigger in gold. */
+/* Menu open/active — highlight only the icon (gold), never the background,
+   matching the Messages ⋯ toggle (.conversation-options-toggle). */
 .admin-action-toggle.btn.show,
 .admin-action-toggle.btn[aria-expanded="true"] {
-    background: var(--UC-STATE-WARNING-BG) !important;
+    background: transparent !important;
     color: var(--UC-PRIMARY-DARK) !important;
 }
 
@@ -487,15 +488,33 @@
     min-width: 16rem;
 }
 
-.admin-user-search-control .input-group-text {
+/* The border lives on the container; both children are borderless so the icon
+   never reads as its own boxed cell (no seam, especially on 0.5px dark borders). */
+.admin-user-search-control {
+    border: 0.5px solid var(--UC-CONTROL-BORDER);
+    border-radius: var(--UC-RADIUS-SM);
     background: var(--UC-CONTROL-BG);
+    overflow: hidden;
+    transition: border-color var(--UC-MOTION-FAST) var(--UC-EASE-STANDARD);
+}
+
+.admin-user-search-control:focus-within {
+    border-color: var(--UC-CONTROL-BORDER-FOCUS);
+}
+
+.admin-user-search-control .input-group-text,
+.admin-user-search-control .form-control {
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+.admin-user-search-control .input-group-text {
     color: var(--UC-TEXT-MUTED);
-    border-color: var(--UC-CONTROL-BORDER);
     padding-inline-end: 0.25rem;
 }
 
 .admin-user-search-control .form-control {
-    border-inline-start: 0;
     padding-inline-start: 0.4rem;
 }
 
@@ -904,10 +923,10 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 2.1rem;
-    height: 2.1rem;
+    width: 2.25rem;
+    height: 2.25rem;
     flex-shrink: 0;
-    border-radius: 0.55rem;
+    border-radius: var(--UC-RADIUS-SM);
     background: var(--UC-SURFACE);
     color: var(--UC-TEXT-MAIN);
     font-size: 0.85rem;
