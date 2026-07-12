@@ -269,10 +269,11 @@
     gap: 0.8rem;
     min-width: 0;
     color: var(--UC-TEXT-MAIN);
-    /* Right padding reserves the ⋮ gutter so the date/title/preview always stop
-       before the action toggle — no overlap on hover. */
-    padding: 0.65rem calc(var(--UC-CONTROL-HEIGHT) + 0.5rem) 0.65rem 1rem;
+    /* Full width when idle (date flush right, no dead gutter). On hover the row
+       reserves room for the ⋮ — see the hover media query below. */
+    padding: 0.65rem 1rem;
     text-decoration: none;
+    transition: padding-right var(--UC-MOTION-FAST) var(--UC-EASE-STANDARD);
 }
 
 .thread-item-link:hover,
@@ -307,15 +308,17 @@
     right: 0;
     display: flex;
     align-items: center;
-    justify-content: center;
-    width: var(--UC-CONTROL-HEIGHT);
+    justify-content: flex-end;
     z-index: 2;
     /* The ⋮ sits in a reserved gutter (see .thread-item-link padding), so no
        text ever runs under it — the background can stay transparent and the row
-       colour shows through cleanly, with nothing to cover, ghost, or cut. */
+       colour shows through cleanly, with nothing to cover, ghost, or cut.
+       Right padding matches the row's 1rem gutter so the toggle lines up with
+       the content edge; the small left pad keeps a gap from the text on hover. */
     background: transparent;
-    margin-right: 0;
-    padding-right: 0;
+    /* Right pad is small: the toggle is centered, so this lands the dots ~1rem
+       from the edge — mirroring the thumbnail's 1rem gutter on the left. */
+    padding-inline: 0.25rem;
 }
 
 [data-bs-theme="dark"] .thread-item {
@@ -360,6 +363,23 @@
         pointer-events: auto;
         visibility: visible;
     }
+
+    /* On hover only: make room for the ⋮ so title/preview stop before it, and
+       swap the date out (the ⋮ takes that top-right spot) — no idle gutter, no
+       text under the toggle. */
+    .thread-item:hover .thread-item-link,
+    .thread-item:focus-within .thread-item-link,
+    .thread-item:has(.thread-action-toggle.show) .thread-item-link {
+        padding-right: 2.25rem;
+    }
+
+    /* Hide the whole meta (pin + date) together so nothing drifts left of the
+       reserved gutter; the ⋮ takes that top-right spot. */
+    .thread-item:hover .thread-item-meta,
+    .thread-item:focus-within .thread-item-meta,
+    .thread-item:has(.thread-action-toggle.show) .thread-item-meta {
+        visibility: hidden;
+    }
 }
 
 @media (hover: none), (pointer: coarse) {
@@ -377,7 +397,7 @@
     align-items: center;
     justify-content: center;
     position: relative;
-    width: 1.75rem;
+    width: 1.5rem;
     height: 1.75rem;
     min-height: 0 !important;
     border: 0;
@@ -401,8 +421,8 @@
     position: absolute;
     top: 50%;
     left: 50%;
-    width: var(--UC-CONTROL-HEIGHT);
-    height: var(--UC-CONTROL-HEIGHT);
+    width: 2.25rem;
+    height: 2.25rem;
     transform: translate(-50%, -50%);
 }
 
