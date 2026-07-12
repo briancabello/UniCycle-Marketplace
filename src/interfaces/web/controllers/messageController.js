@@ -83,6 +83,8 @@ export const createMessageController = ({ messagingUseCases }) => ({
     },
 
     async postSendMessage(req, res) {
+        const wantsJson = req.get('accept')?.includes('application/json');
+
         try {
             const result = await messagingUseCases.sendMessage(
                 req.params.threadId,
@@ -91,12 +93,22 @@ export const createMessageController = ({ messagingUseCases }) => ({
             );
 
             if (!result.ok) {
+                if (wantsJson) {
+                    return res.status(400).json({ ok: false, message: result.error.message });
+                }
                 req.flash('error_msg', result.error.message);
+            }
+
+            if (wantsJson) {
+                return res.status(201).json({ ok: true, message: result.value.message });
             }
 
             res.redirect(`/dashboard/messages?thread=${req.params.threadId}`);
         } catch (error) {
             console.error('Send Message Error:', error);
+            if (wantsJson) {
+                return res.status(500).json({ ok: false, message: 'Error sending message.' });
+            }
             req.flash('error_msg', 'Error sending message.');
             res.redirect(`/dashboard/messages?thread=${req.params.threadId}`);
         }

@@ -134,7 +134,8 @@
 .message-workspace {
     display: grid;
     grid-template-columns: minmax(18rem, 22rem) minmax(0, 1fr);
-    min-height: min(72vh, 46rem);
+    height: clamp(34rem, 72vh, 46rem);
+    min-height: 0;
     overflow: hidden;
 }
 
@@ -514,7 +515,10 @@
     flex-direction: column;
     gap: 0.9rem;
     overflow-y: auto;
+    overscroll-behavior: contain;
     padding: 1rem;
+    scrollbar-color: var(--UC-BORDER-STRONG) transparent;
+    scrollbar-width: thin;
 }
 
 .message-bubble-row {
@@ -690,6 +694,12 @@
     pointer-events: none;
 }
 
+.message-compose-error {
+    color: var(--UC-DANGER);
+    font-size: 0.86rem;
+    font-weight: var(--UC-FONT-WEIGHT-BOLD);
+}
+
 .message-compose-actions--send {
     justify-content: flex-end;
 }
@@ -815,6 +825,7 @@
     }
 
     .message-workspace {
+        height: auto;
         min-height: 0;
     }
 
@@ -826,6 +837,11 @@
     .thread-list {
         max-height: 22rem;
         overflow-y: auto;
+    }
+
+    .message-stream {
+        max-height: 32rem;
+        min-height: 20rem;
     }
 
     .support-ticket summary,
