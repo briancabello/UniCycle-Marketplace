@@ -689,6 +689,38 @@ small,
     color: var(--UC-NAV-ACTIVE-TEXT) !important;
 }
 
+/* Sidebar footer account button — a custom dropdown toggle. Hover tints the
+   surface; there is deliberately no pressed/active style and no focus ring. */
+.portal-user-menu-btn {
+    padding: 0.5rem;
+    border: 0;
+    background: transparent;
+    border-radius: var(--UC-RADIUS-MD);
+    color: var(--UC-TEXT-MAIN);
+    transition: background-color var(--UC-MOTION-FAST) var(--UC-EASE-OUT);
+}
+
+.portal-user-menu-btn:hover,
+.portal-user-menu-btn.show {
+    background: var(--UC-SURFACE);
+}
+
+.portal-user-menu-btn:focus,
+.portal-user-menu-btn:focus-visible,
+.portal-user-menu-btn:active {
+    outline: 0;
+    box-shadow: none;
+}
+
+.portal-user-menu-caret {
+    color: var(--UC-TEXT-MUTED);
+    font-size: 0.95rem;
+}
+
+.portal-user-menu {
+    margin-bottom: 0.4rem;
+}
+
 /* .nav-tabs (e.g. Pending Approvals: Listings / Categories) — rendered as a
    segmented pill control (no bottom border). Active tab is a raised pill; the
    count badge signals what's pending. */

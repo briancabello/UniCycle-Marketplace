@@ -430,9 +430,18 @@
 
 /* ============== Shared admin register + Manage Users controls ============== */
 
+/* Clip the card to its radius so the table's square top corners and the header
+   don't poke past the rounded card. The row ⋮ menus still escape this clip
+   because they use a fixed Popper strategy (admin-register-menu-script). */
 .admin-users-surface,
 .admin-category-surface {
-    overflow: visible;
+    overflow: hidden;
+}
+
+/* No border under the final row — the rounded card edge (or the pagination
+   bar's own top border) already closes the table. */
+.admin-register-table tbody tr:last-child td {
+    border-bottom: 0;
 }
 
 .admin-register-table .admin-action-toggle {
@@ -519,16 +528,20 @@
 .admin-users-reset {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
+    min-width: var(--UC-CONTROL-HEIGHT);
     min-height: var(--UC-CONTROL-HEIGHT);
-    padding-inline: 0.35rem;
     color: var(--UC-TEXT-MUTED);
-    font-size: 0.82rem;
-    font-weight: var(--UC-FONT-WEIGHT-SEMIBOLD);
+    font-size: 1.05rem;
+    border-radius: var(--UC-RADIUS-SM);
     text-decoration: none;
+    transition: background-color var(--UC-MOTION-FAST) var(--UC-EASE-OUT),
+                color var(--UC-MOTION-FAST) var(--UC-EASE-OUT);
 }
 
 .admin-users-reset:hover,
 .admin-users-reset:focus-visible {
+    background: var(--UC-STATE-DANGER-BG);
     color: var(--UC-DANGER);
 }
 

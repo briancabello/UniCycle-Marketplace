@@ -227,6 +227,8 @@
 }
 
 .thread-item {
+    --thread-action-surface-weight: 38%;
+    --thread-action-info-weight: 15%;
     position: relative;
     align-items: center;
     display: grid;
@@ -237,6 +239,7 @@
 }
 
 .thread-item:hover,
+.thread-item:focus-within,
 .thread-item.is-active {
     background: var(--UC-SURFACE);
     color: var(--UC-TEXT-MAIN);
@@ -298,12 +301,37 @@
 
 .thread-item-actions {
     position: absolute;
-    top: 50%;
-    right: var(--UC-SPACE-4);
+    inset-block: 0;
+    right: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--UC-CONTROL-HEIGHT);
     z-index: 2;
+    background: color-mix(
+        in srgb,
+        var(--UC-ASH-GREY) var(--thread-action-surface-weight),
+        var(--UC-PUBLIC-SURFACE)
+    );
     margin-right: 0;
     padding-right: 0;
-    transform: translateY(-50%);
+}
+
+.thread-item.is-active .thread-item-actions {
+    background: color-mix(in srgb, var(--UC-TUSCAN-SUN) 18%, var(--UC-PUBLIC-SURFACE));
+}
+
+.thread-item.is-unread .thread-item-actions {
+    background: color-mix(
+        in srgb,
+        var(--UC-GLAUCOUS) var(--thread-action-info-weight),
+        var(--UC-PUBLIC-SURFACE)
+    );
+}
+
+[data-bs-theme="dark"] .thread-item {
+    --thread-action-surface-weight: 8%;
+    --thread-action-info-weight: 16%;
 }
 
 .thread-filter-empty {
@@ -343,28 +371,15 @@
         pointer-events: auto;
         visibility: visible;
     }
-
-    .thread-item:hover .thread-action-toggle,
-    .thread-item:focus-within .thread-action-toggle,
-    .thread-item:has(.thread-action-toggle.show) .thread-action-toggle {
-        background: var(--UC-SURFACE-2);
-        color: var(--UC-TEXT-MAIN);
-    }
-
-    .thread-item-meta {
-        transition: opacity var(--UC-MOTION-FAST) var(--UC-EASE-STANDARD);
-    }
-
-    .thread-item:hover .thread-item-meta,
-    .thread-item:focus-within .thread-item-meta,
-    .thread-item:has(.thread-action-toggle.show) .thread-item-meta {
-        opacity: 0;
-    }
 }
 
 @media (hover: none), (pointer: coarse) {
     .thread-item-link {
         padding-right: calc(var(--UC-SPACE-4) + var(--UC-CONTROL-HEIGHT));
+    }
+
+    .thread-item-actions {
+        background: transparent;
     }
 }
 
@@ -381,15 +396,15 @@
     background: transparent;
     color: var(--UC-TEXT-MUTED);
     padding: 0;
-    transition: border-color var(--UC-MOTION-FAST) var(--UC-EASE-STANDARD), background-color var(--UC-MOTION-FAST) var(--UC-EASE-STANDARD), color var(--UC-MOTION-FAST) var(--UC-EASE-STANDARD);
+    transition: color var(--UC-MOTION-FAST) var(--UC-EASE-STANDARD);
 }
 
 .thread-action-toggle:hover,
 .thread-action-toggle:focus-visible,
 .thread-action-toggle.show,
 .thread-action-toggle[aria-expanded="true"] {
-    background: var(--UC-SURFACE-2);
-    color: var(--UC-TEXT-MAIN);
+    background: transparent;
+    color: var(--UC-PRIMARY-DARK);
 }
 
 .thread-action-toggle::before {

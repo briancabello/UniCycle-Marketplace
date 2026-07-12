@@ -36,14 +36,13 @@
 %>
 
 <div class="admin-users-toolbar">
-        <form action="/admin/users" method="GET" class="admin-user-search" role="search">
+        <form action="/admin/users" method="GET" class="admin-user-search" role="search" id="adminUserSearchForm">
             <label class="visually-hidden" for="adminUserSearch">Search users</label>
             <div class="input-group admin-user-search-control">
                 <span class="input-group-text" aria-hidden="true"><i class="bi bi-search"></i></span>
                 <input type="search" id="adminUserSearch" name="search" class="form-control"
                        placeholder="Search name, email, or username"
-                       value="<%= filters.search || '' %>">
-                <button type="submit" class="btn btn-uc-subtle">Search</button>
+                       value="<%= filters.search || '' %>" autocomplete="off">
             </div>
             <% if (currentRole) { %><input type="hidden" name="role" value="<%= currentRole %>"><% } %>
             <% if (currentStatus) { %><input type="hidden" name="accountStatus" value="<%= currentStatus %>"><% } %>
@@ -90,9 +89,11 @@
             </div>
 
             <div class="dropdown">
-                <button type="button" class="btn uc-sort-toggle admin-user-sort-toggle" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Sort users">
-                    <span class="me-1 admin-user-sort-label">Sort by</span><span class="uc-sort-value"><%= sortLabels[currentSort] %></span>
-                    <i class="bi bi-chevron-down ms-1" aria-hidden="true"></i>
+                <button type="button" class="btn uc-sort-toggle admin-user-filter-toggle" data-bs-toggle="dropdown" aria-expanded="false"
+                        aria-label="Sort users: <%= sortLabels[currentSort] %>">
+                    <span class="admin-user-filter-label">Sort by</span>
+                    <span><%= sortLabels[currentSort] %></span>
+                    <i class="bi bi-chevron-down" aria-hidden="true"></i>
                 </button>
                 <ul class="dropdown-menu dropdown-menu-end">
                     <% Object.entries(sortLabels).forEach(([value, label]) => { %>
@@ -107,7 +108,9 @@
             </div>
 
             <% if (hasQueryState) { %>
-                <a href="/admin/users" class="admin-users-reset">Reset view</a>
+                <a href="/admin/users" class="admin-users-reset" title="Reset view" aria-label="Reset view">
+                    <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+                </a>
             <% } %>
     </div>
 </div>
@@ -323,6 +326,18 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', () => {
+    // Live search: debounce input and auto-submit the GET form (server-side
+    // filtering + pagination), so results update while typing.
+    const searchForm = document.getElementById('adminUserSearchForm');
+    const searchInput = document.getElementById('adminUserSearch');
+    if (searchForm && searchInput) {
+        let searchTimer;
+        searchInput.addEventListener('input', () => {
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(() => searchForm.submit(), 450);
+        });
+    }
+
     const tableBody = document.querySelector('.admin-users-table tbody');
     if (tableBody) {
         tableBody.addEventListener('click', (e) => {

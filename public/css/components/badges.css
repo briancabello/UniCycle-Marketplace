@@ -51,6 +51,14 @@
     color: var(--UC-TEXT-MUTED) !important;
 }
 
+/* Sold — a solid "ink" chip so a completed sale reads distinctly from the
+   soft Active/pending chips. Uses --UC-INK / --UC-BG-BODY so it inverts to a
+   high-contrast fill in both light and dark themes. */
+.status-sold {
+    background: var(--UC-INK) !important;
+    color: var(--UC-BG-BODY) !important;
+}
+
 .alert,
 .uc-alert {
     border-radius: var(--UC-RADIUS-MD);
