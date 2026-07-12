@@ -474,12 +474,15 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 1.85rem;
-    height: 1.85rem;
+    position: relative;
+    width: 1.5rem;
+    height: 2rem;
+    border: 0;
     border-radius: var(--UC-RADIUS-SM);
     color: var(--UC-TEXT-MUTED);
     cursor: pointer;
     list-style: none;
+    padding: 0;
 }
 
 .portal-notify-menu summary::-webkit-details-marker {
@@ -487,9 +490,25 @@
 }
 
 .portal-notify-menu summary:hover,
+.portal-notify-menu summary:focus-visible,
 .portal-notify-menu[open] summary {
-    background: var(--UC-SURFACE);
+    background: transparent;
     color: var(--UC-TEXT-MAIN);
+}
+
+.portal-notify-menu summary::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: var(--UC-CONTROL-HEIGHT);
+    height: var(--UC-CONTROL-HEIGHT);
+    transform: translate(-50%, -50%);
+}
+
+.portal-notify-menu summary:focus-visible {
+    outline: 2px solid var(--UC-FOCUS-RING);
+    outline-offset: 1px;
 }
 
 .portal-notify-menu-panel {

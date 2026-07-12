@@ -187,15 +187,29 @@
 }
 
 .thread-item:hover,
-.thread-item:focus-within,
 .thread-item.is-active {
     background: var(--UC-SURFACE);
     color: var(--UC-TEXT-MAIN);
 }
 
+.thread-item:has(.thread-item-link:focus-visible) {
+    background: var(--UC-SURFACE);
+}
+
 .thread-item.is-active {
     background: var(--UC-STATE-WARNING-BG);
     border-bottom-color: var(--UC-BORDER-STRONG);
+}
+
+.thread-item.is-unread {
+    background: var(--UC-STATE-INFO-BG);
+    border-bottom-color: var(--UC-BORDER-STRONG);
+}
+
+.thread-item.is-unread .thread-item-topline strong,
+.thread-item.is-unread .thread-item-preview {
+    color: var(--UC-TEXT-MAIN);
+    font-weight: var(--UC-FONT-WEIGHT-BOLD);
 }
 
 .thread-item-link {
@@ -246,16 +260,18 @@
 
 .thread-item-actions {
     align-self: center;
-    padding-right: 0.45rem;
+    padding-right: 0;
 }
 
 .thread-action-toggle {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 2rem;
+    position: relative;
+    width: 1.5rem;
     height: 2rem;
-    border: 0.5px solid transparent;
+    min-height: 0 !important;
+    border: 0;
     border-radius: var(--UC-RADIUS-SM);
     background: transparent;
     color: var(--UC-TEXT-MUTED);
@@ -267,9 +283,18 @@
 .thread-action-toggle:focus-visible,
 .thread-action-toggle.show,
 .thread-action-toggle[aria-expanded="true"] {
-    border-color: var(--UC-BORDER);
-    background: var(--UC-SURFACE-2);
+    background: transparent;
     color: var(--UC-TEXT-MAIN);
+}
+
+.thread-action-toggle::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: var(--UC-CONTROL-HEIGHT);
+    height: var(--UC-CONTROL-HEIGHT);
+    transform: translate(-50%, -50%);
 }
 
 .thread-action-toggle:focus-visible {
@@ -366,19 +391,6 @@
 .thread-item-preview {
     color: var(--UC-TEXT-SOFT);
     font-size: 0.86rem;
-}
-
-.message-count {
-    border: 0.5px solid color-mix(in srgb, var(--UC-TUSCAN-SUN) 50%, transparent);
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--UC-TUSCAN-SUN) 16%, transparent);
-    color: var(--UC-PRIMARY-DARK);
-    font-family: var(--UC-FONT-MONO, monospace);
-    font-size: 0.72rem;
-    font-weight: 800;
-    min-width: 1.45rem;
-    padding: 0.2rem 0.4rem;
-    text-align: center;
 }
 
 .thread-item-meta {

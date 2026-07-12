@@ -136,7 +136,7 @@
                     const peer = String(thread.buyerId) === String(userId) ? thread.seller : thread.buyer;
                     const isActive = activeThread && String(activeThread.id) === String(thread.id);
                 %>
-                    <div class="thread-item <%= isActive ? 'is-active' : '' %> <%= thread.isPinned ? 'is-pinned' : '' %> <%= thread.lastMessage ? '' : 'thread-item--no-messages' %>"
+                    <div class="thread-item <%= isActive ? 'is-active' : '' %> <%= thread.unreadCount > 0 ? 'is-unread' : '' %> <%= thread.isPinned ? 'is-pinned' : '' %> <%= thread.lastMessage ? '' : 'thread-item--no-messages' %>"
                          data-thread-id="<%= thread.id %>">
                         <a href="/dashboard/messages?thread=<%= thread.id %>" class="thread-item-link">
                             <span class="message-listing-thumb <%= thread.listing.image ? '' : 'is-empty' %>">
@@ -157,9 +157,6 @@
                                         <% } %>
                                         <% if (thread.lastMessage) { %>
                                             <time class="thread-date"><%= formatThreadDate(thread.lastMessage.createdAt) %></time>
-                                        <% } %>
-                                        <% if (thread.unreadCount > 0) { %>
-                                            <span class="message-count"><%= thread.unreadCount %></span>
                                         <% } %>
                                     </span>
                                 </span>
@@ -658,35 +655,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const result = await response.json();
                 if (!response.ok || !result.ok) throw new Error(result.message || 'Unable to mark this conversation as unread.');
 
-                const meta = threadItem.querySelector('.thread-item-meta');
-                if (meta && !meta.querySelector('.message-count')) {
-                    const badge = document.createElement('span');
-                    badge.className = 'message-count';
-                    badge.textContent = '1';
-                    meta.appendChild(badge);
-                }
-
-                const sidebarLink = document.querySelector('a[href="/dashboard/messages"]');
-                let sidebarBadge = document.getElementById('sidebarUnreadMessages');
-                if (!sidebarBadge && sidebarLink && result.messageUnreadCount > 0) {
-                    sidebarBadge = document.createElement('span');
-                    sidebarBadge.id = 'sidebarUnreadMessages';
-                    sidebarBadge.className = 'badge-pill badge-soft-warning ms-auto';
-                    sidebarLink.appendChild(sidebarBadge);
-                }
-                if (sidebarBadge) sidebarBadge.textContent = result.messageUnreadCount;
-
-                const notifyBell = document.getElementById('notifyBell');
-                let notificationBadge = document.getElementById('portalNotificationUnreadCount');
-                if (!notificationBadge && notifyBell && result.notificationUnreadCount > 0) {
-                    notificationBadge = document.createElement('span');
-                    notificationBadge.id = 'portalNotificationUnreadCount';
-                    notificationBadge.className = 'portal-bell-badge';
-                    notifyBell.appendChild(notificationBadge);
-                }
-                if (notificationBadge) notificationBadge.textContent = result.notificationUnreadCount > 9 ? '9+' : result.notificationUnreadCount;
-                notifyBell?.classList.toggle('has-alerts', result.notificationUnreadCount > 0);
-                notifyBell?.setAttribute('aria-label', `${result.notificationUnreadCount} unread notifications`);
+                threadItem.classList.add('is-unread');
 
                 form.closest('li')?.remove();
                 if (threadActionStatus) threadActionStatus.textContent = 'Conversation marked as unread.';
@@ -740,8 +709,8 @@ document.addEventListener('DOMContentLoaded', () => {
             sortRecentBtn.setAttribute('aria-pressed', 'false');
 
             const sorted = [...threadItems].sort((a, b) => {
-                const aHasUnread = a.querySelector('.message-count') ? 1 : 0;
-                const bHasUnread = b.querySelector('.message-count') ? 1 : 0;
+                const aHasUnread = a.classList.contains('is-unread') ? 1 : 0;
+                const bHasUnread = b.classList.contains('is-unread') ? 1 : 0;
                 return bHasUnread - aHasUnread;
             });
 

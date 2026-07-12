@@ -304,22 +304,42 @@
     border-bottom-right-radius: var(--UC-RADIUS-MD);
 }
 
-/* ⋮ toggle: bare dots by default; a faint embossed background + hairline border
-   only on hover / focus / while the menu is open. */
-.admin-action-toggle {
-    border: 0.5px solid transparent !important;
+/* Bare ⋮ trigger: only the dots are visible; an invisible pseudo-element keeps
+   the full touch target without adding visual padding or a hover surface. */
+.admin-action-toggle.btn {
+    position: relative;
+    width: 1.5rem;
+    height: 2rem;
+    min-height: 0 !important;
+    border: 0 !important;
+    border-radius: var(--UC-RADIUS-SM);
     background: transparent !important;
     color: var(--UC-TEXT-MAIN) !important;
     box-shadow: none !important;
+    padding: 0 !important;
 }
 
-.admin-action-toggle:hover,
-.admin-action-toggle:focus-visible,
-.admin-action-toggle.show,
-.admin-action-toggle[aria-expanded="true"] {
-    background: var(--UC-SURFACE) !important;
-    border-color: var(--UC-BORDER) !important;
+.admin-action-toggle.btn:hover,
+.admin-action-toggle.btn:focus-visible,
+.admin-action-toggle.btn.show,
+.admin-action-toggle.btn[aria-expanded="true"] {
+    background: transparent !important;
     color: var(--UC-TEXT-MAIN) !important;
+}
+
+.admin-action-toggle.btn::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: var(--UC-CONTROL-HEIGHT);
+    height: var(--UC-CONTROL-HEIGHT);
+    transform: translate(-50%, -50%);
+}
+
+.admin-action-toggle.btn:focus-visible {
+    outline: 2px solid var(--UC-FOCUS-RING);
+    outline-offset: 1px;
 }
 
 /* Row action menus (Moderation Queue + Category Proposals): a ⋮ toggle opening
@@ -416,10 +436,11 @@
 }
 
 .admin-register-table .admin-action-toggle {
-    width: var(--UC-CONTROL-HEIGHT);
-    height: var(--UC-CONTROL-HEIGHT);
-    min-height: var(--UC-CONTROL-HEIGHT);
-    padding: 0;
+    width: 1.5rem !important;
+    height: 2rem !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    padding: 0 !important;
     border-radius: var(--UC-RADIUS-SM);
 }
 

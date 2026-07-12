@@ -156,7 +156,7 @@ export const createMessageController = ({ messagingUseCases }) => ({
             req.flash('error_msg', 'Error marking the conversation as unread.');
         }
 
-        res.redirect('/dashboard');
+        res.redirect('/dashboard/messages');
     },
 
     async postSetThreadPinned(req, res) {
