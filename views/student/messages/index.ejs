@@ -217,9 +217,14 @@
                     <div class="conversation-listing-copy">
                         <h3><%= activeThread.listing.title %></h3>
                         <div class="conversation-context">
-                            <span>Conversation with <strong><%= activePeer.firstName %> <%= activePeer.lastName %></strong></span>
+                            <span class="badge-condition"><%= activeThread.listing.condition %></span>
                             <span class="conversation-context-separator" aria-hidden="true">&middot;</span>
-                            <span>Started <%= formatDate(activeThread.createdAt) %></span>
+                            <span class="price-asking">$<%= activeThread.listing.price.asking %></span>
+                            <% if (activeThread.listing.price.retail > activeThread.listing.price.asking) { %>
+                                <span class="price-retail text-decoration-line-through text-muted ms-1">$<%= activeThread.listing.price.retail %></span>
+                                <% const discount = Math.round(((activeThread.listing.price.retail - activeThread.listing.price.asking) / activeThread.listing.price.retail) * 100); %>
+                                <span class="price-discount ms-1"><%= discount %>% off</span>
+                            <% } %>
                         </div>
                     </div>
                 </div>

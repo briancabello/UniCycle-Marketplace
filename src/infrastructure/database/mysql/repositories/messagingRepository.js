@@ -44,6 +44,11 @@ const mapThread = (row) => ({
         id: row.listing_id,
         title: row.listing_title,
         status: row.listing_status,
+        price: {
+            asking: Number(row.listing_asking_price || 0),
+            retail: Number(row.listing_retail_price || 0)
+        },
+        condition: row.listing_condition,
         image: row.listing_image_path || '/img/placeholder.jpg'
     },
     buyer: {
@@ -102,6 +107,9 @@ const threadSelect = `
     mt.*,
     l.title AS listing_title,
     l.status AS listing_status,
+    l.asking_price AS listing_asking_price,
+    l.retail_price AS listing_retail_price,
+    l.item_condition AS listing_condition,
     img.path AS listing_image_path,
     buyer.first_name AS buyer_first_name,
     buyer.last_name AS buyer_last_name,

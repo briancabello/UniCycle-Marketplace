@@ -419,10 +419,45 @@
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 0.35rem;
+    gap: 0.4rem;
     color: var(--UC-TEXT-MUTED);
     font-size: 0.8rem;
     margin-top: 0.25rem;
+}
+
+.conversation-context .badge-condition {
+    color: var(--UC-TEXT-MUTED);
+    font-weight: var(--UC-FONT-WEIGHT-BOLD);
+}
+
+.conversation-context .price-asking {
+    color: var(--UC-TEXT-PRIMARY) !important;
+    font-weight: var(--UC-FONT-WEIGHT-EXTRABOLD);
+}
+
+.conversation-context .price-retail {
+    font-size: 0.75rem;
+    color: var(--UC-TEXT-SOFT);
+    text-decoration: line-through;
+    margin-left: 0.15rem !important;
+}
+
+.conversation-context .price-discount {
+    background: #486fa8;
+    color: #ffffff;
+    font-size: 0.68rem;
+    font-weight: var(--UC-FONT-WEIGHT-EXTRABOLD);
+    padding: 0.25rem 0.6rem;
+    border-radius: 4px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    border: 0.5px solid var(--UC-BORDER);
+    margin-left: 0.15rem !important;
+}
+
+[data-bs-theme="dark"] .conversation-context .price-discount {
+    border: none;
 }
 
 .conversation-context-separator {

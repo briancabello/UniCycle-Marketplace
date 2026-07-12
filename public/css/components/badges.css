@@ -121,3 +121,15 @@
     outline: 3px solid var(--UC-FOCUS-RING) !important;
     outline-offset: 2px;
 }
+
+/* Custom override for discount badges (e.g. preview list item "% off" tags) to match the conversation panel style */
+.badge-soft-success {
+    border-radius: 4px !important;
+    border: 0.5px solid var(--UC-BORDER) !important;
+}
+
+[data-bs-theme="dark"] .badge-soft-success {
+    background: #486fa8 !important;
+    color: #ffffff !important;
+    border: none !important;
+}
