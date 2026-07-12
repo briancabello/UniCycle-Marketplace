@@ -180,8 +180,8 @@
                         <% if (canSaveCard) { %>
                             <form action="/listings/favorite/<%= listing._id %>" method="POST" class="market-save-form">
                                 <button type="submit" class="market-save-btn <%= isSavedCard ? 'is-saved' : '' %>"
-                                        title="<%= isSavedCard ? 'Remove from saved items' : 'Save for later' %>"
-                                        aria-label="<%= isSavedCard ? 'Remove ' + listing.title + ' from saved items' : 'Save ' + listing.title + ' for later' %>">
+                                        title="<%= isSavedCard ? 'Remove from Saved' : 'Save for later' %>"
+                                        aria-label="<%= isSavedCard ? 'Remove ' + listing.title + ' from Saved' : 'Save ' + listing.title + ' for later' %>">
                                     <i class="bi <%= isSavedCard ? 'bi-bookmark-fill' : 'bi-bookmark' %>" aria-hidden="true"></i>
                                 </button>
                             </form>
@@ -232,7 +232,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     icon.classList.remove('bi-bookmark');
                     icon.classList.add('bi-bookmark-fill');
                 }
-                btn.setAttribute('title', 'Remove from saved items');
+                btn.setAttribute('title', 'Remove from Saved');
             }
 
             try {
@@ -255,7 +255,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         icon.classList.remove('bi-bookmark');
                         icon.classList.add('bi-bookmark-fill');
                     }
-                    btn.setAttribute('title', 'Remove from saved items');
+                    btn.setAttribute('title', 'Remove from Saved');
                 } else {
                     btn.classList.remove('is-saved');
                     if (icon) {
