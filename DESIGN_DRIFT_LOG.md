@@ -628,3 +628,24 @@ Conversation identity and metadata form one hierarchy, use natural-language phra
 
 Files affected:
 `views/student/messages/index.ejs`, `public/css/pages/messaging.css`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
+
+## Marketplace Listing Cards Unified Refactor (2026-07-12)
+
+Date: 2026-07-12
+Component/page: Marketplace index (`views/listings/index.ejs`) and Similar Items in details view (`views/listings/details.ejs`).
+
+Observed inconsistency:
+* The marketplace listings page and details page similar items section rendered cards using the legacy `.market-listing-card` paper-style cards.
+* The category listing page (`views/categories/details.ejs`) used a unified, modern `.ux-card` layout.
+
+Correction:
+* Refactored listing cards on the Marketplace Listings page and Similar Items section to use the identical, modern `.ux-card` layout.
+* Repositioned the bookmark save/favorite button form (`.market-save-form`) to the top-left of the card to prevent overlap with the top-right status chip.
+* Standardized metadata display including status badge, category name badge, view count, price reduction badge, item condition, and owner firstName.
+
+Rule updated:
+* All card-based listing grids across the marketplace (listings directory, category listings, and similar items section) use the unified `.ux-card` layout rather than legacy paper-card templates.
+* Top-right card space is reserved for status badges (e.g. `Active`, `Sold`), and interactive bookmark/save buttons are absolute positioned at the top-left to avoid overlaps.
+
+Files affected:
+`views/listings/index.ejs`, `views/listings/details.ejs`, `public/css/pages/marketplace.css`, and `DESIGN_DRIFT_LOG.md`.

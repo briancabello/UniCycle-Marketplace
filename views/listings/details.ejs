@@ -174,39 +174,63 @@
             const asking = item.price && item.price.asking ? item.price.asking : 0;
             const savings = retail > asking ? Math.round(((retail - asking) / retail) * 100) : 0;
             const paperTone = ['blue', 'ash', 'sun', 'paper'][index % 4];
+            const cardImgPath = item.images && item.images[0] ? item.images[0].path : null;
         %>
             <div class="col">
-                <div class="market-listing-wrap h-100">
-                    <a href="<%= listingUrl(item) %>" class="market-listing-card market-listing-card--<%= paperTone %> h-100">
-                        <div class="market-listing-media">
-                            <span class="market-listing-noimg" aria-hidden="true">
-                                <i class="bi bi-image"></i>
+                <div class="ux-card h-100 p-0 overflow-hidden d-flex flex-column">
+                    <a href="<%= listingUrl(item) %>" class="text-decoration-none text-reset flex-grow-1 d-flex flex-column">
+                        <div class="position-relative">
+                            <div class="listing-thumb--card-wrap <%= cardImgPath ? '' : 'is-empty' %>">
+                                <span class="listing-thumb--card-fallback" aria-hidden="true">
+                                    <i class="bi bi-image"></i>
+                                </span>
+                                <% if (cardImgPath) { %>
+                                    <img src="<%= cardImgPath %>"
+                                         class="listing-thumb listing-thumb--card"
+                                         alt="<%= item.title %>"
+                                         loading="lazy"
+                                         onerror="this.closest('.listing-thumb--card-wrap').classList.add('is-empty');">
+                                <% } %>
+                            </div>
+
+                            <span class="status-chip position-absolute top-0 end-0 m-2 z-3
+                                <%= item.status === 'Active' ? 'status-active' : '' %>
+                                <%= item.status === 'Pending' ? 'status-pending' : '' %>
+                                <%= item.status === 'Draft' ? 'status-inactive' : '' %>
+                                <%= item.status === 'Sold' ? 'status-approved' : '' %>
+                                <%= item.status === 'Rejected' ? 'status-rejected' : '' %>">
+                                <%= item.status %>
                             </span>
-                            <% if (item.images && item.images[0]) { %>
-                                <img src="<%= item.images[0].path %>" alt="<%= item.title %>" loading="lazy"
-                                     onerror="this.closest('.market-listing-media').classList.add('is-empty');">
-                            <% } %>
-                            <span class="market-listing-tag"><%= item.category ? item.category.name : 'Campus' %></span>
+
+                            <span class="status-chip position-absolute bottom-0 start-0 m-2 z-3 text-white bg-dark bg-opacity-75">
+                                <%= item.category ? item.category.name : 'Campus' %>
+                            </span>
+
+                            <span class="status-chip position-absolute bottom-0 end-0 m-2 z-3 text-white bg-dark bg-opacity-75">
+                                <i class="bi bi-eye me-1" aria-hidden="true"></i><%= item.views || 0 %>
+                            </span>
                         </div>
-                        <div class="market-listing-body">
-                            <div class="market-listing-topline">
-                                <span>Item / <%= String(index + 1).padStart(2, '0') %></span>
-                                <span><%= item.condition || 'Good' %></span>
-                            </div>
-                            <h3><%= item.title %></h3>
-                            <div class="market-listing-price">
-                                <strong>$<%= asking %></strong>
-                                <% if (retail > asking) { %>
-                                    <s>$<%= retail %></s>
-                                <% } %>
-                            </div>
-                            <div class="market-listing-meta">
-                                <span><%= item.owner ? item.owner.firstName : 'Campus seller' %></span>
+
+                        <div class="p-3 flex-grow-1">
+                            <h6 class="fw-bold text-truncate mb-2"><%= item.title %></h6>
+                            <div class="d-flex justify-content-between align-items-center mb-0">
+                                <div>
+                                    <span class="price-text price-mark">$<%= asking %></span>
+                                    <% if (retail > asking) { %>
+                                        <span class="text-muted small text-decoration-line-through ms-1">$<%= retail %></span>
+                                    <% } %>
+                                </div>
+
                                 <% if (savings > 0) { %>
-                                    <span><%= savings %>% off</span>
-                                <% } else { %>
-                                    <span><%= item.views || 0 %> views</span>
+                                    <span class="badge-pill badge-soft-success small">
+                                        <%= savings %>% off
+                                    </span>
                                 <% } %>
+                            </div>
+
+                            <div class="d-flex justify-content-between align-items-center text-muted small mt-3 pt-2 border-top">
+                                <span><%= item.condition || 'Good' %></span>
+                                <span>By <%= item.owner ? item.owner.firstName : 'Campus seller' %></span>
                             </div>
                         </div>
                     </a>
