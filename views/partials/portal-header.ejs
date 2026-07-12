@@ -28,7 +28,7 @@
                     aria-label="<%= notifyUnread %> unread notifications">
                 <i class="bi bi-bell" aria-hidden="true"></i>
                 <% if (notifyUnread > 0) { %>
-                    <span class="portal-bell-badge"><%= notifyUnread > 9 ? '9+' : notifyUnread %></span>
+                    <span id="portalNotificationUnreadCount" class="portal-bell-badge"><%= notifyUnread > 9 ? '9+' : notifyUnread %></span>
                 <% } %>
             </button>
 

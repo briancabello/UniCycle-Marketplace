@@ -1,6 +1,7 @@
 import {
     toInquiryCommand,
     toMessageCommand,
+    toThreadReportCommand,
     toSupportUpdateCommand
 } from '../commands/messageCommandMapper.js';
 import { getCurrentUser, preserveSafeFormData } from '../session/currentUser.js';
@@ -65,6 +66,8 @@ export const createMessageController = ({ messagingUseCases }) => ({
                 return res.redirect('/dashboard/messages');
             }
 
+            res.locals.unreadMessages = result.value.messageUnreadCount;
+            res.locals.notificationUnreadCount = result.value.notificationUnreadCount;
             res.render('student/messages/index', {
                 title: 'Messages',
                 threads: result.value.threads,
@@ -116,6 +119,75 @@ export const createMessageController = ({ messagingUseCases }) => ({
         }
 
         res.redirect('/dashboard/messages');
+    },
+
+    async postMarkThreadUnread(req, res) {
+        try {
+            const result = await messagingUseCases.markThreadUnread(req.params.threadId, getCurrentUser(req));
+            const wantsJson = req.get('accept')?.includes('application/json');
+
+            if (wantsJson) {
+                return res.status(result.ok ? 200 : 400).json(result.ok
+                    ? { ok: true, ...result.value }
+                    : { ok: false, message: result.error.message });
+            }
+
+            req.flash(
+                result.ok ? 'success_msg' : 'error_msg',
+                result.ok ? 'Conversation marked as unread.' : result.error.message
+            );
+        } catch (error) {
+            console.error('Mark Message Thread Unread Error:', error);
+            if (req.get('accept')?.includes('application/json')) {
+                return res.status(500).json({ ok: false, message: 'Error marking the conversation as unread.' });
+            }
+            req.flash('error_msg', 'Error marking the conversation as unread.');
+        }
+
+        res.redirect('/dashboard');
+    },
+
+    async postSetThreadPinned(req, res) {
+        try {
+            const isPinned = req.body.isPinned === 'true';
+            const result = await messagingUseCases.setThreadPinned(
+                req.params.threadId,
+                isPinned,
+                getCurrentUser(req)
+            );
+
+            req.flash(
+                result.ok ? 'success_msg' : 'error_msg',
+                result.ok ? `Conversation ${isPinned ? 'pinned' : 'unpinned'}.` : result.error.message
+            );
+        } catch (error) {
+            console.error('Pin Message Thread Error:', error);
+            req.flash('error_msg', 'Error updating the pinned conversation.');
+        }
+
+        res.redirect(`/dashboard/messages?thread=${req.params.threadId}`);
+    },
+
+    async postReportThread(req, res) {
+        try {
+            const result = await messagingUseCases.reportThread(
+                req.params.threadId,
+                toThreadReportCommand(req.body, req.user),
+                { ...getCurrentUser(req), name: req.user ? `${req.user.firstName} ${req.user.lastName}` : null }
+            );
+
+            req.flash(
+                result.ok ? 'success_msg' : 'error_msg',
+                result.ok
+                    ? 'Conversation reported. An admin can now review it in Support.'
+                    : result.error.message
+            );
+        } catch (error) {
+            console.error('Report Message Thread Error:', error);
+            req.flash('error_msg', 'Error reporting the conversation.');
+        }
+
+        res.redirect(`/dashboard/messages?thread=${req.params.threadId}`);
     },
 
     async getAdminSupport(req, res) {

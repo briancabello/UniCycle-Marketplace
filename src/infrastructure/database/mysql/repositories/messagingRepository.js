@@ -39,6 +39,7 @@ const mapThread = (row) => ({
     createdAt: row.created_at,
     updatedAt: row.updated_at,
     unreadCount: Number(row.unread_count || 0),
+    isPinned: Boolean(row.is_pinned),
     listing: {
         _id: row.listing_id,
         id: row.listing_id,
@@ -282,7 +283,13 @@ export const createMessagingRepository = (dbClient) => ({
                         WHERE unread.thread_id = mt.id
                           AND unread.recipient_id = ?
                           AND unread.read_at IS NULL
-                    ) AS unread_count
+                    ) AS unread_count,
+                    EXISTS (
+                        SELECT 1
+                        FROM message_thread_pins pinned
+                        WHERE pinned.thread_id = mt.id
+                          AND pinned.user_id = ?
+                    ) AS is_pinned
              FROM message_threads mt
              ${threadJoins}
              LEFT JOIN message_thread_hides hidden
@@ -294,7 +301,7 @@ export const createMessagingRepository = (dbClient) => ({
                    OR (mt.seller_id = ? AND last_msg.id IS NOT NULL)
                )
              LIMIT 1`,
-            [userId, userId, threadId, userId, userId]
+            [userId, userId, userId, threadId, userId, userId]
         );
         return rows[0] ? mapThread(rows[0]) : null;
     },
@@ -308,7 +315,13 @@ export const createMessagingRepository = (dbClient) => ({
                         WHERE unread.thread_id = mt.id
                           AND unread.recipient_id = ?
                           AND unread.read_at IS NULL
-                    ) AS unread_count
+                    ) AS unread_count,
+                    EXISTS (
+                        SELECT 1
+                        FROM message_thread_pins pinned
+                        WHERE pinned.thread_id = mt.id
+                          AND pinned.user_id = ?
+                    ) AS is_pinned
              FROM message_threads mt
              ${threadJoins}
              LEFT JOIN message_thread_hides hidden
@@ -318,8 +331,8 @@ export const createMessagingRepository = (dbClient) => ({
                    mt.buyer_id = ?
                    OR (mt.seller_id = ? AND last_msg.id IS NOT NULL)
                )
-             ORDER BY COALESCE(mt.last_message_at, mt.created_at) DESC, mt.id DESC`,
-            [userId, userId, userId, userId]
+             ORDER BY is_pinned DESC, COALESCE(mt.last_message_at, mt.created_at) DESC, mt.id DESC`,
+            [userId, userId, userId, userId, userId]
         );
         return rows.map(mapThread);
     },
@@ -393,6 +406,24 @@ export const createMessagingRepository = (dbClient) => ({
         );
     },
 
+    async setThreadPinned(threadId, userId, isPinned) {
+        if (isPinned) {
+            await dbClient.query(
+                `INSERT INTO message_thread_pins (thread_id, user_id, pinned_at)
+                 VALUES (?, ?, NOW())
+                 ON DUPLICATE KEY UPDATE pinned_at = CURRENT_TIMESTAMP`,
+                [threadId, userId]
+            );
+            return;
+        }
+
+        await dbClient.query(
+            `DELETE FROM message_thread_pins
+             WHERE thread_id = ? AND user_id = ?`,
+            [threadId, userId]
+        );
+    },
+
     async markThreadRead(threadId, userId) {
         await dbClient.query(
             `UPDATE messages
@@ -402,6 +433,26 @@ export const createMessagingRepository = (dbClient) => ({
                AND read_at IS NULL`,
             [threadId, userId]
         );
+    },
+
+    async markThreadUnread(threadId, userId) {
+        const [result] = await dbClient.query(
+            `UPDATE messages
+             SET read_at = NULL
+             WHERE id = (
+                 SELECT latest.id
+                 FROM (
+                     SELECT id
+                     FROM messages
+                     WHERE thread_id = ?
+                       AND recipient_id = ?
+                     ORDER BY created_at DESC, id DESC
+                     LIMIT 1
+                 ) latest
+             )`,
+            [threadId, userId]
+        );
+        return result.affectedRows > 0;
     }
 });
 

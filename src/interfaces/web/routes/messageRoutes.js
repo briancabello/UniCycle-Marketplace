@@ -31,6 +31,24 @@ export const createMessageRoutes = ({ messageController, authMiddleware }) => {
         messageController.postRemoveThread
     );
     router.post(
+        '/dashboard/messages/:threadId/unread',
+        authMiddleware.isAuthenticated,
+        authMiddleware.isStudent,
+        messageController.postMarkThreadUnread
+    );
+    router.post(
+        '/dashboard/messages/:threadId/pin',
+        authMiddleware.isAuthenticated,
+        authMiddleware.isStudent,
+        messageController.postSetThreadPinned
+    );
+    router.post(
+        '/dashboard/messages/:threadId/report',
+        authMiddleware.isAuthenticated,
+        authMiddleware.isStudent,
+        messageController.postReportThread
+    );
+    router.post(
         '/dashboard/messages/:threadId',
         authMiddleware.isAuthenticated,
         authMiddleware.isStudent,

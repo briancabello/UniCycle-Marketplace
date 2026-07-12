@@ -18,7 +18,46 @@ test('empty threads remain hidden from sellers until a message exists', async ()
     assert.match(capturedQuery, /mt\.buyer_id = \?/);
     assert.match(capturedQuery, /mt\.seller_id = \? AND last_msg\.id IS NOT NULL/);
     assert.match(capturedQuery, /hidden\.user_id IS NULL/);
-    assert.deepEqual(capturedParams, [9, 9, 9, 9]);
+    assert.match(capturedQuery, /message_thread_pins/);
+    assert.match(capturedQuery, /ORDER BY is_pinned DESC/);
+    assert.deepEqual(capturedParams, [9, 9, 9, 9, 9]);
+});
+
+test('thread pins can be stored and removed per user', async () => {
+    const queries = [];
+    const repository = createMessagingRepository({
+        async query(sql, params) {
+            queries.push({ sql, params });
+            return [{}];
+        }
+    });
+
+    await repository.setThreadPinned(12, 7, true);
+    await repository.setThreadPinned(12, 7, false);
+
+    assert.match(queries[0].sql, /INSERT INTO message_thread_pins/);
+    assert.deepEqual(queries[0].params, [12, 7]);
+    assert.match(queries[1].sql, /DELETE FROM message_thread_pins/);
+    assert.deepEqual(queries[1].params, [12, 7]);
+});
+
+test('markThreadUnread reopens only the latest message received by that user', async () => {
+    let capturedQuery = '';
+    let capturedParams = [];
+    const repository = createMessagingRepository({
+        async query(sql, params) {
+            capturedQuery = sql;
+            capturedParams = params;
+            return [{ affectedRows: 1 }];
+        }
+    });
+
+    const updated = await repository.markThreadUnread(12, 7);
+
+    assert.equal(updated, true);
+    assert.match(capturedQuery, /recipient_id = \?/);
+    assert.match(capturedQuery, /ORDER BY created_at DESC, id DESC/);
+    assert.deepEqual(capturedParams, [12, 7]);
 });
 
 test('new threads have no last-message timestamp before the first message', async () => {

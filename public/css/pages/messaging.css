@@ -306,6 +306,15 @@
     color: var(--UC-TEXT-MAIN);
 }
 
+.thread-action-menu .thread-report-action {
+    color: var(--UC-DANGER);
+}
+
+.thread-action-menu .thread-report-action:hover,
+.thread-action-menu .thread-report-action:focus {
+    color: var(--UC-DANGER);
+}
+
 .message-listing-thumb img {
     position: relative;
     z-index: 1;
@@ -375,6 +384,41 @@
     display: flex;
     align-items: center;
     gap: 0.5rem;
+}
+
+.thread-pin-indicator {
+    color: var(--UC-PRIMARY-DARK);
+    font-size: 0.78rem;
+}
+
+.thread-action-menu .dropdown-divider {
+    border-color: var(--UC-BORDER);
+    margin: 0.3rem 0;
+}
+
+.thread-action-menu .dropdown-item:disabled {
+    color: var(--UC-CONTROL-DISABLED-TEXT);
+}
+
+.report-thread-fields {
+    display: grid;
+    gap: var(--UC-SPACE-4);
+}
+
+.report-thread-privacy {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--UC-SPACE-2);
+    border: 0.5px solid var(--UC-BORDER);
+    border-radius: var(--UC-RADIUS-SM);
+    background: var(--UC-SURFACE);
+    color: var(--UC-TEXT-MUTED);
+    font-size: 0.88rem;
+    padding: var(--UC-SPACE-3);
+}
+
+.report-thread-privacy i {
+    color: var(--UC-ACCENT);
 }
 
 .thread-date {

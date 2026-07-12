@@ -180,6 +180,24 @@ try {
         console.log('Skipped message_thread_hides table. Table already exists.');
     }
 
+    const hasMessageThreadPinsTable = await tableExists('message_thread_pins');
+
+    if (!hasMessageThreadPinsTable) {
+        await db.query(
+            `CREATE TABLE message_thread_pins (
+                thread_id INT NOT NULL,
+                user_id INT NOT NULL,
+                pinned_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY (thread_id, user_id),
+                CONSTRAINT fk_message_thread_pins_thread FOREIGN KEY (thread_id) REFERENCES message_threads(id) ON DELETE CASCADE,
+                CONSTRAINT fk_message_thread_pins_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+            )`
+        );
+        console.log('Added message_thread_pins table.');
+    } else {
+        console.log('Skipped message_thread_pins table. Table already exists.');
+    }
+
     const hasNotificationsTable = await tableExists('notifications');
 
     if (!hasNotificationsTable) {

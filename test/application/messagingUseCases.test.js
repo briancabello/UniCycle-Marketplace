@@ -27,6 +27,9 @@ const createUseCases = (overrides = {}) => createMessagingUseCases({
         createMessage: async (data) => ({ id: 20, ...data }),
         touchThread: async () => {},
         markThreadRead: async () => {},
+        markThreadUnread: async () => true,
+        setThreadPinned: async () => {},
+        countUnreadForUser: async () => 0,
         listInquiries: async () => [],
         updateInquiry: async (id, data) => ({ id, ...data }),
         ...overrides.messagingRepository
@@ -39,6 +42,11 @@ const createUseCases = (overrides = {}) => createMessagingUseCases({
         }),
         ...overrides.listingRepository
     },
+    notificationRepository: {
+        markThreadReadForUser: async () => {},
+        countUnreadForUser: async () => 0,
+        ...overrides.notificationRepository
+    },
     unitOfWork: {
         run: async (work) => work({
             messagingRepository: {
@@ -49,11 +57,15 @@ const createUseCases = (overrides = {}) => createMessagingUseCases({
                 hideThreadForUser: async () => {},
                 restoreThreadForUser: async () => {},
                 markThreadRead: async () => {},
+                markThreadUnread: async () => true,
+                setThreadPinned: async () => {},
                 updateInquiry: async (id, data) => ({ id, ...data }),
                 ...overrides.transactionalMessagingRepository
             },
             notificationRepository: {
                 createForUsers: async () => {},
+                markThreadReadForUser: async () => {},
+                markLatestThreadUnreadForUser: async () => {},
                 ...overrides.transactionalNotificationRepository
             },
             userRepository: {
@@ -254,8 +266,16 @@ test('removeThreadFromInbox hides the thread only for the current user', async (
             markThreadRead: async (threadId, userId) => {
                 events.push(['read', threadId, userId]);
             },
+            setThreadPinned: async (threadId, userId, isPinned) => {
+                events.push(['pin', threadId, userId, isPinned]);
+            },
             hideThreadForUser: async (threadId, userId) => {
                 events.push(['hide', threadId, userId]);
+            }
+        },
+        transactionalNotificationRepository: {
+            markThreadReadForUser: async (userId, threadId) => {
+                events.push(['notification-read', userId, threadId]);
             }
         }
     });
@@ -265,6 +285,8 @@ test('removeThreadFromInbox hides the thread only for the current user', async (
     assert.equal(result.ok, true);
     assert.deepEqual(events, [
         ['read', 12, 7],
+        ['notification-read', 7, 12],
+        ['pin', 12, 7, false],
         ['hide', 12, 7]
     ]);
 });
@@ -292,13 +314,117 @@ test('getStudentInbox marks the selected thread as read', async () => {
             },
             listThreadsForUser: async () => [{ id: 12, buyerId: 7, sellerId: 9 }],
             listMessagesForThread: async () => []
+        },
+        notificationRepository: {
+            markThreadReadForUser: async (userId, threadId) => {
+                events.push(['notification-read', userId, threadId]);
+            }
         }
     });
 
     const result = await messagingUseCases.getStudentInbox(student, 12);
 
     assert.equal(result.ok, true);
-    assert.deepEqual(events, [['read', 12, 7]]);
+    assert.deepEqual(events, [
+        ['read', 12, 7],
+        ['notification-read', 7, 12]
+    ]);
+});
+
+test('markThreadUnread reopens the latest received message and matching notification', async () => {
+    const events = [];
+    const messagingUseCases = createUseCases({
+        messagingRepository: {
+            countUnreadForUser: async () => 1
+        },
+        notificationRepository: {
+            countUnreadForUser: async () => 1
+        },
+        transactionalMessagingRepository: {
+            markThreadUnread: async (threadId, userId) => {
+                events.push(['message-unread', threadId, userId]);
+                return true;
+            }
+        },
+        transactionalNotificationRepository: {
+            markLatestThreadUnreadForUser: async (userId, threadId) => {
+                events.push(['notification-unread', userId, threadId]);
+            }
+        }
+    });
+
+    const result = await messagingUseCases.markThreadUnread(12, student);
+
+    assert.equal(result.ok, true);
+    assert.equal(result.value.messageUnreadCount, 1);
+    assert.equal(result.value.notificationUnreadCount, 1);
+    assert.deepEqual(events, [
+        ['message-unread', 12, 7],
+        ['notification-unread', 7, 12]
+    ]);
+});
+
+test('setThreadPinned stores a private pin for a thread participant', async () => {
+    const events = [];
+    const messagingUseCases = createUseCases({
+        messagingRepository: {
+            setThreadPinned: async (threadId, userId, isPinned) => {
+                events.push([threadId, userId, isPinned]);
+            }
+        }
+    });
+
+    const result = await messagingUseCases.setThreadPinned(12, true, student);
+
+    assert.equal(result.ok, true);
+    assert.deepEqual(events, [[12, 7, true]]);
+});
+
+test('reportThread creates a linked support inquiry with conversation context', async () => {
+    const events = [];
+    const messagingUseCases = createUseCases({
+        messagingRepository: {
+            findThreadForUser: async () => ({
+                id: 12,
+                listingId: 3,
+                buyerId: 7,
+                sellerId: 9,
+                listing: { title: 'Desk Lamp' },
+                buyer: { firstName: 'Brian', lastName: 'Student' },
+                seller: { firstName: 'Sam', lastName: 'Seller' }
+            }),
+            listMessagesForThread: async () => [{
+                body: 'Please send a deposit first.',
+                createdAt: '2026-07-11T12:00:00.000Z',
+                sender: { firstName: 'Sam', lastName: 'Seller' }
+            }]
+        },
+        transactionalMessagingRepository: {
+            createInquiry: async (data) => {
+                events.push(['inquiry', data]);
+                return { id: 81, ...data };
+            }
+        },
+        transactionalNotificationRepository: {
+            createForUsers: async (data) => events.push(['notification', data])
+        },
+        transactionalUserRepository: {
+            listActiveAdminIds: async () => [1, 2]
+        }
+    });
+
+    const result = await messagingUseCases.reportThread(12, {
+        reason: 'Spam or scam',
+        note: 'The seller requested an off-platform deposit.',
+        email: 'brian@example.com'
+    }, { ...student, name: 'Brian Student' });
+
+    assert.equal(result.ok, true);
+    assert.match(events[0][1].message, /Reason: Spam or scam/);
+    assert.match(events[0][1].message, /Sam Seller: Please send a deposit first\./);
+    assert.equal(events[0][1].userId, 7);
+    assert.deepEqual(events[1][1].userIds, [1, 2]);
+    assert.equal(events[1][1].targetId, 81);
 });
 
 test('submitInquiry rejects missing contact details', async () => {

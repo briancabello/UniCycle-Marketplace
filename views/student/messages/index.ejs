@@ -136,7 +136,8 @@
                     const peer = String(thread.buyerId) === String(userId) ? thread.seller : thread.buyer;
                     const isActive = activeThread && String(activeThread.id) === String(thread.id);
                 %>
-                    <div class="thread-item <%= isActive ? 'is-active' : '' %> <%= thread.lastMessage ? '' : 'thread-item--no-messages' %>">
+                    <div class="thread-item <%= isActive ? 'is-active' : '' %> <%= thread.isPinned ? 'is-pinned' : '' %> <%= thread.lastMessage ? '' : 'thread-item--no-messages' %>"
+                         data-thread-id="<%= thread.id %>">
                         <a href="/dashboard/messages?thread=<%= thread.id %>" class="thread-item-link">
                             <span class="message-listing-thumb <%= thread.listing.image ? '' : 'is-empty' %>">
                                 <span class="message-listing-fallback" aria-hidden="true"><i class="bi bi-image"></i></span>
@@ -151,6 +152,9 @@
                                 <span class="thread-item-topline">
                                     <strong><%= peer.firstName %> <%= peer.lastName %></strong>
                                     <span class="thread-item-meta">
+                                        <% if (thread.isPinned) { %>
+                                            <i class="bi bi-pin-angle-fill thread-pin-indicator" title="Pinned conversation" aria-label="Pinned conversation"></i>
+                                        <% } %>
                                         <% if (thread.lastMessage) { %>
                                             <time class="thread-date"><%= formatThreadDate(thread.lastMessage.createdAt) %></time>
                                         <% } %>
@@ -176,6 +180,38 @@
                                 <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end thread-action-menu">
+                                <% if (thread.unreadCount === 0) { %>
+                                    <li>
+                                        <form action="/dashboard/messages/<%= thread.id %>/unread" method="POST" class="mark-unread-form">
+                                            <button type="submit" class="dropdown-item">
+                                                <i class="bi bi-envelope" aria-hidden="true"></i>
+                                                Mark as Unread
+                                            </button>
+                                        </form>
+                                    </li>
+                                <% } %>
+                                <li>
+                                    <form action="/dashboard/messages/<%= thread.id %>/pin" method="POST">
+                                        <input type="hidden" name="isPinned" value="<%= thread.isPinned ? 'false' : 'true' %>">
+                                        <button type="submit" class="dropdown-item">
+                                            <i class="bi <%= thread.isPinned ? 'bi-pin-angle' : 'bi-pin-angle-fill' %>" aria-hidden="true"></i>
+                                            <%= thread.isPinned ? 'Unpin Conversation' : 'Pin Conversation' %>
+                                        </button>
+                                    </form>
+                                </li>
+                                <li>
+                                    <button type="button"
+                                            class="dropdown-item thread-report-action"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#reportThreadModal"
+                                            data-report-url="/dashboard/messages/<%= thread.id %>/report"
+                                            data-peer-name="<%= peer.firstName %> <%= peer.lastName %>"
+                                            data-listing-title="<%= thread.listing.title %>">
+                                        <i class="bi bi-flag" aria-hidden="true"></i>
+                                        Report to Admin
+                                    </button>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
                                 <li>
                                     <button type="button"
                                             class="dropdown-item"
@@ -376,12 +412,74 @@
     </div>
 </div>
 
+<div class="modal fade" id="reportThreadModal" tabindex="-1"
+     aria-labelledby="reportThreadModalLabel" aria-hidden="true"
+     data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form id="reportThreadForm" action="" method="POST">
+                <div class="modal-header border-0 pb-3 d-flex align-items-center gap-3">
+                    <div class="modal-alert-icon modal-alert-icon--danger flex-shrink-0">
+                        <i class="bi bi-flag fs-5" aria-hidden="true"></i>
+                    </div>
+                    <div>
+                        <h5 class="modal-title fw-bold" id="reportThreadModalLabel">Report Conversation</h5>
+                        <p class="text-muted small mb-0">Send this thread to the Admin Support queue.</p>
+                    </div>
+                </div>
+                <div class="modal-divider"></div>
+                <div class="modal-body py-4 report-thread-fields">
+                    <p class="mb-0">
+                        Report your conversation with <strong id="reportThreadPeer">this student</strong>
+                        about <strong id="reportThreadListing">this listing</strong>.
+                    </p>
+                    <div>
+                        <label class="form-label" for="reportThreadReason">Reason</label>
+                        <select id="reportThreadReason" name="reason" class="form-select" required>
+                            <option value="" selected disabled>Select a reason</option>
+                            <option value="Harassment or abusive language">Harassment or abusive language</option>
+                            <option value="Spam or scam">Spam or scam</option>
+                            <option value="Unsafe meetup or behavior">Unsafe meetup or behavior</option>
+                            <option value="Prohibited item">Prohibited item</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label" for="reportThreadNote">Additional Details <span class="text-muted fw-normal">(Optional)</span></label>
+                        <textarea id="reportThreadNote"
+                                  name="note"
+                                  class="form-control"
+                                  rows="4"
+                                  maxlength="500"
+                                  placeholder="Tell the admin what happened."></textarea>
+                    </div>
+                    <p class="report-thread-privacy mb-0">
+                        <i class="bi bi-shield-check" aria-hidden="true"></i>
+                        The conversation context and recent messages will be included for review.
+                    </p>
+                </div>
+                <div class="modal-divider"></div>
+                <div class="modal-footer border-0 pt-4 pb-3 d-flex justify-content-end align-items-center gap-2">
+                    <button type="button" class="btn btn-uc-subtle px-4" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-danger px-4">
+                        <i class="bi bi-flag me-2" aria-hidden="true"></i>Submit Report
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div id="threadActionStatus" class="visually-hidden" role="status" aria-live="polite"></div>
+
 <script>
 document.addEventListener('DOMContentLoaded', () => {
     const searchInput = document.getElementById('threadSearchInput');
     const threadItems = Array.from(document.querySelectorAll('.thread-item'));
     const threadList = document.querySelector('.thread-list');
     const removeThreadModal = document.getElementById('removeThreadModal');
+    const reportThreadModal = document.getElementById('reportThreadModal');
+    const threadActionStatus = document.getElementById('threadActionStatus');
     const messageBody = document.getElementById('messageBody');
     const messageCharacterCount = document.getElementById('messageCharacterCount');
 
@@ -410,6 +508,81 @@ document.addEventListener('DOMContentLoaded', () => {
             listingTitle.textContent = trigger.dataset.listingTitle || 'this listing';
         });
     }
+
+    if (reportThreadModal) {
+        reportThreadModal.addEventListener('show.bs.modal', (event) => {
+            const trigger = event.relatedTarget;
+            const reportForm = document.getElementById('reportThreadForm');
+            const peerName = document.getElementById('reportThreadPeer');
+            const listingTitle = document.getElementById('reportThreadListing');
+
+            if (!trigger || !reportForm || !peerName || !listingTitle) return;
+
+            reportForm.action = trigger.dataset.reportUrl || '';
+            peerName.textContent = trigger.dataset.peerName || 'this student';
+            listingTitle.textContent = trigger.dataset.listingTitle || 'this listing';
+        });
+
+        reportThreadModal.addEventListener('hidden.bs.modal', () => {
+            document.getElementById('reportThreadForm')?.reset();
+        });
+    }
+
+    document.querySelectorAll('.mark-unread-form').forEach((form) => {
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const button = form.querySelector('button[type="submit"]');
+            const threadItem = form.closest('.thread-item');
+            if (!button || !threadItem) return;
+
+            button.disabled = true;
+
+            try {
+                const response = await fetch(form.action, {
+                    method: 'POST',
+                    headers: { Accept: 'application/json' }
+                });
+                const result = await response.json();
+                if (!response.ok || !result.ok) throw new Error(result.message || 'Unable to mark this conversation as unread.');
+
+                const meta = threadItem.querySelector('.thread-item-meta');
+                if (meta && !meta.querySelector('.message-count')) {
+                    const badge = document.createElement('span');
+                    badge.className = 'message-count';
+                    badge.textContent = '1';
+                    meta.appendChild(badge);
+                }
+
+                const sidebarLink = document.querySelector('a[href="/dashboard/messages"]');
+                let sidebarBadge = document.getElementById('sidebarUnreadMessages');
+                if (!sidebarBadge && sidebarLink && result.messageUnreadCount > 0) {
+                    sidebarBadge = document.createElement('span');
+                    sidebarBadge.id = 'sidebarUnreadMessages';
+                    sidebarBadge.className = 'badge-pill badge-soft-warning ms-auto';
+                    sidebarLink.appendChild(sidebarBadge);
+                }
+                if (sidebarBadge) sidebarBadge.textContent = result.messageUnreadCount;
+
+                const notifyBell = document.getElementById('notifyBell');
+                let notificationBadge = document.getElementById('portalNotificationUnreadCount');
+                if (!notificationBadge && notifyBell && result.notificationUnreadCount > 0) {
+                    notificationBadge = document.createElement('span');
+                    notificationBadge.id = 'portalNotificationUnreadCount';
+                    notificationBadge.className = 'portal-bell-badge';
+                    notifyBell.appendChild(notificationBadge);
+                }
+                if (notificationBadge) notificationBadge.textContent = result.notificationUnreadCount > 9 ? '9+' : result.notificationUnreadCount;
+                notifyBell?.classList.toggle('has-alerts', result.notificationUnreadCount > 0);
+                notifyBell?.setAttribute('aria-label', `${result.notificationUnreadCount} unread notifications`);
+
+                form.closest('li')?.remove();
+                if (threadActionStatus) threadActionStatus.textContent = 'Conversation marked as unread.';
+            } catch (error) {
+                if (threadActionStatus) threadActionStatus.textContent = error.message;
+                form.submit();
+            }
+        });
+    });
 
     if (searchInput) {
         searchInput.addEventListener('input', (e) => {

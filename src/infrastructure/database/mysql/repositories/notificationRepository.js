@@ -137,6 +137,39 @@ export const createNotificationRepository = (dbClient) => ({
         );
     },
 
+    async markThreadReadForUser(userId, threadId) {
+        await dbClient.query(
+            `UPDATE notifications
+             SET read_at = COALESCE(read_at, NOW())
+             WHERE user_id = ?
+               AND target_type = 'thread'
+               AND target_id = ?
+               AND read_at IS NULL`,
+            [userId, threadId]
+        );
+    },
+
+    async markLatestThreadUnreadForUser(userId, threadId) {
+        const [result] = await dbClient.query(
+            `UPDATE notifications
+             SET read_at = NULL
+             WHERE id = (
+                 SELECT latest.id
+                 FROM (
+                     SELECT id
+                     FROM notifications
+                     WHERE user_id = ?
+                       AND target_type = 'thread'
+                       AND target_id = ?
+                     ORDER BY created_at DESC, id DESC
+                     LIMIT 1
+                 ) latest
+             )`,
+            [userId, threadId]
+        );
+        return result.affectedRows > 0;
+    },
+
     async deleteForUser(id, userId) {
         const [result] = await dbClient.query(
             'DELETE FROM notifications WHERE id = ? AND user_id = ?',
