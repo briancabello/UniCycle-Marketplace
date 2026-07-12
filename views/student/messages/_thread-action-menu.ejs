@@ -1,0 +1,49 @@
+<ul class="dropdown-menu dropdown-menu-end thread-action-menu">
+    <% if (thread.unreadCount === 0) { %>
+        <li>
+            <form action="/dashboard/messages/<%= thread.id %>/unread"
+                  method="POST"
+                  class="mark-unread-form"
+                  data-thread-id="<%= thread.id %>">
+                <button type="submit" class="dropdown-item">
+                    <i class="bi bi-envelope" aria-hidden="true"></i>
+                    Mark as Unread
+                </button>
+            </form>
+        </li>
+    <% } %>
+    <li>
+        <form action="/dashboard/messages/<%= thread.id %>/pin" method="POST">
+            <input type="hidden" name="isPinned" value="<%= thread.isPinned ? 'false' : 'true' %>">
+            <button type="submit" class="dropdown-item">
+                <i class="bi <%= thread.isPinned ? 'bi-pin-angle' : 'bi-pin-angle-fill' %>" aria-hidden="true"></i>
+                <%= thread.isPinned ? 'Unpin Conversation' : 'Pin Conversation' %>
+            </button>
+        </form>
+    </li>
+    <li>
+        <button type="button"
+                class="dropdown-item thread-report-action"
+                data-bs-toggle="modal"
+                data-bs-target="#reportThreadModal"
+                data-report-url="/dashboard/messages/<%= thread.id %>/report"
+                data-peer-name="<%= peer.firstName %> <%= peer.lastName %>"
+                data-listing-title="<%= thread.listing.title %>">
+            <i class="bi bi-flag" aria-hidden="true"></i>
+            Report to Admin
+        </button>
+    </li>
+    <li><hr class="dropdown-divider"></li>
+    <li>
+        <button type="button"
+                class="dropdown-item"
+                data-bs-toggle="modal"
+                data-bs-target="#removeThreadModal"
+                data-remove-url="/dashboard/messages/<%= thread.id %>/remove"
+                data-peer-name="<%= peer.firstName %> <%= peer.lastName %>"
+                data-listing-title="<%= thread.listing.title %>">
+            <i class="bi bi-eye-slash" aria-hidden="true"></i>
+            Remove from inbox
+        </button>
+    </li>
+</ul>

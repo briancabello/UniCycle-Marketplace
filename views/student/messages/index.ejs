@@ -2,6 +2,9 @@
     const activePeer = activeThread
         ? (String(activeThread.buyerId) === String(userId) ? activeThread.seller : activeThread.buyer)
         : null;
+    const activeThreadState = activeThread
+        ? (threads.find(thread => String(thread.id) === String(activeThread.id)) || activeThread)
+        : null;
     const firstMessageStarter = 'Hi, is this item still available?';
     const initialMessageBody = activeThread && messages.length === 0 ? firstMessageStarter : '';
     const initialMessageCharactersRemaining = 1500 - initialMessageBody.length;
@@ -171,52 +174,7 @@
                                     aria-label="Actions for conversation with <%= peer.firstName %> <%= peer.lastName %>">
                                 <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
                             </button>
-                            <ul class="dropdown-menu dropdown-menu-end thread-action-menu">
-                                <% if (thread.unreadCount === 0) { %>
-                                    <li>
-                                        <form action="/dashboard/messages/<%= thread.id %>/unread" method="POST" class="mark-unread-form">
-                                            <button type="submit" class="dropdown-item">
-                                                <i class="bi bi-envelope" aria-hidden="true"></i>
-                                                Mark as Unread
-                                            </button>
-                                        </form>
-                                    </li>
-                                <% } %>
-                                <li>
-                                    <form action="/dashboard/messages/<%= thread.id %>/pin" method="POST">
-                                        <input type="hidden" name="isPinned" value="<%= thread.isPinned ? 'false' : 'true' %>">
-                                        <button type="submit" class="dropdown-item">
-                                            <i class="bi <%= thread.isPinned ? 'bi-pin-angle' : 'bi-pin-angle-fill' %>" aria-hidden="true"></i>
-                                            <%= thread.isPinned ? 'Unpin Conversation' : 'Pin Conversation' %>
-                                        </button>
-                                    </form>
-                                </li>
-                                <li>
-                                    <button type="button"
-                                            class="dropdown-item thread-report-action"
-                                            data-bs-toggle="modal"
-                                            data-bs-target="#reportThreadModal"
-                                            data-report-url="/dashboard/messages/<%= thread.id %>/report"
-                                            data-peer-name="<%= peer.firstName %> <%= peer.lastName %>"
-                                            data-listing-title="<%= thread.listing.title %>">
-                                        <i class="bi bi-flag" aria-hidden="true"></i>
-                                        Report to Admin
-                                    </button>
-                                </li>
-                                <li><hr class="dropdown-divider"></li>
-                                <li>
-                                    <button type="button"
-                                            class="dropdown-item"
-                                            data-bs-toggle="modal"
-                                            data-bs-target="#removeThreadModal"
-                                            data-remove-url="/dashboard/messages/<%= thread.id %>/remove"
-                                            data-peer-name="<%= peer.firstName %> <%= peer.lastName %>"
-                                            data-listing-title="<%= thread.listing.title %>">
-                                        <i class="bi bi-eye-slash" aria-hidden="true"></i>
-                                        Remove from inbox
-                                    </button>
-                                </li>
-                            </ul>
+                            <%- include('_thread-action-menu', { thread, peer }) %>
                         </div>
                     </div>
                 <% }) %>
@@ -260,13 +218,26 @@
                         </div>
                     </div>
                 </div>
-                <a href="<%= listingUrl(activeThread.listing) %>"
-                   class="btn conversation-view-action flex-shrink-0"
-                   target="_blank"
-                   rel="noopener"
-                   aria-label="View <%= activeThread.listing.title %> in a new tab">
-                    <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
-                </a>
+                <div class="conversation-header-actions flex-shrink-0">
+                    <a href="<%= listingUrl(activeThread.listing) %>"
+                       class="btn conversation-view-action"
+                       target="_blank"
+                       rel="noopener"
+                       aria-label="View <%= activeThread.listing.title %> in a new tab">
+                        <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+                    </a>
+                    <div class="dropdown">
+                        <button type="button"
+                                class="conversation-options-toggle"
+                                data-bs-toggle="dropdown"
+                                data-bs-boundary="viewport"
+                                aria-expanded="false"
+                                aria-label="Actions for conversation with <%= activePeer.firstName %> <%= activePeer.lastName %>">
+                            <i class="bi bi-three-dots" aria-hidden="true"></i>
+                        </button>
+                        <%- include('_thread-action-menu', { thread: activeThreadState, peer: activePeer }) %>
+                    </div>
+                </div>
             </header>
 
             <div class="message-stream uc-scrollbar" aria-live="polite">
@@ -642,8 +613,9 @@ document.addEventListener('DOMContentLoaded', () => {
         form.addEventListener('submit', async (event) => {
             event.preventDefault();
             const button = form.querySelector('button[type="submit"]');
-            const threadItem = form.closest('.thread-item');
-            if (!button || !threadItem) return;
+            const threadId = form.dataset.threadId || '';
+            const threadItem = threadItems.find(item => item.dataset.threadId === threadId);
+            if (!button) return;
 
             button.disabled = true;
 
@@ -655,9 +627,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 const result = await response.json();
                 if (!response.ok || !result.ok) throw new Error(result.message || 'Unable to mark this conversation as unread.');
 
-                threadItem.classList.add('is-unread');
+                threadItem?.classList.add('is-unread');
 
-                form.closest('li')?.remove();
+                document.querySelectorAll('.mark-unread-form').forEach((candidate) => {
+                    if (candidate.dataset.threadId === threadId) candidate.closest('li')?.remove();
+                });
                 if (threadActionStatus) threadActionStatus.textContent = 'Conversation marked as unread.';
             } catch (error) {
                 if (threadActionStatus) threadActionStatus.textContent = error.message;
