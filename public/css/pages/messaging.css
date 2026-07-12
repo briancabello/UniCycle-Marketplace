@@ -166,6 +166,28 @@
     gap: 1rem;
 }
 
+.conversation-view-action {
+    width: var(--UC-CONTROL-HEIGHT);
+    border: 0;
+    background: transparent;
+    color: var(--UC-TEXT-SOFT);
+    box-shadow: none;
+    padding: 0;
+    transition: color var(--UC-MOTION-FAST) var(--UC-EASE-STANDARD);
+}
+
+.conversation-view-action:hover,
+.conversation-view-action:focus {
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.conversation-view-action:hover,
+.conversation-view-action:focus-visible {
+    color: var(--UC-PRIMARY-DARK);
+}
+
 .thread-list {
     align-content: start;
     display: grid;
