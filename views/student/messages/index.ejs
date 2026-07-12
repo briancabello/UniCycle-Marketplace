@@ -5,6 +5,66 @@
     const firstMessageStarter = 'Hi, is this item still available?';
     const initialMessageBody = activeThread && messages.length === 0 ? firstMessageStarter : '';
     const initialMessageCharactersRemaining = 1500 - initialMessageBody.length;
+
+    const formatMessageTime = (dateInput) => {
+        if (!dateInput) return 'N/A';
+        const date = new Date(dateInput);
+        const now = new Date();
+
+        const dZero = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+        const nowZero = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+        const diffTime = nowZero.getTime() - dZero.getTime();
+        const diffDays = Math.round(diffTime / (1000 * 60 * 60 * 24));
+
+        const timeStr = date.toLocaleTimeString('en-US', {
+            hour: 'numeric',
+            minute: '2-digit',
+            hour12: true
+        });
+
+        if (diffDays === 0) {
+            return timeStr;
+        } else if (diffDays === 1) {
+            return `Yesterday ${timeStr}`;
+        } else if (diffDays > 1 && diffDays < 7) {
+            const dayName = date.toLocaleDateString('en-US', { weekday: 'long' });
+            return `${dayName} ${timeStr}`;
+        } else {
+            const dateStr = date.toLocaleDateString('en-US', {
+                month: 'short',
+                day: 'numeric',
+                year: 'numeric'
+            });
+            return `${dateStr} ${timeStr}`;
+        }
+    };
+
+    const formatCenterDividerDate = (dateInput) => {
+        if (!dateInput) return 'N/A';
+        const date = new Date(dateInput);
+        const now = new Date();
+
+        const dZero = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+        const nowZero = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+        const diffTime = nowZero.getTime() - dZero.getTime();
+        const diffDays = Math.round(diffTime / (1000 * 60 * 60 * 24));
+
+        if (diffDays === 0) {
+            return 'Today';
+        } else if (diffDays === 1) {
+            return 'Yesterday';
+        } else if (diffDays > 1 && diffDays < 7) {
+            return date.toLocaleDateString('en-US', { weekday: 'long' });
+        } else {
+            return date.toLocaleDateString('en-US', {
+                month: 'short',
+                day: 'numeric',
+                year: 'numeric'
+            });
+        }
+    };
 %>
 
 <div class="uc-page-header">
@@ -139,16 +199,56 @@
 
             <div class="message-stream" aria-live="polite">
                 <% if (messages.length > 0) { %>
-                    <% messages.forEach(message => {
-                        const isMine = String(message.senderId) === String(userId);
+                    <%
+                        let lastDateKey = null;
+                        messages.forEach(message => {
+                            const isMine = String(message.senderId) === String(userId);
+                            const msgDate = new Date(message.createdAt);
+                            const dateKey = `${msgDate.getFullYear()}-${msgDate.getMonth()}-${msgDate.getDate()}`;
+
+                            if (dateKey !== lastDateKey) {
+                                lastDateKey = dateKey;
                     %>
-                        <article class="message-bubble <%= isMine ? 'message-bubble--mine' : 'message-bubble--theirs' %>">
-                            <div class="message-bubble-meta">
-                                <span><%= isMine ? 'You' : message.sender.firstName %></span>
-                                <time datetime="<%= new Date(message.createdAt).toISOString() %>"><%= formatDateTime(message.createdAt) %></time>
+                                <div class="message-stream-divider" aria-hidden="true">
+                                    <span><%= formatCenterDividerDate(message.createdAt) %></span>
+                                </div>
+                    <%
+                            }
+                    %>
+                        <div class="message-bubble-row <%= isMine ? 'message-bubble-row--mine' : 'message-bubble-row--theirs' %>">
+                            <div class="message-bubble-body-row">
+                                <% if (!isMine) { %>
+                                    <div class="message-avatar" title="<%= message.sender.firstName %> <%= message.sender.lastName %>">
+                                        <img src="<%= message.sender.avatar %>" alt="<%= message.sender.firstName %>">
+                                    </div>
+                                    <div class="message-bubble-wrapper">
+                                        <div class="message-bubble-header">
+                                            <span class="sender-name"><%= message.sender.firstName %></span>
+                                            <time class="message-time" datetime="<%= new Date(message.createdAt).toISOString() %>"><%= formatMessageTime(message.createdAt) %></time>
+                                        </div>
+                                        <div class="message-bubble message-bubble--theirs">
+                                            <p><%= message.body %></p>
+                                        </div>
+                                    </div>
+                                <% } else { %>
+                                    <div class="message-bubble-wrapper">
+                                        <div class="message-bubble-header">
+                                            <time class="message-time" datetime="<%= new Date(message.createdAt).toISOString() %>"><%= formatMessageTime(message.createdAt) %></time>
+                                        </div>
+                                        <div class="message-bubble message-bubble--mine">
+                                            <p><%= message.body %></p>
+                                        </div>
+                                    </div>
+                                    <span class="message-status-icon">
+                                        <% if (message.readAt) { %>
+                                            <i class="bi bi-eye-fill text-muted" title="Seen" style="font-size: 0.8rem;"></i>
+                                        <% } else { %>
+                                            <i class="bi bi-check-circle text-muted" title="Sent" style="font-size: 0.8rem;"></i>
+                                        <% } %>
+                                    </span>
+                                <% } %>
                             </div>
-                            <p><%= message.body %></p>
-                        </article>
+                        </div>
                     <% }) %>
                 <% } else { %>
                     <div class="message-empty message-empty--stream">

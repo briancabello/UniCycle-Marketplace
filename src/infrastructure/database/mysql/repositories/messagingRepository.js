@@ -80,7 +80,8 @@ const mapMessage = (row) => ({
         _id: row.sender_id,
         id: row.sender_id,
         firstName: row.sender_first_name,
-        lastName: row.sender_last_name
+        lastName: row.sender_last_name,
+        avatar: row.sender_avatar || '/img/default-avatar.png'
     }
 });
 
@@ -320,7 +321,8 @@ export const createMessagingRepository = (dbClient) => ({
             `SELECT
                 m.*,
                 sender.first_name AS sender_first_name,
-                sender.last_name AS sender_last_name
+                sender.last_name AS sender_last_name,
+                sender.avatar AS sender_avatar
              FROM messages m
              INNER JOIN users sender ON sender.id = m.sender_id
              WHERE m.thread_id = ?
@@ -345,7 +347,8 @@ export const createMessagingRepository = (dbClient) => ({
             `SELECT
                 m.*,
                 sender.first_name AS sender_first_name,
-                sender.last_name AS sender_last_name
+                sender.last_name AS sender_last_name,
+                sender.avatar AS sender_avatar
              FROM messages m
              INNER JOIN users sender ON sender.id = m.sender_id
              WHERE m.id = ?
