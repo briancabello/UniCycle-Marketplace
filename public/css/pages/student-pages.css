@@ -201,7 +201,7 @@
 .profile-summary-panel {
     display: grid;
     gap: 1rem;
-    padding: 1.25rem;
+    padding: 1rem 1.25rem;
 }
 
 .profile-avatar-wrap {
@@ -244,17 +244,17 @@
     display: grid;
     gap: 0;
     margin: 0;
-    border-block: 0.5px solid var(--UC-BORDER);
 }
 
 .profile-meta-list div {
     display: grid;
     gap: 0.2rem;
-    padding: 0.8rem 0;
+    border-top: 0.5px solid var(--UC-BORDER);
+    padding-top: 0.5rem;
 }
 
 .profile-meta-list div + div {
-    border-top: 0.5px solid var(--UC-BORDER);
+    margin-top: 0.5rem;
 }
 
 .profile-meta-list dt {
