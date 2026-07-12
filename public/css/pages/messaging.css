@@ -181,9 +181,9 @@
     align-items: center;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    border-bottom: 0.5px solid var(--UC-BORDER);
+    border-bottom: 0;
     color: var(--UC-TEXT-MAIN);
-    transition: background-color 0.18s ease, border-color 0.18s ease;
+    transition: background-color 0.18s ease;
 }
 
 .thread-item:hover,
@@ -198,12 +198,10 @@
 
 .thread-item.is-active {
     background: var(--UC-STATE-WARNING-BG);
-    border-bottom-color: var(--UC-BORDER-STRONG);
 }
 
 .thread-item.is-unread {
     background: var(--UC-STATE-INFO-BG);
-    border-bottom-color: var(--UC-BORDER-STRONG);
 }
 
 .thread-item.is-unread .thread-item-topline strong,
@@ -218,7 +216,7 @@
     gap: 0.8rem;
     min-width: 0;
     color: var(--UC-TEXT-MAIN);
-    padding: 0.9rem 1rem;
+    padding: 0.65rem 1rem;
     text-decoration: none;
 }
 
