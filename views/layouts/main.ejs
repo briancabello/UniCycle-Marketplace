@@ -1,6 +1,6 @@
 <%
     const useLandingMain = ['Home', 'How It Works', 'Safety Tips'].includes(title) || typeof publicPage !== 'undefined';
-    const compactStudentPaths = ['/dashboard', '/listings/my-listings', '/listings/saved'];
+    const compactStudentPaths = ['/dashboard', '/listings/my-listings', '/listings/saved', '/dashboard/messages'];
     const useCompactStudentWorkspace = typeof userRole !== 'undefined'
         && userRole === 'student'
         && typeof currentPath === 'string'

@@ -922,6 +922,23 @@ Compact student routes use the breadcrumb as their locator, expose at most one c
 Files affected:
 `views/layouts/main.ejs`, `views/partials/portal-header.ejs`, `views/listings/saved.ejs`, `public/css/ux-rebuild.css`, `public/css/pages/student-pages.css`, `.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
 
+## Compact Student Messages shell and browse terminology (2026-07-13)
+
+Date: 2026-07-13
+Component/page: Student Messages page, portal header, and zero-thread empty state.
+
+Observed inconsistency:
+Student Messages repeated its breadcrumb with a large title/subtitle and a local secondary Browse Listings action. The empty state used Find Listings for the same `/listings` destination, while Saved Items had established Browse Marketplace as the authenticated student-panel label.
+
+Correction:
+Removed the repeated Messages header block, added Messages to the compact student shell, and placed one primary Browse Marketplace action in the portal header. Renamed the zero-thread CTA to Browse Marketplace with the matching shop icon.
+
+Rule updated:
+Authenticated student-panel actions linking to `/listings` use Browse Marketplace; public navigation may retain Browse Listings. Compact Messages uses the breadcrumb as its locator and the split-pane workspace as its first content surface.
+
+Files affected:
+`views/layouts/main.ejs`, `views/partials/portal-header.ejs`, `views/student/messages/index.ejs`, `.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
+
 ## Seller listing-card action copy normalization (2026-07-13)
 
 Date: 2026-07-13
