@@ -6,6 +6,32 @@ export const createMessageRoutes = ({ messageController, authMiddleware }) => {
     router.get('/contact', messageController.getContact);
     router.post('/contact', messageController.postContact);
 
+    router.post(
+        '/listings/:listingId/report',
+        authMiddleware.isAuthenticated,
+        authMiddleware.isStudent,
+        messageController.postReportListing
+    );
+
+    router.get(
+        '/dashboard/support',
+        authMiddleware.isAuthenticated,
+        authMiddleware.isStudent,
+        messageController.getMySupport
+    );
+    router.post(
+        '/dashboard/support/:id/reply',
+        authMiddleware.isAuthenticated,
+        authMiddleware.isStudent,
+        messageController.postMySupportReply
+    );
+    router.post(
+        '/admin/support/:id/reply',
+        authMiddleware.isAuthenticated,
+        authMiddleware.isAdmin,
+        messageController.postAdminSupportReply
+    );
+
     router.get(
         '/dashboard/messages',
         authMiddleware.isAuthenticated,

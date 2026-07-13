@@ -137,7 +137,7 @@ test('admin decision notifications link users to their affected content', async 
     assert.equal(listingResult.value.notifications[0].icon, 'bi-x-circle');
     assert.equal(categoryResult.value.notifications[0].href, '/categories');
     assert.equal(categoryResult.value.notifications[0].icon, 'bi-check-circle');
-    assert.equal(supportResult.value.notifications[0].href, '/contact');
+    assert.equal(supportResult.value.notifications[0].href, '/dashboard/support#inquiry-18');
     assert.equal(supportResult.value.notifications[0].icon, 'bi-life-preserver');
 });
 

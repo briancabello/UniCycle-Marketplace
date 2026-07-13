@@ -77,6 +77,78 @@ const createUseCases = (overrides = {}) => createMessagingUseCases({
     }
 });
 
+test('submitListingReport creates a report inquiry and notifies admins', async () => {
+    let createdInquiry = null;
+    let notified = null;
+    const messagingUseCases = createUseCases({
+        transactionalMessagingRepository: {
+            createInquiry: async (data) => { createdInquiry = data; return { id: 55, ...data }; }
+        },
+        transactionalNotificationRepository: {
+            createForUsers: async (input) => { notified = input; }
+        }
+    });
+
+    const result = await messagingUseCases.submitListingReport(
+        3,
+        { message: 'This looks like a scam.' },
+        { ...student, email: 'maya@campus.local' }
+    );
+
+    assert.equal(result.ok, true);
+    assert.equal(createdInquiry.inquiryType, INQUIRY_TYPES.REPORT);
+    assert.equal(createdInquiry.listingId, 3);
+    assert.equal(createdInquiry.userId, student.id);
+    assert.equal(notified.targetId, 55);
+});
+
+test('submitListingReport rejects reporting your own listing and empty messages', async () => {
+    const messagingUseCases = createUseCases();
+
+    const own = await messagingUseCases.submitListingReport(3, { message: 'bad' }, seller);
+    assert.equal(own.error.code, 'OWN_LISTING');
+
+    const empty = await messagingUseCases.submitListingReport(3, { message: '   ' }, student);
+    assert.equal(empty.error.code, 'INVALID_REPORT');
+});
+
+test('addSupportReply enforces ownership and reopens resolved tickets on student reply', async () => {
+    let statusSet = null;
+    let replyCreated = null;
+    const buildDeps = (inquiry) => ({
+        messagingRepository: {
+            findInquiryById: async () => inquiry
+        },
+        transactionalMessagingRepository: {
+            addInquiryReply: async (data) => { replyCreated = data; return { id: 9, ...data }; },
+            setInquiryStatus: async (id, status) => { statusSet = { id, status }; }
+        }
+    });
+
+    // Stranger cannot reply to someone else's inquiry.
+    const stranger = createUseCases(buildDeps({ id: 4, userId: 99, status: INQUIRY_STATUSES.UNRESOLVED, subject: 'Hi' }));
+    const forbidden = await stranger.addSupportReply(4, { body: 'hello' }, student);
+    assert.equal(forbidden.error.code, 'REPLY_FORBIDDEN');
+
+    // Owner replying to a resolved ticket reopens it.
+    const owner = createUseCases(buildDeps({ id: 4, userId: student.id, status: INQUIRY_STATUSES.RESOLVED, subject: 'Hi' }));
+    const reopened = await owner.addSupportReply(4, { body: 'Still broken.' }, student);
+    assert.equal(reopened.ok, true);
+    assert.equal(replyCreated.isAdmin, false);
+    assert.deepEqual(statusSet, { id: 4, status: INQUIRY_STATUSES.IN_PROGRESS });
+});
+
+test('addSupportReply blocks admin replies to anonymous inquiries', async () => {
+    const messagingUseCases = createUseCases({
+        messagingRepository: {
+            findInquiryById: async () => ({ id: 4, userId: null, status: INQUIRY_STATUSES.UNRESOLVED, subject: 'Anon' })
+        }
+    });
+
+    const result = await messagingUseCases.addSupportReply(4, { body: 'hello' }, { id: 1, role: 'admin' });
+    assert.equal(result.error.code, 'NO_LINKED_ACCOUNT');
+});
+
 test('startListingThread rejects a missing listing', async () => {
     const messagingUseCases = createUseCases({
         listingRepository: {

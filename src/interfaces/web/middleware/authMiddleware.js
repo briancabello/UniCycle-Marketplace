@@ -85,15 +85,17 @@ export const createAuthMiddleware = ({
                 }
 
                 if (marketplaceReadRepository && req.session.userRole === 'admin') {
-                    const [pendingListings, pendingCategories, unresolvedSupport] = await Promise.all([
+                    const [pendingListings, pendingCategories, unresolvedSupport, newSupportThisWeek] = await Promise.all([
                         marketplaceReadRepository.countPendingListings(),
                         marketplaceReadRepository.countPendingCategories(),
-                        messagingRepository ? messagingRepository.countUnresolvedInquiries() : 0
+                        messagingRepository ? messagingRepository.countUnresolvedInquiries() : 0,
+                        messagingRepository ? messagingRepository.countInquiriesSince(7) : 0
                     ]);
                     res.locals.pendingListingsCount = pendingListings;
                     res.locals.pendingCategoriesCount = pendingCategories;
                     res.locals.pendingApprovalsCount = pendingListings + pendingCategories;
                     res.locals.unresolvedSupportCount = unresolvedSupport;
+                    res.locals.newSupportThisWeek = newSupportThisWeek;
                 }
             } catch (error) {
                 console.error('attachUser Error:', error);

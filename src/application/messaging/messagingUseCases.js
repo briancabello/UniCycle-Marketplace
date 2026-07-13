@@ -127,6 +127,131 @@ export const createMessagingUseCases = ({
         return ok({ inquiry });
     },
 
+    async submitListingReport(listingId, input, currentUser) {
+        const message = (input.message || '').trim();
+        if (!message) {
+            return fail('Please describe what is wrong with this listing.', 'INVALID_REPORT');
+        }
+        if (message.length > MESSAGE_LIMITS.MESSAGE_MAX_LENGTH) {
+            return fail(`Report must be ${MESSAGE_LIMITS.MESSAGE_MAX_LENGTH} characters or fewer.`, 'INVALID_REPORT');
+        }
+
+        const listing = await listingRepository.findById(listingId);
+        if (!listing) {
+            return fail('Listing not found.', 'LISTING_NOT_FOUND');
+        }
+        if (listing.ownerId?.toString() === currentUser.id?.toString()) {
+            return fail('You cannot report your own listing.', 'OWN_LISTING');
+        }
+
+        const inquiry = await unitOfWork.run(async ({
+            messagingRepository: transactionalMessagingRepository,
+            notificationRepository: transactionalNotificationRepository,
+            userRepository: transactionalUserRepository
+        }) => {
+            const createdInquiry = await transactionalMessagingRepository.createInquiry({
+                email: currentUser.email || '',
+                subject: `Report: ${listing.title}`.slice(0, MESSAGE_LIMITS.SUBJECT_MAX_LENGTH),
+                message,
+                inquiryType: INQUIRY_TYPES.REPORT,
+                userId: currentUser.id,
+                listingId: listing.id,
+                status: INQUIRY_STATUSES.UNRESOLVED
+            });
+            const adminIds = await transactionalUserRepository.listActiveAdminIds();
+            await transactionalNotificationRepository.createForUsers({
+                userIds: adminIds,
+                type: NOTIFICATION_TYPES.SUPPORT_INQUIRY,
+                actorId: currentUser.id,
+                targetType: NOTIFICATION_TARGET_TYPES.INQUIRY,
+                targetId: createdInquiry.id,
+                message: `Listing reported: "${listing.title}".`
+            });
+            return createdInquiry;
+        });
+
+        return ok({ inquiry });
+    },
+
+    async getMySupportRequests(currentUser) {
+        const inquiries = await messagingRepository.listInquiriesForUser(currentUser.id);
+        const replies = await messagingRepository.listRepliesForInquiries(inquiries.map((inquiry) => inquiry.id));
+        const repliesByInquiry = new Map();
+        for (const reply of replies) {
+            if (!repliesByInquiry.has(reply.inquiryId)) repliesByInquiry.set(reply.inquiryId, []);
+            repliesByInquiry.get(reply.inquiryId).push(reply);
+        }
+        for (const inquiry of inquiries) {
+            inquiry.replies = repliesByInquiry.get(inquiry.id) || [];
+        }
+        return ok({ inquiries });
+    },
+
+    async addSupportReply(inquiryId, input, currentUser) {
+        const body = (input.body || '').trim();
+        if (!body) {
+            return fail('Reply cannot be empty.', 'INVALID_REPLY');
+        }
+        if (body.length > MESSAGE_LIMITS.REPLY_MAX_LENGTH) {
+            return fail(`Reply must be ${MESSAGE_LIMITS.REPLY_MAX_LENGTH} characters or fewer.`, 'INVALID_REPLY');
+        }
+
+        const inquiry = await messagingRepository.findInquiryById(inquiryId);
+        if (!inquiry) {
+            return fail('Support request not found.', 'INQUIRY_NOT_FOUND');
+        }
+
+        const isAdmin = currentUser.role === 'admin';
+        if (!isAdmin && inquiry.userId?.toString() !== currentUser.id?.toString()) {
+            return fail('You can only reply to your own support requests.', 'REPLY_FORBIDDEN');
+        }
+        if (isAdmin && !inquiry.userId) {
+            return fail('This inquiry has no linked account, so in-app replies cannot reach the requester.', 'NO_LINKED_ACCOUNT');
+        }
+
+        const reply = await unitOfWork.run(async ({
+            messagingRepository: transactionalMessagingRepository,
+            notificationRepository: transactionalNotificationRepository,
+            userRepository: transactionalUserRepository
+        }) => {
+            const createdReply = await transactionalMessagingRepository.addInquiryReply({
+                inquiryId: inquiry.id,
+                senderId: currentUser.id,
+                isAdmin,
+                body
+            });
+
+            // A requester following up on a resolved ticket reopens it.
+            if (!isAdmin && inquiry.status === INQUIRY_STATUSES.RESOLVED) {
+                await transactionalMessagingRepository.setInquiryStatus(inquiry.id, INQUIRY_STATUSES.IN_PROGRESS);
+            }
+
+            if (isAdmin) {
+                await transactionalNotificationRepository.createForUsers({
+                    userIds: [inquiry.userId],
+                    type: NOTIFICATION_TYPES.SUPPORT_REPLY,
+                    actorId: currentUser.id,
+                    targetType: NOTIFICATION_TARGET_TYPES.INQUIRY,
+                    targetId: inquiry.id,
+                    message: `Support replied to "${inquiry.subject}".`
+                });
+            } else {
+                const adminIds = await transactionalUserRepository.listActiveAdminIds();
+                await transactionalNotificationRepository.createForUsers({
+                    userIds: adminIds,
+                    type: NOTIFICATION_TYPES.SUPPORT_FOLLOW_UP,
+                    actorId: currentUser.id,
+                    targetType: NOTIFICATION_TARGET_TYPES.INQUIRY,
+                    targetId: inquiry.id,
+                    message: `New reply on support request "${inquiry.subject}".`
+                });
+            }
+            return createdReply;
+        });
+
+        return ok({ reply });
+    },
+
     async startListingThread(listingId, currentUser) {
         const listing = await listingRepository.findById(listingId);
 
@@ -358,7 +483,17 @@ export const createMessagingUseCases = ({
         }
 
         const inquiries = await messagingRepository.listInquiries(filters);
-        return ok({ inquiries, filters });
+        const statusCounts = await messagingRepository.countInquiriesByStatus();
+        const replies = await messagingRepository.listRepliesForInquiries(inquiries.map((inquiry) => inquiry.id));
+        const repliesByInquiry = new Map();
+        for (const reply of replies) {
+            if (!repliesByInquiry.has(reply.inquiryId)) repliesByInquiry.set(reply.inquiryId, []);
+            repliesByInquiry.get(reply.inquiryId).push(reply);
+        }
+        for (const inquiry of inquiries) {
+            inquiry.replies = repliesByInquiry.get(inquiry.id) || [];
+        }
+        return ok({ inquiries, filters, statusCounts });
     },
 
     async updateInquiry(id, input, currentUser) {

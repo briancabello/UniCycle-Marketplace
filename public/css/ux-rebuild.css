@@ -584,7 +584,9 @@ small,
         display: flex;
         flex-direction: column;
         justify-content: space-between;
-        padding: 1.75rem;
+        /* Top padding removed: the brand row is header-height and carries its
+           own hairline, so the sidebar top band aligns with the portal header. */
+        padding: 0 1.25rem 1.25rem;
         z-index: 1020;
     }
 

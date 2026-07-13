@@ -115,6 +115,67 @@ try {
         console.log('Skipped inquiries table. Table already exists.');
     }
 
+    // Migration 005 — listing-linked reports + two-way support replies.
+    const [inquiryTypeRows] = await db.query(
+        `SELECT COLUMN_TYPE
+         FROM INFORMATION_SCHEMA.COLUMNS
+         WHERE TABLE_SCHEMA = ?
+           AND TABLE_NAME = 'inquiries'
+           AND COLUMN_NAME = 'inquiry_type'`,
+        [databaseName]
+    );
+    const inquiryTypeDef = inquiryTypeRows[0] ? inquiryTypeRows[0].COLUMN_TYPE : '';
+
+    if (inquiryTypeDef && !inquiryTypeDef.includes('Listing Report')) {
+        await db.query(
+            `ALTER TABLE inquiries
+             MODIFY COLUMN inquiry_type ENUM('General Info', 'Technical Support', 'Listing Report') NOT NULL DEFAULT 'General Info'`
+        );
+        console.log("Updated inquiries.inquiry_type ENUM (added 'Listing Report').");
+    } else {
+        console.log('Skipped inquiries.inquiry_type ENUM. Already up to date.');
+    }
+
+    const hasInquiryListingId = await columnExists('inquiries', 'listing_id');
+
+    if (!hasInquiryListingId) {
+        await db.query(
+            `ALTER TABLE inquiries
+             ADD COLUMN listing_id INT NULL,
+             ADD CONSTRAINT fk_inquiries_listing FOREIGN KEY (listing_id) REFERENCES listings(id) ON DELETE SET NULL`
+        );
+        console.log('Added inquiries.listing_id.');
+    } else {
+        console.log('Skipped inquiries.listing_id. Column already exists.');
+    }
+
+    const hasInquiryRepliesTable = await tableExists('inquiry_replies');
+
+    if (!hasInquiryRepliesTable) {
+        await db.query(
+            `CREATE TABLE inquiry_replies (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                inquiry_id INT NOT NULL,
+                sender_id INT NOT NULL,
+                is_admin TINYINT(1) NOT NULL DEFAULT 0,
+                body VARCHAR(2000) NOT NULL,
+                created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                CONSTRAINT fk_inquiry_replies_inquiry FOREIGN KEY (inquiry_id) REFERENCES inquiries(id) ON DELETE CASCADE,
+                CONSTRAINT fk_inquiry_replies_sender FOREIGN KEY (sender_id) REFERENCES users(id) ON DELETE CASCADE
+            )`
+        );
+        console.log('Added inquiry_replies table.');
+    } else {
+        console.log('Skipped inquiry_replies table. Table already exists.');
+    }
+
+    if (await tableExists('inquiry_replies') && !(await indexExists('inquiry_replies', 'idx_inquiry_replies_inquiry'))) {
+        await db.query('CREATE INDEX idx_inquiry_replies_inquiry ON inquiry_replies(inquiry_id, created_at)');
+        console.log('Added idx_inquiry_replies_inquiry.');
+    } else {
+        console.log('Skipped idx_inquiry_replies_inquiry. Index already exists or table is missing.');
+    }
+
     const hasMessageThreadsTable = await tableExists('message_threads');
 
     if (!hasMessageThreadsTable) {

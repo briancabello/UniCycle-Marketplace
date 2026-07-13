@@ -1109,3 +1109,11 @@
     align-items: center;
     justify-content: center;
 }
+
+
+/* Long inquiry messages scroll internally instead of stretching the ticket. */
+.support-message-text {
+    max-height: 14rem;
+    overflow-y: auto;
+    padding-right: 0.5rem;
+}

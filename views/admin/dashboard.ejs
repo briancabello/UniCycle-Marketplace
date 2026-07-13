@@ -31,15 +31,19 @@
         icon: 'bi-bag-check',
         value: stats.soldListings,
         label: 'Items Sold',
-        variant: 'neutral'
+        variant: (stats.soldThisWeek > 0) ? 'positive' : 'neutral',
+        delta: (stats.soldThisWeek > 0) ? ('+' + stats.soldThisWeek + ' This Week') : 'None This Week'
     } }) %>
 
     <%- include('../partials/admin-stat-card', { card: {
         href: '/admin/support',
         icon: 'bi-flag',
         value: (typeof unresolvedSupportCount !== 'undefined' ? unresolvedSupportCount : 0),
-        label: 'Open Reports',
-        variant: (typeof unresolvedSupportCount !== 'undefined' && unresolvedSupportCount > 0) ? 'attention' : 'neutral'
+        label: 'Reports',
+        variant: (typeof unresolvedSupportCount !== 'undefined' && unresolvedSupportCount > 0) ? 'attention' : 'neutral',
+        delta: (typeof newSupportThisWeek !== 'undefined' && newSupportThisWeek > 0)
+            ? ('+' + newSupportThisWeek + ' This Week')
+            : 'None This Week'
     } }) %>
 </div>
 

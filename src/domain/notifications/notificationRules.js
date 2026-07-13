@@ -9,6 +9,8 @@ export const NOTIFICATION_TYPES = Object.freeze({
     CATEGORY_REJECTED: 'category_rejected',
     SUPPORT_INQUIRY: 'support_inquiry',
     SUPPORT_UPDATED: 'support_updated',
+    SUPPORT_REPLY: 'support_reply',
+    SUPPORT_FOLLOW_UP: 'support_follow_up',
     NEW_MESSAGE: 'new_message'
 });
 

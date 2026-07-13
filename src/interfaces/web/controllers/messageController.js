@@ -202,6 +202,68 @@ export const createMessageController = ({ messagingUseCases }) => ({
         res.redirect(`/dashboard/messages?thread=${req.params.threadId}`);
     },
 
+    async postReportListing(req, res) {
+        const backTo = req.get('referer') || '/listings';
+        try {
+            const result = await messagingUseCases.submitListingReport(
+                req.params.listingId,
+                { message: req.body.message },
+                req.user
+            );
+            req.flash(result.ok ? 'success_msg' : 'error_msg',
+                result.ok ? 'Report submitted. Our admins will review it.' : result.error.message);
+        } catch (error) {
+            console.error('Report Listing Error:', error);
+            req.flash('error_msg', 'Unable to submit the report. Please try again.');
+        }
+        res.redirect(backTo);
+    },
+
+    async getMySupport(req, res) {
+        try {
+            const result = await messagingUseCases.getMySupportRequests(req.user);
+            res.render('student/support', {
+                title: 'My Support Requests',
+                inquiries: result.value.inquiries,
+                user: req.user
+            });
+        } catch (error) {
+            console.error('My Support Error:', error);
+            req.flash('error_msg', 'Error loading your support requests.');
+            res.redirect('/dashboard');
+        }
+    },
+
+    async postMySupportReply(req, res) {
+        try {
+            const result = await messagingUseCases.addSupportReply(
+                req.params.id,
+                { body: req.body.body },
+                req.user
+            );
+            if (!result.ok) req.flash('error_msg', result.error.message);
+        } catch (error) {
+            console.error('Support Reply Error:', error);
+            req.flash('error_msg', 'Unable to send your reply. Please try again.');
+        }
+        res.redirect(`/dashboard/support#inquiry-${req.params.id}`);
+    },
+
+    async postAdminSupportReply(req, res) {
+        try {
+            const result = await messagingUseCases.addSupportReply(
+                req.params.id,
+                { body: req.body.body },
+                req.user
+            );
+            if (!result.ok) req.flash('error_msg', result.error.message);
+        } catch (error) {
+            console.error('Admin Support Reply Error:', error);
+            req.flash('error_msg', 'Unable to send the reply. Please try again.');
+        }
+        res.redirect(`/admin/support#inquiry-${req.params.id}`);
+    },
+
     async getAdminSupport(req, res) {
         try {
             const filters = {
@@ -219,6 +281,7 @@ export const createMessageController = ({ messagingUseCases }) => ({
                 title: 'Support',
                 inquiries: result.value.inquiries,
                 filters: result.value.filters,
+                statusCounts: result.value.statusCounts,
                 user: getCurrentUser(req)
             });
         } catch (error) {

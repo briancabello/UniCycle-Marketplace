@@ -1,6 +1,7 @@
 export const INQUIRY_TYPES = Object.freeze({
     GENERAL: 'General Info',
-    TECHNICAL: 'Technical Support'
+    TECHNICAL: 'Technical Support',
+    REPORT: 'Listing Report'
 });
 
 export const INQUIRY_STATUSES = Object.freeze({
@@ -19,7 +20,8 @@ export const MESSAGE_LIMITS = Object.freeze({
     MESSAGE_MAX_LENGTH: 2000,
     THREAD_BODY_MAX_LENGTH: 1500,
     ADMIN_NOTE_MAX_LENGTH: 1000,
-    REPORT_NOTE_MAX_LENGTH: 500
+    REPORT_NOTE_MAX_LENGTH: 500,
+    REPLY_MAX_LENGTH: 2000
 });
 
 export const THREAD_REPORT_REASONS = Object.freeze([

@@ -321,6 +321,18 @@ export const createMarketplaceReadRepository = (dbClient) => ({
         }));
     },
 
+    async countSoldSince(days = 7) {
+        // Approximation: listings have no sold_at column; a Sold row's updated_at
+        // is its sale moment unless it was edited afterwards (rare for sold items).
+        // If precision ever matters, add a sold_at column via migration.
+        const [rows] = await dbClient.query(
+            `SELECT COUNT(*) AS total FROM listings
+             WHERE status = 'Sold' AND updated_at >= DATE_SUB(NOW(), INTERVAL ? DAY)`,
+            [days]
+        );
+        return Number(rows[0]?.total || 0);
+    },
+
     async getModerationSummary(days = 30) {
         const [rows] = await dbClient.query(
             `SELECT

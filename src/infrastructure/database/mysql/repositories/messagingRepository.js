@@ -25,7 +25,37 @@ const mapInquiry = (row) => ({
         id: row.resolved_by,
         firstName: row.resolver_first_name,
         lastName: row.resolver_last_name
+    } : null,
+    listingId: row.listing_id || null,
+    listing: (row.listing_id && row.listing_title) ? {
+        _id: row.listing_id,
+        id: row.listing_id,
+        title: row.listing_title,
+        status: row.listing_status,
+        image: row.listing_image_path || null,
+        owner: row.listing_owner_id ? {
+            _id: row.listing_owner_id,
+            id: row.listing_owner_id,
+            firstName: row.listing_owner_first_name,
+            lastName: row.listing_owner_last_name
+        } : null
     } : null
+});
+
+const mapInquiryReply = (row) => ({
+    _id: row.id,
+    id: row.id,
+    inquiryId: row.inquiry_id,
+    senderId: row.sender_id,
+    isAdmin: Boolean(row.is_admin),
+    body: row.body,
+    createdAt: row.created_at,
+    sender: {
+        _id: row.sender_id,
+        id: row.sender_id,
+        firstName: row.sender_first_name,
+        lastName: row.sender_last_name
+    }
 });
 
 const mapThread = (row) => ({
@@ -96,12 +126,26 @@ const inquirySelect = `
     u.first_name AS user_first_name,
     u.last_name AS user_last_name,
     r.first_name AS resolver_first_name,
-    r.last_name AS resolver_last_name
+    r.last_name AS resolver_last_name,
+    l.title AS listing_title,
+    l.status AS listing_status,
+    lo.id AS listing_owner_id,
+    lo.first_name AS listing_owner_first_name,
+    lo.last_name AS listing_owner_last_name,
+    limg.path AS listing_image_path
 `;
 
 const inquiryJoins = `
     LEFT JOIN users u ON u.id = i.user_id
     LEFT JOIN users r ON r.id = i.resolved_by
+    LEFT JOIN listings l ON l.id = i.listing_id
+    LEFT JOIN users lo ON lo.id = l.owner_id
+    LEFT JOIN listing_images limg ON limg.id = (
+        SELECT li.id FROM listing_images li
+        WHERE li.listing_id = l.id
+        ORDER BY li.uploaded_at ASC
+        LIMIT 1
+    )
 `;
 
 const threadSelect = `
@@ -169,15 +213,17 @@ export const createMessagingRepository = (dbClient) => ({
                 message,
                 inquiry_type,
                 status,
-                user_id
-             ) VALUES (?, ?, ?, ?, ?, ?)`,
+                user_id,
+                listing_id
+             ) VALUES (?, ?, ?, ?, ?, ?, ?)`,
             [
                 data.email,
                 data.subject,
                 data.message,
                 data.inquiryType,
                 data.status,
-                data.userId
+                data.userId,
+                data.listingId || null
             ]
         );
 
@@ -220,6 +266,90 @@ export const createMessagingRepository = (dbClient) => ({
             params
         );
         return rows.map(mapInquiry);
+    },
+
+    async findInquiryById(id) {
+        const [rows] = await dbClient.query(
+            `SELECT ${inquirySelect}
+             FROM inquiries i
+             ${inquiryJoins}
+             WHERE i.id = ?
+             LIMIT 1`,
+            [id]
+        );
+        return rows[0] ? mapInquiry(rows[0]) : null;
+    },
+
+    async listInquiriesForUser(userId) {
+        const [rows] = await dbClient.query(
+            `SELECT ${inquirySelect}
+             FROM inquiries i
+             ${inquiryJoins}
+             WHERE i.user_id = ?
+             ORDER BY i.created_at DESC`,
+            [userId]
+        );
+        return rows.map(mapInquiry);
+    },
+
+    async setInquiryStatus(id, status) {
+        await dbClient.query(
+            `UPDATE inquiries
+             SET status = ?,
+                 resolved_by = CASE WHEN ? = 'Resolved' THEN resolved_by ELSE NULL END,
+                 resolved_at = CASE WHEN ? = 'Resolved' THEN COALESCE(resolved_at, NOW()) ELSE NULL END
+             WHERE id = ?`,
+            [status, status, status, id]
+        );
+    },
+
+    async addInquiryReply({ inquiryId, senderId, isAdmin, body }) {
+        const [result] = await dbClient.query(
+            `INSERT INTO inquiry_replies (inquiry_id, sender_id, is_admin, body)
+             VALUES (?, ?, ?, ?)`,
+            [inquiryId, senderId, isAdmin ? 1 : 0, body]
+        );
+        const [rows] = await dbClient.query(
+            `SELECT r.*, s.first_name AS sender_first_name, s.last_name AS sender_last_name
+             FROM inquiry_replies r
+             INNER JOIN users s ON s.id = r.sender_id
+             WHERE r.id = ?
+             LIMIT 1`,
+            [result.insertId]
+        );
+        return mapInquiryReply(rows[0]);
+    },
+
+    async listRepliesForInquiries(inquiryIds) {
+        if (!inquiryIds || inquiryIds.length === 0) return [];
+        const [rows] = await dbClient.query(
+            `SELECT r.*, s.first_name AS sender_first_name, s.last_name AS sender_last_name
+             FROM inquiry_replies r
+             INNER JOIN users s ON s.id = r.sender_id
+             WHERE r.inquiry_id IN (?)
+             ORDER BY r.created_at ASC, r.id ASC`,
+            [inquiryIds]
+        );
+        return rows.map(mapInquiryReply);
+    },
+
+    async countInquiriesByStatus() {
+        const [rows] = await dbClient.query(
+            'SELECT status, COUNT(*) AS total FROM inquiries GROUP BY status'
+        );
+        const counts = { 'Unresolved': 0, 'In Progress': 0, 'Resolved': 0 };
+        for (const row of rows) {
+            if (row.status in counts) counts[row.status] = Number(row.total || 0);
+        }
+        return counts;
+    },
+
+    async countInquiriesSince(days = 7) {
+        const [rows] = await dbClient.query(
+            'SELECT COUNT(*) AS total FROM inquiries WHERE created_at >= DATE_SUB(NOW(), INTERVAL ? DAY)',
+            [days]
+        );
+        return Number(rows[0]?.total || 0);
     },
 
     async countUnresolvedInquiries() {

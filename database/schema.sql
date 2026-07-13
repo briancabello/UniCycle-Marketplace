@@ -101,16 +101,29 @@ CREATE TABLE inquiries (
     email VARCHAR(120) NOT NULL,
     subject VARCHAR(120) NOT NULL,
     message TEXT NOT NULL,
-    inquiry_type ENUM('General Info', 'Technical Support') NOT NULL DEFAULT 'General Info',
+    inquiry_type ENUM('General Info', 'Technical Support', 'Listing Report') NOT NULL DEFAULT 'General Info',
     status ENUM('Unresolved', 'In Progress', 'Resolved') NOT NULL DEFAULT 'Unresolved',
     user_id INT NULL,
+    listing_id INT NULL,
     admin_note VARCHAR(1000) NOT NULL DEFAULT '',
     resolved_by INT NULL,
     resolved_at DATETIME NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     CONSTRAINT fk_inquiries_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL,
-    CONSTRAINT fk_inquiries_resolved_by FOREIGN KEY (resolved_by) REFERENCES users(id) ON DELETE SET NULL
+    CONSTRAINT fk_inquiries_resolved_by FOREIGN KEY (resolved_by) REFERENCES users(id) ON DELETE SET NULL,
+    CONSTRAINT fk_inquiries_listing FOREIGN KEY (listing_id) REFERENCES listings(id) ON DELETE SET NULL
+);
+
+CREATE TABLE inquiry_replies (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    inquiry_id INT NOT NULL,
+    sender_id INT NOT NULL,
+    is_admin TINYINT(1) NOT NULL DEFAULT 0,
+    body VARCHAR(2000) NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_inquiry_replies_inquiry FOREIGN KEY (inquiry_id) REFERENCES inquiries(id) ON DELETE CASCADE,
+    CONSTRAINT fk_inquiry_replies_sender FOREIGN KEY (sender_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
 CREATE TABLE message_threads (

@@ -455,3 +455,22 @@
         width: 100%;
     }
 }
+
+
+/* Sidebar brand: wordmark only. Left edge aligns with nav link/label text
+   (0.9rem inset); vertical padding mirrors the segmented tab bar rhythm
+   (0.2rem frame + control line-height) used on Listing Approvals. */
+.portal-sidebar .sidebar-brand {
+    /* Same height as the portal header with a continuing hairline, so the
+       wordmark baseline aligns with the WORKSPACE breadcrumb and the top band
+       reads as one continuous bar across sidebar + header. */
+    height: var(--UC-HEADER-HEIGHT);
+    padding: 0 0.9rem;
+    margin-bottom: 0.9rem;
+    border-bottom: 0.5px solid var(--UC-BORDER);
+}
+
+.portal-sidebar .sidebar-brand .navbar-brand {
+    padding: 0;
+    margin: 0;
+}

@@ -13,7 +13,7 @@ const notificationIcon = (type) => {
     if (type === NOTIFICATION_TYPES.LISTING_APPROVED || type === NOTIFICATION_TYPES.CATEGORY_APPROVED) return 'bi-check-circle';
     if (type === NOTIFICATION_TYPES.LISTING_REJECTED || type === NOTIFICATION_TYPES.CATEGORY_REJECTED) return 'bi-x-circle';
     if (type === NOTIFICATION_TYPES.CATEGORY_PROPOSAL || type === NOTIFICATION_TYPES.CATEGORY_UPDATE) return 'bi-tags';
-    if (type === NOTIFICATION_TYPES.SUPPORT_INQUIRY || type === NOTIFICATION_TYPES.SUPPORT_UPDATED) return 'bi-life-preserver';
+    if (type === NOTIFICATION_TYPES.SUPPORT_INQUIRY || type === NOTIFICATION_TYPES.SUPPORT_UPDATED || type === NOTIFICATION_TYPES.SUPPORT_REPLY || type === NOTIFICATION_TYPES.SUPPORT_FOLLOW_UP) return 'bi-life-preserver';
     if (type === NOTIFICATION_TYPES.NEW_MESSAGE) return 'bi-chat-dots';
     return 'bi-bell';
 };
@@ -36,8 +36,9 @@ const notificationHref = (notification) => {
     }
 
     if (notification.targetType === NOTIFICATION_TARGET_TYPES.INQUIRY) {
-        if (notification.type === NOTIFICATION_TYPES.SUPPORT_UPDATED) {
-            return '/contact';
+        if (notification.type === NOTIFICATION_TYPES.SUPPORT_UPDATED ||
+            notification.type === NOTIFICATION_TYPES.SUPPORT_REPLY) {
+            return `/dashboard/support#inquiry-${notification.targetId}`;
         }
         return `/admin/support#inquiry-${notification.targetId}`;
     }

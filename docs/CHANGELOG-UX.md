@@ -3,6 +3,94 @@
 Running log of the portal/admin UX rebuild. Newest first.
 Companion docs: `docs/UX-REBUILD-PLAN.md`, `docs/ADMIN-FINALIZATION-PLAN.md`, `DESIGN_DRIFT_LOG.md`.
 
+## 2026-07-10 — Session 10c (Fable): Listing reports + two-way support (both approved)
+
+**Migration `005_add_support_conversations.sql` — run `npm run db:migrate`.**
+
+### Part A — Listing-linked reports
+- `inquiries.listing_id` (FK, SET NULL on listing delete) + new inquiry type
+  "Listing Report"; `schema.sql` kept in sync.
+- "Report this listing" link (buyers only) under the safety note on listing
+  detail opens a modal → `POST /listings/:listingId/report`. Use case guards:
+  message required/≤2000, listing exists, not your own listing. Admins are
+  notified ("Listing reported: …").
+- Support tickets with a listing show a REPORTED LISTING panel: thumbnail,
+  title link (slug URL), listing status, owner ("got reported"), reporter.
+
+### Part B — Support conversations
+- New `inquiry_replies` table (sender, is_admin, body ≤2000, CASCADE).
+- **Admin side:** CONVERSATION panel on each ticket — reply history
+  (ADMIN/REQUESTER + timestamps) and a reply form labeled "visible to
+  requester" (internal notes remain separate). Email-only inquiries show
+  "in-app replies unavailable" (guarded server-side: NO_LINKED_ACCOUNT).
+- **Student side:** new `/dashboard/support` "My Support Requests" page
+  (sidebar link added): each request shows status, original message, reported
+  listing context, conversation, and a reply box. **Replying to a Resolved
+  request reopens it to In Progress** (labeled in the UI, enforced in the use
+  case).
+- **Notifications:** new types `support_reply` (→ requester, links to
+  `/dashboard/support#inquiry-N`) and `support_follow_up` (→ admins, links to
+  `/admin/support#inquiry-N`); `support_updated` now also routes to the student
+  page instead of `/contact`. Notifications type column is VARCHAR — no
+  migration needed for types.
+- 4 new use-case tests (78 total): report creation + notification, own-listing
+  and empty-message guards, reply ownership + resolved-reopen, anonymous-reply
+  block. One existing href assertion updated for the new student route.
+
+## 2026-07-10 — Session 10b (Fable): Sold trend, sidebar/header alignment, Support UX v2
+
+- **Items Sold tile**: now shows "+N This Week" (positive variant) or "None This
+  Week" via `countSoldSince(7)` — approximated on `updated_at` of Sold rows
+  (no `sold_at` column exists; noted in-code as a future migration candidate).
+- **Sidebar/header alignment**: sidebar top padding removed; `.sidebar-brand` is
+  now exactly `--UC-HEADER-HEIGHT` tall with a continuing bottom hairline, so
+  the UniCycle wordmark vertically centers against the WORKSPACE breadcrumb and
+  the top band reads as one continuous bar. Bottom padding trimmed to 1.25rem.
+- **Support UX v2**:
+  - Status dropdown + "Update" replaced with **explicit workflow actions**:
+    Unresolved → Save Note / Start Progress / Resolve; In Progress → Save Note /
+    Mark Unresolved / Resolve; Resolved → Save Note / Reopen. Same POST contract
+    (buttons carry `status`); "Start Progress" is the missing signal for
+    in-progress work.
+  - Long messages clamp at 14rem with internal scroll (`.support-message-text`).
+  - Search toolbar proportions matched to Manage Users (col-md-4 + col-md-2).
+- **Brief written, awaiting approval** (`docs/SUPPORT-CONVERSATIONS-BRIEF.md`):
+  Part A listing-linked reports (inquiries.listing_id + report type + report
+  action on listing detail); Part B two-way support conversations
+  (inquiry_replies table, student "My Support Requests" page, admin reply panel
+  distinct from internal notes). Both are schema changes.
+
+## 2026-07-10 — Session 10 (Fable): Reports tile, brand details, Support rebuild
+
+### Dashboard Reports tile
+- "Open Reports" → "Reports"; now shows a trend line: "+N This Week" (new
+  inquiries in the last 7 days, via `messagingRepository.countInquiriesSince`,
+  threaded through `attachUser` as `res.locals.newSupportThisWeek`) or a quiet
+  "None This Week". Attention variant still keyed to the unresolved count.
+
+### Brand details
+- Footer wordmark dot enlarged to match the nav brand (1.25em, weight 800,
+  `landing-footer.css`).
+- Sidebar brand: SVG logo removed — wordmark "UniCycle." only (the tuscan dot
+  comes from the existing `navbar-brand span:last-child::after` rule). New
+  `.sidebar-brand` block aligns the wordmark's left edge with nav link/label
+  text (0.9rem inset) and matches the segmented-tab vertical rhythm
+  (0.2rem frame padding, 2.75rem min-height).
+
+### Support page rebuild (contracts unchanged)
+- Status select replaced with **segmented status tabs** (All / Unresolved /
+  In Progress / Resolved) with live count badges — same `.nav-tabs` language as
+  Listing Approvals; tabs preserve the active search. Counts come from new
+  `messagingRepository.countInquiriesByStatus()` returned by
+  `listSupportInquiries` as `statusCounts`.
+- Triage focus: only the first Unresolved ticket auto-opens (previously every
+  non-resolved ticket opened at once); filtered views open their first row.
+- Ticket summary line: status chip + subject + requester (linked account name
+  when known, else email); right meta gets an inquiry-type chip + date.
+- Request panel now states the sender identity explicitly ("From email •
+  Linked account / No linked account"). Header subline surfaces the unresolved
+  count. Search-only toolbar keeps Apply + Clear.
+
 ## 2026-07-10 — Session 10: Rendered typography audit + role hardening
 
 - Audited source declarations and computed styles on public, profile, and authenticated admin surfaces.

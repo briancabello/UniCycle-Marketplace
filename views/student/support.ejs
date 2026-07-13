@@ -1,0 +1,129 @@
+<%
+    const statusClass = (status) => {
+        if (status === 'Resolved') return 'status-active';
+        if (status === 'In Progress') return 'status-pending';
+        return 'status-rejected';
+    };
+    // Open the first request that has activity waiting on the student.
+    let autoOpened = false;
+    const shouldOpen = (inquiry) => {
+        if (autoOpened) return false;
+        autoOpened = true;
+        return true;
+    };
+%>
+<section class="student-page support-page">
+    <div class="uc-page-header">
+        <div>
+            <h2 class="fw-bold mb-0">My Support Requests</h2>
+            <p class="text-muted small mb-0">
+                <% if (inquiries.length > 0) { %>
+                    <%= inquiries.length %> request<%= inquiries.length !== 1 ? 's' : '' %> — replies from admins appear here.
+                <% } else { %>
+                    Questions and reports you send to campus admins.
+                <% } %>
+            </p>
+        </div>
+        <div class="student-header-actions">
+            <a href="/contact" class="btn btn-uc-main px-4">
+                <i class="bi bi-plus-lg me-2" aria-hidden="true"></i>New Request
+            </a>
+        </div>
+    </div>
+
+    <div class="support-board">
+        <% if (inquiries.length > 0) { %>
+            <% inquiries.forEach(inquiry => { %>
+                <details id="inquiry-<%= inquiry.id %>" class="support-ticket" <%= shouldOpen(inquiry) ? 'open' : '' %>>
+                    <summary>
+                        <span class="support-ticket-main">
+                            <span class="status-chip <%= statusClass(inquiry.status) %>"><%= inquiry.status %></span>
+                            <strong><%= inquiry.subject %></strong>
+                        </span>
+                        <span class="support-ticket-meta">
+                            <span class="status-chip badge-soft-info"><%= inquiry.inquiryType %></span>
+                            <time datetime="<%= new Date(inquiry.createdAt).toISOString() %>"><%= formatDate(inquiry.createdAt) %></time>
+                        </span>
+                    </summary>
+
+                    <div class="support-ticket-body">
+                        <div class="support-message">
+                            <span class="uc-font-mono small text-muted">YOUR REQUEST</span>
+                            <p class="support-message-text"><%= inquiry.message %></p>
+                        </div>
+
+                        <% if (inquiry.listing) { %>
+                            <div class="support-message">
+                                <span class="uc-font-mono small text-muted">REPORTED LISTING</span>
+                                <div class="d-flex align-items-center gap-3 mt-2">
+                                    <span class="listing-thumb--queue-wrap <%= inquiry.listing.image ? '' : 'is-empty' %>">
+                                        <span class="listing-thumb--queue-fallback" aria-hidden="true"><i class="bi bi-image"></i></span>
+                                        <% if (inquiry.listing.image) { %>
+                                            <img src="<%= inquiry.listing.image %>" class="listing-thumb listing-thumb--queue" alt=""
+                                                 onerror="this.closest('.listing-thumb--queue-wrap').classList.add('is-empty');">
+                                        <% } %>
+                                    </span>
+                                    <div class="min-w-0">
+                                        <a href="<%= listingUrl(inquiry.listing) %>" class="fw-bold text-decoration-none d-block text-truncate">
+                                            <%= inquiry.listing.title %>
+                                        </a>
+                                        <small class="text-muted"><%= inquiry.listing.status %></small>
+                                    </div>
+                                </div>
+                            </div>
+                        <% } %>
+
+                        <div class="support-message">
+                            <span class="uc-font-mono small text-muted">CONVERSATION</span>
+                            <% if (inquiry.replies && inquiry.replies.length > 0) { %>
+                                <div class="d-flex flex-column gap-2 mt-2">
+                                    <% inquiry.replies.forEach(reply => { %>
+                                        <div>
+                                            <small class="uc-font-mono text-muted d-block">
+                                                <%= reply.isAdmin ? 'SUPPORT TEAM' : 'YOU' %> &bull;
+                                                <%= formatDate(reply.createdAt) %>
+                                            </small>
+                                            <p class="mb-0"><%= reply.body %></p>
+                                        </div>
+                                    <% }) %>
+                                </div>
+                            <% } else { %>
+                                <p class="text-muted small mb-0 mt-2">
+                                    No replies yet. Admins usually respond within a day or two.
+                                </p>
+                            <% } %>
+
+                            <form action="/dashboard/support/<%= inquiry.id %>/reply" method="POST" class="mt-3">
+                                <label class="form-label" for="reply-<%= inquiry.id %>">
+                                    Reply
+                                    <% if (inquiry.status === 'Resolved') { %>
+                                        <span class="text-muted">(replying reopens this request)</span>
+                                    <% } %>
+                                </label>
+                                <textarea id="reply-<%= inquiry.id %>" name="body" class="form-control" rows="3"
+                                          maxlength="2000" required
+                                          placeholder="Add more details or follow up on your request."></textarea>
+                                <div class="d-flex justify-content-end mt-2">
+                                    <button type="submit" class="btn btn-uc-main">
+                                        <i class="bi bi-send me-1" aria-hidden="true"></i>Send Reply
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </details>
+            <% }) %>
+        <% } else { %>
+            <div class="admin-empty">
+                <div class="admin-empty-icon">
+                    <i class="bi bi-life-preserver" aria-hidden="true"></i>
+                </div>
+                <h3>No Support Requests Yet</h3>
+                <p>Use the contact form for questions, or report a listing directly from its page.</p>
+                <a href="/contact" class="btn btn-uc-main px-4">
+                    <i class="bi bi-envelope me-2" aria-hidden="true"></i>Contact Admins
+                </a>
+            </div>
+        <% } %>
+    </div>
+</section>
