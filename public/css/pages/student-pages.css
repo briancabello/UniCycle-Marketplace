@@ -38,6 +38,12 @@
     scrollbar-width: thin;
 }
 
+/* Keep the visible first tab on the shared portal content ceiling. The global
+   tab frame retains its side and bottom inset for every other tab group. */
+.nav-tabs.my-listings-status-tabs {
+    padding-top: 0;
+}
+
 .my-listings-status-tabs .nav-link {
     white-space: nowrap;
 }

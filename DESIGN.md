@@ -380,7 +380,7 @@ Tabs — segmented control (updated 2026-07-10):
 
 Filters and sort controls (My Listings pattern):
 
-- The workspace breadcrumb is the My Listings page locator. Do not repeat it with a large title, a `Managing N listings` subtitle, or a second page-level Sell Item button. Show the single icon-and-label Sell Item action in the portal header and keep totals in the status-tab badges. The route starts on the global portal content ceiling and keeps one `--UC-SPACE-4` gap between its toolbar and listing grid.
+- The workspace breadcrumb is the My Listings page locator. Do not repeat it with a large title, a `Managing N listings` subtitle, or a second page-level Sell Item button. Show the single icon-and-label Sell Item action in the portal header and keep totals in the status-tab badges. The route starts on the global portal content ceiling and keeps one `--UC-SPACE-4` gap between its toolbar and listing grid. Its status-tab frame removes only the inherited top inset so the visible active tab, rather than the invisible frame edge, sits on that ceiling.
 - A management list uses a single toolbar row: **filter tabs on the left**
   (status segmented control with count badges) + **sort on the right**. No
   separate filter form, no "Apply" button.

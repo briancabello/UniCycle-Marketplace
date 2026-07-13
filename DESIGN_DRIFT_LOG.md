@@ -956,6 +956,24 @@ Portal content aligns to the top of the Dashboard text label, never to a control
 Files affected:
 `views/layouts/main.ejs`, `public/css/ux-rebuild.css`, `public/css/pages/messaging.css`, `.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
 
+## My Listings visible-tab ceiling alignment (2026-07-13)
+
+Date: 2026-07-13
+
+Component/page: Student My Listings status toolbar.
+
+Observed inconsistency:
+The My Listings page wrapper used the correct global portal content ceiling, but the shared tab frame's `0.2rem` top padding made the visible active tab appear slightly lower than the Dashboard's first card surface.
+
+Correction:
+Removed only the inherited top padding from `.nav-tabs.my-listings-status-tabs`. The global portal ceiling, horizontal padding, and shared tab treatment remain unchanged.
+
+Rule updated:
+When a component appears visually below the shared content ceiling because of internal framing, correct that component's internal inset instead of introducing a route-specific shell offset.
+
+Files affected:
+`public/css/pages/student-pages.css`, `.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
+
 ## Seller listing-card action copy normalization (2026-07-13)
 
 Date: 2026-07-13
