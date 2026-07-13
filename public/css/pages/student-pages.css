@@ -731,7 +731,9 @@
     display: flex;
     align-items: center;
     gap: 0.45rem;
+    max-width: 100%;
     min-width: 0;
+    overflow: hidden;
     color: var(--UC-TEXT-MAIN);
     font-size: 0.82rem;
 }
@@ -745,7 +747,10 @@
 
 .recent-transaction-buyer span,
 .recent-transaction-payment span {
+    display: block;
+    flex: 1 1 auto;
     overflow: hidden;
+    min-width: 0;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
@@ -785,7 +790,7 @@
 
 .recent-transaction-end {
     justify-content: end;
-    gap: 0.55rem;
+    gap: var(--UC-SPACE-3);
 }
 
 .recent-transaction-payout {
