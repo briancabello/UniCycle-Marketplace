@@ -29,33 +29,39 @@
                     }) %>
                 </div>
 
-                <form action="/profile/avatar" method="POST" enctype="multipart/form-data"
-                      class="profile-avatar-upload" id="profileAvatarForm">
-                    <input type="file" name="avatar" id="profileAvatarInput" class="visually-hidden"
-                           accept="image/jpeg,image/png,image/webp" required>
-                    <div class="profile-avatar-controls">
-                        <label for="profileAvatarInput" class="btn btn-uc-subtle">
-                            <i class="bi bi-camera" aria-hidden="true"></i>
-                            <span>Choose Photo</span>
-                        </label>
-                        <button type="submit" class="btn btn-uc-main" id="profileAvatarSubmit" disabled>
-                            <i class="bi bi-upload" aria-hidden="true"></i>
-                            <span>Upload Photo</span>
-                        </button>
+                <div class="profile-avatar-actions">
+                    <label for="profileAvatarInput" class="btn btn-uc-subtle profile-avatar-choose">
+                        <i class="bi bi-camera" aria-hidden="true"></i>
+                        <span>Choose Photo</span>
+                    </label>
+
+                    <div class="profile-avatar-action-row">
+                        <form action="/profile/avatar" method="POST" enctype="multipart/form-data"
+                              class="profile-avatar-upload" id="profileAvatarForm">
+                            <input type="file" name="avatar" id="profileAvatarInput" class="visually-hidden"
+                                   accept="image/jpeg,image/png,image/webp" required>
+                            <button type="submit" class="btn btn-uc-main" id="profileAvatarSubmit"
+                                    aria-label="Upload profile photo" disabled>
+                                <i class="bi bi-upload" aria-hidden="true"></i>
+                                <span>Upload</span>
+                            </button>
+                        </form>
+
+                        <% if (profile.hasCustomAvatar) { %>
+                            <form action="/profile/avatar/remove" method="POST" class="profile-avatar-remove-form">
+                                <button type="submit" class="btn btn-uc-subtle profile-avatar-remove"
+                                        aria-label="Remove profile photo">
+                                    <i class="bi bi-trash" aria-hidden="true"></i>
+                                    <span>Remove</span>
+                                </button>
+                            </form>
+                        <% } %>
                     </div>
+
                     <span class="profile-avatar-file" id="profileAvatarFile" aria-live="polite">
                         JPG, PNG, or WebP · 2MB maximum
                     </span>
-                </form>
-
-                <% if (profile.hasCustomAvatar) { %>
-                    <form action="/profile/avatar/remove" method="POST" class="profile-avatar-remove-form">
-                        <button type="submit" class="btn btn-uc-subtle profile-avatar-remove">
-                            <i class="bi bi-trash" aria-hidden="true"></i>
-                            <span>Remove Photo</span>
-                        </button>
-                    </form>
-                <% } %>
+                </div>
             </div>
 
             <div class="profile-identity">
