@@ -819,3 +819,20 @@ Seller Activity period options show date ranges, including the year, rather than
 
 Files affected:
 `views/student/dashboard.ejs`, `public/css/pages/student-pages.css`, `.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
+
+## Student analytics two-column composition (2026-07-13)
+
+Date: 2026-07-13
+Component/page: Student Dashboard Sales Overview and Seller Activity.
+
+Observed inconsistency:
+Sales Overview and Seller Activity were separated into full-width rows even though they form one comparison workflow. The date select also retained fixed minimum widths that left unnecessary space around a short range.
+
+Correction:
+Placed Sales Overview on the left and Seller Activity on the right in one balanced desktop grid, with a single-column fallback at tablet widths. Moved Needs Attention below the analytics pair and reduced the date control to its intrinsic content width with tighter horizontal padding.
+
+Rule updated:
+The two seller analytics panels share one desktop row and stack responsively. Their date control should be only as wide as its formatted range permits.
+
+Files affected:
+`views/student/dashboard.ejs`, `public/css/pages/student-pages.css`, `.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.

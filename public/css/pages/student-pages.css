@@ -398,6 +398,14 @@
     margin-bottom: 1rem;
 }
 
+.seller-analytics-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    align-items: stretch;
+    gap: 1rem;
+    margin-bottom: 1.75rem;
+}
+
 .sales-overview-panel,
 .seller-activity-panel,
 .recent-transactions-panel {
@@ -409,7 +417,6 @@
 .sales-overview-panel {
     display: grid;
     gap: 1.25rem;
-    margin-bottom: 1.5rem;
     padding: 1.15rem;
 }
 
@@ -423,16 +430,16 @@
 
 .sales-overview-body {
     display: grid;
-    grid-template-columns: 12rem minmax(18rem, 32rem);
+    grid-template-columns: minmax(9rem, 11rem) minmax(0, 1fr);
     justify-content: start;
-    gap: clamp(2rem, 5vw, 4rem);
+    gap: clamp(1rem, 2.5vw, 2rem);
 }
 
 .sales-donut {
     position: relative;
     display: grid;
     place-items: center;
-    width: 12rem;
+    width: min(100%, 11rem);
     aspect-ratio: 1;
     flex: 0 0 auto;
 }
@@ -556,7 +563,6 @@
 .seller-activity-panel {
     display: grid;
     gap: 1.25rem;
-    margin-bottom: 1.75rem;
     padding: 1.15rem;
 }
 
@@ -570,13 +576,16 @@
 .seller-activity-controls {
     display: grid;
     justify-items: end;
-    gap: 0.35rem;
-    min-width: 10rem;
+    min-width: 0;
 }
 
 .seller-activity-controls .form-select {
-    width: auto;
-    min-width: 10rem;
+    width: fit-content;
+    min-width: 0;
+    max-width: 100%;
+    padding-right: 1.75rem;
+    padding-left: 0.6rem;
+    background-position: right 0.45rem center;
     border-color: var(--UC-BORDER);
     background-color: var(--UC-BG-ELEVATED);
     color: var(--UC-TEXT-MAIN);
@@ -863,6 +872,10 @@
 }
 
 @media (max-width: 991.98px) {
+    .seller-analytics-grid {
+        grid-template-columns: 1fr;
+    }
+
     .sales-overview-body {
         gap: 2rem;
     }

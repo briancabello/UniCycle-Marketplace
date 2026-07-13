@@ -525,14 +525,16 @@ Dashboard stat cards / KPIs (added 2026-07-10):
   the donut and its matching legend indicator. The left-to-right donut order
   matches the top-to-bottom metric order: Potential first, Recorded second.
 - Student seller trends use one dedicated **Seller Activity** panel beneath the
-  KPI/attention area. It shows compact proportional horizontal bars for listing
-  views, saves, inquiries, and completed sales. All four use Glaucous blue and
-  one selected-period maximum, so identical totals produce identical widths.
-  Each inline label/total sits 0.75rem from a shared track capped at 28rem. The
-  period dropdown shows concrete uppercase date ranges for windows of up to 7,
-  14, and 28 days. Available history begins at the seller's first listing and
-  date ranges include the year; do not repeat the range below the control. Do not
-  move these charts into cards.
+  KPI row. On desktop, Sales Overview occupies the left side of a balanced
+  two-column analytics grid and Seller Activity occupies the right; the panels
+  stack at tablet widths and below. Seller Activity shows compact proportional
+  horizontal bars for listing views, saves, inquiries, and completed sales. All
+  four use Glaucous blue and one selected-period maximum, so identical totals
+  produce identical widths. Each inline label/total sits 0.75rem from a shared
+  track capped at 28rem. The intrinsic-width period dropdown shows concrete
+  uppercase date ranges for windows of up to 7, 14, and 28 days. Available
+  history begins at the seller's first listing and date ranges include the year;
+  do not repeat the range below the control. Do not move these charts into cards.
 - A completed sale records the actual agreed price through the shared Mark as
   Sold modal. Sales Overview remains macro-only. Up to three accurately tracked
   records appear in a separate **Recent Transactions** list with title, recorded
