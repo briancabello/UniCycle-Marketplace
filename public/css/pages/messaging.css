@@ -134,8 +134,8 @@
 .message-workspace {
     display: grid;
     grid-template-columns: minmax(18rem, 22rem) minmax(0, 1fr);
-    height: clamp(34rem, 72vh, 46rem);
-    min-height: 0;
+    height: calc(100dvh - var(--UC-HEADER-HEIGHT) - var(--UC-SPACE-4) - 2.5rem);
+    min-height: 34rem;
     overflow: hidden;
 }
 

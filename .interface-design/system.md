@@ -31,7 +31,7 @@ UniCycle v2 uses a flat campus-market workspace language: practical, student-foc
 - Message bubbles stay rectangular and flat. Current-user bubbles use a soft Tuscan Sun border/fill; other-user bubbles use elevated neutral surfaces.
 - Message metadata uses monospace styling for timestamps, listing tags, counts, and system labels.
 - Mobile messaging stacks thread list above the active conversation.
-- Student Messages uses the workspace breadcrumb instead of a repeated page title/subtitle and places its icon-and-label Browse Marketplace action in the compact portal header. The split-pane workspace is the first route surface. Within authenticated student pages, use Browse Marketplace for links to `/listings`; reserve Browse Listings for public navigation and editorial discovery copy.
+- Student Messages uses the workspace breadcrumb instead of a repeated page title/subtitle and places its icon-and-label Browse Marketplace action in the compact portal header. The split-pane workspace is the first route surface. On desktop, it fills the remaining viewport height after subtracting the 64px portal header, `--UC-SPACE-4` top inset, and 2.5rem bottom gutter; do not restore an arbitrary maximum-height cap. Tablet and mobile retain automatic stacked height. Within authenticated student pages, use Browse Marketplace for links to `/listings`; reserve Browse Listings for public navigation and editorial discovery copy.
 
 ## Support Patterns
 

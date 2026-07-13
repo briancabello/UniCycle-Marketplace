@@ -931,13 +931,13 @@ Observed inconsistency:
 Student Messages repeated its breadcrumb with a large title/subtitle and a local secondary Browse Listings action. The empty state used Find Listings for the same `/listings` destination, while Saved Items had established Browse Marketplace as the authenticated student-panel label.
 
 Correction:
-Removed the repeated Messages header block, added Messages to the compact student shell, and placed one primary Browse Marketplace action in the portal header. Renamed the zero-thread CTA to Browse Marketplace with the matching shop icon.
+Removed the repeated Messages header block, added Messages to the compact student shell, and placed one primary Browse Marketplace action in the portal header. Renamed the zero-thread CTA to Browse Marketplace with the matching shop icon. Replaced the split pane's `46rem` maximum-height clamp with a viewport calculation that fills the desktop main-content height while preserving the existing automatic stacked height below `lg`.
 
 Rule updated:
-Authenticated student-panel actions linking to `/listings` use Browse Marketplace; public navigation may retain Browse Listings. Compact Messages uses the breadcrumb as its locator and the split-pane workspace as its first content surface.
+Authenticated student-panel actions linking to `/listings` use Browse Marketplace; public navigation may retain Browse Listings. Compact Messages uses the breadcrumb as its locator and the split-pane workspace as its first content surface. Its desktop workspace fills the available viewport height after the portal header and compact content gutters rather than stopping at a fixed maximum.
 
 Files affected:
-`views/layouts/main.ejs`, `views/partials/portal-header.ejs`, `views/student/messages/index.ejs`, `.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
+`views/layouts/main.ejs`, `views/partials/portal-header.ejs`, `views/student/messages/index.ejs`, `public/css/pages/messaging.css`, `.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
 
 ## Seller listing-card action copy normalization (2026-07-13)
 
