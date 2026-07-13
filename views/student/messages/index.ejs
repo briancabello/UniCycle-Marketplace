@@ -206,7 +206,12 @@
                         <% } %>
                     </span>
                     <div class="conversation-listing-copy">
-                        <h3><%= activeThread.listing.title %></h3>
+                        <div class="conversation-listing-title">
+                            <h3><%= activeThread.listing.title %></h3>
+                            <% if (activeThread.listing.status === 'Sold') { %>
+                                <span class="status-chip status-sold">Sold</span>
+                            <% } %>
+                        </div>
                         <div class="conversation-context">
                             <span class="badge-condition"><%= activeThread.listing.condition %></span>
                             <span class="conversation-context-separator" aria-hidden="true">&middot;</span>

@@ -89,37 +89,6 @@
         </aside>
 
         <div class="profile-detail-stack">
-            <% if (userRole !== 'admin') { %>
-            <div class="profile-stats-heading">
-                <div>
-                    <h3>Marketplace Summary</h3>
-                    <p>Your current listing and recorded sales totals.</p>
-                </div>
-            </div>
-            <section class="profile-stats-grid" aria-label="Listing summary">
-                <article class="profile-stat">
-                    <span class="profile-stat-label">Total Listings</span>
-                    <strong><%= stats.total.toLocaleString() %></strong>
-                    <span>Total Posted</span>
-                </article>
-                <article class="profile-stat">
-                    <span class="profile-stat-label">Active</span>
-                    <strong><%= stats.active.toLocaleString() %></strong>
-                    <span>On Marketplace</span>
-                </article>
-                <article class="profile-stat">
-                    <span class="profile-stat-label">Sold</span>
-                    <strong><%= stats.sold.toLocaleString() %></strong>
-                    <span>Completed</span>
-                </article>
-                <article class="profile-stat">
-                    <span class="profile-stat-label">Sales Value</span>
-                    <strong class="price-mark">$<%= stats.salesValue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %></strong>
-                    <span>Actual Sale Prices</span>
-                </article>
-            </section>
-            <% } %>
-
             <form action="/profile/edit" method="POST" class="needs-validation profile-detail-stack" novalidate>
                 <section class="profile-panel">
                     <div class="profile-panel-head">

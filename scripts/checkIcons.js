@@ -126,9 +126,30 @@ const allowedInlineSvgFiles = new Set([
     'views/partials/theme-toggle.ejs'
 ]);
 
+const approvedDataVisualizations = new Map([
+    ['views/student/dashboard.ejs', ['sales-overview']]
+]);
+
+const stripApprovedDataVisualizations = (file, source) => {
+    const approvedNames = approvedDataVisualizations.get(relative(file)) || [];
+    let remainingSource = source;
+
+    for (const name of approvedNames) {
+        const visualizationPattern = new RegExp(
+            `<svg\\b[^>]*\\bdata-uc-visualization=(['"])${name}\\1[^>]*>[\\s\\S]*?<\\/svg>`,
+            'gi'
+        );
+        remainingSource = remainingSource.replace(visualizationPattern, '');
+    }
+
+    return remainingSource;
+};
+
 for (const file of ejsFiles) {
     const source = fs.readFileSync(file, 'utf8');
-    if (/<svg\b/i.test(source) && !allowedInlineSvgFiles.has(relative(file))) {
+    const sourceWithoutApprovedVisualizations = stripApprovedDataVisualizations(file, source);
+
+    if (/<svg\b/i.test(sourceWithoutApprovedVisualizations) && !allowedInlineSvgFiles.has(relative(file))) {
         failures.push(`${relative(file)} contains custom inline SVG outside approved brand/theme partials`);
     }
 }

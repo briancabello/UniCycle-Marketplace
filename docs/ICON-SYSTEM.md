@@ -64,6 +64,18 @@ Approved dedicated SVG assets:
 
 Do not create custom SVG for search, edit, delete, close, bookmark, menu, arrows, or another ordinary interface control.
 
+### Inline SVG data visualizations
+
+An SVG that renders project data is a visualization, not an icon. It may be used without adding a chart package when a small, static chart is sufficient, but it must be registered separately so the icon check does not become a general inline-SVG loophole.
+
+Approved data visualizations:
+
+| File | Marker | Role |
+|---|---|---|
+| `views/student/dashboard.ejs` | `data-uc-visualization="sales-overview"` | Student Potential Earnings versus Recorded Sales donut |
+
+Keep chart meaning on an accessible wrapper with a text alternative. The inner SVG is decorative and must remain hidden from assistive technology. Do not place custom control icons inside a visualization exception.
+
 ## Accessibility contract
 
 - Treat icon glyphs and generated Lucide SVG as decorative implementation details.
@@ -103,7 +115,7 @@ The check verifies:
 - Every Bootstrap Icon element is hidden from assistive technology.
 - Every category icon exists in the installed Lucide exports.
 - Lucide stays within approved category/public-board templates.
-- Custom inline SVG and dedicated SVG assets stay within the approved register.
+- Custom inline SVG, registered data visualizations, and dedicated SVG assets stay within their approved registers.
 - Raster file extensions do not contain SVG markup.
 - The Lucide helper preserves its accessibility attributes.
 - Message sent/seen states keep text equivalents.

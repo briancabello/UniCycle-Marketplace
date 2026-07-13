@@ -1,0 +1,33 @@
+<%
+    const askingPrice = Number(item.price?.asking || 0);
+    const retailPrice = Number(item.price?.retail || 0);
+    const hasTrackedSale = item.status === 'Sold' &&
+        item.price?.sale !== null && item.price?.sale !== undefined;
+    const displayPrice = hasTrackedSale ? Number(item.price.sale) : askingPrice;
+    const hasDifferentAskingPrice = hasTrackedSale && Math.abs(displayPrice - askingPrice) >= 0.01;
+    const discountBasis = hasTrackedSale ? displayPrice : askingPrice;
+    const discount = retailPrice > 0 && discountBasis < retailPrice
+        ? Math.round(((retailPrice - discountBasis) / retailPrice) * 100)
+        : 0;
+    const formatCardPrice = value => Number(value).toLocaleString(undefined, {
+        minimumFractionDigits: Number(value) % 1 === 0 ? 0 : 2,
+        maximumFractionDigits: 2
+    });
+%>
+<div class="listing-card-price-row">
+    <div class="listing-card-price-values">
+        <span class="price-text">$<%= formatCardPrice(displayPrice) %></span>
+        <% if (hasDifferentAskingPrice) { %>
+            <span class="listing-card-price-asking">Asked $<%= formatCardPrice(askingPrice) %></span>
+        <% } %>
+        <% if (retailPrice > askingPrice) { %>
+            <span class="text-muted small text-decoration-line-through">$<%= formatCardPrice(retailPrice) %></span>
+        <% } %>
+    </div>
+
+    <% if (discount > 0) { %>
+        <span class="badge-pill badge-soft-success small flex-shrink-0">
+            <%= discount %>% off
+        </span>
+    <% } %>
+</div>

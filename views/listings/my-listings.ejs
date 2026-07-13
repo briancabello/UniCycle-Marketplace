@@ -89,7 +89,7 @@
                             <% } %>
                         </div>
 
-                        <span class="status-chip position-absolute top-0 end-0 m-2 z-3
+                        <span class="status-chip status-chip--media position-absolute top-0 end-0 m-2 z-3
                             <%= item.status === 'Active' ? 'status-active' : '' %>
                             <%= item.status === 'Pending' ? 'status-pending' : '' %>
                             <%= item.status === 'Draft' ? 'status-inactive' : '' %>
@@ -112,30 +112,7 @@
                     <div class="p-3 flex-grow-1">
                         <h6 class="fw-bold text-truncate mb-2"><%= item.title %></h6>
 
-                        <div class="d-flex justify-content-between align-items-center mb-0">
-                            <div>
-                                <% const cardPrice = item.status === 'Sold' && item.price.sale !== null
-                                    ? item.price.sale
-                                    : item.price.asking; %>
-                                <span class="price-text">$<%= cardPrice.toLocaleString() %></span>
-                                <% if (item.status === 'Sold' && item.price.sale !== null) { %>
-                                    <span class="text-muted small ms-1">sold</span>
-                                <% } else if (item.price.retail > item.price.asking) { %>
-                                    <span class="text-muted small text-decoration-line-through ms-1">$<%= item.price.retail %></span>
-                                <% } %>
-                            </div>
-
-                            <%
-                                const discount = item.price.retail > 0
-                                    ? Math.round(((item.price.retail - item.price.asking) / item.price.retail) * 100)
-                                    : 0;
-                            %>
-                            <% if (item.status !== 'Sold' && discount > 0) { %>
-                                <span class="badge-pill badge-soft-success small">
-                                    <%= discount %>% off
-                                </span>
-                            <% } %>
-                        </div>
+                        <%- include('../partials/listing-card-price', { item }) %>
 
                         <% if (item.status === 'Rejected' && item.rejectionReason) { %>
                             <div class="alert alert-danger small py-2 px-3 mt-3 mb-0">
@@ -161,7 +138,7 @@
                                     data-mark-sold-id="<%= item._id %>"
                                     data-mark-sold-title="<%= item.title %>"
                                     data-mark-sold-price="<%= item.price.asking.toFixed(2) %>">
-                                <i class="bi bi-check-circle me-2" aria-hidden="true"></i>Mark Sold
+                                <i class="bi bi-check-circle me-2" aria-hidden="true"></i>Mark as Sold
                             </button>
                         </div>
                     <% } else { %>

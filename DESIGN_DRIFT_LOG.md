@@ -621,10 +621,10 @@ Observed inconsistency:
 Listing identity and conversation metadata were split across two equally weighted full-width rows, each with its own divider. This made one conversation header read like unrelated table rows and added unnecessary visual fragmentation.
 
 Correction:
-Merged listing identity, peer name, and started date into one header block. Removed the system-like `LISTING / ACTIVE` label and replaced the fragmented metadata with `Conversation with <peer> · Started <date>` beneath the listing title. One divider separates the complete header from the message stream, and View opens the listing in a secure, clearly labelled new tab so the Messages workspace stays open.
+Merged listing identity and supporting context into one header block. Removed the system-like `LISTING / ACTIVE` label; routine listing states remain hidden, while Sold appears only after the linked listing is completed. One divider separates the complete header from the message stream, and View opens the listing in a secure, clearly labelled new tab so the Messages workspace stays open.
 
 Rule updated:
-Conversation identity and metadata form one hierarchy, use natural-language phrasing, and share one boundary. Avoid system-style status strings when existing content already communicates the context. New-tab actions must communicate their behavior accessibly and include `rel="noopener"`.
+Conversation identity and metadata form one hierarchy and share one boundary. Avoid routine system-style status strings when existing content already communicates the context; Sold is the only listing-status chip shown because it materially changes the transaction. New-tab actions must communicate their behavior accessibly and include `rel="noopener"`.
 
 Files affected:
 `views/student/messages/index.ejs`, `public/css/pages/messaging.css`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
@@ -687,16 +687,50 @@ Files affected:
 ## Student seller analytics and actual sale tracking (2026-07-13)
 
 Date: 2026-07-13
-Component/page: Mark as Sold workflow, student dashboard KPIs/activity, and Profile Settings marketplace summary.
+Component/page: Mark as Sold workflow and Student Dashboard KPIs/activity.
 
 Observed inconsistency:
 Student KPI cards exposed totals without trustworthy time context, the dashboard named active asking value as potential earnings, Profile Settings called asking-price sums earned income, and the admin weekly sold count approximated sale time from `updated_at`. No actual sale price or durable view/save/inquiry/status event history existed, so a truthful seller graph was impossible.
 
 Correction:
-Added nullable actual `sale_price` and `sold_at` fields, transactional status/activity event recording, a required actual-price Mark as Sold modal, event-backed weekly deltas, a quiet Latest Sale strip, and a dedicated 30-day Seller Activity panel. Updated Profile Settings to a static, visually aligned Marketplace Summary using actual tracked sale values. Unknown legacy sale prices and times remain null instead of being guessed.
+Added nullable actual `sale_price` and `sold_at` fields, transactional status/activity event recording, a required actual-price Mark as Sold modal, event-backed weekly deltas, a Sales Overview donut, and a dedicated period-selectable Seller Activity panel. The established Active Listings, In Review, Items Sold, and Saved Items KPI set remains on the Dashboard, while Potential Earnings and Recorded Sales form the separate value comparison. The most recent tracked transaction is integrated as Last Sale inside that panel. Profile Settings stays focused on account information. Active dashboard listings expose Mark as Sold directly. Unknown legacy sale prices and times remain null instead of being guessed.
 
 Rule updated:
-KPI cards may show one event-backed weekly delta and one contextual line but never contain charts. Seller time series live in the dedicated activity panel. Sale and activity dates come only from explicit sale/status/activity records; `updated_at` is not a sale timestamp. Profile summary metrics share dashboard tokens and scale but remain static and icon-free.
+KPI cards may show one event-backed weekly delta and one concise destination/value line but never contain charts. Student seller KPI order is Active Listings, In Review, Items Sold, and Saved Items. Potential Earnings and Recorded Sales live in the separate Sales Overview donut and do not imply a target. Seller time series live in the dedicated activity panel, offer history-aware weekly periods, and never render dates before the first listing. Sale and activity dates come only from explicit sale/status/activity records; `updated_at` is not a sale timestamp. Seller KPIs do not appear in Profile Settings. Saved Items is the product term; the bookmark is its icon metaphor, not a competing feature name.
 
 Files affected:
-`database/schema.sql`, `database/{migrate,seedDemo}.js`, `database/migrations/006_add_seller_analytics.sql`, listing/favorite/messaging repositories and use cases, dashboard/profile/listing EJS views, shared Mark as Sold/stat-card partials, `public/css/pages/{admin,student-pages}.css`, architecture/design documentation, and targeted application tests.
+`database/schema.sql`, `database/{migrate,seedDemo}.js`, `database/migrations/006_add_seller_analytics.sql`, listing/favorite/messaging repositories and use cases, dashboard/profile/listing EJS views, shared Mark as Sold/stat-card partials, `public/css/{ux-rebuild.css,pages/admin.css,pages/student-pages.css}`, architecture/design documentation, and targeted application tests.
+
+## Sold listing history and media-status contrast (2026-07-13)
+
+Date: 2026-07-13
+Component/page: Student Dashboard, My Listings, saved/category listing cards, and shared status chips.
+
+Observed inconsistency:
+Sold seller cards removed the retail comparison and discount, newly tracked sales added a second `sold` text label beside the existing Sold badge, and translucent Active overlays became difficult to read against listing photos in both light and dark themes.
+
+Correction:
+Introduced one shared seller-card price partial. Tracked sales now show the actual sale price, an `Asked $X` note only when that amount differs, the original retail comparison, and the resulting discount. Legacy sold records retain their asking/retail history without fabricating a sale price. Media status chips now use opaque, palette-token fills with stable foreground contrast.
+
+Rule updated:
+Listing status is stated once through the status chip. Sold state must not erase known price history. Status chips over media use `status-chip--media`; translucent status treatments stay on quiet non-image surfaces.
+
+Files affected:
+`views/partials/listing-card-price.ejs`, student/dashboard and listing-card EJS views, `public/css/components/badges.css`, `public/css/pages/student-pages.css`, `DESIGN.md`, `.interface-design/system.md`, and `DESIGN_DRIFT_LOG.md`.
+
+## Dark-theme first paint and seller dashboard refinement (2026-07-13)
+
+Date: 2026-07-13
+Component/page: Shared layout theme initialization, Student Messages, and Student Dashboard analytics.
+
+Observed inconsistency:
+Every server-rendered page started with `data-bs-theme="light"`, while the stored dark preference was applied by a deferred footer script. Full navigations such as Mark as Sold redirects and message-thread selection could therefore expose a light frame. The Messages Sold chip sat inside secondary metadata, media status chips added an unnecessary border, and the seller dashboard had drifted from its established KPI meanings.
+
+Correction:
+Applied the validated saved theme synchronously in the document head before stylesheets load. Moved the conditional Sold chip beside the conversation listing title and removed borders from status chips over listing media. Restored the established Student KPI set and potential-earnings copy, replaced the standalone latest-sale strip with an integrated Last Sale row, added an accessible SVG Sales Overview donut, and made Seller Activity periods selectable and bounded by the first listing date.
+
+Rule updated:
+Saved theme state must be established before CSS paint on every server navigation. Message conversation headers show a borderless Sold chip beside the title only for sold listings. Student KPI labels retain their established product meanings; value comparison and time-series analysis stay in separate panels using real data and properly formatted dates.
+
+Files affected:
+`views/layouts/main.ejs`, `public/js/theme-toggle.js`, message/dashboard EJS views, dashboard use cases/tests, `public/css/{components/badges.css,pages/messaging.css,pages/student-pages.css}`, `scripts/checkIcons.js`, `docs/ICON-SYSTEM.md`, and design documentation.

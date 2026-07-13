@@ -481,11 +481,20 @@ Price display (added 2026-07-10):
 
 - Asking price gold (`--UC-TEXT-PRIMARY`); retail muted + strikethrough; discount
   a green `badge-soft-success` pill reading **"X% off"** — one wording everywhere.
+- Sold cards keep the original retail comparison and discount. When an actual
+  sale price is tracked, it becomes the primary amount and a different asking
+  price appears as quiet `Asked $X` context. Legacy sold records keep their
+  asking price without inventing an actual sale value. The Sold status chip is
+  the only sold-state label on the card.
+- Status chips placed over listing media use the opaque `status-chip--media`
+  treatment so Active, Sold, Pending, Draft, and Rejected remain legible over
+  photos in both themes. Media status chips are borderless; their solid fill and
+  text supply the complete boundary and state contrast.
 
 Dashboard stat cards / KPIs (added 2026-07-10):
 
 - Reusable partial `views/partials/admin-stat-card.ejs` + `.stat-card*` CSS. Used
-  by BOTH the admin and student dashboards (data-driven).
+  by the admin dashboard and all four Student Dashboard KPI cards.
 - Layout is horizontal: text block (left) — label on top, value + change/action
   beneath — and a **solid colour icon tile on the right**. NO gradients/neon
   (solid brand colours only: gold `--UC-PRIMARY` for `attention`, glaucous
@@ -499,23 +508,34 @@ Dashboard stat cards / KPIs (added 2026-07-10):
 - **KPIs carry unique numbers only.** Pending/actionable work belongs in the
   queues + the notification bell, NOT duplicated as KPI cards; the KPI row is the
   marketplace-health snapshot (Total Users, Active Listings, Items Sold, Total
-  Listings on admin; Active, In Review, Sold, Saved on student). No count is
-  shown twice on a page.
+  Listings on admin; Active Listings, In Review, Items Sold, and Saved Items on
+  the Student Dashboard). No count is shown twice on a page.
 - **No charts/sparklines on KPI cards.** A KPI card answers "how many"; trends
   live on the Analytics page (`/admin/stats`, which has the `.trend-bars`
   pattern). Keep the cards to number + delta.
 - Student KPI deltas come from durable listing status/activity events, never
-  `updated_at` approximations. Cards may include one short contextual line such
-  as asking value, actual sales value, or destination copy.
+  `updated_at` approximations. Cards may include one concise destination or
+  value line, including the active asking value.
+- Potential Earnings and Recorded Sales live in a separate Sales Overview panel.
+  Its SVG donut compares the two truthful values as tracked marketplace value;
+  it is not progress toward a goal and requires no chart dependency.
 - Student seller trends use one dedicated **Seller Activity** panel beneath the
-  KPI/attention area. It shows separate 30-day bar rows for listing views,
-  saves, inquiries, and completed sales. Do not move these charts into cards.
+  KPI/attention area. It shows separate bar rows for listing views, saves,
+  inquiries, and completed sales. A period dropdown offers up to Past 7 Days,
+  Past 2 Weeks, and Past 4 Weeks; available history begins at the seller's first
+  listing and date ranges include the year. Do not move these charts into cards.
 - A completed sale records the actual agreed price through the shared Mark as
-  Sold modal. The latest tracked sale may appear as a quiet informational strip;
-  it is not an alert, warning, or celebratory takeover.
-- Profile Settings uses a quieter, static Marketplace Summary: the same border,
-  radius, number scale, and responsive 4/2/1 rhythm as dashboard metrics, but no
-  icons, hover state, or action arrows.
+  Sold modal. The latest accurately tracked record appears as **Last Sale**
+  inside Sales Overview, not as a separate alert or strip.
+- Seller performance belongs on the Student Dashboard. Profile Settings stays
+  focused on identity, contact information, photo management, and account
+  controls; do not duplicate dashboard KPI cards there.
+- Use **Saved Items** as the visible feature name and **Save for later** as the
+  listing action. The familiar Bootstrap bookmark is the control metaphor; do
+  not rename the feature Favorites or expose repository-oriented terminology.
+- Active listing cards may pair Edit with the important **Mark as Sold** action.
+  The shared modal uses the standard icon + title + supporting name header,
+  dividers, Cancel-first footer, and an icon + visible-text commit button.
 
 Links:
 
@@ -635,7 +655,7 @@ Empty states:
 - Every empty state card must feature exactly one call-to-action button containing both a descriptive icon and text (e.g. `bi-plus-lg` for posting, `bi-x-circle` for clearing filters, `bi-arrow-clockwise` for moderation queues). For the Student Messages workspace layout, the detailed empty state panel (containing the "No Message Threads Yet" title and the "Find Listings" CTA button) is translocated to the wide right-hand conversation panel when the inbox has zero threads to keep the narrow sidebar clean. In this empty state, the left-hand sidebar displays a disabled search box and a simple "Inbox is empty" text block. When active threads exist, the sidebar search box is enabled and filters thread cards dynamically, and the right-hand panel renders a "Select a Listing Conversation" placeholder without any CTA buttons. The sidebar search and Recent/Unread controls share one compact top toolbar: the search uses the standard gray control surface with a `0.5px` semantic outer border and a fixed leading icon cell separated by a matching `0.5px` divider, while each sort control stacks an icon above a small monospace label and uses only a quiet surface shift for its active state. General empty layout styles must target direct child elements (using child combinators like `> i`) to prevent illustration styles from leaking into nested button icons.
 - Student message thread rows use a quiet vertical-dot action at the trailing edge. “Remove from inbox” is a per-user visibility action, never a shared-history delete: it hides the thread only for the acting student, marks their current messages read, preserves the other participant’s inbox, and restores the hidden thread when a new message arrives or the buyer intentionally reopens it from the listing. Confirmation uses one shared Bootstrap modal with a centered dialog, static backdrop, standard alert icon/title/subcopy/dividers, Cancel-first action order, and destructive-styled Remove action; native `confirm()` dialogs are not allowed for this flow.
 - The message composer is contextual: before the first message, use the “Message” label and prefill the editable starter “Hi, is this item still available?”; once the conversation has content, use “Reply” with the “Write your reply.” placeholder and an empty value. The server-rendered initial remaining count must include any prefilled starter so the counter is correct before JavaScript initializes. The 1500-character limit is shown as a live decreasing `LEFT` counter inset at the textarea’s bottom-right, styled with the semantic danger token and monospace metadata typography; reserve textarea bottom padding so content cannot overlap the counter.
-- Conversation headers are one unified context block, not two stacked divider rows: thumbnail and listing title lead, `Conversation with <peer> · Started <date>` sits beneath in muted natural language, and one bottom divider separates the complete header from the message stream. Do not show technical labels such as `LISTING / ACTIVE` when the title and View action already establish listing context. The View action opens the listing in a new tab with `target="_blank"`, `rel="noopener"`, an external-link icon, and an accessible new-tab label so the Messages workspace remains intact.
+- Conversation headers are one unified context block, not two stacked divider rows: thumbnail and listing title lead, supporting listing/conversation context sits beneath, and one bottom divider separates the complete header from the message stream. Do not show routine technical labels such as `LISTING / ACTIVE` when the title and View action already establish listing context. The only listing-status exception is a borderless Sold chip beside the title after the transaction is completed; Active, Pending, Draft, Rejected, and other states remain unlabelled in this pane. The View action opens the listing in a new tab with `target="_blank"`, `rel="noopener"`, an external-link icon, and an accessible new-tab label so the Messages workspace remains intact.
 
 Loading states and skeletons:
 

@@ -14,8 +14,7 @@ export const createProfileUseCases = ({
             return fail('User not found.', 'USER_NOT_FOUND');
         }
 
-        const stats = await marketplaceReadRepository.getUserListingStats(user.id);
-        return ok({ user, stats });
+        return ok({ user });
     },
 
     async updateProfile(userId, input) {

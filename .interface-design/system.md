@@ -27,7 +27,7 @@ UniCycle v2 uses a flat campus-market workspace language: practical, student-foc
 
 - Student messages use a listing-tied split pane: thread list on the left, active conversation on the right.
 - Thread rows include listing thumbnail, peer name, listing title, last-message preview, and an unread count badge.
-- Conversation headers must keep listing context visible with thumbnail, title, status, and a link back to the listing.
+- Conversation headers keep listing context visible with thumbnail, title, condition, price, and a link back to the listing. Show a borderless Sold chip beside the title only when the listing is Sold; Active, Pending, Draft, Rejected, and other states stay unlabelled in this pane.
 - Message bubbles stay rectangular and flat. Current-user bubbles use a soft Tuscan Sun border/fill; other-user bubbles use elevated neutral surfaces.
 - Message metadata uses monospace styling for timestamps, listing tags, counts, and system labels.
 - Mobile messaging stacks thread list above the active conversation.
@@ -64,8 +64,12 @@ UniCycle v2 uses a flat campus-market workspace language: practical, student-foc
 
 ## Student Seller Analytics
 
-- Dashboard KPI cards remain compact and clickable: unique count, optional event-backed `+N this week`, one contextual line, and the established solid icon tile.
-- Never put charts or sparklines inside KPI cards. Use one bordered Seller Activity panel with four aligned 30-day bar rows: listing views, saves, inquiries, and completed sales.
+- Seller performance metrics belong on the Student Dashboard, not Profile Settings. Preserve the established KPI order and labels: Active Listings, In Review, Items Sold, and Saved Items. Cards may use one event-backed `+N this week` plus one short destination/value line.
+- Never put charts or sparklines inside KPI cards. Potential Earnings and Recorded Sales belong in the separate Sales Overview panel, where a token-colored SVG donut describes their share of tracked marketplace value without claiming progress toward a target.
+- Seller Activity uses one bordered panel with four aligned bar rows: listing views, saves, inquiries, and completed sales. Its period control offers up to Past 7 Days, Past 2 Weeks, and Past 4 Weeks, cropped so no dates precede the seller's first listing.
 - Weekly deltas and charts must come from durable event timestamps. Do not infer seller activity from aggregate totals or `updated_at`.
-- Latest Sale is a quiet informational strip shown only for accurately tracked sales; it is not an alert state.
-- Profile Settings uses static Marketplace Summary cards with the same border, radius, typography scale, and responsive 4/2/1 rhythm, without dashboard icons or hover behavior.
+- The most recent accurately tracked sale appears as a compact Last Sale row inside Sales Overview; do not add a separate Latest Sale strip.
+- Active listing cards may pair Edit with Mark as Sold. The shared sale modal follows the standard operational dialog structure: meaningful Bootstrap icon tile, visible title and listing name, dividers, Cancel first, and icon plus visible text on the commit action.
+- Sold listing cards keep the retail comparison and discount when those values exist. A tracked actual sale price is primary, a different asking price is secondary context, and the visible Sold badge is the only sold-state label.
+- Status chips over listing media use opaque, borderless, theme-aware fills with readable foreground contrast. Quiet translucent status treatments are reserved for non-image surfaces.
+- The visible feature name is Saved Items. Use the Bootstrap bookmark as its control metaphor and "Save for later" for the listing action; do not introduce Favorites as a second user-facing term.

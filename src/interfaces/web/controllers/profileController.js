@@ -18,7 +18,6 @@ export const createProfileController = ({ profileUseCases, authUseCases }) => ({
             res.render('profile/index', {
                 title: 'My Profile',
                 profile: new UserDTO(result.value.user),
-                stats: result.value.stats,
                 user: getCurrentUser(req)
             });
         } catch (error) {

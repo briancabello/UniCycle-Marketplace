@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createDashboardUseCases } from '../../src/application/dashboard/dashboardUseCases.js';
 
-test('student dashboard returns trustworthy weekly metrics and 30-day seller activity', async () => {
+test('student dashboard returns trustworthy weekly metrics and history-aware seller activity', async () => {
     const weekly = { activated: 1, submitted: 2, sold: 1, saved: 3 };
     const latestSale = {
         id: 11,
@@ -17,9 +17,9 @@ test('student dashboard returns trustworthy weekly metrics and 30-day seller act
         },
         marketplaceReadRepository: {
             getUserListings: async () => [
-                { id: 10, status: 'Active', price: { asking: 100, sale: null } },
-                { id: 11, status: 'Sold', price: { asking: 20, sale: 18 } },
-                { id: 12, status: 'Pending', price: { asking: 45, sale: null } }
+                { id: 10, status: 'Active', price: { asking: 100, sale: null }, createdAt: new Date('2026-07-01T12:00:00') },
+                { id: 11, status: 'Sold', price: { asking: 20, sale: 18 }, createdAt: new Date('2026-07-05T12:00:00') },
+                { id: 12, status: 'Pending', price: { asking: 45, sale: null }, createdAt: new Date('2026-07-10T12:00:00') }
             ],
             getSellerWeeklyStats: async () => weekly,
             getSellerActivity: async () => [
@@ -45,12 +45,19 @@ test('student dashboard returns trustworthy weekly metrics and 30-day seller act
         saved: 2,
         weekly
     });
-    assert.equal(result.value.data.activeListingValue, 100);
-    assert.equal(result.value.data.salesValue, 18);
-    assert.equal(result.value.data.latestSale, latestSale);
-    assert.equal(result.value.data.sellerActivity.days, 30);
-    assert.equal(result.value.data.sellerActivity.startLabel, 'Jun 14');
-    assert.equal(result.value.data.sellerActivity.endLabel, 'Jul 13');
+    assert.deepEqual(result.value.data.salesOverview, {
+        potentialEarnings: 100,
+        recordedSales: 18,
+        trackedValue: 118,
+        potentialShare: 84.75,
+        recordedShare: 15.25,
+        lastSale: latestSale
+    });
+    assert.equal(result.value.data.sellerActivity.days, 13);
+    assert.deepEqual(result.value.data.sellerActivity.periods, [
+        { days: 7, label: 'Past 7 Days', rangeLabel: 'Jul 7–13, 2026' },
+        { days: 13, label: 'Since First Listing', rangeLabel: 'Jul 1–13, 2026' }
+    ]);
     assert.equal(result.value.data.sellerActivity.hasActivity, true);
     assert.deepEqual(
         result.value.data.sellerActivity.series.map(series => [series.key, series.total]),

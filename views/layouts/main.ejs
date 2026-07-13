@@ -10,6 +10,19 @@
     <title><%= title %> - UniCycle</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 
+    <script>
+        (() => {
+            try {
+                const savedTheme = localStorage.getItem('theme');
+                if (savedTheme === 'dark' || savedTheme === 'light') {
+                    document.documentElement.setAttribute('data-bs-theme', savedTheme);
+                }
+            } catch (error) {
+                // Local storage can be unavailable in privacy-restricted contexts.
+            }
+        })();
+    </script>
+
     <!-- Bootstrap CSS (self-hosted, pinned via npm) -->
     <link href="/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="/vendor/bootstrap-icons/bootstrap-icons.min.css">

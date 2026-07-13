@@ -932,7 +932,8 @@ small,
 }
 
 /* Modal Alert Icon Wrapper */
-.modal-alert-icon {
+.modal-alert-icon,
+.modal-action-icon {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -943,6 +944,10 @@ small,
     background: var(--UC-SURFACE);
     color: var(--UC-DANGER);
     flex: 0 0 auto;
+}
+
+.modal-action-icon {
+    color: var(--UC-ACCENT-DARK);
 }
 
 /* Inset Modal Divider */

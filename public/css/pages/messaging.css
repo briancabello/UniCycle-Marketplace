@@ -601,6 +601,23 @@
     white-space: nowrap;
 }
 
+.conversation-listing-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+}
+
+.conversation-listing-title h3 {
+    min-width: 0;
+}
+
+.conversation-listing-title .status-chip {
+    flex: 0 0 auto;
+    border: 0;
+    padding: 0.3rem 0.5rem;
+}
+
 .conversation-context {
     display: flex;
     align-items: center;

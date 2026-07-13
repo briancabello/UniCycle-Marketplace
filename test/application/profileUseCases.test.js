@@ -42,6 +42,16 @@ const createHarness = ({
     return { calls, profileUseCases };
 };
 
+test('getProfile returns account data without loading dashboard seller metrics', async () => {
+    const { profileUseCases } = createHarness();
+
+    const result = await profileUseCases.getProfile(7);
+
+    assert.equal(result.ok, true);
+    assert.equal(result.value.user.id, 7);
+    assert.equal('stats' in result.value, false);
+});
+
 test('updateAvatar persists the new path before removing the previous managed avatar', async () => {
     const { calls, profileUseCases } = createHarness();
     const result = await profileUseCases.updateAvatar(7, {

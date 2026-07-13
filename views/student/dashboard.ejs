@@ -14,9 +14,9 @@
     </a>
 </div>
 
-<!-- KPI row (shared stat-card component). Drafts/rejections live in "Needs
-     attention" below, so they're not duplicated here. -->
-<div class="stat-card-grid">
+<!-- Restore the established Student Dashboard KPI set. Drafts and rejections
+     remain in Needs attention instead of becoming additional cards. -->
+<div class="stat-card-grid student-kpi-grid">
     <%- include('../partials/admin-stat-card', { card: {
         href: '/listings/my-listings?status=Active',
         icon: 'bi-bag',
@@ -24,7 +24,7 @@
         label: 'Active Listings',
         variant: 'positive',
         delta: stats.weekly.activated > 0 ? `+${stats.weekly.activated} this week` : null,
-        meta: `$${activeListingValue.toLocaleString()} asking value`
+        meta: `$${salesOverview.potentialEarnings.toLocaleString()} asking value`
     } }) %>
 
     <%- include('../partials/admin-stat-card', { card: {
@@ -45,7 +45,7 @@
         label: 'Items Sold',
         variant: 'positive',
         delta: stats.weekly.sold > 0 ? `+${stats.weekly.sold} this week` : null,
-        meta: `$${salesValue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} actual sales`
+        meta: `$${salesOverview.recordedSales.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} actual sales`
     } }) %>
 
     <%- include('../partials/admin-stat-card', { card: {
@@ -58,23 +58,69 @@
     } }) %>
 </div>
 
-<% if (latestSale) { %>
-    <section class="seller-latest-sale" aria-label="Latest completed sale">
-        <span class="seller-latest-sale__icon" aria-hidden="true">
-            <i class="bi bi-check-circle" aria-hidden="true"></i>
-        </span>
-        <div class="seller-latest-sale__body">
-            <span class="seller-latest-sale__label">Latest Sale</span>
-            <strong><%= latestSale.title %></strong>
-            <span>
-                $<%= latestSale.salePrice.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %>
-                &middot;
-                <%= new Date(latestSale.soldAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) %>
-            </span>
+<section class="sales-overview-panel" aria-labelledby="salesOverviewTitle">
+    <div class="sales-overview-head">
+        <div>
+            <h3 id="salesOverviewTitle">Sales Overview</h3>
+            <p>Recorded sales compared with the asking value of your active listings.</p>
         </div>
         <a href="/listings/my-listings?status=Sold" class="board-link">View sold items</a>
-    </section>
-<% } %>
+    </div>
+
+    <div class="sales-overview-body">
+        <div class="sales-donut"
+             role="img"
+             aria-label="Tracked value: $<%= salesOverview.trackedValue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %>. Potential earnings: $<%= salesOverview.potentialEarnings.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %>. Recorded sales: $<%= salesOverview.recordedSales.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %>.">
+            <svg viewBox="0 0 120 120"
+                 data-uc-visualization="sales-overview"
+                 aria-hidden="true"
+                 focusable="false">
+                <circle class="sales-donut__track" cx="60" cy="60" r="48" pathLength="100"></circle>
+                <circle class="sales-donut__potential" cx="60" cy="60" r="48" pathLength="100"
+                        stroke-dasharray="<%= salesOverview.potentialShare %> <%= 100 - salesOverview.potentialShare %>"></circle>
+                <circle class="sales-donut__recorded" cx="60" cy="60" r="48" pathLength="100"
+                        stroke-dasharray="<%= salesOverview.recordedShare %> <%= 100 - salesOverview.recordedShare %>"
+                        stroke-dashoffset="-<%= salesOverview.potentialShare %>"></circle>
+            </svg>
+            <span class="sales-donut__center" aria-hidden="true">
+                <strong>$<%= salesOverview.trackedValue.toLocaleString(undefined, { maximumFractionDigits: 2 }) %></strong>
+                <span>Tracked Value</span>
+            </span>
+        </div>
+
+        <div class="sales-overview-details">
+            <dl class="sales-value-list">
+                <div class="sales-value-item sales-value-item--potential">
+                    <dt><span aria-hidden="true"></span>Potential Earnings</dt>
+                    <dd>$<%= salesOverview.potentialEarnings.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %></dd>
+                    <small>Active asking value</small>
+                </div>
+                <div class="sales-value-item sales-value-item--recorded">
+                    <dt><span aria-hidden="true"></span>Recorded Sales</dt>
+                    <dd>$<%= salesOverview.recordedSales.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %></dd>
+                    <small>Actual tracked sale prices</small>
+                </div>
+            </dl>
+
+            <% if (salesOverview.lastSale) { %>
+                <div class="sales-last-sale">
+                    <span class="sales-last-sale__icon" aria-hidden="true">
+                        <i class="bi bi-check-circle" aria-hidden="true"></i>
+                    </span>
+                    <div>
+                        <span>Last Sale</span>
+                        <strong><%= salesOverview.lastSale.title %></strong>
+                        <small>
+                            $<%= salesOverview.lastSale.salePrice.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %>
+                            &middot;
+                            <%= new Date(salesOverview.lastSale.soldAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) %>
+                        </small>
+                    </div>
+                </div>
+            <% } %>
+        </div>
+    </div>
+</section>
 
 <!-- Needs attention: drafts to finish, rejections to fix -->
 <% if (needsAttention.length > 0) { %>
@@ -132,24 +178,42 @@
     <div class="seller-activity-head">
         <div>
             <h5 id="sellerActivityTitle">Seller Activity</h5>
-            <p>Views, saves, inquiries, and completed sales over the last <%= sellerActivity.days %> days.</p>
+            <p>Views, saves, inquiries, and completed sales from your real listing history.</p>
         </div>
-        <span class="seller-activity-period"><%= sellerActivity.startLabel %>–<%= sellerActivity.endLabel %></span>
+        <% if (sellerActivity.currentPeriod) { %>
+            <div class="seller-activity-controls">
+                <label class="visually-hidden" for="sellerActivityPeriod">Activity period</label>
+                <select class="form-select form-select-sm" id="sellerActivityPeriod"
+                        <%= sellerActivity.periods.length === 1 ? 'disabled' : '' %>>
+                    <% sellerActivity.periods.forEach((period, index) => { %>
+                        <option value="<%= period.days %>"
+                                data-range-label="<%= period.rangeLabel %>"
+                                <%= index === sellerActivity.periods.length - 1 ? 'selected' : '' %>>
+                            <%= period.label %>
+                        </option>
+                    <% }) %>
+                </select>
+                <span class="seller-activity-period" id="sellerActivityRange"><%= sellerActivity.currentPeriod.rangeLabel %></span>
+            </div>
+        <% } %>
     </div>
 
     <% if (sellerActivity.hasActivity) { %>
         <div class="seller-activity-series-list">
             <% sellerActivity.series.forEach(series => { %>
-                <div class="seller-activity-series seller-activity-series--<%= series.key %>">
+                <div class="seller-activity-series seller-activity-series--<%= series.key %>"
+                     data-activity-series data-activity-label="<%= series.label %>">
                     <div class="seller-activity-series__summary">
                         <span><%= series.label %></span>
-                        <strong><%= series.total.toLocaleString() %></strong>
+                        <strong data-activity-total><%= series.total.toLocaleString() %></strong>
                     </div>
                     <div class="seller-activity-chart"
                          role="img"
-                         aria-label="<%= series.label %>: <%= series.total %> total during the last <%= sellerActivity.days %> days">
+                         style="--activity-columns: <%= series.points.length %>;"
+                         aria-label="<%= series.label %>: <%= series.total %> total from <%= sellerActivity.currentPeriod.rangeLabel %>">
                         <% series.points.forEach(point => { %>
                             <span class="seller-activity-chart__day" aria-hidden="true"
+                                  data-activity-value="<%= point.value %>"
                                   title="<%= point.label %>: <%= point.value %>">
                                 <span style="--activity-value: <%= point.percent %>%;"></span>
                             </span>
@@ -165,6 +229,57 @@
         </div>
     <% } %>
 </section>
+
+<% if (sellerActivity.hasActivity && sellerActivity.periods.length > 1) { %>
+    <script>
+        (() => {
+            const periodSelect = document.getElementById('sellerActivityPeriod');
+            const rangeLabel = document.getElementById('sellerActivityRange');
+            const seriesRows = Array.from(document.querySelectorAll('[data-activity-series]'));
+
+            const updateActivityPeriod = () => {
+                const selectedDays = Number(periodSelect?.value || 0);
+                const selectedOption = periodSelect?.selectedOptions[0];
+                if (!selectedDays || !selectedOption) return;
+
+                if (rangeLabel) rangeLabel.textContent = selectedOption.dataset.rangeLabel || '';
+
+                seriesRows.forEach(row => {
+                    const points = Array.from(row.querySelectorAll('.seller-activity-chart__day'));
+                    const firstVisibleIndex = Math.max(0, points.length - selectedDays);
+                    const visibleValues = points
+                        .slice(firstVisibleIndex)
+                        .map(point => Number(point.dataset.activityValue || 0));
+                    const maximum = Math.max(0, ...visibleValues);
+                    let total = 0;
+
+                    points.forEach((point, index) => {
+                        const isVisible = index >= firstVisibleIndex;
+                        const value = Number(point.dataset.activityValue || 0);
+                        point.hidden = !isVisible;
+                        if (isVisible) {
+                            total += value;
+                            const bar = point.firstElementChild;
+                            const percentage = maximum === 0 ? 0 : Math.max(8, Math.round((value / maximum) * 100));
+                            bar?.style.setProperty('--activity-value', `${percentage}%`);
+                        }
+                    });
+
+                    const totalElement = row.querySelector('[data-activity-total]');
+                    const chart = row.querySelector('.seller-activity-chart');
+                    const label = row.dataset.activityLabel || 'Activity';
+                    if (totalElement) totalElement.textContent = total.toLocaleString();
+                    if (chart) {
+                        chart.style.setProperty('--activity-columns', String(Math.min(selectedDays, points.length)));
+                        chart.setAttribute('aria-label', `${label}: ${total} total from ${selectedOption.dataset.rangeLabel || ''}`);
+                    }
+                });
+            };
+
+            periodSelect?.addEventListener('change', updateActivityPeriod);
+        })();
+    </script>
+<% } %>
 
 <!-- Recent Listings -->
 <% if (listings.length > 0) { %>
@@ -189,7 +304,7 @@
                                 <% } %>
                             </div>
 
-                            <span class="status-chip position-absolute top-0 end-0 m-2 z-3
+                            <span class="status-chip status-chip--media position-absolute top-0 end-0 m-2 z-3
                                 <%= item.status === 'Active' ? 'status-active' : '' %>
                                 <%= item.status === 'Pending' ? 'status-pending' : '' %>
                                 <%= item.status === 'Draft' ? 'status-inactive' : '' %>
@@ -212,30 +327,7 @@
                         <div class="p-3 flex-grow-1">
                             <h6 class="fw-bold text-truncate mb-2"><%= item.title %></h6>
 
-                            <div class="d-flex justify-content-between align-items-center mb-0">
-                                <div>
-                                    <% const dashboardCardPrice = item.status === 'Sold' && item.price.sale !== null
-                                        ? item.price.sale
-                                        : item.price.asking; %>
-                                    <span class="price-text">$<%= dashboardCardPrice.toLocaleString() %></span>
-                                    <% if (item.status === 'Sold' && item.price.sale !== null) { %>
-                                        <span class="text-muted small ms-1">sold</span>
-                                    <% } else if (item.price.retail > item.price.asking) { %>
-                                        <span class="text-muted small text-decoration-line-through ms-1">$<%= item.price.retail %></span>
-                                    <% } %>
-                                </div>
-
-                                <%
-                                    const discount = item.price.retail > 0
-                                        ? Math.round(((item.price.retail - item.price.asking) / item.price.retail) * 100)
-                                        : 0;
-                                %>
-                                <% if (item.status !== 'Sold' && discount > 0) { %>
-                                    <span class="badge-pill badge-soft-success small">
-                                        <%= discount %>% off
-                                    </span>
-                                <% } %>
-                            </div>
+                            <%- include('../partials/listing-card-price', { item }) %>
                         </div>
                     </a>
 
@@ -244,6 +336,19 @@
                             <a href="/listings/upload/<%= item._id %>" class="btn btn-sm btn-uc-main w-100">
                                 <i class="bi bi-camera me-2" aria-hidden="true"></i>Add Photos
                             </a>
+                        <% } else if (item.status === 'Active') { %>
+                            <div class="d-flex gap-2">
+                                <a href="/listings/edit/<%= item._id %>" class="btn btn-sm btn-uc-subtle flex-grow-1">
+                                    <i class="bi bi-pencil me-2" aria-hidden="true"></i>Edit
+                                </a>
+                                <button type="button" class="btn btn-sm btn-uc-main flex-grow-1"
+                                        data-bs-toggle="modal" data-bs-target="#markSoldModal"
+                                        data-mark-sold-id="<%= item._id %>"
+                                        data-mark-sold-title="<%= item.title %>"
+                                        data-mark-sold-price="<%= item.price.asking.toFixed(2) %>">
+                                    <i class="bi bi-check-circle me-2" aria-hidden="true"></i>Mark as Sold
+                                </button>
+                            </div>
                         <% } else { %>
                             <a href="/listings/edit/<%= item._id %>" class="btn btn-sm btn-uc-subtle w-100">
                                 <i class="bi bi-pencil me-2" aria-hidden="true"></i>Edit Listing
@@ -265,4 +370,8 @@
             <i class="bi bi-plus-lg me-2" aria-hidden="true"></i>Post your first item
         </a>
     </div>
+<% } %>
+
+<% if (listings.some(item => item.status === 'Active')) { %>
+    <%- include('../partials/mark-sold-modal') %>
 <% } %>

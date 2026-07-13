@@ -4,9 +4,9 @@
             <h2 class="fw-bold mb-0">Saved Items</h2>
             <p class="text-muted small mb-0">
                 <% if (listings.length > 0) { %>
-                    <%= listings.length %> item<%= listings.length !== 1 ? 's' : '' %> you bookmarked while browsing.
+                    <%= listings.length %> item<%= listings.length !== 1 ? 's' : '' %> you saved while browsing.
                 <% } else { %>
-                    Listings you bookmarked while browsing.
+                    Listings you saved while browsing.
                 <% } %>
             </p>
         </div>
@@ -35,7 +35,7 @@
                                     <% } %>
                                 </div>
 
-                                <span class="status-chip position-absolute top-0 end-0 m-2 z-3 <%= item.status === 'Active' ? 'status-active' : 'status-sold' %>">
+                                <span class="status-chip status-chip--media position-absolute top-0 end-0 m-2 z-3 <%= item.status === 'Active' ? 'status-active' : 'status-sold' %>">
                                     <%= item.status %>
                                 </span>
 
@@ -77,7 +77,7 @@
                             <form action="/listings/favorite/<%= item._id %>" method="POST" class="m-0">
                                 <button type="submit" class="btn btn-sm btn-uc-subtle w-100 text-danger"
                                         title="Remove from saved" aria-label="Remove <%= item.title %> from saved items">
-                                    <i class="bi bi-bookmark-x me-2" aria-hidden="true"></i>Remove Listing
+                                    <i class="bi bi-bookmark-x me-2" aria-hidden="true"></i>Remove from Saved
                                 </button>
                             </form>
                         </div>
@@ -91,7 +91,7 @@
                 <i class="bi bi-bookmark" aria-hidden="true"></i>
             </div>
             <h3>No Saved Items Yet</h3>
-            <p>Tap the bookmark on any listing to keep it here for later.</p>
+            <p>Select the bookmark on any listing to save it here for later.</p>
             <a href="/listings" class="btn btn-uc-main px-4">
                 <i class="bi bi-shop me-2" aria-hidden="true"></i>Browse Marketplace
             </a>

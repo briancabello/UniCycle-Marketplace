@@ -4,8 +4,12 @@ const htmlElement = document.documentElement;
 
 // 1. Function to get current preference
 const getPreferredTheme = () => {
-    const savedTheme = localStorage.getItem('theme');
-    if (savedTheme) return savedTheme;
+    try {
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme === 'dark' || savedTheme === 'light') return savedTheme;
+    } catch (error) {
+        // Fall back to the server-rendered light theme when storage is blocked.
+    }
     return 'light';
 };
 
@@ -40,7 +44,11 @@ if (themeToggle) {
         const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
 
         htmlElement.setAttribute('data-bs-theme', newTheme);
-        localStorage.setItem('theme', newTheme);
+        try {
+            localStorage.setItem('theme', newTheme);
+        } catch (error) {
+            // Keep the in-page theme usable even when storage is unavailable.
+        }
         if (themeIcon) {
             updateIcon(newTheme);
         }

@@ -55,8 +55,36 @@
    soft Active/pending chips. Uses --UC-INK / --UC-BG-BODY so it inverts to a
    high-contrast fill in both light and dark themes. */
 .status-sold {
-    background: var(--UC-INK) !important;
-    color: var(--UC-BG-BODY) !important;
+    background: var(--UC-GRAPHITE) !important;
+    color: var(--UC-TEXT-INVERSE) !important;
+}
+
+/* Listing status chips sit over unpredictable photography. Their media variant
+   is deliberately opaque so neither the photo nor page theme can reduce text
+   contrast. Non-media status chips retain the quieter surface treatments above. */
+.status-chip--media {
+    border: 0;
+    backdrop-filter: none;
+}
+
+.status-chip--media.status-active {
+    background: color-mix(in srgb, var(--UC-GLAUCOUS) 72%, var(--UC-GRAPHITE)) !important;
+    color: var(--UC-TEXT-INVERSE) !important;
+}
+
+.status-chip--media.status-pending {
+    background: var(--UC-PRIMARY) !important;
+    color: var(--UC-GRAPHITE) !important;
+}
+
+.status-chip--media.status-inactive {
+    background: var(--UC-CHARCOAL) !important;
+    color: var(--UC-TEXT-INVERSE) !important;
+}
+
+.status-chip--media.status-rejected {
+    background: color-mix(in srgb, var(--UC-DANGER) 72%, var(--UC-GRAPHITE)) !important;
+    color: var(--UC-TEXT-INVERSE) !important;
 }
 
 .alert,

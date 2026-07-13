@@ -1,15 +1,15 @@
 <%
-    // Reusable admin dashboard stat card — horizontal: text (left) + icon tile (right).
-    // Expects `card`: { href, icon, value, label, variant, action?, delta? }
+    // Reusable portal stat card — horizontal: text (left) + icon tile (right).
+    // Expects `card`: { href?, icon, value, label, variant, action?, delta?, meta? }
     const variant = card.variant || 'neutral';
     const isLink = Boolean(card.href);
-    const tag = isLink ? 'a' : 'div';
+    const tag = isLink ? 'a' : 'article';
     const ariaBits = [card.label + ': ' + card.value];
     if (card.delta) ariaBits.push(card.delta);
     if (card.meta) ariaBits.push(card.meta);
     if (card.action) ariaBits.push(card.action);
 %>
-<<%= tag %> class="stat-card stat-card--<%= variant %>"<% if (isLink) { %> href="<%= card.href %>" aria-label="<%= ariaBits.join(', ') %>"<% } %>>
+<<%= tag %> class="stat-card stat-card--<%= variant %> <%= isLink ? 'stat-card--link' : 'stat-card--static' %>"<% if (isLink) { %> href="<%= card.href %>" aria-label="<%= ariaBits.join(', ') %>"<% } %>>
     <div class="stat-card__body">
         <div class="stat-card__label"><%= card.label %></div>
         <div class="stat-card__metric">

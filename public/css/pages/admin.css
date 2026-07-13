@@ -119,11 +119,11 @@
 }
 
 /* Clickable cards get a subtle border-colour change only — no elevation/motion. */
-.stat-card:hover {
+.stat-card--link:hover {
     border-color: var(--stat-border-hover, var(--UC-BORDER-STRONG));
 }
 
-.stat-card:focus-visible {
+.stat-card--link:focus-visible {
     outline: 2px solid color-mix(in srgb, var(--UC-PRIMARY) 55%, transparent);
     outline-offset: 2px;
 }
@@ -159,6 +159,7 @@
     line-height: 1;
     color: var(--UC-TEXT-MAIN);
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
 }
 
 /* Growth change, inline after the value (e.g. "+9 this week"). */
@@ -223,7 +224,7 @@
 /* Variant: positive — cool glaucous tile; growth change reads in the accent. */
 .stat-card--positive {
     --stat-icon-bg: var(--UC-GLAUCOUS);
-    --stat-icon-fg: #f8f9f4;
+    --stat-icon-fg: var(--UC-TEXT-INVERSE);
     --stat-border-hover: var(--UC-BORDER-STRONG);
 }
 

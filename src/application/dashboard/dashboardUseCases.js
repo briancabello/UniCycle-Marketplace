@@ -20,18 +20,77 @@ const normalizeActivityDate = (value) => {
     return formatDateKey(value);
 };
 
-const buildSellerActivity = (rows, now, days = 30) => {
+const formatActivityRange = (startDate, endDate) => {
+    if (!startDate || !endDate) return '';
+
+    const sameYear = startDate.getFullYear() === endDate.getFullYear();
+    const sameMonth = sameYear && startDate.getMonth() === endDate.getMonth();
+    const startMonth = startDate.toLocaleDateString('en-US', { month: 'short' });
+
+    if (sameMonth) {
+        return `${startMonth} ${startDate.getDate()}–${endDate.getDate()}, ${endDate.getFullYear()}`;
+    }
+
+    const startLabel = startDate.toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        ...(sameYear ? {} : { year: 'numeric' })
+    });
+    const endLabel = endDate.toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric'
+    });
+    return `${startLabel} – ${endLabel}`;
+};
+
+const buildActivityPeriods = (dates) => {
+    const availableDays = dates.length;
+    if (availableDays === 0) return [];
+
+    const periodDays = [...new Set([7, 14, 28].map(days => Math.min(days, availableDays)))];
+    return periodDays.map(days => {
+        let label = 'Since First Listing';
+        if (days === 7) label = 'Past 7 Days';
+        if (days === 14) label = 'Past 2 Weeks';
+        if (days === 28) label = 'Past 4 Weeks';
+
+        return {
+            days,
+            label,
+            rangeLabel: formatActivityRange(
+                dates[availableDays - days].value,
+                dates[availableDays - 1].value
+            )
+        };
+    });
+};
+
+const buildSellerActivity = (rows, now, days = 28, firstListingAt = null) => {
     const dates = [];
     const endDate = new Date(now);
     endDate.setHours(0, 0, 0, 0);
 
-    for (let offset = days - 1; offset >= 0; offset -= 1) {
-        const date = new Date(endDate);
-        date.setDate(endDate.getDate() - offset);
-        dates.push({
-            key: formatDateKey(date),
-            label: date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
-        });
+    const firstListingDate = firstListingAt ? new Date(firstListingAt) : null;
+    if (firstListingDate && !Number.isNaN(firstListingDate.getTime())) {
+        firstListingDate.setHours(0, 0, 0, 0);
+    }
+
+    const windowStart = new Date(endDate);
+    windowStart.setDate(endDate.getDate() - (days - 1));
+    const startDate = firstListingDate && firstListingDate > windowStart
+        ? firstListingDate
+        : windowStart;
+
+    if (firstListingDate && firstListingDate <= endDate) {
+        for (let cursor = new Date(startDate); cursor <= endDate; cursor.setDate(cursor.getDate() + 1)) {
+            const date = new Date(cursor);
+            dates.push({
+                key: formatDateKey(date),
+                label: date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+                value: date
+            });
+        }
     }
 
     const counts = new Map();
@@ -59,12 +118,29 @@ const buildSellerActivity = (rows, now, days = 30) => {
         };
     });
 
+    const periods = buildActivityPeriods(dates);
     return {
-        days,
-        startLabel: dates[0]?.label || '',
-        endLabel: dates[dates.length - 1]?.label || '',
+        days: dates.length,
+        periods,
+        currentPeriod: periods[periods.length - 1] || null,
         hasActivity: series.some(item => item.total > 0),
         series
+    };
+};
+
+const buildSalesOverview = ({ potentialEarnings, recordedSales, latestSale }) => {
+    const trackedValue = potentialEarnings + recordedSales;
+    const recordedShare = trackedValue > 0
+        ? Number(((recordedSales / trackedValue) * 100).toFixed(2))
+        : 0;
+
+    return {
+        potentialEarnings,
+        recordedSales,
+        trackedValue,
+        potentialShare: trackedValue > 0 ? Number((100 - recordedShare).toFixed(2)) : 0,
+        recordedShare,
+        lastSale: latestSale
     };
 };
 
@@ -127,7 +203,7 @@ export const createDashboardUseCases = ({
             marketplaceReadRepository.getUserListings(currentUser.id),
             favoriteRepository.getFavoriteListingIds(currentUser.id),
             marketplaceReadRepository.getSellerWeeklyStats(currentUser.id),
-            marketplaceReadRepository.getSellerActivity(currentUser.id, 30),
+            marketplaceReadRepository.getSellerActivity(currentUser.id, 28),
             marketplaceReadRepository.getLatestTrackedSale(currentUser.id)
         ]);
         const stats = {
@@ -144,6 +220,12 @@ export const createDashboardUseCases = ({
         const salesValue = listings
             .filter((listing) => listing.status === 'Sold' && listing.price?.sale !== null)
             .reduce((sum, listing) => sum + (listing.price?.sale || 0), 0);
+        const listingDates = listings
+            .map(listing => new Date(listing.createdAt))
+            .filter(date => !Number.isNaN(date.getTime()));
+        const firstListingAt = listingDates.length > 0
+            ? new Date(Math.min(...listingDates.map(date => date.getTime())))
+            : null;
 
         return ok({
             view: 'student/dashboard',
@@ -151,10 +233,12 @@ export const createDashboardUseCases = ({
             data: {
                 listings,
                 stats: { ...stats, weekly },
-                activeListingValue,
-                salesValue,
-                latestSale,
-                sellerActivity: buildSellerActivity(activityRows, clock(), 30)
+                salesOverview: buildSalesOverview({
+                    potentialEarnings: activeListingValue,
+                    recordedSales: salesValue,
+                    latestSale
+                }),
+                sellerActivity: buildSellerActivity(activityRows, clock(), 28, firstListingAt)
             }
         });
     }
