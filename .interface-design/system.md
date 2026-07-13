@@ -39,6 +39,7 @@ UniCycle v2 uses a flat campus-market workspace language: practical, student-foc
 - Public inquiry text and internal admin resolution notes should be visually separated.
 - Support actions are internal-only unless an email provider is intentionally added later.
 - Status chips use existing badge/status styles: unresolved as urgent, in-progress as pending, resolved as active.
+- Student Support uses the workspace breadcrumb as its visible page locator and the ticket board or shared zero-request state as its first surface on the global portal content ceiling. Do not repeat a large title, request-count subtitle, or local action block. Its single icon-and-label New Request action links to `/contact` from the portal header; the zero-request empty state retains its contextual Contact Admins action.
 
 ## Public Contact Patterns
 

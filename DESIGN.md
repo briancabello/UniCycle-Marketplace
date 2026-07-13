@@ -351,7 +351,7 @@ Primary navigation:
 
 - Public: Browse Listings, Latest Listings, Budget Finds, Like New, auth actions.
 - Portal sidebar: Dashboard, Marketplace, My Listings, Messages, admin links, Profile Settings.
-- Student Dashboard and My Listings header action: Sell Item. Saved Items and Student Messages header action: Browse Marketplace.
+- Student Dashboard and My Listings header action: Sell Item. Saved Items and Student Messages header action: Browse Marketplace. Student Support header action: New Request.
 
 Secondary navigation:
 

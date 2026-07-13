@@ -1060,3 +1060,20 @@ Dashboard drafts use the shared listing grid rather than a separate section, and
 
 Files affected:
 `views/student/dashboard.ejs`, `public/css/pages/student-pages.css`, `.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
+
+## Compact Student Support locator and request action (2026-07-13)
+
+Date: 2026-07-13
+Component/page: Student Support page and portal header.
+
+Observed inconsistency:
+Student Support repeated the workspace breadcrumb with a large My Support Requests title, dynamic request-count subtitle, and local New Request button, leaving the ticket board lower than other compact student routes.
+
+Correction:
+Renamed the route locator to Support, removed the repeated visible title, subtitle, and local action block, retained a visually hidden page heading, and moved the single icon-and-label New Request action to the portal header. The ticket board or shared zero-request state now begins on the global portal content ceiling. Updated report follow-up copy to point users to Support.
+
+Rule updated:
+Compact Student Support uses its breadcrumb as the visible locator and exposes one New Request portal-header action. Ticket content or the shared empty state is the first page surface; empty Support may still retain its contextual Contact Admins action.
+
+Files affected:
+`views/student/support.ejs`, `views/partials/portal-header.ejs`, `src/interfaces/web/controllers/messageController.js`, `views/listings/details.ejs`, `.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.

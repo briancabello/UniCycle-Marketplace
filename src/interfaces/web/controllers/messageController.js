@@ -223,7 +223,7 @@ export const createMessageController = ({ messagingUseCases }) => ({
         try {
             const result = await messagingUseCases.getMySupportRequests(req.user);
             res.render('student/support', {
-                title: 'My Support Requests',
+                title: 'Support',
                 inquiries: result.value.inquiries,
                 user: req.user
             });
