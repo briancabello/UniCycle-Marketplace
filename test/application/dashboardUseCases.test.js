@@ -4,12 +4,6 @@ import { createDashboardUseCases } from '../../src/application/dashboard/dashboa
 
 test('student dashboard returns trustworthy weekly metrics and history-aware seller activity', async () => {
     const weekly = { activated: 1, submitted: 2, sold: 1, saved: 3 };
-    const latestSale = {
-        id: 11,
-        title: 'Desk Lamp',
-        salePrice: 18,
-        soldAt: new Date('2026-07-12T12:00:00')
-    };
     const useCases = createDashboardUseCases({
         userRepository: {},
         favoriteRepository: {
@@ -17,9 +11,9 @@ test('student dashboard returns trustworthy weekly metrics and history-aware sel
         },
         marketplaceReadRepository: {
             getUserListings: async () => [
-                { id: 10, status: 'Active', price: { asking: 100, sale: null }, createdAt: new Date('2026-07-01T12:00:00') },
-                { id: 11, status: 'Sold', price: { asking: 20, sale: 18 }, createdAt: new Date('2026-07-05T12:00:00') },
-                { id: 12, status: 'Pending', price: { asking: 45, sale: null }, createdAt: new Date('2026-07-10T12:00:00') }
+                { id: 10, title: 'Desk Chair', status: 'Active', price: { asking: 100, sale: null }, createdAt: new Date('2026-07-01T12:00:00'), soldAt: null },
+                { id: 11, title: 'Desk Lamp', status: 'Sold', price: { asking: 20, sale: 18 }, createdAt: new Date('2026-07-05T12:00:00'), soldAt: new Date('2026-07-12T12:00:00') },
+                { id: 12, title: 'Textbook', status: 'Pending', price: { asking: 45, sale: null }, createdAt: new Date('2026-07-10T12:00:00'), soldAt: null }
             ],
             getSellerWeeklyStats: async () => weekly,
             getSellerActivity: async () => [
@@ -27,8 +21,7 @@ test('student dashboard returns trustworthy weekly metrics and history-aware sel
                 { metric: 'save', date: '2026-07-12', total: 1 },
                 { metric: 'inquiry', date: '2026-07-11', total: 2 },
                 { metric: 'sales', date: '2026-07-10', total: 1 }
-            ],
-            getLatestTrackedSale: async () => latestSale
+            ]
         },
         clock: () => new Date('2026-07-13T12:00:00')
     });
@@ -50,9 +43,15 @@ test('student dashboard returns trustworthy weekly metrics and history-aware sel
         recordedSales: 18,
         trackedValue: 118,
         potentialShare: 84.75,
-        recordedShare: 15.25,
-        lastSale: latestSale
+        recordedShare: 15.25
     });
+    assert.deepEqual(result.value.data.recentTransactions, [{
+        id: 11,
+        _id: 11,
+        title: 'Desk Lamp',
+        salePrice: 18,
+        soldAt: new Date('2026-07-12T12:00:00')
+    }]);
     assert.equal(result.value.data.sellerActivity.days, 13);
     assert.deepEqual(result.value.data.sellerActivity.periods, [
         { days: 7, label: 'Past 7 Days', rangeLabel: 'Jul 7–13, 2026' },

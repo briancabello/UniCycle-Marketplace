@@ -315,28 +315,6 @@ export const createMarketplaceReadRepository = (dbClient) => ({
         }));
     },
 
-    async getLatestTrackedSale(userId) {
-        const [rows] = await dbClient.query(
-            `SELECT id, title, sale_price, sold_at
-             FROM listings
-             WHERE owner_id = ?
-               AND status = 'Sold'
-               AND sale_price IS NOT NULL
-               AND sold_at IS NOT NULL
-             ORDER BY sold_at DESC
-             LIMIT 1`,
-            [userId]
-        );
-
-        if (!rows[0]) return null;
-        return {
-            id: rows[0].id,
-            title: rows[0].title,
-            salePrice: Number(rows[0].sale_price),
-            soldAt: rows[0].sold_at
-        };
-    },
-
     async getPendingListings() {
         const [rows] = await dbClient.query(
             `SELECT ${listingSelect}

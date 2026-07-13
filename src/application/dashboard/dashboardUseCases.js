@@ -128,7 +128,7 @@ const buildSellerActivity = (rows, now, days = 28, firstListingAt = null) => {
     };
 };
 
-const buildSalesOverview = ({ potentialEarnings, recordedSales, latestSale }) => {
+const buildSalesOverview = ({ potentialEarnings, recordedSales }) => {
     const trackedValue = potentialEarnings + recordedSales;
     const recordedShare = trackedValue > 0
         ? Number(((recordedSales / trackedValue) * 100).toFixed(2))
@@ -139,10 +139,24 @@ const buildSalesOverview = ({ potentialEarnings, recordedSales, latestSale }) =>
         recordedSales,
         trackedValue,
         potentialShare: trackedValue > 0 ? Number((100 - recordedShare).toFixed(2)) : 0,
-        recordedShare,
-        lastSale: latestSale
+        recordedShare
     };
 };
+
+const buildRecentTransactions = (listings) => listings
+    .filter(listing => listing.status === 'Sold'
+        && listing.price?.sale !== null
+        && listing.soldAt
+        && !Number.isNaN(new Date(listing.soldAt).getTime()))
+    .sort((left, right) => new Date(right.soldAt) - new Date(left.soldAt))
+    .slice(0, 3)
+    .map(listing => ({
+        id: listing.id,
+        _id: listing._id || listing.id,
+        title: listing.title,
+        salePrice: listing.price.sale,
+        soldAt: listing.soldAt
+    }));
 
 export const createDashboardUseCases = ({
     userRepository,
@@ -199,12 +213,11 @@ export const createDashboardUseCases = ({
             });
         }
 
-        const [listings, savedIds, weekly, activityRows, latestSale] = await Promise.all([
+        const [listings, savedIds, weekly, activityRows] = await Promise.all([
             marketplaceReadRepository.getUserListings(currentUser.id),
             favoriteRepository.getFavoriteListingIds(currentUser.id),
             marketplaceReadRepository.getSellerWeeklyStats(currentUser.id),
-            marketplaceReadRepository.getSellerActivity(currentUser.id, 28),
-            marketplaceReadRepository.getLatestTrackedSale(currentUser.id)
+            marketplaceReadRepository.getSellerActivity(currentUser.id, 28)
         ]);
         const stats = {
             total: listings.length,
@@ -235,9 +248,9 @@ export const createDashboardUseCases = ({
                 stats: { ...stats, weekly },
                 salesOverview: buildSalesOverview({
                     potentialEarnings: activeListingValue,
-                    recordedSales: salesValue,
-                    latestSale
+                    recordedSales: salesValue
                 }),
+                recentTransactions: buildRecentTransactions(listings),
                 sellerActivity: buildSellerActivity(activityRows, clock(), 28, firstListingAt)
             }
         });

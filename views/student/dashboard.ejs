@@ -14,8 +14,8 @@
     </a>
 </div>
 
-<!-- Restore the established Student Dashboard KPI set. Drafts and rejections
-     remain in Needs attention instead of becoming additional cards. -->
+<!-- Student Dashboard KPIs. Drafts and rejections remain in Needs attention;
+     unread communication uses the same count as the sidebar badge. -->
 <div class="stat-card-grid student-kpi-grid">
     <%- include('../partials/admin-stat-card', { card: {
         href: '/listings/my-listings?status=Active',
@@ -23,19 +23,15 @@
         value: stats.active,
         label: 'Active Listings',
         variant: 'positive',
-        delta: stats.weekly.activated > 0 ? `+${stats.weekly.activated} this week` : null,
-        meta: `$${salesOverview.potentialEarnings.toLocaleString()} asking value`
+        delta: stats.weekly.activated > 0 ? `+${stats.weekly.activated} this week` : null
     } }) %>
 
     <%- include('../partials/admin-stat-card', { card: {
-        href: '/listings/my-listings?status=Pending',
-        icon: 'bi-hourglass-split',
-        value: stats.pending,
-        label: 'In Review',
-        variant: 'neutral',
-        delta: stats.weekly.submitted > 0 ? `+${stats.weekly.submitted} this week` : null,
-        deltaTone: 'attention',
-        meta: 'Track review status'
+        href: '/dashboard/messages',
+        icon: 'bi-chat-dots',
+        value: typeof unreadMessages !== 'undefined' ? unreadMessages : 0,
+        label: 'Unread Messages',
+        variant: 'attention'
     } }) %>
 
     <%- include('../partials/admin-stat-card', { card: {
@@ -44,8 +40,7 @@
         value: stats.sold,
         label: 'Items Sold',
         variant: 'positive',
-        delta: stats.weekly.sold > 0 ? `+${stats.weekly.sold} this week` : null,
-        meta: `$${salesOverview.recordedSales.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} actual sales`
+        delta: stats.weekly.sold > 0 ? `+${stats.weekly.sold} this week` : null
     } }) %>
 
     <%- include('../partials/admin-stat-card', { card: {
@@ -53,8 +48,7 @@
         icon: 'bi-bookmark-fill',
         value: stats.saved,
         label: 'Saved Items',
-        variant: 'neutral',
-        meta: 'Open saved items'
+        variant: 'neutral'
     } }) %>
 </div>
 
@@ -64,7 +58,6 @@
             <h3 id="salesOverviewTitle">Sales Overview</h3>
             <p>Recorded sales compared with the asking value of your active listings.</p>
         </div>
-        <a href="/listings/my-listings?status=Sold" class="board-link">View sold items</a>
     </div>
 
     <div class="sales-overview-body">
@@ -76,11 +69,11 @@
                  aria-hidden="true"
                  focusable="false">
                 <circle class="sales-donut__track" cx="60" cy="60" r="48" pathLength="100"></circle>
-                <circle class="sales-donut__potential" cx="60" cy="60" r="48" pathLength="100"
-                        stroke-dasharray="<%= salesOverview.potentialShare %> <%= 100 - salesOverview.potentialShare %>"></circle>
                 <circle class="sales-donut__recorded" cx="60" cy="60" r="48" pathLength="100"
-                        stroke-dasharray="<%= salesOverview.recordedShare %> <%= 100 - salesOverview.recordedShare %>"
-                        stroke-dashoffset="-<%= salesOverview.potentialShare %>"></circle>
+                        stroke-dasharray="<%= salesOverview.recordedShare %> <%= 100 - salesOverview.recordedShare %>"></circle>
+                <circle class="sales-donut__potential" cx="60" cy="60" r="48" pathLength="100"
+                        stroke-dasharray="<%= salesOverview.potentialShare %> <%= 100 - salesOverview.potentialShare %>"
+                        stroke-dashoffset="-<%= salesOverview.recordedShare %>"></circle>
             </svg>
             <span class="sales-donut__center" aria-hidden="true">
                 <strong>$<%= salesOverview.trackedValue.toLocaleString(undefined, { maximumFractionDigits: 2 }) %></strong>
@@ -88,37 +81,18 @@
             </span>
         </div>
 
-        <div class="sales-overview-details">
-            <dl class="sales-value-list">
-                <div class="sales-value-item sales-value-item--potential">
-                    <dt><span aria-hidden="true"></span>Potential Earnings</dt>
-                    <dd>$<%= salesOverview.potentialEarnings.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %></dd>
-                    <small>Active asking value</small>
-                </div>
-                <div class="sales-value-item sales-value-item--recorded">
-                    <dt><span aria-hidden="true"></span>Recorded Sales</dt>
-                    <dd>$<%= salesOverview.recordedSales.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %></dd>
-                    <small>Actual tracked sale prices</small>
-                </div>
-            </dl>
-
-            <% if (salesOverview.lastSale) { %>
-                <div class="sales-last-sale">
-                    <span class="sales-last-sale__icon" aria-hidden="true">
-                        <i class="bi bi-check-circle" aria-hidden="true"></i>
-                    </span>
-                    <div>
-                        <span>Last Sale</span>
-                        <strong><%= salesOverview.lastSale.title %></strong>
-                        <small>
-                            $<%= salesOverview.lastSale.salePrice.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %>
-                            &middot;
-                            <%= new Date(salesOverview.lastSale.soldAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) %>
-                        </small>
-                    </div>
-                </div>
-            <% } %>
-        </div>
+        <dl class="sales-value-list">
+            <div class="sales-value-item sales-value-item--potential">
+                <dt><span aria-hidden="true"></span>Potential Earnings</dt>
+                <dd>$<%= salesOverview.potentialEarnings.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %></dd>
+                <small>Active asking value</small>
+            </div>
+            <div class="sales-value-item sales-value-item--recorded">
+                <dt><span aria-hidden="true"></span>Recorded Sales</dt>
+                <dd>$<%= salesOverview.recordedSales.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %></dd>
+                <small>Actual tracked sale prices</small>
+            </div>
+        </dl>
     </div>
 </section>
 
@@ -178,7 +152,7 @@
     <div class="seller-activity-head">
         <div>
             <h5 id="sellerActivityTitle">Seller Activity</h5>
-            <p>Views, saves, inquiries, and completed sales from your real listing history.</p>
+            <p>Tracked listing activity for the selected period.</p>
         </div>
         <% if (sellerActivity.currentPeriod) { %>
             <div class="seller-activity-controls">
@@ -189,16 +163,16 @@
                         <option value="<%= period.days %>"
                                 data-range-label="<%= period.rangeLabel %>"
                                 <%= index === sellerActivity.periods.length - 1 ? 'selected' : '' %>>
-                            <%= period.label %>
+                            <%= period.rangeLabel.toUpperCase() %>
                         </option>
                     <% }) %>
                 </select>
-                <span class="seller-activity-period" id="sellerActivityRange"><%= sellerActivity.currentPeriod.rangeLabel %></span>
             </div>
         <% } %>
     </div>
 
     <% if (sellerActivity.hasActivity) { %>
+        <% const activityMaximum = Math.max(0, ...sellerActivity.series.map(series => series.total)); %>
         <div class="seller-activity-series-list">
             <% sellerActivity.series.forEach(series => { %>
                 <div class="seller-activity-series seller-activity-series--<%= series.key %>"
@@ -207,16 +181,14 @@
                         <span><%= series.label %></span>
                         <strong data-activity-total><%= series.total.toLocaleString() %></strong>
                     </div>
-                    <div class="seller-activity-chart"
+                    <div class="seller-activity-bar"
                          role="img"
-                         style="--activity-columns: <%= series.points.length %>;"
                          aria-label="<%= series.label %>: <%= series.total %> total from <%= sellerActivity.currentPeriod.rangeLabel %>">
+                        <span class="seller-activity-bar__fill"
+                              data-activity-bar
+                              style="--activity-width: <%= activityMaximum === 0 ? 0 : ((series.total / activityMaximum) * 100).toFixed(2) %>%;"></span>
                         <% series.points.forEach(point => { %>
-                            <span class="seller-activity-chart__day" aria-hidden="true"
-                                  data-activity-value="<%= point.value %>"
-                                  title="<%= point.label %>: <%= point.value %>">
-                                <span style="--activity-value: <%= point.percent %>%;"></span>
-                            </span>
+                            <span hidden data-activity-point data-activity-value="<%= point.value %>"></span>
                         <% }) %>
                     </div>
                 </div>
@@ -234,7 +206,6 @@
     <script>
         (() => {
             const periodSelect = document.getElementById('sellerActivityPeriod');
-            const rangeLabel = document.getElementById('sellerActivityRange');
             const seriesRows = Array.from(document.querySelectorAll('[data-activity-series]'));
 
             const updateActivityPeriod = () => {
@@ -242,35 +213,31 @@
                 const selectedOption = periodSelect?.selectedOptions[0];
                 if (!selectedDays || !selectedOption) return;
 
-                if (rangeLabel) rangeLabel.textContent = selectedOption.dataset.rangeLabel || '';
-
-                seriesRows.forEach(row => {
-                    const points = Array.from(row.querySelectorAll('.seller-activity-chart__day'));
+                const updatedRows = seriesRows.map(row => {
+                    const points = Array.from(row.querySelectorAll('[data-activity-point]'));
                     const firstVisibleIndex = Math.max(0, points.length - selectedDays);
                     const visibleValues = points
                         .slice(firstVisibleIndex)
                         .map(point => Number(point.dataset.activityValue || 0));
-                    const maximum = Math.max(0, ...visibleValues);
-                    let total = 0;
+                    const total = visibleValues.reduce((sum, value) => sum + value, 0);
 
-                    points.forEach((point, index) => {
-                        const isVisible = index >= firstVisibleIndex;
-                        const value = Number(point.dataset.activityValue || 0);
-                        point.hidden = !isVisible;
-                        if (isVisible) {
-                            total += value;
-                            const bar = point.firstElementChild;
-                            const percentage = maximum === 0 ? 0 : Math.max(8, Math.round((value / maximum) * 100));
-                            bar?.style.setProperty('--activity-value', `${percentage}%`);
-                        }
-                    });
+                    return { row, total };
+                });
+
+                const maximum = Math.max(0, ...updatedRows.map(item => item.total));
+
+                updatedRows.forEach(({ row, total }) => {
 
                     const totalElement = row.querySelector('[data-activity-total]');
-                    const chart = row.querySelector('.seller-activity-chart');
+                    const chart = row.querySelector('.seller-activity-bar');
+                    const bar = row.querySelector('[data-activity-bar]');
                     const label = row.dataset.activityLabel || 'Activity';
                     if (totalElement) totalElement.textContent = total.toLocaleString();
+                    if (bar) {
+                        const percentage = maximum === 0 ? 0 : Number(((total / maximum) * 100).toFixed(2));
+                        bar.style.setProperty('--activity-width', `${percentage}%`);
+                    }
                     if (chart) {
-                        chart.style.setProperty('--activity-columns', String(Math.min(selectedDays, points.length)));
                         chart.setAttribute('aria-label', `${label}: ${total} total from ${selectedOption.dataset.rangeLabel || ''}`);
                     }
                 });
@@ -279,6 +246,38 @@
             periodSelect?.addEventListener('change', updateActivityPeriod);
         })();
     </script>
+<% } %>
+
+<% if (recentTransactions.length > 0) { %>
+    <section class="recent-transactions-panel" aria-labelledby="recentTransactionsTitle">
+        <div class="recent-transactions-head">
+            <div>
+                <h5 id="recentTransactionsTitle">Recent Transactions</h5>
+                <p>Your latest completed sales with recorded prices.</p>
+            </div>
+            <a href="/listings/my-listings?status=Sold" class="board-link">View all sold items</a>
+        </div>
+        <ol class="recent-transactions-list">
+            <% recentTransactions.forEach(transaction => { %>
+                <li>
+                    <a href="<%= listingUrl(transaction) %>" class="recent-transaction-row">
+                        <span class="recent-transaction-icon" aria-hidden="true">
+                            <i class="bi bi-check-lg" aria-hidden="true"></i>
+                        </span>
+                        <span class="recent-transaction-copy">
+                            <strong><%= transaction.title %></strong>
+                            <time datetime="<%= new Date(transaction.soldAt).toISOString() %>">
+                                Sold <%= new Date(transaction.soldAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) %>
+                            </time>
+                        </span>
+                        <strong class="recent-transaction-price">
+                            $<%= transaction.salePrice.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %>
+                        </strong>
+                    </a>
+                </li>
+            <% }) %>
+        </ol>
+    </section>
 <% } %>
 
 <!-- Recent Listings -->

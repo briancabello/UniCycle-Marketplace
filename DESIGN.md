@@ -508,25 +508,35 @@ Dashboard stat cards / KPIs (added 2026-07-10):
 - **KPIs carry unique numbers only.** Pending/actionable work belongs in the
   queues + the notification bell, NOT duplicated as KPI cards; the KPI row is the
   marketplace-health snapshot (Total Users, Active Listings, Items Sold, Total
-  Listings on admin; Active Listings, In Review, Items Sold, and Saved Items on
-  the Student Dashboard). No count is shown twice on a page.
+  Listings on admin; Active Listings, Unread Messages, Items Sold, and Saved
+  Items on the Student Dashboard). The Unread Messages card deliberately mirrors
+  the sidebar badge because both are navigation surfaces backed by one global
+  unread count; it links to Messages and has no delta or metadata line.
 - **No charts/sparklines on KPI cards.** A KPI card answers "how many"; trends
   live on the Analytics page (`/admin/stats`, which has the `.trend-bars`
   pattern). Keep the cards to number + delta.
 - Student KPI deltas come from durable listing status/activity events, never
-  `updated_at` approximations. Cards may include one concise destination or
-  value line, including the active asking value.
+  `updated_at` approximations. Student cards stop after the value and optional
+  event-backed delta; they do not include a second metadata line.
 - Potential Earnings and Recorded Sales live in a separate Sales Overview panel.
   Its SVG donut compares the two truthful values as tracked marketplace value;
-  it is not progress toward a goal and requires no chart dependency.
+  it is not progress toward a goal and requires no chart dependency. Potential
+  value uses Tuscan Sun and finalized recorded value uses Glaucous blue in both
+  the donut and its matching legend indicator. The left-to-right donut order
+  matches the top-to-bottom metric order: Potential first, Recorded second.
 - Student seller trends use one dedicated **Seller Activity** panel beneath the
-  KPI/attention area. It shows separate bar rows for listing views, saves,
-  inquiries, and completed sales. A period dropdown offers up to Past 7 Days,
-  Past 2 Weeks, and Past 4 Weeks; available history begins at the seller's first
-  listing and date ranges include the year. Do not move these charts into cards.
+  KPI/attention area. It shows compact proportional horizontal bars for listing
+  views, saves, inquiries, and completed sales. All four use Glaucous blue and
+  one selected-period maximum, so identical totals produce identical widths.
+  Each inline label/total sits 0.75rem from a shared track capped at 28rem. The
+  period dropdown shows concrete uppercase date ranges for windows of up to 7,
+  14, and 28 days. Available history begins at the seller's first listing and
+  date ranges include the year; do not repeat the range below the control. Do not
+  move these charts into cards.
 - A completed sale records the actual agreed price through the shared Mark as
-  Sold modal. The latest accurately tracked record appears as **Last Sale**
-  inside Sales Overview, not as a separate alert or strip.
+  Sold modal. Sales Overview remains macro-only. Up to three accurately tracked
+  records appear in a separate **Recent Transactions** list with title, recorded
+  price, and explicit sold date.
 - Seller performance belongs on the Student Dashboard. Profile Settings stays
   focused on identity, contact information, photo management, and account
   controls; do not duplicate dashboard KPI cards there.

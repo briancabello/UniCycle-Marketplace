@@ -734,3 +734,88 @@ Saved theme state must be established before CSS paint on every server navigatio
 
 Files affected:
 `views/layouts/main.ejs`, `public/js/theme-toggle.js`, message/dashboard EJS views, dashboard use cases/tests, `public/css/{components/badges.css,pages/messaging.css,pages/student-pages.css}`, `scripts/checkIcons.js`, `docs/ICON-SYSTEM.md`, and design documentation.
+
+## Student seller analytics hierarchy correction (2026-07-13)
+
+Date: 2026-07-13
+Component/page: Student Dashboard KPI cards, Sales Overview, Seller Activity, and transaction history.
+
+Observed inconsistency:
+The four KPI cards repeated secondary values already explained by the analytics panels. Sales Overview reversed the intended potential/finalized color meanings and embedded a Last Sale row beneath the macro comparison, creating an unbalanced divider and unclear ownership. Seller Activity rendered daily values as long segmented tracks whose labels and totals were visually detached from the data.
+
+Correction:
+Removed the Student KPI metadata line while retaining trustworthy event-backed weekly deltas. Mapped Potential Earnings to Tuscan Sun and Recorded Sales to Glaucous blue consistently across the donut and legend. Kept Sales Overview macro-only, moved up to three accurately timed sales into a dedicated Recent Transactions list, and replaced the segmented daily treatment with compact proportional horizontal bars for the selected period.
+
+Rule updated:
+Student KPI cards contain label, value, icon, and at most one weekly delta. Sales Overview contains aggregate values only. Individual tracked sales belong to Recent Transactions. Seller Activity compares selected-period totals with recognizable proportional horizontal bars and keeps labels, totals, and bars in one compact row.
+
+Files affected:
+`views/student/dashboard.ejs`, `public/css/pages/student-pages.css`, `src/application/dashboard/dashboardUseCases.js`, `src/infrastructure/database/mysql/repositories/marketplaceReadRepository.js`, `test/application/dashboardUseCases.test.js`, `.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
+
+## Seller Activity proportional-bar calibration (2026-07-13)
+
+Date: 2026-07-13
+Component/page: Student Dashboard Seller Activity.
+
+Observed inconsistency:
+Although the rendered bars measured at the correct rounded ratios, multiple series colors and a 34rem track made equal totals appear visually inconsistent and detached the data from its labels.
+
+Correction:
+Standardized every analytical bar on Glaucous blue, preserved percentage precision to two decimal places, capped the shared track at 28rem, and moved each total inline with its label within 0.75rem of the bar.
+
+Rule updated:
+Seller Activity uses one selected-period maximum. Equal totals must render equal measured widths; every standard metric bar uses the same color, track width, and baseline. Bar percentages use `value / maximum × 100` with two-decimal precision.
+
+Files affected:
+`views/student/dashboard.ejs`, `public/css/pages/student-pages.css`, `.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
+
+## Sales Overview reading-order polish (2026-07-13)
+
+Date: 2026-07-13
+Component/page: Student Dashboard Sales Overview.
+
+Observed inconsistency:
+The donut rendered Recorded Sales on the left and Potential Earnings on the right while the stacked metrics presented Potential first and Recorded second. The top metric also sat optically close to the panel subtitle.
+
+Correction:
+Reversed only the donut segment order so its left-to-right reading matches the metric stack's top-to-bottom order, without changing either semantic color. Added four pixels of optical separation above the metric content.
+
+Rule updated:
+Sales Overview keeps Potential Earnings yellow and Recorded Sales blue. Its chart and metric stack share one reading order: Potential first, Recorded second.
+
+Files affected:
+`views/student/dashboard.ejs`, `public/css/pages/student-pages.css`, `.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
+
+## Student unread-messages KPI replacement (2026-07-13)
+
+Date: 2026-07-13
+Component/page: Student Dashboard KPI cards.
+
+Observed inconsistency:
+The In Review KPI duplicated listing-review information already represented by the Needs Attention workflow and did not surface the student's more immediate communication workload.
+
+Correction:
+Replaced the second KPI with Unread Messages. The card reuses the same middleware-provided unread count as the sidebar badge, links directly to Messages, uses the verified Bootstrap speech-bubble icon with the existing attention tile, and intentionally has no secondary text or weekly delta.
+
+Rule updated:
+The Student KPI order is Active Listings, Unread Messages, Items Sold, and Saved Items. Unread Messages must use the shared global count rather than a dashboard-specific query or hardcoded value. Its card ends after the primary value.
+
+Files affected:
+`views/student/dashboard.ejs`, `.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
+
+## Seller Activity date-range control simplification (2026-07-13)
+
+Date: 2026-07-13
+Component/page: Student Dashboard Seller Activity period control.
+
+Observed inconsistency:
+The control displayed the abstract label Since First Listing while repeating the actual range beneath it, making a simple four-day history occupy two labels.
+
+Correction:
+Changed every period option to display its concrete uppercase date range and removed the duplicated range line. The range still begins no earlier than the seller's first listing and continues to drive the selected activity totals and accessible chart labels.
+
+Rule updated:
+Seller Activity period options show date ranges, including the year, rather than relative labels. The selected range appears once inside the control.
+
+Files affected:
+`views/student/dashboard.ejs`, `public/css/pages/student-pages.css`, `.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
