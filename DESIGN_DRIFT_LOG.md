@@ -836,3 +836,20 @@ The two seller analytics panels share one desktop row and stack responsively. Th
 
 Files affected:
 `views/student/dashboard.ejs`, `public/css/pages/student-pages.css`, `.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
+
+## Seller listing-card action copy normalization (2026-07-13)
+
+Date: 2026-07-13
+Component/page: Student Dashboard Recent Listings and My Listings cards.
+
+Observed inconsistency:
+Active listing cards used the concise Edit label while Sold and other non-active cards used Edit Listing for the same compact card action. The Student Dashboard section heading also used sentence-style Recent listings beside title-style portal headings.
+
+Correction:
+Capitalized Recent Listings and standardized every compact seller-card edit action to the pencil icon plus Edit. Full listing-detail and edit-page workflow titles retain Edit Listing where the expanded wording provides useful page context.
+
+Rule updated:
+Repeated compact seller-card actions use Edit consistently across listing statuses. Use Edit Listing for page-level workflow titles or standalone important actions, not as a status-dependent card-label variation.
+
+Files affected:
+`views/student/dashboard.ejs`, `views/listings/my-listings.ejs`, `.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.

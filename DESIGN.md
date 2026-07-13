@@ -545,7 +545,10 @@ Dashboard stat cards / KPIs (added 2026-07-10):
 - Use **Saved Items** as the visible feature name and **Save for later** as the
   listing action. The familiar Bootstrap bookmark is the control metaphor; do
   not rename the feature Favorites or expose repository-oriented terminology.
-- Active listing cards may pair Edit with the important **Mark as Sold** action.
+- Compact seller listing cards use **Edit** for every editable status; do not mix
+  Edit and Edit Listing across repeated card footers. Active cards may pair Edit
+  with the important **Mark as Sold** action. Detail and form page titles may use
+  Edit Listing because they name the full workflow.
   The shared modal uses the standard icon + title + supporting name header,
   dividers, Cancel-first footer, and an icon + visible-text commit button.
 
