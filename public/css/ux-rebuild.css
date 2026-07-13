@@ -663,15 +663,11 @@ small,
 
 @media (min-width: 992px) {
     .portal-main-inner {
-        padding: 2.5rem;
-    }
-
-    .portal-main--student-compact > .portal-main-inner {
-        padding: var(--UC-SPACE-4) 2.5rem 2.5rem;
+        padding: var(--UC-SPACE-6) 2.5rem 2.5rem;
     }
 }
 
-.portal-main--student-compact > .portal-main-inner > .alert {
+.portal-main-inner > .alert {
     margin-bottom: var(--UC-SPACE-4) !important;
 }
 

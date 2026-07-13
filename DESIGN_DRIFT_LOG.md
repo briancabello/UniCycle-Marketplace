@@ -939,6 +939,23 @@ Authenticated student-panel actions linking to `/listings` use Browse Marketplac
 Files affected:
 `views/layouts/main.ejs`, `views/partials/portal-header.ejs`, `views/student/messages/index.ejs`, `public/css/pages/messaging.css`, `.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
 
+## Global portal content ceiling (2026-07-13)
+
+Date: 2026-07-13
+Component/page: Authenticated portal shell across student and admin routes.
+
+Observed inconsistency:
+The portal shell used a 2.5rem desktop top inset for general pages and a route-specific `--UC-SPACE-4` inset for selected student pages. That created two competing ceilings and encouraged content placement to appear tied to whichever sidebar item was active.
+
+Correction:
+Removed the route list and `.portal-main--student-compact` class from the shared layout. `.portal-main-inner` now owns one immutable `--UC-SPACE-6` (2rem) desktop top ceiling with 2.5rem side/bottom gutters across every authenticated route. The measured top gutter aligns the first page surface with the top of the Dashboard text label rather than the Dashboard control wrapper. Direct flash alerts use the same ceiling and one `--UC-SPACE-4` gap before page content. The Messages viewport calculation subtracts the 2rem top and 2.5rem bottom gutters so its expanded pane preserves the bottom boundary.
+
+Rule updated:
+Portal content aligns to the top of the Dashboard text label, never to a control wrapper or the active navigation item. Changing routes or active sidebar state must not change the main content's top coordinate.
+
+Files affected:
+`views/layouts/main.ejs`, `public/css/ux-rebuild.css`, `public/css/pages/messaging.css`, `.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
+
 ## Seller listing-card action copy normalization (2026-07-13)
 
 Date: 2026-07-13

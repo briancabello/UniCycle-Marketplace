@@ -1,10 +1,5 @@
 <%
     const useLandingMain = ['Home', 'How It Works', 'Safety Tips'].includes(title) || typeof publicPage !== 'undefined';
-    const compactStudentPaths = ['/dashboard', '/listings/my-listings', '/listings/saved', '/dashboard/messages'];
-    const useCompactStudentWorkspace = typeof userRole !== 'undefined'
-        && userRole === 'student'
-        && typeof currentPath === 'string'
-        && compactStudentPaths.includes(currentPath);
 %>
 <!DOCTYPE html>
 <html lang="en" data-bs-theme="light">
@@ -48,7 +43,7 @@
             <div class="portal-content-wrapper">
                 <%- include('../partials/portal-header') %>
                 
-                <main id="main-content" class="portal-main flex-grow-1 <%= useCompactStudentWorkspace ? 'portal-main--student-compact' : '' %>">
+                <main id="main-content" class="portal-main flex-grow-1">
                     <div class="portal-main-inner">
                         <%# Flash Messages %>
                         <% if (success_msg && success_msg.length > 0) { %>
