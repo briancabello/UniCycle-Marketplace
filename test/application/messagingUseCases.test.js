@@ -49,6 +49,10 @@ const createUseCases = (overrides = {}) => createMessagingUseCases({
     },
     unitOfWork: {
         run: async (work) => work({
+            listingRepository: {
+                recordActivityEvent: async () => {},
+                ...overrides.transactionalListingRepository
+            },
             messagingRepository: {
                 createInquiry: async (data) => ({ id: 1, ...data }),
                 findOrCreateThread: async () => ({ id: 12, listingId: 3, buyerId: 7, sellerId: 9 }),
@@ -218,6 +222,23 @@ test('startListingThread reuses an existing listing thread from the repository',
         ['open', { listingId: 3, buyerId: 7, sellerId: 9 }],
         ['restore', 44, 7]
     ]);
+});
+
+test('startListingThread records an inquiry event only for a newly created thread', async () => {
+    const events = [];
+    const messagingUseCases = createUseCases({
+        transactionalMessagingRepository: {
+            findOrCreateThread: async (data) => ({ id: 44, ...data, isNew: true })
+        },
+        transactionalListingRepository: {
+            recordActivityEvent: async (...args) => events.push(args)
+        }
+    });
+
+    const result = await messagingUseCases.startListingThread(3, student);
+
+    assert.equal(result.ok, true);
+    assert.deepEqual(events, [[3, 'Inquiry', 7]]);
 });
 
 test('getStudentInbox rejects a selected thread that does not belong to the user', async () => {

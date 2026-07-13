@@ -504,6 +504,18 @@ Dashboard stat cards / KPIs (added 2026-07-10):
 - **No charts/sparklines on KPI cards.** A KPI card answers "how many"; trends
   live on the Analytics page (`/admin/stats`, which has the `.trend-bars`
   pattern). Keep the cards to number + delta.
+- Student KPI deltas come from durable listing status/activity events, never
+  `updated_at` approximations. Cards may include one short contextual line such
+  as asking value, actual sales value, or destination copy.
+- Student seller trends use one dedicated **Seller Activity** panel beneath the
+  KPI/attention area. It shows separate 30-day bar rows for listing views,
+  saves, inquiries, and completed sales. Do not move these charts into cards.
+- A completed sale records the actual agreed price through the shared Mark as
+  Sold modal. The latest tracked sale may appear as a quiet informational strip;
+  it is not an alert, warning, or celebratory takeover.
+- Profile Settings uses a quieter, static Marketplace Summary: the same border,
+  radius, number scale, and responsive 4/2/1 rhythm as dashboard metrics, but no
+  icons, hover state, or action arrows.
 
 Links:
 

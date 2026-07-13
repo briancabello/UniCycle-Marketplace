@@ -7,7 +7,8 @@ const mapListing = (row) => ({
     description: row.description,
     price: {
         retail: Number(row.retail_price || 0),
-        asking: Number(row.asking_price || 0)
+        asking: Number(row.asking_price || 0),
+        sale: row.sale_price === null ? null : Number(row.sale_price)
     },
     condition: row.item_condition,
     status: row.status,
@@ -45,7 +46,8 @@ const mapListing = (row) => ({
         email: row.owner_email
     } : null,
     createdAt: row.created_at,
-    updatedAt: row.updated_at
+    updatedAt: row.updated_at,
+    soldAt: row.sold_at
 });
 
 const mapCategory = (row) => ({
@@ -209,7 +211,9 @@ export const createMarketplaceReadRepository = (dbClient) => ({
                 SUM(CASE WHEN status = 'Sold' THEN 1 ELSE 0 END) AS sold,
                 SUM(CASE WHEN status = 'Pending' THEN 1 ELSE 0 END) AS pending,
                 SUM(CASE WHEN status = 'Draft' THEN 1 ELSE 0 END) AS drafts,
-                SUM(CASE WHEN status = 'Sold' THEN asking_price ELSE 0 END) AS total_earnings
+                SUM(CASE WHEN status = 'Active' THEN asking_price ELSE 0 END) AS active_asking_value,
+                SUM(CASE WHEN status = 'Sold' AND sale_price IS NOT NULL THEN sale_price ELSE 0 END) AS sales_value,
+                SUM(CASE WHEN status = 'Sold' AND sale_price IS NOT NULL THEN 1 ELSE 0 END) AS tracked_sales
              FROM listings
              WHERE owner_id = ?`,
             [userId]
@@ -222,7 +226,114 @@ export const createMarketplaceReadRepository = (dbClient) => ({
             sold: Number(stats.sold || 0),
             pending: Number(stats.pending || 0),
             drafts: Number(stats.drafts || 0),
-            totalEarnings: Number(stats.total_earnings || 0)
+            activeAskingValue: Number(stats.active_asking_value || 0),
+            salesValue: Number(stats.sales_value || 0),
+            trackedSales: Number(stats.tracked_sales || 0)
+        };
+    },
+
+    async getSellerWeeklyStats(userId) {
+        const [rows] = await dbClient.query(
+            `SELECT
+                (
+                    SELECT COUNT(*)
+                    FROM listing_status_events event
+                    JOIN listings listing ON listing.id = event.listing_id
+                    WHERE listing.owner_id = ?
+                      AND event.to_status = 'Active'
+                      AND event.created_at >= DATE_SUB(CURDATE(), INTERVAL WEEKDAY(CURDATE()) DAY)
+                ) AS activated,
+                (
+                    SELECT COUNT(*)
+                    FROM listing_status_events event
+                    JOIN listings listing ON listing.id = event.listing_id
+                    WHERE listing.owner_id = ?
+                      AND event.to_status = 'Pending'
+                      AND event.created_at >= DATE_SUB(CURDATE(), INTERVAL WEEKDAY(CURDATE()) DAY)
+                ) AS submitted,
+                (
+                    SELECT COUNT(*)
+                    FROM listing_status_events event
+                    JOIN listings listing ON listing.id = event.listing_id
+                    WHERE listing.owner_id = ?
+                      AND event.to_status = 'Sold'
+                      AND event.created_at >= DATE_SUB(CURDATE(), INTERVAL WEEKDAY(CURDATE()) DAY)
+                ) AS sold,
+                (
+                    SELECT COUNT(*)
+                    FROM listing_activity_events event
+                    JOIN listings listing ON listing.id = event.listing_id
+                    WHERE listing.owner_id = ?
+                      AND event.event_type = 'Save'
+                      AND event.created_at >= DATE_SUB(CURDATE(), INTERVAL WEEKDAY(CURDATE()) DAY)
+                ) AS saved`,
+            [userId, userId, userId, userId]
+        );
+
+        const stats = rows[0] || {};
+        return {
+            activated: Number(stats.activated || 0),
+            submitted: Number(stats.submitted || 0),
+            sold: Number(stats.sold || 0),
+            saved: Number(stats.saved || 0)
+        };
+    },
+
+    async getSellerActivity(userId, days = 30) {
+        const [rows] = await dbClient.query(
+            `SELECT
+                LOWER(event.event_type) AS metric,
+                DATE(event.created_at) AS activity_date,
+                COUNT(*) AS total
+             FROM listing_activity_events event
+             JOIN listings listing ON listing.id = event.listing_id
+             WHERE listing.owner_id = ?
+               AND event.created_at >= DATE_SUB(CURDATE(), INTERVAL ? DAY)
+             GROUP BY event.event_type, DATE(event.created_at)
+
+             UNION ALL
+
+             SELECT
+                'sales' AS metric,
+                DATE(event.created_at) AS activity_date,
+                COUNT(*) AS total
+             FROM listing_status_events event
+             JOIN listings listing ON listing.id = event.listing_id
+             WHERE listing.owner_id = ?
+               AND event.to_status = 'Sold'
+               AND event.created_at >= DATE_SUB(CURDATE(), INTERVAL ? DAY)
+             GROUP BY DATE(event.created_at)
+
+             ORDER BY activity_date ASC`,
+            [userId, days, userId, days]
+        );
+
+        return rows.map(row => ({
+            metric: row.metric,
+            date: row.activity_date,
+            total: Number(row.total || 0)
+        }));
+    },
+
+    async getLatestTrackedSale(userId) {
+        const [rows] = await dbClient.query(
+            `SELECT id, title, sale_price, sold_at
+             FROM listings
+             WHERE owner_id = ?
+               AND status = 'Sold'
+               AND sale_price IS NOT NULL
+               AND sold_at IS NOT NULL
+             ORDER BY sold_at DESC
+             LIMIT 1`,
+            [userId]
+        );
+
+        if (!rows[0]) return null;
+        return {
+            id: rows[0].id,
+            title: rows[0].title,
+            salePrice: Number(rows[0].sale_price),
+            soldAt: rows[0].sold_at
         };
     },
 
@@ -324,12 +435,9 @@ export const createMarketplaceReadRepository = (dbClient) => ({
     },
 
     async countSoldSince(days = 7) {
-        // Approximation: listings have no sold_at column; a Sold row's updated_at
-        // is its sale moment unless it was edited afterwards (rare for sold items).
-        // If precision ever matters, add a sold_at column via migration.
         const [rows] = await dbClient.query(
             `SELECT COUNT(*) AS total FROM listings
-             WHERE status = 'Sold' AND updated_at >= DATE_SUB(NOW(), INTERVAL ? DAY)`,
+             WHERE status = 'Sold' AND sold_at >= DATE_SUB(NOW(), INTERVAL ? DAY)`,
             [days]
         );
         return Number(rows[0]?.total || 0);

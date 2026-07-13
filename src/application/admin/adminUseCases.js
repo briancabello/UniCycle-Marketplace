@@ -10,6 +10,7 @@ import {
     NOTIFICATION_TARGET_TYPES,
     NOTIFICATION_TYPES
 } from '../../domain/notifications/notificationRules.js';
+import { LISTING_STATUSES } from '../../domain/listings/listingRules.js';
 import { fail, ok } from '../../shared/result.js';
 import { isUSPhoneNumber, isUSZipCode } from '../../shared/validation/usContactValidation.js';
 
@@ -127,6 +128,14 @@ export const createAdminUseCases = ({
             notificationRepository: transactionalNotificationRepository
         }) => {
             await transactionalListingRepository.approve(id, moderatorId);
+            if (!isUpdateRequest) {
+                await transactionalListingRepository.recordStatusEvent({
+                    listingId: listing.id,
+                    fromStatus: listing.status,
+                    toStatus: LISTING_STATUSES.ACTIVE,
+                    changedBy: moderatorId
+                });
+            }
             await transactionalNotificationRepository.createForUsers({
                 userIds: [listing.ownerId],
                 type: NOTIFICATION_TYPES.LISTING_APPROVED,
@@ -162,6 +171,14 @@ export const createAdminUseCases = ({
             notificationRepository: transactionalNotificationRepository
         }) => {
             await transactionalListingRepository.reject(id, moderatorId, trimmedReason);
+            if (!isUpdateRequest) {
+                await transactionalListingRepository.recordStatusEvent({
+                    listingId: listing.id,
+                    fromStatus: listing.status,
+                    toStatus: LISTING_STATUSES.REJECTED,
+                    changedBy: moderatorId
+                });
+            }
             await transactionalNotificationRepository.createForUsers({
                 userIds: [listing.ownerId],
                 type: NOTIFICATION_TYPES.LISTING_REJECTED,

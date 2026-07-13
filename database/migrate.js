@@ -41,6 +41,19 @@ const tableExists = async (tableName) => {
     return Number(rows[0].total || 0) > 0;
 };
 
+const constraintExists = async (tableName, constraintName) => {
+    const [rows] = await db.query(
+        `SELECT COUNT(*) AS total
+         FROM INFORMATION_SCHEMA.TABLE_CONSTRAINTS
+         WHERE CONSTRAINT_SCHEMA = ?
+           AND TABLE_NAME = ?
+           AND CONSTRAINT_NAME = ?`,
+        [databaseName, tableName, constraintName]
+    );
+
+    return Number(rows[0].total || 0) > 0;
+};
+
 try {
     const hasSessionsTable = await tableExists('sessions');
 
@@ -327,6 +340,91 @@ try {
     ];
 
     for (const [tableName, indexName, statement] of resetTokenIndexes) {
+        if (await tableExists(tableName) && !(await indexExists(tableName, indexName))) {
+            await db.query(statement);
+            console.log(`Added ${indexName}.`);
+        } else {
+            console.log(`Skipped ${indexName}. Index already exists or table is missing.`);
+        }
+    }
+
+    // Migration 006 — accurate sale prices + trustworthy seller activity.
+    if (!(await columnExists('listings', 'sale_price'))) {
+        await db.query(
+            `ALTER TABLE listings
+             ADD COLUMN sale_price DECIMAL(10, 2) NULL AFTER asking_price`
+        );
+        console.log('Added listings.sale_price.');
+    } else {
+        console.log('Skipped listings.sale_price. Column already exists.');
+    }
+
+    if (!(await columnExists('listings', 'sold_at'))) {
+        await db.query(
+            `ALTER TABLE listings
+             ADD COLUMN sold_at DATETIME NULL AFTER status`
+        );
+        console.log('Added listings.sold_at.');
+    } else {
+        console.log('Skipped listings.sold_at. Column already exists.');
+    }
+
+    if (!(await constraintExists('listings', 'chk_listings_sale_price'))) {
+        await db.query(
+            `ALTER TABLE listings
+             ADD CONSTRAINT chk_listings_sale_price
+             CHECK (sale_price IS NULL OR sale_price >= 0)`
+        );
+        console.log('Added chk_listings_sale_price.');
+    } else {
+        console.log('Skipped chk_listings_sale_price. Constraint already exists.');
+    }
+
+    if (!(await tableExists('listing_status_events'))) {
+        await db.query(
+            `CREATE TABLE listing_status_events (
+                id BIGINT AUTO_INCREMENT PRIMARY KEY,
+                listing_id INT NOT NULL,
+                from_status ENUM('Draft', 'Pending', 'Active', 'Sold', 'Private', 'Rejected') NOT NULL,
+                to_status ENUM('Draft', 'Pending', 'Active', 'Sold', 'Private', 'Rejected') NOT NULL,
+                changed_by INT NULL,
+                sale_price DECIMAL(10, 2) NULL,
+                created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                CONSTRAINT fk_listing_status_events_listing FOREIGN KEY (listing_id) REFERENCES listings(id) ON DELETE CASCADE,
+                CONSTRAINT fk_listing_status_events_user FOREIGN KEY (changed_by) REFERENCES users(id) ON DELETE SET NULL,
+                CONSTRAINT chk_listing_status_event_sale_price CHECK (sale_price IS NULL OR sale_price >= 0)
+            )`
+        );
+        console.log('Added listing_status_events table.');
+    } else {
+        console.log('Skipped listing_status_events table. Table already exists.');
+    }
+
+    if (!(await tableExists('listing_activity_events'))) {
+        await db.query(
+            `CREATE TABLE listing_activity_events (
+                id BIGINT AUTO_INCREMENT PRIMARY KEY,
+                listing_id INT NOT NULL,
+                event_type ENUM('View', 'Save', 'Inquiry') NOT NULL,
+                actor_id INT NULL,
+                created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                CONSTRAINT fk_listing_activity_events_listing FOREIGN KEY (listing_id) REFERENCES listings(id) ON DELETE CASCADE,
+                CONSTRAINT fk_listing_activity_events_actor FOREIGN KEY (actor_id) REFERENCES users(id) ON DELETE SET NULL
+            )`
+        );
+        console.log('Added listing_activity_events table.');
+    } else {
+        console.log('Skipped listing_activity_events table. Table already exists.');
+    }
+
+    const sellerAnalyticsIndexes = [
+        ['listing_status_events', 'idx_listing_status_events_listing_created', 'CREATE INDEX idx_listing_status_events_listing_created ON listing_status_events(listing_id, created_at)'],
+        ['listing_status_events', 'idx_listing_status_events_status_created', 'CREATE INDEX idx_listing_status_events_status_created ON listing_status_events(to_status, created_at)'],
+        ['listing_activity_events', 'idx_listing_activity_events_listing_created', 'CREATE INDEX idx_listing_activity_events_listing_created ON listing_activity_events(listing_id, created_at)'],
+        ['listing_activity_events', 'idx_listing_activity_events_type_created', 'CREATE INDEX idx_listing_activity_events_type_created ON listing_activity_events(event_type, created_at)']
+    ];
+
+    for (const [tableName, indexName, statement] of sellerAnalyticsIndexes) {
         if (await tableExists(tableName) && !(await indexExists(tableName, indexName))) {
             await db.query(statement);
             console.log(`Added ${indexName}.`);

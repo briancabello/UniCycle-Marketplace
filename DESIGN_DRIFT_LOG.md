@@ -683,3 +683,20 @@ Focused password forms use the same narrow width regardless of role. Profile pho
 
 Files affected:
 `.gitignore`, `DESIGN.md`, `DESIGN_DRIFT_LOG.md`, `public/css/pages/student-pages.css`, `public/css/utilities.css`, `src/shared/avatar.js`, `src/infrastructure/storage/{multerAvatarUpload,localAvatarStorage}.js`, `src/infrastructure/database/mysql/repositories/{userRepository,listingRepository,marketplaceReadRepository}.js`, `src/application/profile/profileUseCases.js`, `src/interfaces/web/{app/createExpressApp,controllers/profileController,routes/profileRoutes,dtos/UserDTO,session/currentUser}.js`, `src/composition/container.js`, `views/partials/user-avatar.ejs`, profile and identity views, `test/application/profileUseCases.test.js`, and `test/shared/avatar.test.js`.
+
+## Student seller analytics and actual sale tracking (2026-07-13)
+
+Date: 2026-07-13
+Component/page: Mark as Sold workflow, student dashboard KPIs/activity, and Profile Settings marketplace summary.
+
+Observed inconsistency:
+Student KPI cards exposed totals without trustworthy time context, the dashboard named active asking value as potential earnings, Profile Settings called asking-price sums earned income, and the admin weekly sold count approximated sale time from `updated_at`. No actual sale price or durable view/save/inquiry/status event history existed, so a truthful seller graph was impossible.
+
+Correction:
+Added nullable actual `sale_price` and `sold_at` fields, transactional status/activity event recording, a required actual-price Mark as Sold modal, event-backed weekly deltas, a quiet Latest Sale strip, and a dedicated 30-day Seller Activity panel. Updated Profile Settings to a static, visually aligned Marketplace Summary using actual tracked sale values. Unknown legacy sale prices and times remain null instead of being guessed.
+
+Rule updated:
+KPI cards may show one event-backed weekly delta and one contextual line but never contain charts. Seller time series live in the dedicated activity panel. Sale and activity dates come only from explicit sale/status/activity records; `updated_at` is not a sale timestamp. Profile summary metrics share dashboard tokens and scale but remain static and icon-free.
+
+Files affected:
+`database/schema.sql`, `database/{migrate,seedDemo}.js`, `database/migrations/006_add_seller_analytics.sql`, listing/favorite/messaging repositories and use cases, dashboard/profile/listing EJS views, shared Mark as Sold/stat-card partials, `public/css/pages/{admin,student-pages}.css`, architecture/design documentation, and targeted application tests.

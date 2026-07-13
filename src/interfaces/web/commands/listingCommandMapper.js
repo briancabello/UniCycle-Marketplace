@@ -26,3 +26,10 @@ export const toUpdateListingCommand = (body) => ({
     meetupLocation: body.meetupLocation ? body.meetupLocation.trim() : null,
     status: body.status || null
 });
+
+export const toUpdateListingStatusCommand = (body) => ({
+    status: body.status || null,
+    salePrice: body.salePrice === '' || body.salePrice === undefined
+        ? null
+        : Number(body.salePrice)
+});

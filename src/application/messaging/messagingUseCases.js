@@ -14,6 +14,7 @@ import {
     NOTIFICATION_TYPES
 } from '../../domain/notifications/notificationRules.js';
 import { fail, ok } from '../../shared/result.js';
+import { LISTING_ACTIVITY_TYPES } from '../../domain/listings/listingRules.js';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -263,12 +264,22 @@ export const createMessagingUseCases = ({
             return fail('You cannot start a message thread for this listing.', 'THREAD_FORBIDDEN');
         }
 
-        const thread = await unitOfWork.run(async ({ messagingRepository: transactionalMessagingRepository }) => {
+        const thread = await unitOfWork.run(async ({
+            listingRepository: transactionalListingRepository,
+            messagingRepository: transactionalMessagingRepository
+        }) => {
             const openedThread = await transactionalMessagingRepository.findOrCreateThread({
                 listingId: listing.id,
                 buyerId: currentUser.id,
                 sellerId: listing.ownerId
             });
+            if (openedThread.isNew) {
+                await transactionalListingRepository.recordActivityEvent(
+                    listing.id,
+                    LISTING_ACTIVITY_TYPES.INQUIRY,
+                    currentUser.id
+                );
+            }
             await transactionalMessagingRepository.restoreThreadForUser(openedThread.id, currentUser.id);
             return openedThread;
         });

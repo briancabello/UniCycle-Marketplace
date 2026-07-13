@@ -16,6 +16,17 @@ export const VALID_LISTING_STATUS_UPDATES = Object.freeze([
 ]);
 
 export const MAX_LISTING_IMAGES = 5;
+export const MAX_LISTING_PRICE = 99999999.99;
+
+export const LISTING_ACTIVITY_TYPES = Object.freeze({
+    VIEW: 'View',
+    SAVE: 'Save',
+    INQUIRY: 'Inquiry'
+});
+
+export const isValidSalePrice = (salePrice) => Number.isFinite(salePrice) &&
+    salePrice >= 0 &&
+    salePrice <= MAX_LISTING_PRICE;
 
 export const canManageListing = (listing, currentUser) => {
     if (!listing || !currentUser) return false;

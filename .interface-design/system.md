@@ -61,3 +61,11 @@ UniCycle v2 uses a flat campus-market workspace language: practical, student-foc
 - Keep provenance dates in their own column and show Listings as one centered total count; center the header and numeric cells, and do not add a second label that repeats the header.
 - Use compact 0.9rem row padding and 0.75rem identity gaps. A vertical-dot action trigger is 44px, has a row-specific accessible name, opens worded items, and uses fixed Popper positioning inside responsive tables.
 - Categories is the lightweight five-column reference; Manage Users is the searchable six-column reference. The detailed contract is `docs/ADMIN-TABLE-PATTERN.md`.
+
+## Student Seller Analytics
+
+- Dashboard KPI cards remain compact and clickable: unique count, optional event-backed `+N this week`, one contextual line, and the established solid icon tile.
+- Never put charts or sparklines inside KPI cards. Use one bordered Seller Activity panel with four aligned 30-day bar rows: listing views, saves, inquiries, and completed sales.
+- Weekly deltas and charts must come from durable event timestamps. Do not infer seller activity from aggregate totals or `updated_at`.
+- Latest Sale is a quiet informational strip shown only for accurately tracked sales; it is not an alert state.
+- Profile Settings uses static Marketplace Summary cards with the same border, radius, typography scale, and responsive 4/2/1 rhythm, without dashboard icons or hover behavior.

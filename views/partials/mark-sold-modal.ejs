@@ -1,0 +1,59 @@
+<div class="modal fade" id="markSoldModal" tabindex="-1"
+     aria-labelledby="markSoldModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form action="" method="POST" id="markSoldForm">
+                <input type="hidden" name="status" value="Sold">
+                <div class="modal-header">
+                    <div>
+                        <h5 class="modal-title" id="markSoldModalLabel">Complete Sale</h5>
+                        <p class="text-muted small mb-0" id="markSoldListingTitle"></p>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <label class="form-label fw-bold" for="markSoldSalePrice">Actual Sale Price</label>
+                    <div class="input-group">
+                        <span class="input-group-text">$</span>
+                        <input type="number" class="form-control" id="markSoldSalePrice" name="salePrice"
+                               min="0" max="99999999.99" step="0.01" inputmode="decimal" required>
+                    </div>
+                    <small class="text-muted d-block mt-2">
+                        Enter the final amount agreed during the campus handoff. This powers your sales summary.
+                    </small>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-uc-subtle" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-uc-main">
+                        <i class="bi bi-check-circle" aria-hidden="true"></i>
+                        <span>Mark as Sold</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    (() => {
+        const modal = document.getElementById('markSoldModal');
+        const form = document.getElementById('markSoldForm');
+        const priceInput = document.getElementById('markSoldSalePrice');
+        const listingTitle = document.getElementById('markSoldListingTitle');
+
+        modal?.addEventListener('show.bs.modal', (event) => {
+            const trigger = event.relatedTarget;
+            const listingId = trigger?.dataset.markSoldId || '';
+            const askingPrice = trigger?.dataset.markSoldPrice || '';
+
+            form.action = `/listings/status/${encodeURIComponent(listingId)}`;
+            priceInput.value = askingPrice;
+            listingTitle.textContent = trigger?.dataset.markSoldTitle || '';
+        });
+
+        modal?.addEventListener('shown.bs.modal', () => {
+            priceInput.focus();
+            priceInput.select();
+        });
+    })();
+</script>

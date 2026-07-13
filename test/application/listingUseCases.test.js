@@ -92,7 +92,8 @@ test('uploadListingImages notifies admins when a draft enters review', async () 
             run: (work) => work({
                 listingRepository: {
                     addImages: async () => events.push('images-added'),
-                    updateStatus: async () => events.push('status-pending')
+                    updateStatus: async () => events.push('status-pending'),
+                    recordStatusEvent: async (data) => events.push(['status-event', data])
                 },
                 userRepository: {
                     listActiveAdminIds: async () => [1]
@@ -115,6 +116,12 @@ test('uploadListingImages notifies admins when a draft enters review', async () 
     assert.deepEqual(events, [
         'images-added',
         'status-pending',
+        ['status-event', {
+            listingId: 10,
+            fromStatus: 'Draft',
+            toStatus: 'Pending',
+            changedBy: 7
+        }],
         {
             userIds: [1],
             type: NOTIFICATION_TYPES.LISTING_PENDING,
@@ -124,6 +131,64 @@ test('uploadListingImages notifies admins when a draft enters review', async () 
             message: 'New listing "Desk Lamp" is awaiting review.'
         }
     ]);
+});
+
+test('updateListingStatus records the actual sale price and status event atomically', async () => {
+    const events = [];
+    const listingUseCases = createListingUseCases({
+        listingRepository: {
+            findById: async () => ({ id: 10, ownerId: 7, status: 'Active' })
+        },
+        marketplaceReadRepository: {},
+        listingImageStorage: {},
+        unitOfWork: {
+            run: (work) => work({
+                listingRepository: {
+                    markSold: async (id, salePrice) => events.push(['mark-sold', id, salePrice]),
+                    recordStatusEvent: async (data) => events.push(['status-event', data])
+                }
+            })
+        }
+    });
+
+    const result = await listingUseCases.updateListingStatus(
+        10,
+        { status: 'Sold', salePrice: 42.5 },
+        currentUser
+    );
+
+    assert.equal(result.ok, true);
+    assert.deepEqual(events, [
+        ['mark-sold', 10, 42.5],
+        ['status-event', {
+            listingId: 10,
+            fromStatus: 'Active',
+            toStatus: 'Sold',
+            changedBy: 7,
+            salePrice: 42.5
+        }]
+    ]);
+});
+
+test('updateListingStatus rejects a missing or invalid actual sale price', async () => {
+    let wrote = false;
+    const listingUseCases = createListingUseCases({
+        listingRepository: {
+            findById: async () => ({ id: 10, ownerId: 7, status: 'Active' })
+        },
+        marketplaceReadRepository: {},
+        listingImageStorage: {},
+        unitOfWork: {
+            run: async () => { wrote = true; }
+        }
+    });
+
+    const missing = await listingUseCases.updateListingStatus(10, { status: 'Sold', salePrice: null }, currentUser);
+    const negative = await listingUseCases.updateListingStatus(10, { status: 'Sold', salePrice: -1 }, currentUser);
+
+    assert.equal(missing.error.code, 'INVALID_SALE_PRICE');
+    assert.equal(negative.error.code, 'INVALID_SALE_PRICE');
+    assert.equal(wrote, false);
 });
 
 test('uploadListingImages removes newly uploaded files when the transaction fails', async () => {

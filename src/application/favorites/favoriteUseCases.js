@@ -1,6 +1,7 @@
 import { fail, ok } from '../../shared/result.js';
+import { LISTING_ACTIVITY_TYPES } from '../../domain/listings/listingRules.js';
 
-export const createFavoriteUseCases = ({ favoriteRepository, listingRepository }) => ({
+export const createFavoriteUseCases = ({ favoriteRepository, listingRepository, unitOfWork }) => ({
     async toggleFavorite(listingId, currentUser) {
         const listing = await listingRepository.findById(listingId);
         if (!listing) {
@@ -22,7 +23,19 @@ export const createFavoriteUseCases = ({ favoriteRepository, listingRepository }
             return ok({ saved: false, message: 'Removed from saved items.' });
         }
 
-        await favoriteRepository.add(listingId, currentUser.id);
+        await unitOfWork.run(async ({
+            favoriteRepository: transactionalFavoriteRepository,
+            listingRepository: transactionalListingRepository
+        }) => {
+            const added = await transactionalFavoriteRepository.add(listingId, currentUser.id);
+            if (added) {
+                await transactionalListingRepository.recordActivityEvent(
+                    listing.id,
+                    LISTING_ACTIVITY_TYPES.SAVE,
+                    currentUser.id
+                );
+            }
+        });
         return ok({ saved: true, message: 'Added to saved items.' });
     },
 

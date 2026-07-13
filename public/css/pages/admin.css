@@ -169,6 +169,20 @@
     white-space: nowrap;
 }
 
+.stat-card__change--neutral {
+    color: var(--UC-TEXT-MUTED);
+}
+
+.stat-card__change--attention {
+    color: var(--UC-PRIMARY-DARK);
+}
+
+.stat-card__meta {
+    color: var(--UC-TEXT-SOFT);
+    font-size: 0.76rem;
+    line-height: 1.25;
+}
+
 /* Compact "Review ->" action in the change slot for attention cards. */
 .stat-card__action {
     display: inline-flex;

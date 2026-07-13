@@ -24,10 +24,11 @@ export const createFavoriteRepository = (dbClient) => ({
     },
 
     async add(listingId, userId) {
-        await dbClient.query(
+        const [result] = await dbClient.query(
             'INSERT IGNORE INTO listing_favorites (listing_id, user_id) VALUES (?, ?)',
             [listingId, userId]
         );
+        return result.affectedRows > 0;
     },
 
     async remove(listingId, userId) {

@@ -106,7 +106,8 @@ export const createContainer = () => {
     });
     const favoriteUseCases = createFavoriteUseCases({
         favoriteRepository,
-        listingRepository
+        listingRepository,
+        unitOfWork: mysqlUnitOfWork
     });
     const notificationUseCases = createNotificationUseCases({
         notificationRepository

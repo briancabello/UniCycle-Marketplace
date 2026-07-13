@@ -38,7 +38,7 @@ const listings = [
     { title: 'Physics for Scientists & Engineers Vol. 2', category: 'Textbooks', owner: 'devono', retail: 210, asking: 50, condition: 'Fair', status: 'Pending', description: 'Cover wear, binding solid. All chapters intact.' },
     { title: 'Longboard 41" Pintail', category: 'Bikes & Transport', owner: 'jordanb', retail: 120, asking: 45, condition: 'Good', status: 'Pending', description: 'Wheels recently replaced. Great for campus commutes.' },
     { title: 'Acrylic Paint Set (24 tubes) + Easel', category: 'Art & Supplies', owner: 'aisham', retail: 95, asking: 35, condition: 'Good', status: 'Draft', description: 'About 80% of paint remaining. Tabletop easel, folds flat.' },
-    { title: 'Dorm Bookshelf, 3-tier', category: 'Dorm & Furniture', owner: 'mayar', retail: 60, asking: 20, condition: 'Good', status: 'Sold', description: 'Solid wood, assembled. You haul from North Quad.' },
+    { title: 'Dorm Bookshelf, 3-tier', category: 'Dorm & Furniture', owner: 'mayar', retail: 60, asking: 20, salePrice: 18, condition: 'Good', status: 'Sold', description: 'Solid wood, assembled. You haul from North Quad.' },
     { title: 'Noise Cancelling Headphones (worn cable)', category: 'Electronics', owner: 'samw', retail: 200, asking: 30, condition: 'Poor', status: 'Rejected', rejectionReason: 'Please add photos showing the cable damage so buyers can judge condition.', description: 'Left channel cuts out sometimes. Sold as-is for parts or repair.' }
 ];
 
@@ -169,19 +169,36 @@ const run = async () => {
             continue;
         }
         const moderated = ['Active', 'Sold', 'Rejected'].includes(l.status);
-        await db.query(
+        const soldAt = l.status === 'Sold'
+            ? new Date(Date.now() - (2 * 24 * 60 * 60 * 1000))
+            : null;
+        const [result] = await db.query(
             `INSERT INTO listings
                 (title, description, category_id, owner_id, retail_price, asking_price,
-                 item_condition, status, views, meetup_location, moderated_by, moderated_at, rejection_reason)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'Campus Center', ?, ${moderated ? 'NOW()' : 'NULL'}, ?)`,
+                 sale_price, item_condition, status, sold_at, views, meetup_location,
+                 moderated_by, moderated_at, rejection_reason)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Campus Center', ?, ${moderated ? 'NOW()' : 'NULL'}, ?)`,
             [
                 l.title, l.description, categoryIds[l.category], userIds[l.owner],
-                l.retail, l.asking, l.condition, l.status,
+                l.retail, l.asking, l.salePrice ?? null, l.condition, l.status, soldAt,
                 Math.floor(Math.random() * 120),
                 moderated ? adminId : null,
                 l.rejectionReason || null
             ]
         );
+
+        if (l.status !== 'Draft') {
+            const fromStatus = l.status === 'Sold'
+                ? 'Active'
+                : (l.status === 'Active' || l.status === 'Rejected' ? 'Pending' : 'Draft');
+            const changedBy = ['Pending', 'Sold'].includes(l.status) ? userIds[l.owner] : adminId;
+            await db.query(
+                `INSERT INTO listing_status_events (
+                    listing_id, from_status, to_status, changed_by, sale_price, created_at
+                 ) VALUES (?, ?, ?, ?, ?, COALESCE(?, NOW()))`,
+                [result.insertId, fromStatus, l.status, changedBy, l.salePrice ?? null, soldAt]
+            );
+        }
         console.log(`listing created: ${l.title} [${l.status}]`);
     }
 

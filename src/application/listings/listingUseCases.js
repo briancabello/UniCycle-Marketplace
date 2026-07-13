@@ -2,6 +2,8 @@ import {
     canManageListing,
     canUploadListingImages,
     canViewListing,
+    isValidSalePrice,
+    LISTING_ACTIVITY_TYPES,
     LISTING_STATUSES,
     remainingImageSlots,
     VALID_LISTING_STATUS_UPDATES
@@ -63,7 +65,14 @@ export const createListingUseCases = ({
 
         const isOwner = currentUser?.id?.toString() === listing.ownerId?.toString();
         if (!isOwner) {
-            await listingRepository.incrementViews(id);
+            await unitOfWork.run(async ({ listingRepository: transactionalListingRepository }) => {
+                await transactionalListingRepository.incrementViews(id);
+                await transactionalListingRepository.recordActivityEvent(
+                    listing.id,
+                    LISTING_ACTIVITY_TYPES.VIEW,
+                    currentUser?.id || null
+                );
+            });
             listing.views += 1;
         }
 
@@ -194,6 +203,12 @@ export const createListingUseCases = ({
                     userRepository: transactionalUserRepository
                 }) => {
                     await transactionalListingRepository.updateStatus(listing.id, LISTING_STATUSES.PENDING);
+                    await transactionalListingRepository.recordStatusEvent({
+                        listingId: listing.id,
+                        fromStatus: listing.status,
+                        toStatus: LISTING_STATUSES.PENDING,
+                        changedBy: currentUser.id
+                    });
                     const adminIds = await transactionalUserRepository.listActiveAdminIds();
                     await transactionalNotificationRepository.createForUsers({
                         userIds: adminIds,
@@ -232,6 +247,12 @@ export const createListingUseCases = ({
 
                 if (listing.status === LISTING_STATUSES.DRAFT) {
                     await transactionalListingRepository.updateStatus(listing.id, LISTING_STATUSES.PENDING);
+                    await transactionalListingRepository.recordStatusEvent({
+                        listingId: listing.id,
+                        fromStatus: listing.status,
+                        toStatus: LISTING_STATUSES.PENDING,
+                        changedBy: currentUser.id
+                    });
                     const adminIds = await transactionalUserRepository.listActiveAdminIds();
                     await transactionalNotificationRepository.createForUsers({
                         userIds: adminIds,
@@ -274,7 +295,7 @@ export const createListingUseCases = ({
         return ok();
     },
 
-    async updateListingStatus(id, status, currentUser) {
+    async updateListingStatus(id, command, currentUser) {
         const listing = await listingRepository.findById(id);
         if (!listing) {
             return fail('Listing not found.', 'LISTING_NOT_FOUND');
@@ -284,12 +305,45 @@ export const createListingUseCases = ({
             return fail('Permission denied.', 'LISTING_FORBIDDEN');
         }
 
+        const status = command?.status;
         if (!VALID_LISTING_STATUS_UPDATES.includes(status)) {
             return fail('Invalid status.', 'INVALID_LISTING_STATUS');
         }
 
-        await listingRepository.updateStatus(listing.id, status);
-        return ok();
+        if (listing.status === status) {
+            return fail(`Listing is already ${status.toLowerCase()}.`, 'LISTING_STATUS_UNCHANGED');
+        }
+
+        if (currentUser.role !== 'admin' &&
+            !(listing.status === LISTING_STATUSES.ACTIVE && status === LISTING_STATUSES.SOLD)) {
+            return fail('This status change is not allowed.', 'INVALID_LISTING_TRANSITION');
+        }
+
+        const salePrice = command.salePrice;
+        if (status === LISTING_STATUSES.SOLD && !isValidSalePrice(salePrice)) {
+            return fail('Enter a valid actual sale price.', 'INVALID_SALE_PRICE');
+        }
+        const normalizedSalePrice = status === LISTING_STATUSES.SOLD
+            ? Math.round(salePrice * 100) / 100
+            : null;
+
+        await unitOfWork.run(async ({ listingRepository: transactionalListingRepository }) => {
+            if (status === LISTING_STATUSES.SOLD) {
+                await transactionalListingRepository.markSold(listing.id, normalizedSalePrice);
+            } else {
+                await transactionalListingRepository.updateStatus(listing.id, status);
+            }
+
+            await transactionalListingRepository.recordStatusEvent({
+                listingId: listing.id,
+                fromStatus: listing.status,
+                toStatus: status,
+                changedBy: currentUser.id,
+                salePrice: normalizedSalePrice
+            });
+        });
+
+        return ok({ status, salePrice: normalizedSalePrice });
     },
 
     async getMyListings(userId, filters = {}) {

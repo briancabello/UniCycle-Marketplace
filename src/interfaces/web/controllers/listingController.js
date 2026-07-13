@@ -1,6 +1,7 @@
 import {
     toCreateListingCommand,
-    toUpdateListingCommand
+    toUpdateListingCommand,
+    toUpdateListingStatusCommand
 } from '../commands/listingCommandMapper.js';
 import { getCurrentUser } from '../session/currentUser.js';
 import { MAX_LISTING_IMAGES } from '../../../domain/listings/listingRules.js';
@@ -320,7 +321,7 @@ export const createListingController = ({ listingUseCases, favoriteUseCases }) =
         try {
             const result = await listingUseCases.updateListingStatus(
                 req.params.id,
-                req.body.status,
+                toUpdateListingStatusCommand(req.body),
                 getCurrentUser(req)
             );
 
@@ -329,7 +330,9 @@ export const createListingController = ({ listingUseCases, favoriteUseCases }) =
                 return res.redirect('/listings/my-listings');
             }
 
-            req.flash('success_msg', `Listing marked as ${req.body.status}.`);
+            req.flash('success_msg', req.body.status === 'Sold'
+                ? 'Listing marked as sold with the actual sale price recorded.'
+                : `Listing marked as ${req.body.status}.`);
             res.redirect('/listings/my-listings');
         } catch (error) {
             console.error('Status Update Error:', error);

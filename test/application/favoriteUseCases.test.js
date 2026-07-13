@@ -10,9 +10,23 @@ const buildUseCases = ({ listing, favorited = false, calls = {} } = {}) => creat
     },
     favoriteRepository: {
         isFavorited: async () => favorited,
-        add: async (listingId, userId) => { calls.added = { listingId, userId }; },
         remove: async (listingId, userId) => { calls.removed = { listingId, userId }; },
         getSavedListings: async () => []
+    },
+    unitOfWork: {
+        run: (work) => work({
+            favoriteRepository: {
+                add: async (listingId, userId) => {
+                    calls.added = { listingId, userId };
+                    return true;
+                }
+            },
+            listingRepository: {
+                recordActivityEvent: async (listingId, eventType, actorId) => {
+                    calls.activity = { listingId, eventType, actorId };
+                }
+            }
+        })
     }
 });
 
@@ -28,6 +42,7 @@ test('toggleFavorite saves an active listing owned by someone else', async () =>
     assert.equal(result.ok, true);
     assert.equal(result.value.saved, true);
     assert.deepEqual(calls.added, { listingId: 10, userId: 7 });
+    assert.deepEqual(calls.activity, { listingId: 10, eventType: 'Save', actorId: 7 });
 });
 
 test('toggleFavorite removes an existing favorite', async () => {

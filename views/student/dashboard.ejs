@@ -22,7 +22,9 @@
         icon: 'bi-bag',
         value: stats.active,
         label: 'Active Listings',
-        variant: 'positive'
+        variant: 'positive',
+        delta: stats.weekly.activated > 0 ? `+${stats.weekly.activated} this week` : null,
+        meta: `$${activeListingValue.toLocaleString()} asking value`
     } }) %>
 
     <%- include('../partials/admin-stat-card', { card: {
@@ -30,7 +32,10 @@
         icon: 'bi-hourglass-split',
         value: stats.pending,
         label: 'In Review',
-        variant: 'neutral'
+        variant: 'neutral',
+        delta: stats.weekly.submitted > 0 ? `+${stats.weekly.submitted} this week` : null,
+        deltaTone: 'attention',
+        meta: 'Track review status'
     } }) %>
 
     <%- include('../partials/admin-stat-card', { card: {
@@ -38,7 +43,9 @@
         icon: 'bi-bag-check',
         value: stats.sold,
         label: 'Items Sold',
-        variant: 'positive'
+        variant: 'positive',
+        delta: stats.weekly.sold > 0 ? `+${stats.weekly.sold} this week` : null,
+        meta: `$${salesValue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} actual sales`
     } }) %>
 
     <%- include('../partials/admin-stat-card', { card: {
@@ -46,16 +53,27 @@
         icon: 'bi-bookmark-fill',
         value: stats.saved,
         label: 'Saved Items',
-        variant: 'neutral'
+        variant: 'neutral',
+        meta: 'Open saved items'
     } }) %>
 </div>
 
-<!-- Potential Earnings -->
-<% if (totalEarnings > 0) { %>
-<div class="alert alert-custom-success mb-4">
-    <i class="bi bi-cash-stack me-2" aria-hidden="true"></i>
-    <span>Potential earnings from active listings: <strong>$<%= totalEarnings.toLocaleString() %></strong></span>
-</div>
+<% if (latestSale) { %>
+    <section class="seller-latest-sale" aria-label="Latest completed sale">
+        <span class="seller-latest-sale__icon" aria-hidden="true">
+            <i class="bi bi-check-circle" aria-hidden="true"></i>
+        </span>
+        <div class="seller-latest-sale__body">
+            <span class="seller-latest-sale__label">Latest Sale</span>
+            <strong><%= latestSale.title %></strong>
+            <span>
+                $<%= latestSale.salePrice.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %>
+                &middot;
+                <%= new Date(latestSale.soldAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) %>
+            </span>
+        </div>
+        <a href="/listings/my-listings?status=Sold" class="board-link">View sold items</a>
+    </section>
 <% } %>
 
 <!-- Needs attention: drafts to finish, rejections to fix -->
@@ -110,6 +128,44 @@
     </div>
 <% } %>
 
+<section class="seller-activity-panel" aria-labelledby="sellerActivityTitle">
+    <div class="seller-activity-head">
+        <div>
+            <h5 id="sellerActivityTitle">Seller Activity</h5>
+            <p>Views, saves, inquiries, and completed sales over the last <%= sellerActivity.days %> days.</p>
+        </div>
+        <span class="seller-activity-period"><%= sellerActivity.startLabel %>–<%= sellerActivity.endLabel %></span>
+    </div>
+
+    <% if (sellerActivity.hasActivity) { %>
+        <div class="seller-activity-series-list">
+            <% sellerActivity.series.forEach(series => { %>
+                <div class="seller-activity-series seller-activity-series--<%= series.key %>">
+                    <div class="seller-activity-series__summary">
+                        <span><%= series.label %></span>
+                        <strong><%= series.total.toLocaleString() %></strong>
+                    </div>
+                    <div class="seller-activity-chart"
+                         role="img"
+                         aria-label="<%= series.label %>: <%= series.total %> total during the last <%= sellerActivity.days %> days">
+                        <% series.points.forEach(point => { %>
+                            <span class="seller-activity-chart__day" aria-hidden="true"
+                                  title="<%= point.label %>: <%= point.value %>">
+                                <span style="--activity-value: <%= point.percent %>%;"></span>
+                            </span>
+                        <% }) %>
+                    </div>
+                </div>
+            <% }) %>
+        </div>
+    <% } else { %>
+        <div class="seller-activity-empty">
+            <strong>No tracked activity yet</strong>
+            <span>Activity will appear as students view, save, and ask about your listings.</span>
+        </div>
+    <% } %>
+</section>
+
 <!-- Recent Listings -->
 <% if (listings.length > 0) { %>
     <div class="d-flex justify-content-between align-items-center mb-3">
@@ -158,8 +214,13 @@
 
                             <div class="d-flex justify-content-between align-items-center mb-0">
                                 <div>
-                                    <span class="price-text">$<%= item.price.asking %></span>
-                                    <% if (item.price.retail > item.price.asking) { %>
+                                    <% const dashboardCardPrice = item.status === 'Sold' && item.price.sale !== null
+                                        ? item.price.sale
+                                        : item.price.asking; %>
+                                    <span class="price-text">$<%= dashboardCardPrice.toLocaleString() %></span>
+                                    <% if (item.status === 'Sold' && item.price.sale !== null) { %>
+                                        <span class="text-muted small ms-1">sold</span>
+                                    <% } else if (item.price.retail > item.price.asking) { %>
                                         <span class="text-muted small text-decoration-line-through ms-1">$<%= item.price.retail %></span>
                                     <% } %>
                                 </div>
@@ -169,7 +230,7 @@
                                         ? Math.round(((item.price.retail - item.price.asking) / item.price.retail) * 100)
                                         : 0;
                                 %>
-                                <% if (discount > 0) { %>
+                                <% if (item.status !== 'Sold' && discount > 0) { %>
                                     <span class="badge-pill badge-soft-success small">
                                         <%= discount %>% off
                                     </span>

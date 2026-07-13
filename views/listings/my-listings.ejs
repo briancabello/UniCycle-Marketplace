@@ -114,8 +114,13 @@
 
                         <div class="d-flex justify-content-between align-items-center mb-0">
                             <div>
-                                <span class="price-text">$<%= item.price.asking %></span>
-                                <% if (item.price.retail > item.price.asking) { %>
+                                <% const cardPrice = item.status === 'Sold' && item.price.sale !== null
+                                    ? item.price.sale
+                                    : item.price.asking; %>
+                                <span class="price-text">$<%= cardPrice.toLocaleString() %></span>
+                                <% if (item.status === 'Sold' && item.price.sale !== null) { %>
+                                    <span class="text-muted small ms-1">sold</span>
+                                <% } else if (item.price.retail > item.price.asking) { %>
                                     <span class="text-muted small text-decoration-line-through ms-1">$<%= item.price.retail %></span>
                                 <% } %>
                             </div>
@@ -125,7 +130,7 @@
                                     ? Math.round(((item.price.retail - item.price.asking) / item.price.retail) * 100)
                                     : 0;
                             %>
-                            <% if (discount > 0) { %>
+                            <% if (item.status !== 'Sold' && discount > 0) { %>
                                 <span class="badge-pill badge-soft-success small">
                                     <%= discount %>% off
                                 </span>
@@ -151,12 +156,13 @@
                             <a href="/listings/edit/<%= item._id %>" class="btn btn-sm btn-uc-subtle flex-grow-1">
                                 <i class="bi bi-pencil me-2" aria-hidden="true"></i>Edit
                             </a>
-                            <form action="/listings/status/<%= item._id %>" method="POST" class="flex-grow-1 m-0">
-                                <input type="hidden" name="status" value="Sold">
-                                <button type="submit" class="btn btn-sm btn-uc-main w-100">
-                                    <i class="bi bi-check-circle me-2" aria-hidden="true"></i>Mark Sold
-                                </button>
-                            </form>
+                            <button type="button" class="btn btn-sm btn-uc-main flex-grow-1"
+                                    data-bs-toggle="modal" data-bs-target="#markSoldModal"
+                                    data-mark-sold-id="<%= item._id %>"
+                                    data-mark-sold-title="<%= item.title %>"
+                                    data-mark-sold-price="<%= item.price.asking.toFixed(2) %>">
+                                <i class="bi bi-check-circle me-2" aria-hidden="true"></i>Mark Sold
+                            </button>
                         </div>
                     <% } else { %>
                         <a href="/listings/edit/<%= item._id %>" class="btn btn-sm btn-uc-subtle w-100">
@@ -192,4 +198,8 @@
             </a>
         <% } %>
     </div>
+<% } %>
+
+<% if (listings.some(item => item.status === 'Active')) { %>
+    <%- include('../partials/mark-sold-modal') %>
 <% } %>

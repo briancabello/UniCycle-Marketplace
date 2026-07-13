@@ -34,6 +34,7 @@ Use cases. These coordinate domain rules and repository/storage/password ports.
 - Categories: proposals, edits, approval workflow
 - Admin: moderation, user management, statistics
 - Profile, dashboard, and home workflows
+- Seller analytics orchestration, including weekly status deltas and 30-day activity series
 
 Application code returns result objects and does not redirect or render views.
 
@@ -47,6 +48,7 @@ Concrete technical adapters.
 - local filesystem listing-image storage
 - Multer upload adapter
 - MySQL-backed session storage
+- Durable listing status and activity events for trustworthy seller analytics
 - environment loading
 
 Infrastructure can depend on libraries and external systems.
@@ -80,3 +82,7 @@ This is the only place where repositories, use cases, controllers, middleware, a
 9. HTTP form parsing and icon normalization belong in `src/interfaces/web/commands`, not inside use cases.
 10. Run `npm run check:architecture` after changing imports across layers.
 11. Use `npm test` for focused use-case coverage before broad manual testing.
+12. Sale price and seller trend metrics must use `sale_price`, `sold_at`,
+    `listing_status_events`, and `listing_activity_events`. Do not infer a sale
+    time from `listings.updated_at`, and do not backfill unknown historical sale
+    prices with asking prices.

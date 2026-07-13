@@ -388,7 +388,7 @@ export const createMessagingRepository = (dbClient) => ({
     },
 
     async findOrCreateThread(data) {
-        await dbClient.query(
+        const [insertResult] = await dbClient.query(
             `INSERT INTO message_threads (
                 listing_id,
                 buyer_id,
@@ -408,7 +408,10 @@ export const createMessagingRepository = (dbClient) => ({
              LIMIT 1`,
             [data.listingId, data.buyerId, data.sellerId]
         );
-        return mapThread(rows[0]);
+        return {
+            ...mapThread(rows[0]),
+            isNew: insertResult.affectedRows === 1
+        };
     },
 
     async findThreadForUser(threadId, userId) {

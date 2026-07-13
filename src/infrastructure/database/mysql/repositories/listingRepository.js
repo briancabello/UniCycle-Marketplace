@@ -17,7 +17,8 @@ const mapListing = (row, images = []) => ({
     description: row.description,
     price: {
         retail: Number(row.retail_price || 0),
-        asking: Number(row.asking_price || 0)
+        asking: Number(row.asking_price || 0),
+        sale: row.sale_price === null ? null : Number(row.sale_price)
     },
     condition: row.item_condition,
     status: row.status,
@@ -58,7 +59,8 @@ const mapListing = (row, images = []) => ({
         createdAt: row.owner_created_at
     } : null,
     createdAt: row.created_at,
-    updatedAt: row.updated_at
+    updatedAt: row.updated_at,
+    soldAt: row.sold_at
 });
 
 const listingDetailsSelect = `
@@ -196,6 +198,14 @@ export const createListingRepository = (dbClient) => ({
         );
     },
 
+    async recordActivityEvent(listingId, eventType, actorId = null) {
+        await dbClient.query(
+            `INSERT INTO listing_activity_events (listing_id, event_type, actor_id)
+             VALUES (?, ?, ?)`,
+            [listingId, eventType, actorId]
+        );
+    },
+
     async update(id, data) {
         await dbClient.query(
             `UPDATE listings
@@ -277,6 +287,30 @@ export const createListingRepository = (dbClient) => ({
              SET status = ?
              WHERE id = ?`,
             [status, id]
+        );
+    },
+
+    async markSold(id, salePrice) {
+        await dbClient.query(
+            `UPDATE listings
+             SET status = 'Sold',
+                 sale_price = ?,
+                 sold_at = NOW()
+             WHERE id = ?`,
+            [salePrice, id]
+        );
+    },
+
+    async recordStatusEvent({ listingId, fromStatus, toStatus, changedBy, salePrice = null }) {
+        await dbClient.query(
+            `INSERT INTO listing_status_events (
+                listing_id,
+                from_status,
+                to_status,
+                changed_by,
+                sale_price
+             ) VALUES (?, ?, ?, ?, ?)`,
+            [listingId, fromStatus, toStatus, changedBy || null, salePrice]
         );
     },
 

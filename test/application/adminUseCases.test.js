@@ -22,7 +22,10 @@ const buildUseCases = (overrides = {}) => createAdminUseCases({
     passwordHasher: {},
     unitOfWork: {
         run: async (work) => work({
-            listingRepository: { reject: async () => {} },
+            listingRepository: {
+                reject: async () => {},
+                recordStatusEvent: async () => {}
+            },
             userRepository: {},
             categoryRepository: {},
             notificationRepository: { createForUsers: async () => {} }
@@ -104,7 +107,8 @@ test('rejectListing trims and stores the reason', async () => {
                 listingRepository: {
                     reject: async (id, moderatorId, reason) => {
                         storedReason = reason;
-                    }
+                    },
+                    recordStatusEvent: async () => {}
                 },
                 notificationRepository: {
                     createForUsers: async (data) => {
@@ -143,7 +147,8 @@ test('approveListing notifies the owner after approving an edit request', async 
         unitOfWork: {
             run: (work) => work({
                 listingRepository: {
-                    approve: async (id, moderatorId) => events.push(['approved', id, moderatorId])
+                    approve: async (id, moderatorId) => events.push(['approved', id, moderatorId]),
+                    recordStatusEvent: async () => {}
                 },
                 notificationRepository: {
                     createForUsers: async (data) => events.push(['notification', data])
