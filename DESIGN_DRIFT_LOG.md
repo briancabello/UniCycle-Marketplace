@@ -666,3 +666,20 @@ Bootstrap Icons own operational controls, Lucide through `lucideIcon()` owns est
 
 Files affected:
 `AGENTS.md`, `BrandGuidelines.md`, `DESIGN.md`, `docs/ICON-SYSTEM.md`, `package.json`, `scripts/checkIcons.js`, `views/**/*.ejs`, `public/img/placeholder.svg`, `src/interfaces/web/dtos/ListingDTO.js`, `src/infrastructure/database/mysql/repositories/messagingRepository.js`, and `DESIGN_DRIFT_LOG.md`.
+
+## Profile security width and avatar workflow (2026-07-13)
+
+Date: 2026-07-13
+Component/page: Profile Settings, Security, shared user identity surfaces, and profile-photo storage.
+
+Observed inconsistency:
+The student Security screenshot rendered the shared password surface much wider than the admin reference, even though both roles use the same view. Profile identity surfaces also read the existing `users.avatar` value inconsistently: messaging attempted to render the missing default image while profile, sidebar, seller, moderation, and admin-user views continued to show unrelated person-icon markup. No upload or removal workflow existed.
+
+Correction:
+Applied the existing `40rem` narrow form shell to Security for both roles. Added a single-file, signature-validated avatar upload and removal workflow backed by the existing `users.avatar` column, randomized managed filenames, safe replacement cleanup, local preview, and one shared avatar partial used across the primary identity surfaces. The default database path remains a sentinel and renders the Bootstrap person fallback without requesting a missing image.
+
+Rule updated:
+Focused password forms use the same narrow width regardless of role. Profile photos are one optional user-owned image, accept JPG/PNG/WebP up to 2MB, use the shared avatar renderer and circular `object-fit: cover` presentation, and fall back to the operational Bootstrap person icon. File storage and cleanup stay in infrastructure; persistence stays in the repository/use-case flow.
+
+Files affected:
+`.gitignore`, `DESIGN.md`, `DESIGN_DRIFT_LOG.md`, `public/css/pages/student-pages.css`, `public/css/utilities.css`, `src/shared/avatar.js`, `src/infrastructure/storage/{multerAvatarUpload,localAvatarStorage}.js`, `src/infrastructure/database/mysql/repositories/{userRepository,listingRepository,marketplaceReadRepository}.js`, `src/application/profile/profileUseCases.js`, `src/interfaces/web/{controllers/profileController,routes/profileRoutes,dtos/UserDTO,session/currentUser}.js`, `src/composition/container.js`, `views/partials/user-avatar.ejs`, profile and identity views, and `test/application/profileUseCases.test.js`.

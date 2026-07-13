@@ -111,9 +111,11 @@
         <!-- Seller Info -->
         <div class="ux-card p-3 mb-4">
             <div class="d-flex align-items-center gap-3">
-                <div class="portal-user-avatar">
-                    <i class="bi bi-person fs-4" aria-hidden="true"></i>
-                </div>
+                <%- include('../partials/user-avatar', {
+                    avatar: listing.owner.avatar,
+                    avatarClass: '',
+                    alt: ''
+                }) %>
                 <div class="flex-grow-1 min-w-0 lh-sm">
                     <div class="fw-bold mb-0 text-truncate">
                         <%= listing.owner.firstName %> <%= listing.owner.lastName %>

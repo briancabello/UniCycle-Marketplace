@@ -262,9 +262,11 @@
                         <div class="message-bubble-row <%= isMine ? 'message-bubble-row--mine' : 'message-bubble-row--theirs' %>">
                             <div class="message-bubble-body-row">
                                 <% if (!isMine) { %>
-                                    <div class="message-avatar" title="<%= message.sender.firstName %> <%= message.sender.lastName %>">
-                                        <img src="<%= message.sender.avatar %>" alt="<%= message.sender.firstName %>">
-                                    </div>
+                                    <%- include('../../partials/user-avatar', {
+                                        avatar: message.sender.avatar,
+                                        avatarClass: 'message-avatar',
+                                        alt: ''
+                                    }) %>
                                     <div class="message-bubble-header">
                                         <span class="sender-name"><%= message.sender.firstName %></span>
                                         <time class="message-time" datetime="<%= new Date(message.createdAt).toISOString() %>"><%= formatMessageTime(message.createdAt) %></time>

@@ -55,14 +55,43 @@
 }
 
 .portal-user-avatar {
+    position: relative;
     width: 2.375rem;
     height: 2.375rem;
     border-radius: var(--UC-RADIUS-PILL);
+    overflow: hidden;
 }
 
 .portal-user-avatar--xl {
     width: 6.25rem;
     height: 6.25rem;
+}
+
+.user-avatar-image,
+.user-avatar-fallback {
+    width: 100%;
+    height: 100%;
+}
+
+.user-avatar-image {
+    display: block;
+    object-fit: cover;
+    object-position: center;
+}
+
+.user-avatar-fallback {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.user-avatar-fallback[hidden],
+.user-avatar-image[hidden] {
+    display: none;
+}
+
+.portal-user-avatar--xl .user-avatar-fallback {
+    font-size: 2.75rem;
 }
 
 .portal-menu-icon {

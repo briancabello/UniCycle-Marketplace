@@ -1,3 +1,5 @@
+import { DEFAULT_AVATAR_PATH, hasCustomAvatar } from '../../../shared/avatar.js';
+
 export class UserDTO {
     constructor(user) {
         this.id = user._id;
@@ -11,7 +13,8 @@ export class UserDTO {
         this.lastName = user.lastName;
         this.fullName = `${user.firstName} ${user.middleName ? user.middleName + ' ' : ''}${user.lastName}`.trim();
 
-        this.avatar = user.avatar || '/img/default-avatar.png';
+        this.avatar = user.avatar || DEFAULT_AVATAR_PATH;
+        this.hasCustomAvatar = hasCustomAvatar(this.avatar);
         this.bio = user.bio || '';
 
         this.role = user.role;
@@ -44,7 +47,9 @@ export class PublicUserDTO {
         this.firstName = user.firstName;
         this.lastName = user.lastName;
         this.fullName = `${user.firstName} ${user.lastName}`;
-        this.avatar = user.avatar || '/img/default-avatar.png';
+        this.avatar = user.avatar || DEFAULT_AVATAR_PATH;
+        this.hasCustomAvatar = hasCustomAvatar(this.avatar);
+        this.bio = user.bio || '';
         this.accountStatus = user.accountStatus || 'Active';
         this.memberSince = user.createdAt
             ? new Date(user.createdAt).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })

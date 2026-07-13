@@ -1,0 +1,18 @@
+<%
+    const avatarSource = typeof avatar === 'string' ? avatar : '';
+    const avatarIsCustom = typeof hasImage === 'boolean'
+        ? hasImage
+        : Boolean(avatarSource && avatarSource !== '/img/default-avatar.png');
+    const avatarExtraClass = typeof avatarClass === 'string' ? avatarClass : '';
+    const avatarAltText = typeof alt === 'string' ? alt : '';
+%>
+<span class="portal-user-avatar <%= avatarExtraClass %>" data-user-avatar>
+    <img class="user-avatar-image"
+         <% if (avatarIsCustom) { %>src="<%= avatarSource %>"<% } %>
+         alt="<%= avatarAltText %>"
+         <%= avatarIsCustom ? '' : 'hidden' %>
+         onerror="this.hidden=true; this.nextElementSibling.hidden=false;">
+    <span class="user-avatar-fallback" <%= avatarIsCustom ? 'hidden' : '' %> aria-hidden="true">
+        <i class="bi bi-person" aria-hidden="true"></i>
+    </span>
+</span>

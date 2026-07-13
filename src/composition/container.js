@@ -11,6 +11,7 @@ import { createProfileUseCases } from '../application/profile/profileUseCases.js
 import { bcryptPasswordHasher } from '../infrastructure/security/bcryptPasswordHasher.js';
 import { mysqlUnitOfWork } from '../infrastructure/database/mysql/mysqlUnitOfWork.js';
 import { localListingImageStorage } from '../infrastructure/storage/localListingImageStorage.js';
+import { localAvatarStorage } from '../infrastructure/storage/localAvatarStorage.js';
 import { categoryRepository } from '../infrastructure/database/mysql/repositories/categoryRepository.js';
 import { favoriteRepository } from '../infrastructure/database/mysql/repositories/favoriteRepository.js';
 import { listingRepository } from '../infrastructure/database/mysql/repositories/listingRepository.js';
@@ -77,6 +78,7 @@ export const createContainer = () => {
     const profileUseCases = createProfileUseCases({
         userRepository,
         marketplaceReadRepository,
+        avatarStorage: localAvatarStorage,
         unitOfWork: mysqlUnitOfWork
     });
     const adminUseCases = createAdminUseCases({

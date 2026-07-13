@@ -17,9 +17,12 @@
     <div class="profile-shell">
         <aside class="profile-summary-panel">
             <div class="profile-avatar-wrap">
-                <div class="portal-user-avatar portal-user-avatar--xl">
-                    <i class="bi bi-person fs-1" aria-hidden="true"></i>
-                </div>
+                <%- include('../partials/user-avatar', {
+                    avatar: profile.avatar,
+                    hasImage: profile.hasCustomAvatar,
+                    avatarClass: 'portal-user-avatar--xl',
+                    alt: ''
+                }) %>
             </div>
 
             <div class="profile-identity">
@@ -31,7 +34,7 @@
             <dl class="profile-meta-list">
                 <div>
                     <dt>Member Since</dt>
-                    <dd><%= new Date(profile.createdAt).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) %></dd>
+                    <dd><%= profile.memberSince %></dd>
                 </div>
                 <div>
                     <dt>Active Listings</dt>

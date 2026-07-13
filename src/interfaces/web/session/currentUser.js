@@ -1,3 +1,5 @@
+import { DEFAULT_AVATAR_PATH, hasCustomAvatar } from '../../../shared/avatar.js';
+
 export const getCurrentUser = (req) => {
     if (!req.session.userId) return null;
 
@@ -6,7 +8,9 @@ export const getCurrentUser = (req) => {
         _id: req.session.userId,
         role: req.session.userRole,
         name: req.session.userName,
-        accountStatus: req.session.accountStatus
+        accountStatus: req.session.accountStatus,
+        avatar: req.user?.avatar || DEFAULT_AVATAR_PATH,
+        hasCustomAvatar: hasCustomAvatar(req.user?.avatar)
     };
 };
 

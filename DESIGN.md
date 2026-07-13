@@ -308,6 +308,7 @@ Form layouts:
 - Stack on mobile.
 - Abort actions (Cancel) placed next to commit actions in the form card footer, leaving the page header clean of duplicate actions. These actions must have no icon and be consistently labeled "Cancel".
 - Descriptive selections and triggers (such as visibility status or category icons) use compact inline flex rows, thin 0.5px borders, and plain background shifts on selection to prevent vertical layout bloat.
+- Focused account-security forms use `.profile-form-shell--narrow` at a `40rem` maximum for both students and admins. Role-specific content may change below the form, but the password surface width does not.
 
 Dashboard layouts:
 
@@ -718,6 +719,9 @@ Icon rules:
 Imagery:
 
 - Listing images use 4:3 or fixed thumbnails with `object-fit: cover`. Active listings shown in rows on the public seller profile stack use `3rem` square thumbnails with `object-fit: cover` to match moderation queue rows.
+- User-uploaded profile photos use the shared `views/partials/user-avatar.ejs` renderer, a circular frame, and `object-fit: cover`. The Bootstrap person icon is the fallback when the stored value is the default-avatar sentinel or an image cannot load.
+- Profile photo uploads accept one JPG, JPEG, PNG, or WebP file up to 2MB. Validate extension, MIME type, and file signature; reject SVG and never retain the original filename.
+- Profile Settings keeps photo selection/upload separate from personal-information submission. Use visible Choose Photo, Upload Photo, and conditional Remove Photo actions with preview and error feedback.
 - Detail pages should preserve item inspection.
 - Admin approval review images scale proportionally to fill container width with `height: auto` and `object-fit: contain` (max-height: 500px) to prevent letterbox backgrounds or cut-offs/zooms during moderation.
 - Placeholder image: `/img/placeholder.svg`.

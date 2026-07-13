@@ -1,4 +1,4 @@
-import { UserDTO } from '../dtos/UserDTO.js';
+import { PublicUserDTO, UserDTO } from '../dtos/UserDTO.js';
 import {
     clearSessionUser,
     getCurrentUser,
@@ -55,6 +55,44 @@ export const createProfileController = ({ profileUseCases, authUseCases }) => ({
         }
     },
 
+    async postAvatar(req, res) {
+        try {
+            const result = await profileUseCases.updateAvatar(req.session.userId, req.file);
+
+            if (!result.ok) {
+                req.flash('error_msg', result.error.message);
+                return res.redirect('/profile');
+            }
+
+            syncSessionUser(req, result.value.user);
+            req.flash('success_msg', 'Profile photo updated.');
+            res.redirect('/profile');
+        } catch (error) {
+            console.error('Update Avatar Error:', error);
+            req.flash('error_msg', 'Unable to update the profile photo.');
+            res.redirect('/profile');
+        }
+    },
+
+    async removeAvatar(req, res) {
+        try {
+            const result = await profileUseCases.removeAvatar(req.session.userId);
+
+            if (!result.ok) {
+                req.flash('error_msg', result.error.message);
+                return res.redirect('/profile');
+            }
+
+            syncSessionUser(req, result.value.user);
+            req.flash('success_msg', 'Profile photo removed.');
+            res.redirect('/profile');
+        } catch (error) {
+            console.error('Remove Avatar Error:', error);
+            req.flash('error_msg', 'Unable to remove the profile photo.');
+            res.redirect('/profile');
+        }
+    },
+
     getChangePassword(req, res) {
         res.render('profile/password', {
             title: 'Change Password',
@@ -91,7 +129,7 @@ export const createProfileController = ({ profileUseCases, authUseCases }) => ({
 
             res.render('profile/public', {
                 title: `${result.value.user.firstName}'s Profile`,
-                profile: result.value.user,
+                profile: new PublicUserDTO(result.value.user),
                 listings: result.value.listings,
                 user: getCurrentUser(req)
             });

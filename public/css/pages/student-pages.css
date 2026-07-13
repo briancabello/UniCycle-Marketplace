@@ -209,6 +209,44 @@
     justify-content: center;
 }
 
+.profile-avatar-editor {
+    display: grid;
+    justify-items: center;
+    gap: 0.75rem;
+}
+
+.profile-avatar-upload {
+    display: grid;
+    justify-items: center;
+    gap: 0.5rem;
+    width: 100%;
+}
+
+.profile-avatar-controls {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.profile-avatar-controls .btn,
+.profile-avatar-remove {
+    gap: 0.45rem;
+    min-height: var(--UC-CONTROL-HEIGHT);
+    padding-inline: 0.9rem;
+}
+
+.profile-avatar-file {
+    color: var(--UC-TEXT-SOFT);
+    font-size: var(--UC-TYPE-CAPTION);
+    line-height: 1.4;
+    text-align: center;
+}
+
+.profile-avatar-remove-form {
+    margin: 0;
+}
+
 .profile-identity {
     display: grid;
     justify-items: center;
@@ -291,6 +329,7 @@
 .profile-form-shell {
     display: grid;
     gap: 1rem;
+    width: 100%;
     max-width: 52rem;
     margin-inline: auto;
 }
@@ -531,6 +570,11 @@
         text-align: left;
     }
 
+    .profile-avatar-editor {
+        grid-column: 1 / -1;
+        justify-self: center;
+    }
+
     .profile-bio,
     .profile-meta-list,
     .profile-actions {
@@ -554,6 +598,13 @@
 
     .profile-field-grid {
         grid-template-columns: 1fr;
+    }
+
+    .profile-avatar-controls,
+    .profile-avatar-controls .btn,
+    .profile-avatar-remove-form,
+    .profile-avatar-remove {
+        width: 100%;
     }
 }
 

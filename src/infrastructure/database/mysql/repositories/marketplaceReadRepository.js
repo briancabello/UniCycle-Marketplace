@@ -41,6 +41,7 @@ const mapListing = (row) => ({
         id: row.owner_id,
         firstName: row.owner_first_name,
         lastName: row.owner_last_name,
+        avatar: row.owner_avatar,
         email: row.owner_email
     } : null,
     createdAt: row.created_at,
@@ -76,6 +77,7 @@ const listingSelect = `
     pc.icon AS pending_category_icon,
     u.first_name AS owner_first_name,
     u.last_name AS owner_last_name,
+    u.avatar AS owner_avatar,
     u.email AS owner_email,
     u.created_at AS owner_created_at,
     img.path AS image_path,

@@ -248,7 +248,11 @@
 
                                                 <% const hasCampusEmail = isCampusEmailAddress(item.owner?.email); %>
                                                 <div class="approval-seller">
-                                                    <span class="approval-seller-avatar"><i class="bi bi-person" aria-hidden="true"></i></span>
+                                                    <%- include('../partials/user-avatar', {
+                                                        avatar: item.owner && item.owner.avatar,
+                                                        avatarClass: 'approval-seller-avatar',
+                                                        alt: ''
+                                                    }) %>
                                                     <div class="min-w-0">
                                                         <div class="approval-seller-name">
                                                             <%= item.owner ? item.owner.firstName + ' ' + item.owner.lastName : 'Unknown' %>

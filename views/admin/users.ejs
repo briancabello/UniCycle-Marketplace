@@ -144,9 +144,11 @@
                     <tr data-user-id="<%= u._id %>">
                         <td class="ps-4">
                             <div class="admin-user-identity">
-                                <div class="portal-user-avatar">
-                                    <i class="bi bi-person" aria-hidden="true"></i>
-                                </div>
+                                <%- include('../partials/user-avatar', {
+                                    avatar: u.avatar,
+                                    avatarClass: '',
+                                    alt: ''
+                                }) %>
                                 <div class="min-w-0">
                                     <div class="admin-user-name-line">
                                         <a href="/profile/user/<%= u._id %>" class="admin-user-name">

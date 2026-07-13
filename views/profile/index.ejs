@@ -18,10 +18,43 @@
 
     <div class="profile-shell">
         <aside class="profile-summary-panel">
-            <div class="profile-avatar-wrap">
-                <div class="portal-user-avatar portal-user-avatar--xl">
-                    <i class="bi bi-person fs-1" aria-hidden="true"></i>
+            <div class="profile-avatar-editor">
+                <div class="profile-avatar-wrap">
+                    <%- include('../partials/user-avatar', {
+                        avatar: profile.avatar,
+                        hasImage: profile.hasCustomAvatar,
+                        avatarClass: 'portal-user-avatar--xl',
+                        alt: ''
+                    }) %>
                 </div>
+
+                <form action="/profile/avatar" method="POST" enctype="multipart/form-data"
+                      class="profile-avatar-upload" id="profileAvatarForm">
+                    <input type="file" name="avatar" id="profileAvatarInput" class="visually-hidden"
+                           accept="image/jpeg,image/png,image/webp" required>
+                    <div class="profile-avatar-controls">
+                        <label for="profileAvatarInput" class="btn btn-uc-subtle">
+                            <i class="bi bi-camera" aria-hidden="true"></i>
+                            <span>Choose Photo</span>
+                        </label>
+                        <button type="submit" class="btn btn-uc-main" id="profileAvatarSubmit" disabled>
+                            <i class="bi bi-upload" aria-hidden="true"></i>
+                            <span>Upload Photo</span>
+                        </button>
+                    </div>
+                    <span class="profile-avatar-file" id="profileAvatarFile" aria-live="polite">
+                        JPG, PNG, or WebP · 2MB maximum
+                    </span>
+                </form>
+
+                <% if (profile.hasCustomAvatar) { %>
+                    <form action="/profile/avatar/remove" method="POST" class="profile-avatar-remove-form">
+                        <button type="submit" class="btn btn-uc-subtle profile-avatar-remove">
+                            <i class="bi bi-trash" aria-hidden="true"></i>
+                            <span>Remove Photo</span>
+                        </button>
+                    </form>
+                <% } %>
             </div>
 
             <div class="profile-identity">
@@ -166,6 +199,14 @@
         const form = document.querySelector('.needs-validation');
         const phoneInput = document.getElementById('phoneNumber');
         const zipInput = document.getElementById('zipCode');
+        const avatarInput = document.getElementById('profileAvatarInput');
+        const avatarSubmit = document.getElementById('profileAvatarSubmit');
+        const avatarStatus = document.getElementById('profileAvatarFile');
+        const avatarImage = document.querySelector('.profile-avatar-editor [data-user-avatar] .user-avatar-image');
+        const avatarFallback = document.querySelector('.profile-avatar-editor [data-user-avatar] .user-avatar-fallback');
+        const allowedAvatarTypes = new Set(['image/jpeg', 'image/png', 'image/webp']);
+        const maxAvatarBytes = 2 * 1024 * 1024;
+        let avatarPreviewUrl = null;
 
         phoneInput.addEventListener('input', event => {
             let x = event.target.value.replace(/\D/g, '').match(/(\d{0,3})(\d{0,3})(\d{0,4})/);
@@ -179,6 +220,44 @@
 
         phoneInput.dispatchEvent(new Event('input'));
         zipInput.dispatchEvent(new Event('input'));
+
+        avatarInput?.addEventListener('change', () => {
+            if (avatarPreviewUrl) URL.revokeObjectURL(avatarPreviewUrl);
+            avatarPreviewUrl = null;
+
+            const file = avatarInput.files?.[0];
+            const isAllowed = file && allowedAvatarTypes.has(file.type) && file.size <= maxAvatarBytes;
+
+            avatarSubmit.disabled = !isAllowed;
+            avatarStatus.classList.toggle('text-danger', Boolean(file && !isAllowed));
+
+            if (!file) {
+                avatarStatus.textContent = 'JPG, PNG, or WebP · 2MB maximum';
+                return;
+            }
+
+            if (!allowedAvatarTypes.has(file.type)) {
+                avatarStatus.textContent = 'Choose a JPG, PNG, or WebP image.';
+                avatarInput.value = '';
+                return;
+            }
+
+            if (file.size > maxAvatarBytes) {
+                avatarStatus.textContent = 'Choose an image that is 2MB or smaller.';
+                avatarInput.value = '';
+                return;
+            }
+
+            avatarPreviewUrl = URL.createObjectURL(file);
+            avatarImage.src = avatarPreviewUrl;
+            avatarImage.hidden = false;
+            avatarFallback.hidden = true;
+            avatarStatus.textContent = `${file.name} selected`;
+        });
+
+        window.addEventListener('beforeunload', () => {
+            if (avatarPreviewUrl) URL.revokeObjectURL(avatarPreviewUrl);
+        });
 
         form.addEventListener('submit', event => {
             if (!form.checkValidity()) {

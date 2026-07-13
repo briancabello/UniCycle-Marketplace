@@ -198,6 +198,11 @@ export const createUserRepository = (dbClient) => ({
         return this.findById(id);
     },
 
+    async updateAvatar(id, avatarPath) {
+        await dbClient.query('UPDATE users SET avatar = ? WHERE id = ?', [avatarPath, id]);
+        return this.findById(id);
+    },
+
     async updateRole(id, role) {
         await dbClient.query('UPDATE users SET role = ? WHERE id = ?', [role, id]);
         return this.findById(id);

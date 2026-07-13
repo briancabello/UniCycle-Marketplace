@@ -2,7 +2,12 @@ import { ACCOUNT_STATUSES, canDeleteUser, USER_ROLES } from '../../domain/users/
 import { fail, ok } from '../../shared/result.js';
 import { isUSPhoneNumber, isUSZipCode } from '../../shared/validation/usContactValidation.js';
 
-export const createProfileUseCases = ({ userRepository, marketplaceReadRepository, unitOfWork }) => ({
+export const createProfileUseCases = ({
+    userRepository,
+    marketplaceReadRepository,
+    avatarStorage,
+    unitOfWork
+}) => ({
     async getProfile(userId) {
         const user = await userRepository.findById(userId);
         if (!user) {
@@ -46,6 +51,55 @@ export const createProfileUseCases = ({ userRepository, marketplaceReadRepositor
             });
         });
 
+        return ok({ user: updatedUser });
+    },
+
+    async updateAvatar(userId, uploadedFile) {
+        if (!uploadedFile) {
+            return fail('Choose a profile photo before uploading.', 'AVATAR_REQUIRED');
+        }
+
+        const user = await userRepository.findById(userId);
+        if (!user) {
+            await avatarStorage.removeUploadedFile(uploadedFile);
+            return fail('User not found.', 'USER_NOT_FOUND');
+        }
+
+        const avatarPath = avatarStorage.toPublicPath(uploadedFile);
+        if (!avatarPath) {
+            await avatarStorage.removeUploadedFile(uploadedFile);
+            return fail('Unable to prepare the profile photo.', 'INVALID_AVATAR_UPLOAD');
+        }
+
+        let updatedUser;
+        try {
+            updatedUser = await unitOfWork.run(async ({ userRepository: transactionalUserRepository }) => {
+                return transactionalUserRepository.updateAvatar(userId, avatarPath);
+            });
+        } catch (error) {
+            await avatarStorage.removeUploadedFile(uploadedFile);
+            throw error;
+        }
+
+        await avatarStorage.removeStoredAvatar(user.avatar);
+        return ok({ user: updatedUser });
+    },
+
+    async removeAvatar(userId) {
+        const user = await userRepository.findById(userId);
+        if (!user) {
+            return fail('User not found.', 'USER_NOT_FOUND');
+        }
+
+        if (user.avatar === avatarStorage.defaultAvatarPath) {
+            return ok({ user });
+        }
+
+        const updatedUser = await unitOfWork.run(async ({ userRepository: transactionalUserRepository }) => {
+            return transactionalUserRepository.updateAvatar(userId, avatarStorage.defaultAvatarPath);
+        });
+
+        await avatarStorage.removeStoredAvatar(user.avatar);
         return ok({ user: updatedUser });
     },
 
