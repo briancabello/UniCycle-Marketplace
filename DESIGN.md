@@ -551,8 +551,11 @@ Dashboard stat cards / KPIs (added 2026-07-10):
   requires a short seller-entered method. Message-thread participants may be
   offered as buyer candidates, but buyer selection remains explicit and
   optional for off-platform sales. Sales Overview remains macro-only. Up to
-  three accurately tracked records appear in **Recent Transactions** with sale
-  identity/date, buyer/payment metadata, and payout. Legacy unknowns are labelled
+  three accurately tracked records appear in **Recent Transactions** with the
+  listing's primary-image thumbnail, sale identity/date, buyer/payment metadata,
+  and payout. Reuse the Moderation Queue's shared 3rem queue-thumbnail wrapper,
+  cover crop, semantic hairline border, small radius, and image-icon fallback.
+  Legacy unknowns are labelled
   as not recorded. Never infer the buyer, present a listing ID as an order ID, or
   call the listing page a receipt/invoice.
 - The Student Dashboard listing area uses a compact **Recent Listings / Drafts**

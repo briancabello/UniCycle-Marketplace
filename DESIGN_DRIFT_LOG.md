@@ -744,10 +744,10 @@ Observed inconsistency:
 The four KPI cards repeated secondary values already explained by the analytics panels. Sales Overview reversed the intended potential/finalized color meanings and embedded a Last Sale row beneath the macro comparison, creating an unbalanced divider and unclear ownership. Seller Activity rendered daily values as long segmented tracks whose labels and totals were visually detached from the data.
 
 Correction:
-Removed the Student KPI metadata line while retaining trustworthy event-backed weekly deltas. Mapped Potential Earnings to Tuscan Sun and Recorded Sales to Glaucous blue consistently across the donut and legend. Kept Sales Overview macro-only, moved up to three accurately timed sales into a dedicated Recent Transactions list, and replaced the segmented daily treatment with compact proportional horizontal bars for the selected period.
+Removed the Student KPI metadata line while retaining trustworthy event-backed weekly deltas. Mapped Potential Earnings to Tuscan Sun and Recorded Sales to Glaucous blue consistently across the donut and legend. Kept Sales Overview macro-only, moved up to three accurately timed sales into a dedicated Recent Transactions list, replaced its generic completion check with the listing's primary image using the shared Moderation Queue thumbnail and fallback treatment, and replaced the segmented daily treatment with compact proportional horizontal bars for the selected period.
 
 Rule updated:
-Student KPI cards contain label, value, icon, and at most one weekly delta. Sales Overview contains aggregate values only. Individual tracked sales belong to Recent Transactions. Seller Activity compares selected-period totals with recognizable proportional horizontal bars and keeps labels, totals, and bars in one compact row.
+Student KPI cards contain label, value, icon, and at most one weekly delta. Sales Overview contains aggregate values only. Individual tracked sales belong to Recent Transactions and lead with their listing thumbnail rather than a generic status icon. Seller Activity compares selected-period totals with recognizable proportional horizontal bars and keeps labels, totals, and bars in one compact row.
 
 Files affected:
 `views/student/dashboard.ejs`, `public/css/pages/student-pages.css`, `src/application/dashboard/dashboardUseCases.js`, `src/infrastructure/database/mysql/repositories/marketplaceReadRepository.js`, `test/application/dashboardUseCases.test.js`, `.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.

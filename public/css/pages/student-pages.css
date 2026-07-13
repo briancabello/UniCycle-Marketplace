@@ -773,17 +773,6 @@
     color: var(--UC-GLAUCOUS);
 }
 
-.recent-transaction-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 2.25rem;
-    height: 2.25rem;
-    border-radius: var(--UC-RADIUS-MD);
-    background: var(--UC-STATE-SUCCESS-BG);
-    color: var(--UC-SUCCESS);
-}
-
 .recent-transaction-copy {
     display: grid;
     gap: 0.15rem;
@@ -1219,7 +1208,7 @@
 
     .recent-transaction-details {
         grid-column: 1;
-        padding-left: 3rem;
+        padding-left: 3.75rem;
     }
 
     .recent-transaction-end {

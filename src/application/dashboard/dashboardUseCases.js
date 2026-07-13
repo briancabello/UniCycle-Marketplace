@@ -161,6 +161,7 @@ const buildRecentTransactions = (listings) => listings
             id: listing.id,
             _id: listing._id || listing.id,
             title: listing.title,
+            primaryImage: listing.images?.[0]?.path || null,
             salePrice: listing.price.sale,
             soldAt: listing.soldAt,
             buyer,

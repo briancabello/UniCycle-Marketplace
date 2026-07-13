@@ -262,8 +262,17 @@
                 <li>
                     <div class="recent-transaction-row">
                         <div class="recent-transaction-primary">
-                            <span class="recent-transaction-icon" aria-hidden="true">
-                                <i class="bi bi-check-lg" aria-hidden="true"></i>
+                            <span class="listing-thumb--queue-wrap <%= transaction.primaryImage ? '' : 'is-empty' %>">
+                                <span class="listing-thumb--queue-fallback" aria-hidden="true">
+                                    <i class="bi bi-image" aria-hidden="true"></i>
+                                </span>
+                                <% if (transaction.primaryImage) { %>
+                                    <img src="<%= transaction.primaryImage %>"
+                                         class="listing-thumb listing-thumb--queue"
+                                         alt=""
+                                         loading="lazy"
+                                         onerror="this.closest('.listing-thumb--queue-wrap').classList.add('is-empty');">
+                                <% } %>
                             </span>
                             <span class="recent-transaction-copy">
                                 <a href="<%= listingUrl(transaction) %>"><%= transaction.title %></a>
