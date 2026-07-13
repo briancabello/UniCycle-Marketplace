@@ -2,12 +2,30 @@
     const notifyItems = Array.isArray(headerNotifications) ? headerNotifications : [];
     const notifyUnread = typeof notificationUnreadCount !== 'undefined' ? notificationUnreadCount : 0;
     const redirectTarget = typeof currentUrl === 'string' ? currentUrl : '/dashboard';
-    const showStudentSellAction = typeof userRole !== 'undefined'
+    const studentHeaderActions = {
+        '/dashboard': {
+            href: '/listings/create',
+            icon: 'bi-plus-lg',
+            label: 'Sell Item'
+        },
+        '/listings/my-listings': {
+            href: '/listings/create',
+            icon: 'bi-plus-lg',
+            label: 'Sell Item'
+        },
+        '/listings/saved': {
+            href: '/listings',
+            icon: 'bi-shop',
+            label: 'Browse Marketplace'
+        }
+    };
+    const studentHeaderAction = typeof userRole !== 'undefined'
         && userRole === 'student'
         && typeof currentPath === 'string'
-        && ['/dashboard', '/listings/my-listings'].includes(currentPath);
+        ? studentHeaderActions[currentPath]
+        : null;
 %>
-<header class="portal-header <%= showStudentSellAction ? 'portal-header--with-primary-action' : '' %>">
+<header class="portal-header <%= studentHeaderAction ? 'portal-header--with-primary-action' : '' %>">
     <div class="d-flex align-items-center">
         <!-- Mobile Sidebar Toggler -->
         <button class="btn btn-uc-subtle d-lg-none me-3 p-1 px-2" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu" aria-controls="sidebarMenu" aria-label="Toggle navigation menu">
@@ -23,10 +41,10 @@
     </div>
 
     <div class="d-flex align-items-center gap-2">
-        <% if (showStudentSellAction) { %>
-            <a href="/listings/create" class="btn btn-uc-main portal-header-primary-action">
-                <i class="bi bi-plus-lg" aria-hidden="true"></i>
-                <span>Sell Item</span>
+        <% if (studentHeaderAction) { %>
+            <a href="<%= studentHeaderAction.href %>" class="btn btn-uc-main portal-header-primary-action">
+                <i class="bi <%= studentHeaderAction.icon %>" aria-hidden="true"></i>
+                <span><%= studentHeaderAction.label %></span>
             </a>
         <% } %>
 

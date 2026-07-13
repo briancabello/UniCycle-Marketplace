@@ -318,7 +318,7 @@ Dashboard layouts:
 - Moderation queues and listings should favor scanable rows/lists.
 - On the Student Dashboard, the portal breadcrumb is the page locator; do not repeat it with a large `My Dashboard` title and subtitle. Keep the single icon-and-label Sell Item action in the portal header and omit the nearby duplicate from the student sidebar.
 - Student Dashboard KPI and content rows share the same outer content boundary. KPI tracks use `minmax(0, 1fr)` so their content cannot force that row wider than Sales Overview, Seller Activity, Recent Transactions, or Recent Listings.
-- At desktop widths, `.portal-main--student-dashboard` begins one `--UC-SPACE-4` below the portal header so its first visible surface aligns with the top of the sidebar's Dashboard control. Normally that surface is the KPI row; when a flash alert exists, the alert takes that aligned position. Its left, right, and bottom padding remain the standard 2.5rem; other portal routes retain the standard inset on all sides for their visible page headers.
+- At desktop widths, `.portal-main--student-compact` begins one `--UC-SPACE-4` below the portal header so the first visible surface on Dashboard, My Listings, and Saved Items follows one top workspace line. When a flash alert exists, the alert takes that aligned position. Left, right, and bottom padding remain the standard 2.5rem; headed portal routes retain the standard inset on all sides.
 - `.student-dashboard-flow` owns a single `--UC-SPACE-4` vertical gap between the KPI row, analytics row, Needs Attention, Recent Transactions, and Recent Listings. A direct dashboard flash alert uses the same `--UC-SPACE-4` gap before that flow. Top-level dashboard sections do not add separate bottom margins. Recent Listings uses Bootstrap `g-3` so its card gutter matches the dashboard section rhythm; component-internal padding remains unchanged.
 
 ## 11. Responsive Behaviour
@@ -349,7 +349,7 @@ Primary navigation:
 
 - Public: Browse Listings, Latest Listings, Budget Finds, Like New, auth actions.
 - Portal sidebar: Dashboard, Marketplace, My Listings, Messages, admin links, Profile Settings.
-- Student Dashboard and My Listings header action: Sell Item.
+- Student Dashboard and My Listings header action: Sell Item. Saved Items header action: Browse Marketplace.
 
 Secondary navigation:
 
@@ -394,6 +394,7 @@ Filters and sort controls (My Listings pattern):
   on All. Do not repeat them in a page-header subtitle or standalone footer.
 - Do not add search/filters to lightweight personal lists (e.g. Saved Items) —
   controls are justified by the data model, not by cross-page symmetry.
+- Saved Items uses its breadcrumb as the page locator; omit the repeated title and saved-count subtitle. Place Browse Marketplace in the portal header. Render populated results in the 1rem-gap `.saved-listing-grid` so card edges align directly with the shared content boundary rather than inheriting Bootstrap row offsets. The grid follows the My Listings density: four equal columns at `xl`, three at `lg`, two at `md`, and one below `md`.
 
 Admin register variant (Manage Users and Categories pattern, updated 2026-07-11):
 

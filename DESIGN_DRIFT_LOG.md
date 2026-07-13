@@ -905,6 +905,23 @@ Compact student workspace routes use the breadcrumb as their page locator and ke
 Files affected:
 `views/layouts/main.ejs`, `views/partials/portal-header.ejs`, `views/listings/my-listings.ejs`, `public/css/ux-rebuild.css`, `public/css/pages/student-pages.css`, `.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
 
+## Compact Saved Items locator, action, and grid boundary (2026-07-13)
+
+Date: 2026-07-13
+Component/page: Student Saved Items page, portal header, and compact student shell.
+
+Observed inconsistency:
+Saved Items repeated its breadcrumb with a large page title and saved-count subtitle, then placed Browse Marketplace inside that redundant header. Its Bootstrap row also offset the first and last card edges from the dashboard content boundary.
+
+Correction:
+Removed the repeated title/subtitle and moved the icon-and-label Browse Marketplace action into the portal header. Consolidated Dashboard, My Listings, and Saved Items on the shared `.portal-main--student-compact` shell with a `--UC-SPACE-4` top inset and alert gap. Replaced the populated Saved Items Bootstrap row with a 1rem-gap CSS grid so card edges align directly with the shared content boundary. The grid uses four equal columns at `xl`, three at `lg`, two at `md`, and one below `md`, matching My Listings density.
+
+Rule updated:
+Compact student routes use the breadcrumb as their locator, expose at most one contextual portal-header action, and align their first surface to the same top and horizontal workspace boundaries. Saved Items counts come from the rendered collection and do not require a repeated subtitle. Populated Saved Items grids show four cards per row at `xl` widths and reduce predictably at standard Bootstrap breakpoints.
+
+Files affected:
+`views/layouts/main.ejs`, `views/partials/portal-header.ejs`, `views/listings/saved.ejs`, `public/css/ux-rebuild.css`, `public/css/pages/student-pages.css`, `.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
+
 ## Seller listing-card action copy normalization (2026-07-13)
 
 Date: 2026-07-13

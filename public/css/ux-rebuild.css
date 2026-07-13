@@ -666,14 +666,12 @@ small,
         padding: 2.5rem;
     }
 
-    .portal-main--student-dashboard > .portal-main-inner,
-    .portal-main--student-listings > .portal-main-inner {
+    .portal-main--student-compact > .portal-main-inner {
         padding: var(--UC-SPACE-4) 2.5rem 2.5rem;
     }
 }
 
-.portal-main--student-dashboard > .portal-main-inner > .alert,
-.portal-main--student-listings > .portal-main-inner > .alert {
+.portal-main--student-compact > .portal-main-inner > .alert {
     margin-bottom: var(--UC-SPACE-4) !important;
 }
 
