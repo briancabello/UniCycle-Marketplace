@@ -314,6 +314,8 @@ Dashboard layouts:
 
 - Metrics first only when they inform immediate work.
 - Moderation queues and listings should favor scanable rows/lists.
+- On the Student Dashboard, the portal breadcrumb is the page locator; do not repeat it with a large `My Dashboard` title and subtitle. Keep the single icon-and-label Sell Item action in the portal header and omit the nearby duplicate from the student sidebar.
+- Student Dashboard KPI and content rows share the same outer content boundary. KPI tracks use `minmax(0, 1fr)` so their content cannot force that row wider than Sales Overview, Seller Activity, Recent Transactions, or Recent Listings.
 
 ## 11. Responsive Behaviour
 
@@ -342,7 +344,8 @@ Rules:
 Primary navigation:
 
 - Public: Browse Listings, Latest Listings, Budget Finds, Like New, auth actions.
-- Portal: Dashboard, Marketplace, Sell Item, My Listings, Messages, admin links, Profile Settings.
+- Portal sidebar: Dashboard, Marketplace, My Listings, Messages, admin links, Profile Settings.
+- Student Dashboard header action: Sell Item.
 
 Secondary navigation:
 

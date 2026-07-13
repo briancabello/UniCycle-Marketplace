@@ -769,6 +769,23 @@ Seller Activity uses one selected-period maximum. Equal totals must render equal
 Files affected:
 `views/student/dashboard.ejs`, `public/css/pages/student-pages.css`, `.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
 
+## Student Dashboard shell hierarchy and grid alignment (2026-07-13)
+
+Date: 2026-07-13
+Component/page: Student Dashboard header, sidebar navigation, and KPI grid.
+
+Observed inconsistency:
+The Sell Item action appeared in both the student sidebar and the dashboard page header, while the workspace breadcrumb, sidebar state, and a second large My Dashboard heading repeated the same route context. The KPI grid also used intrinsic `1fr` minimums that could let card content push its outer edge beyond the shrink-safe sections below it.
+
+Correction:
+Removed Sell Item from the student sidebar and moved the dashboard's one icon-and-label action into the portal header beside the global controls. Removed the duplicate dashboard title/subtitle block. Changed the Student Dashboard KPI tracks to `minmax(0, 1fr)` across the existing 4/2/1 responsive layout so every top-level section follows the same content boundary.
+
+Rule updated:
+The Student Dashboard uses its workspace breadcrumb as the primary page locator, keeps one visible Sell Item action in the portal header, and aligns KPI and content sections through shrink-safe shared-width grid tracks.
+
+Files affected:
+`views/partials/sidebar.ejs`, `views/partials/portal-header.ejs`, `views/student/dashboard.ejs`, `public/css/layout/nav.css`, `public/css/pages/student-pages.css`, `.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
+
 ## Explicit sale details and stable dashboard filters (2026-07-13)
 
 Date: 2026-07-13

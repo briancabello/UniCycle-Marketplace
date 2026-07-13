@@ -2,8 +2,12 @@
     const notifyItems = Array.isArray(headerNotifications) ? headerNotifications : [];
     const notifyUnread = typeof notificationUnreadCount !== 'undefined' ? notificationUnreadCount : 0;
     const redirectTarget = typeof currentUrl === 'string' ? currentUrl : '/dashboard';
+    const showDashboardSellAction = typeof userRole !== 'undefined'
+        && userRole === 'student'
+        && typeof currentPath === 'string'
+        && currentPath === '/dashboard';
 %>
-<header class="portal-header">
+<header class="portal-header <%= showDashboardSellAction ? 'portal-header--with-primary-action' : '' %>">
     <div class="d-flex align-items-center">
         <!-- Mobile Sidebar Toggler -->
         <button class="btn btn-uc-subtle d-lg-none me-3 p-1 px-2" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu" aria-controls="sidebarMenu" aria-label="Toggle navigation menu">
@@ -19,6 +23,13 @@
     </div>
 
     <div class="d-flex align-items-center gap-2">
+        <% if (showDashboardSellAction) { %>
+            <a href="/listings/create" class="btn btn-uc-main portal-header-primary-action">
+                <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                <span>Sell Item</span>
+            </a>
+        <% } %>
+
         <!-- Notification bell + panel -->
         <div class="dropdown">
             <button type="button" id="notifyBell"

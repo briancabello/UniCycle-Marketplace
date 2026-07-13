@@ -323,6 +323,34 @@
     border: 2px solid var(--UC-BG-CARD);
 }
 
+.portal-header.portal-header--with-primary-action {
+    gap: var(--UC-SPACE-3);
+}
+
+.portal-header-primary-action {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    gap: var(--UC-SPACE-2);
+    min-height: var(--UC-CONTROL-HEIGHT);
+    padding-inline: var(--UC-SPACE-4);
+    white-space: nowrap;
+}
+
+@media (max-width: 575.98px) {
+    .portal-header.portal-header--with-primary-action {
+        padding-inline: var(--UC-SPACE-4);
+    }
+
+    .portal-header--with-primary-action .portal-breadcrumb {
+        display: none !important;
+    }
+
+    .portal-header-primary-action {
+        padding-inline: var(--UC-SPACE-3);
+    }
+}
+
 /* ---------- Notification panel ---------- */
 .portal-notify {
     width: 20.5rem;
