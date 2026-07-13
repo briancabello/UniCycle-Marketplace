@@ -880,10 +880,10 @@ Observed inconsistency:
 Sales Overview and Seller Activity were separated into full-width rows even though they form one comparison workflow. The date select also retained fixed minimum widths that left unnecessary space around a short range.
 
 Correction:
-Placed Sales Overview on the left and Seller Activity on the right in one balanced desktop grid, with a single-column fallback at tablet widths. Moved Needs Attention below the analytics pair and reduced the date control to its intrinsic content width with tighter horizontal padding.
+Placed Sales Overview on the left and Seller Activity on the right in one desktop grid, using a 45% / 55% proportional split on standard desktop widths and 44% / 56% at `xl` and above. This gives the label-and-bar activity visualization more horizontal room without over-compressing Sales Overview. Kept the single-column fallback at tablet widths. Moved Needs Attention below the analytics pair and reduced the date control to its intrinsic content width with tighter horizontal padding.
 
 Rule updated:
-The two seller analytics panels share one desktop row and stack responsively. Their date control should be only as wide as its formatted range permits.
+The two seller analytics panels use a 45% / 55% standard desktop row, shift to 44% / 56% at `xl`, and stack responsively. Their date control should be only as wide as its formatted range permits.
 
 Files affected:
 `views/student/dashboard.ejs`, `public/css/pages/student-pages.css`, `.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
@@ -955,6 +955,24 @@ Portal content aligns to the top of the Dashboard text label, never to a control
 
 Files affected:
 `views/layouts/main.ejs`, `public/css/ux-rebuild.css`, `public/css/pages/messaging.css`, `.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
+
+## Portal sidebar navigation density (2026-07-13)
+
+Date: 2026-07-13
+
+Component/page: Student and admin portal sidebars.
+
+Observed inconsistency:
+The uniform inter-link spacing left the navigation groups slightly too airy and allowed the link stack to drift farther down the sidebar than necessary.
+
+Correction:
+Removed the remaining row gap while preserving every link's 44px control height. This is the tightest safe navigation density without shrinking or overlapping interaction targets. Kept the existing larger margin above section labels such as `SELLING` so whitespace continues to separate navigation groups.
+
+Rule updated:
+Tighten spacing between peer links without reducing their touch targets; retain stronger whitespace before category labels to communicate hierarchy.
+
+Files affected:
+`public/css/ux-rebuild.css`, `.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
 
 ## Portal sidebar active-link treatment (2026-07-13)
 

@@ -265,6 +265,7 @@ Application shell:
 - Public pages use `navbar--public`, `app-main--home`, `landing-shell`, and public page CSS.
 - Authenticated pages use `portal-layout`, `portal-sidebar`, `portal-header`, and `portal-main`.
 - Portal sidebar active links retain their full-row control target but remain transparent, using an inset 3px `--UC-PRIMARY` inline-start rail with a 1px tip radius and bold `--UC-TEXT-MAIN` instead of an inverse or neutral-filled block. Render the rail independently from the rounded link container so its ends remain straight rather than following the container curve. Keep palette yellow on the indicator rather than navigation text so light-theme contrast remains accessible. The active marker communicates location; it never defines the main-content alignment axis.
+- Portal sidebar links keep the accessible 44px control height with no additional inter-link gap. Section labels keep a visibly larger top margin so whitespace continues to separate general navigation from grouped student or admin tools.
 - **Fixed shell (desktop ≥992px, updated 2026-07-10):** `.portal-layout` is
   `height:100vh; overflow:hidden`. The sidebar and `.portal-header` stay fixed;
   **only `.portal-main` scrolls** (`flex:1; min-height:0; overflow-y:auto`). The
@@ -535,8 +536,8 @@ Dashboard stat cards / KPIs (added 2026-07-10):
   the donut and its matching legend indicator. The left-to-right donut order
   matches the top-to-bottom metric order: Potential first, Recorded second.
 - Student seller trends use one dedicated **Seller Activity** panel beneath the
-  KPI row. On desktop, Sales Overview occupies the left side of a balanced
-  two-column analytics grid and Seller Activity occupies the right; the panels
+  KPI row. On standard desktop widths, Sales Overview and Seller Activity use a
+  45% / 55% grid; at `xl` and above the split becomes 44% / 56%. The panels
   stack at tablet widths and below. Seller Activity shows compact proportional
   horizontal bars for listing views, saves, inquiries, and completed sales. All
   four use Glaucous blue and one selected-period maximum, so identical totals

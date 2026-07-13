@@ -474,10 +474,16 @@
 
 .seller-analytics-grid {
     display: grid;
-    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
     align-items: stretch;
     gap: 1rem;
     margin-bottom: 0;
+}
+
+@media (min-width: 1200px) {
+    .seller-analytics-grid {
+        grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+    }
 }
 
 .sales-overview-panel,

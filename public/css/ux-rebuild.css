@@ -673,7 +673,7 @@ small,
 
 /* Unified Navigation Links (Nav & Sidebar Alignment) */
 .portal-nav-list {
-    gap: calc(var(--UC-SPACE-1) * 0.75);
+    gap: 0;
 }
 
 .navbar-nav .nav-link,
