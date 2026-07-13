@@ -1,8 +1,11 @@
 <%
     const draftItems = listings.filter(item => item.status === 'Draft');
     const rejectedItems = listings.filter(item => item.status === 'Rejected' && item.rejectionReason);
-    const needsAttention = [...draftItems, ...rejectedItems];
-    const recentListings = listings.slice(0, 6);
+    const needsAttention = rejectedItems;
+    const recentListings = listings.filter(item => item.status !== 'Draft').slice(0, 6);
+    const recentDrafts = draftItems.slice(0, 6);
+    const dashboardListings = [...recentListings, ...recentDrafts];
+    const defaultListingGroup = recentListings.length > 0 ? 'recent' : 'drafts';
 %>
 <div class="uc-page-header">
     <div>
@@ -14,8 +17,8 @@
     </a>
 </div>
 
-<!-- Student Dashboard KPIs. Drafts and rejections remain in Needs attention;
-     unread communication uses the same count as the sidebar badge. -->
+<!-- Student Dashboard KPIs. Rejections remain in Needs attention; drafts use
+     the listing status tabs and unread communication mirrors the sidebar. -->
 <div class="stat-card-grid student-kpi-grid">
     <%- include('../partials/admin-stat-card', { card: {
         href: '/listings/my-listings?status=Active',
@@ -284,13 +287,37 @@
 
 <!-- Recent Listings -->
 <% if (listings.length > 0) { %>
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h5 class="fw-bold mb-0">Recent Listings</h5>
-        <a href="/listings/my-listings" class="board-link">View all</a>
-    </div>
-    <div class="row g-4">
-        <% recentListings.forEach(item => { %>
-            <div class="col-md-6 col-lg-4 col-xl-3">
+    <section class="dashboard-listings" aria-labelledby="dashboardListingsTitle">
+        <h5 class="visually-hidden" id="dashboardListingsTitle">Seller Listings</h5>
+        <div class="dashboard-listings-head">
+            <div class="nav nav-tabs dashboard-listing-tabs" role="group" aria-label="Filter dashboard listings">
+                <button type="button"
+                        class="nav-link <%= defaultListingGroup === 'recent' ? 'active' : '' %>"
+                        data-dashboard-listing-filter="recent"
+                        aria-pressed="<%= defaultListingGroup === 'recent' ? 'true' : 'false' %>">
+                    Recent Listings
+                </button>
+                <button type="button"
+                        class="nav-link <%= defaultListingGroup === 'drafts' ? 'active' : '' %>"
+                        data-dashboard-listing-filter="drafts"
+                        aria-pressed="<%= defaultListingGroup === 'drafts' ? 'true' : 'false' %>">
+                    Drafts
+                    <span class="badge-pill badge-soft-warning ms-2"><%= draftItems.length %></span>
+                </button>
+            </div>
+            <a href="<%= defaultListingGroup === 'drafts' ? '/listings/my-listings?status=Draft' : '/listings/my-listings' %>"
+               class="board-link"
+               data-dashboard-listing-view-all
+               data-recent-href="/listings/my-listings"
+               data-drafts-href="/listings/my-listings?status=Draft">View all</a>
+        </div>
+
+        <div class="row g-4" data-dashboard-listings-grid>
+        <% dashboardListings.forEach(item => { %>
+            <% const listingGroup = item.status === 'Draft' ? 'drafts' : 'recent'; %>
+            <div class="col-md-6 col-lg-4 col-xl-3"
+                 data-dashboard-listing-card="<%= listingGroup %>"
+                 <%= listingGroup === defaultListingGroup ? '' : 'hidden' %>>
                 <div class="ux-card h-100 p-0 overflow-hidden d-flex flex-column">
                     <% const cardImgPath = item.images && item.images[0] ? item.images[0].path : null; %>
                     <a href="<%= listingUrl(item) %>" class="text-decoration-none text-reset flex-grow-1 d-flex flex-column">
@@ -359,7 +386,60 @@
                 </div>
             </div>
         <% }) %>
-    </div>
+
+            <div class="dashboard-listing-tab-empty"
+                 data-dashboard-listing-empty="recent"
+                 <%= recentListings.length === 0 && defaultListingGroup === 'recent' ? '' : 'hidden' %>>
+                <i class="bi bi-grid" aria-hidden="true"></i>
+                <span>No recent marketplace listings yet.</span>
+            </div>
+            <div class="dashboard-listing-tab-empty"
+                 data-dashboard-listing-empty="drafts"
+                 <%= draftItems.length === 0 && defaultListingGroup === 'drafts' ? '' : 'hidden' %>>
+                <i class="bi bi-file-earmark-text" aria-hidden="true"></i>
+                <span>No drafts right now.</span>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        (() => {
+            const filters = Array.from(document.querySelectorAll('[data-dashboard-listing-filter]'));
+            const cards = Array.from(document.querySelectorAll('[data-dashboard-listing-card]'));
+            const emptyStates = Array.from(document.querySelectorAll('[data-dashboard-listing-empty]'));
+            const viewAll = document.querySelector('[data-dashboard-listing-view-all]');
+
+            const applyListingFilter = (group) => {
+                filters.forEach(filter => {
+                    const isActive = filter.dataset.dashboardListingFilter === group;
+                    filter.classList.toggle('active', isActive);
+                    filter.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+                });
+
+                cards.forEach(card => {
+                    card.hidden = card.dataset.dashboardListingCard !== group;
+                });
+
+                emptyStates.forEach(emptyState => {
+                    const belongsToGroup = emptyState.dataset.dashboardListingEmpty === group;
+                    const hasVisibleCards = cards.some(card => card.dataset.dashboardListingCard === group);
+                    emptyState.hidden = !belongsToGroup || hasVisibleCards;
+                });
+
+                if (viewAll) {
+                    viewAll.href = group === 'drafts'
+                        ? viewAll.dataset.draftsHref
+                        : viewAll.dataset.recentHref;
+                }
+            };
+
+            filters.forEach(filter => {
+                filter.addEventListener('click', () => {
+                    applyListingFilter(filter.dataset.dashboardListingFilter);
+                });
+            });
+        })();
+    </script>
 <% } else { %>
     <div class="ux-card--empty">
         <div class="empty-icon">

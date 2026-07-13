@@ -853,3 +853,20 @@ Repeated compact seller-card actions use Edit consistently across listing status
 
 Files affected:
 `views/student/dashboard.ejs`, `views/listings/my-listings.ejs`, `.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
+
+## Dashboard drafts filter and transaction-data boundary (2026-07-13)
+
+Date: 2026-07-13
+Component/page: Student Dashboard Recent Listings, Drafts, Needs Attention, and Recent Transactions.
+
+Observed inconsistency:
+Draft listings were mixed into Recent Listings and duplicated in Needs Attention, while a proposed Buyer or Order column had no trustworthy persisted sale relationship behind it.
+
+Correction:
+Added a compact Recent Listings / Drafts count filter that reuses the existing listing grid and provides a small inline empty state. Removed drafts from Needs Attention so only rejected listings remain there. Kept Recent Transactions limited to the recorded listing, sold date, and actual sale price instead of inferring a buyer from potentially multiple message threads.
+
+Rule updated:
+Dashboard drafts use the shared listing grid rather than a separate section. Recent Transactions may add Buyer or Order only after the Mark as Sold workflow persists an explicit relationship.
+
+Files affected:
+`views/student/dashboard.ejs`, `public/css/pages/student-pages.css`, `.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.

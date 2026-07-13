@@ -538,7 +538,13 @@ Dashboard stat cards / KPIs (added 2026-07-10):
 - A completed sale records the actual agreed price through the shared Mark as
   Sold modal. Sales Overview remains macro-only. Up to three accurately tracked
   records appear in a separate **Recent Transactions** list with title, recorded
-  price, and explicit sold date.
+  price, and explicit sold date. Do not infer the buyer from message threads or
+  present a listing ID as an order ID; either column requires an explicit
+  persisted sale-to-buyer or order relationship.
+- The Student Dashboard listing area uses a compact **Recent Listings / Drafts**
+  count filter over one shared card grid. Recent Listings excludes drafts, and a
+  zero-draft state stays inline. Drafts do not also appear in Needs Attention;
+  rejected listings remain there because they require corrective action.
 - Seller performance belongs on the Student Dashboard. Profile Settings stays
   focused on identity, contact information, photo management, and account
   controls; do not duplicate dashboard KPI cards there.
