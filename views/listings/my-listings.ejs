@@ -1,19 +1,4 @@
-<div class="uc-page-header">
-    <div>
-        <h2 class="fw-bold mb-0">My Listings</h2>
-        <p class="text-muted small mb-0">
-            <% if (stats.total > 0) { %>
-                Managing <%= stats.total %> listing<%= stats.total !== 1 ? 's' : '' %>.
-            <% } else { %>
-                Manage all your marketplace items.
-            <% } %>
-        </p>
-    </div>
-    <a href="/listings/create" class="btn btn-uc-main px-4">
-        <i class="bi bi-plus-lg me-2" aria-hidden="true"></i>Sell New Item
-    </a>
-</div>
-
+<section class="student-page my-listings-page">
 <!-- Status filter tabs (left) + Sort (right) -->
 <%
     const activeStatus = filters.status || '';
@@ -31,8 +16,8 @@
         return '/listings/my-listings' + (q.length ? '?' + q.join('&') : '');
     };
 %>
-<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
-    <ul class="nav nav-tabs mb-0" aria-label="Filter listings by status">
+<div class="my-listings-toolbar">
+    <ul class="nav nav-tabs my-listings-status-tabs uc-scrollbar mb-0" aria-label="Filter listings by status">
         <% statusTabs.forEach(t => { %>
             <li class="nav-item">
                 <a class="nav-link <%= activeStatus === t.key ? 'active' : '' %>" href="<%= tabHref(t.key) %>">
@@ -72,7 +57,7 @@
 
 <!-- Listings -->
 <% if (listings.length > 0) { %>
-    <div class="row g-4">
+    <div class="row g-3 my-listings-grid">
         <% listings.forEach(item => { %>
             <div class="col-md-6 col-lg-4 col-xl-3">
                 <div class="ux-card h-100 p-0 overflow-hidden d-flex flex-column">
@@ -181,3 +166,4 @@
 <% if (listings.some(item => item.status === 'Active')) { %>
     <%- include('../partials/mark-sold-modal') %>
 <% } %>
+</section>

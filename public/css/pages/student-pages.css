@@ -18,10 +18,49 @@
     flex-wrap: wrap;
 }
 
+.my-listings-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--UC-SPACE-3) var(--UC-SPACE-4);
+    min-width: 0;
+}
+
+.my-listings-page {
+    gap: var(--UC-SPACE-4);
+}
+
+.my-listings-status-tabs {
+    flex-wrap: nowrap;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: thin;
+}
+
+.my-listings-status-tabs .nav-link {
+    white-space: nowrap;
+}
+
+.my-listings-grid > [class*="col-"] {
+    min-width: 0;
+}
+
 .saved-listing-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
     gap: 1rem;
+}
+
+@media (max-width: 767.98px) {
+    .my-listings-toolbar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .my-listings-toolbar .dropdown {
+        align-self: flex-end;
+    }
 }
 
 .saved-listing-card,

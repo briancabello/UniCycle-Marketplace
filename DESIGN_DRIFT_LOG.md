@@ -888,6 +888,23 @@ The two seller analytics panels share one desktop row and stack responsively. Th
 Files affected:
 `views/student/dashboard.ejs`, `public/css/pages/student-pages.css`, `.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
 
+## Compact My Listings locator and primary action (2026-07-13)
+
+Date: 2026-07-13
+Component/page: Student My Listings page and portal header.
+
+Observed inconsistency:
+My Listings repeated the workspace breadcrumb with a large page title, a `Managing N listings` subtitle, and a local `Sell New Item` action. The listing total already appeared in the All status tab, while the Student Dashboard used the shorter Sell Item label in the portal header.
+
+Correction:
+Removed the repeated My Listings title/subtitle block and its local action. Extended the existing student portal-header Sell Item action to My Listings, preserved the status-tab counts as the single count source, and applied the compact `--UC-SPACE-4` top and section rhythm to the route. Dashboard and My Listings alerts continue to occupy the first aligned surface when present.
+
+Rule updated:
+Compact student workspace routes use the breadcrumb as their page locator and keep one consistent Sell Item action in the portal header. My Listings totals live only in its status-tab badges.
+
+Files affected:
+`views/layouts/main.ejs`, `views/partials/portal-header.ejs`, `views/listings/my-listings.ejs`, `public/css/ux-rebuild.css`, `public/css/pages/student-pages.css`, `.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
+
 ## Seller listing-card action copy normalization (2026-07-13)
 
 Date: 2026-07-13

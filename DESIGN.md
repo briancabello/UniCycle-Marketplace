@@ -349,7 +349,7 @@ Primary navigation:
 
 - Public: Browse Listings, Latest Listings, Budget Finds, Like New, auth actions.
 - Portal sidebar: Dashboard, Marketplace, My Listings, Messages, admin links, Profile Settings.
-- Student Dashboard header action: Sell Item.
+- Student Dashboard and My Listings header action: Sell Item.
 
 Secondary navigation:
 
@@ -380,6 +380,7 @@ Tabs — segmented control (updated 2026-07-10):
 
 Filters and sort controls (My Listings pattern):
 
+- The workspace breadcrumb is the My Listings page locator. Do not repeat it with a large title, a `Managing N listings` subtitle, or a second page-level Sell Item button. Show the single icon-and-label Sell Item action in the portal header and keep totals in the status-tab badges. The compact route starts one `--UC-SPACE-4` below the portal header and keeps the same gap between its toolbar and listing grid.
 - A management list uses a single toolbar row: **filter tabs on the left**
   (status segmented control with count badges) + **sort on the right**. No
   separate filter form, no "Apply" button.
@@ -389,8 +390,8 @@ Filters and sort controls (My Listings pattern):
   sits next to the value; the menu items are links that preserve the active
   filter. Selected menu item uses the brand tint (`.dropdown-item.active` →
   `--UC-PRIMARY` 16%), never Bootstrap blue.
-- Result counts live in the page-header subline ("Managing N listings."), not a
-  standalone footer line.
+- Result counts live in the My Listings status-tab badges, including the total
+  on All. Do not repeat them in a page-header subtitle or standalone footer.
 - Do not add search/filters to lightweight personal lists (e.g. Saved Items) —
   controls are justified by the data model, not by cross-page symmetry.
 

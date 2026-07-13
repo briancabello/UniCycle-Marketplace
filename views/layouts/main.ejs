@@ -4,6 +4,10 @@
         && userRole === 'student'
         && typeof currentPath === 'string'
         && currentPath === '/dashboard';
+    const useCompactStudentListings = typeof userRole !== 'undefined'
+        && userRole === 'student'
+        && typeof currentPath === 'string'
+        && currentPath === '/listings/my-listings';
 %>
 <!DOCTYPE html>
 <html lang="en" data-bs-theme="light">
@@ -47,7 +51,7 @@
             <div class="portal-content-wrapper">
                 <%- include('../partials/portal-header') %>
                 
-                <main id="main-content" class="portal-main flex-grow-1 <%= useCompactStudentDashboard ? 'portal-main--student-dashboard' : '' %>">
+                <main id="main-content" class="portal-main flex-grow-1 <%= useCompactStudentDashboard ? 'portal-main--student-dashboard' : '' %> <%= useCompactStudentListings ? 'portal-main--student-listings' : '' %>">
                     <div class="portal-main-inner">
                         <%# Flash Messages %>
                         <% if (success_msg && success_msg.length > 0) { %>
