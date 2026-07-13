@@ -216,9 +216,13 @@
                     <% recentUsers.forEach(u => { %>
                         <div class="list-group-item px-0 d-flex justify-content-between align-items-center">
                             <div class="d-flex align-items-center">
-                                <div class="portal-user-avatar me-3">
-                                    <i class="bi bi-person" aria-hidden="true"></i>
-                                </div>
+                                <%- include('../partials/user-avatar', {
+                                    avatar: u.avatar,
+                                    name: `${u.firstName || ''} ${u.lastName || ''}`,
+                                    userId: u._id || u.id,
+                                    avatarClass: 'me-3',
+                                    alt: ''
+                                }) %>
                                 <div>
                                     <div class="fw-medium"><%= u.firstName %> <%= u.lastName %></div>
                                     <small class="text-muted"><%= u.email %></small>

@@ -146,6 +146,8 @@
                             <div class="admin-user-identity">
                                 <%- include('../partials/user-avatar', {
                                     avatar: u.avatar,
+                                    name: `${u.firstName || ''} ${u.lastName || ''}`,
+                                    userId: u._id || u.id,
                                     avatarClass: '',
                                     alt: ''
                                 }) %>

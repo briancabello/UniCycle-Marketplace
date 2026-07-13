@@ -719,7 +719,7 @@ Icon rules:
 Imagery:
 
 - Listing images use 4:3 or fixed thumbnails with `object-fit: cover`. Active listings shown in rows on the public seller profile stack use `3rem` square thumbnails with `object-fit: cover` to match moderation queue rows.
-- User-uploaded profile photos use the shared `views/partials/user-avatar.ejs` renderer, a circular frame, and `object-fit: cover`. The Bootstrap person icon is the fallback when the stored value is the default-avatar sentinel or an image cannot load.
+- User-uploaded profile photos use the shared `views/partials/user-avatar.ejs` renderer, a circular frame, and `object-fit: cover`. When no usable photo exists, render up to two uppercase initials with a deterministic user-ID/name-derived background from the approved UniCycle palette. Use the Bootstrap person icon only when no valid name is available.
 - Profile photo uploads accept one JPG, JPEG, PNG, or WebP file up to 2MB. Validate extension, MIME type, and file signature; reject SVG and never retain the original filename.
 - Profile Settings keeps photo selection/upload separate from personal-information submission. Use visible Choose Photo, Upload Photo, and conditional Remove Photo actions with preview and error feedback.
 - Detail pages should preserve item inspection.

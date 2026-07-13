@@ -250,6 +250,8 @@
                                                 <div class="approval-seller">
                                                     <%- include('../partials/user-avatar', {
                                                         avatar: item.owner && item.owner.avatar,
+                                                        name: item.owner ? `${item.owner.firstName || ''} ${item.owner.lastName || ''}` : '',
+                                                        userId: item.owner && (item.owner._id || item.owner.id),
                                                         avatarClass: 'approval-seller-avatar',
                                                         alt: ''
                                                     }) %>

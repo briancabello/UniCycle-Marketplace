@@ -85,6 +85,34 @@
     justify-content: center;
 }
 
+.user-avatar-initials {
+    font-family: var(--UC-FONT-BODY);
+    font-size: 0.78rem;
+    font-weight: var(--UC-FONT-WEIGHT-BOLD);
+    letter-spacing: 0.015em;
+    line-height: 1;
+}
+
+.user-avatar-fallback--tone-0 {
+    background: var(--UC-TUSCAN-SUN);
+    color: var(--UC-GRAPHITE);
+}
+
+.user-avatar-fallback--tone-1 {
+    background: var(--UC-ASH-GREY);
+    color: var(--UC-GRAPHITE);
+}
+
+.user-avatar-fallback--tone-2 {
+    background: var(--UC-GRAPHITE);
+    color: var(--UC-TUSCAN-SUN);
+}
+
+.user-avatar-fallback--tone-3 {
+    background: var(--UC-CHARCOAL);
+    color: var(--UC-TUSCAN-SUN);
+}
+
 .user-avatar-fallback[hidden],
 .user-avatar-image[hidden] {
     display: none;
@@ -92,6 +120,10 @@
 
 .portal-user-avatar--xl .user-avatar-fallback {
     font-size: 2.75rem;
+}
+
+.portal-user-avatar--xl .user-avatar-initials {
+    font-size: 2rem;
 }
 
 .portal-menu-icon {

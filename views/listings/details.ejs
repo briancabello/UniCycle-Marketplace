@@ -113,6 +113,8 @@
             <div class="d-flex align-items-center gap-3">
                 <%- include('../partials/user-avatar', {
                     avatar: listing.owner.avatar,
+                    name: `${listing.owner.firstName || ''} ${listing.owner.lastName || ''}`,
+                    userId: listing.owner._id || listing.owner.id,
                     avatarClass: '',
                     alt: ''
                 }) %>

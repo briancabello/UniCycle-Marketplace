@@ -264,6 +264,8 @@
                                 <% if (!isMine) { %>
                                     <%- include('../../partials/user-avatar', {
                                         avatar: message.sender.avatar,
+                                        name: `${message.sender.firstName || ''} ${message.sender.lastName || ''}`,
+                                        userId: message.sender._id || message.sender.id,
                                         avatarClass: 'message-avatar',
                                         alt: ''
                                     }) %>

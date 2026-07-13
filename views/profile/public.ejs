@@ -19,7 +19,8 @@
             <div class="profile-avatar-wrap">
                 <%- include('../partials/user-avatar', {
                     avatar: profile.avatar,
-                    hasImage: profile.hasCustomAvatar,
+                    name: profile.fullName,
+                    userId: profile.id,
                     avatarClass: 'portal-user-avatar--xl',
                     alt: ''
                 }) %>
