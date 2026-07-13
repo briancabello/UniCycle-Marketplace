@@ -1061,18 +1061,10 @@
 }
 
 .dashboard-listing-tab-empty {
-    display: flex;
     flex: 0 0 calc(100% - var(--bs-gutter-x));
-    align-items: center;
-    gap: 0.6rem;
+    align-self: flex-start;
     width: calc(100% - var(--bs-gutter-x));
     margin-inline: calc(var(--bs-gutter-x) * 0.5);
-    padding: 1rem;
-    border: 0.5px solid var(--UC-BORDER);
-    border-radius: var(--UC-RADIUS-MD);
-    color: var(--UC-TEXT-MUTED);
-    background: var(--UC-BG-CARD);
-    font-size: 0.86rem;
 }
 
 .dashboard-listing-tab-empty[hidden] {

@@ -560,8 +560,13 @@ Dashboard stat cards / KPIs (added 2026-07-10):
   call the listing page a receipt/invoice.
 - The Student Dashboard listing area uses a compact **Recent Listings / Drafts**
   count filter over one shared card grid. Recent Listings excludes drafts, and a
-  zero-draft state stays inline. Keep the rendered grid height stable while
-  switching filters so an empty/short tab does not shift the viewport upward.
+  zero-result state stays inline using the shared `.ux-card--empty` structure:
+  icon tile, title, explanatory copy, and one contextual icon-and-text action.
+  Drafts links to Sell Item; empty Recent Listings links to the seller's drafts.
+  Keep the rendered grid height stable while the visible empty card remains
+  content-height and aligned to the start of that reserved space; never stretch
+  its dashed border around the invisible height reservation. Switching filters
+  must not shift the viewport upward.
   Drafts do not also appear in Needs Attention; rejected listings remain there
   because they require corrective action.
 - Seller performance belongs on the Student Dashboard. Profile Settings stays
@@ -690,7 +695,7 @@ Navigation:
 Empty states:
 
 - State what is empty and provide the next useful action.
-- Use a transparent background card (`.ux-card--empty` or `.admin-empty`) with a `1px dashed var(--UC-BORDER)` border and no box shadow.
+- Use a transparent background card (`.ux-card--empty` or `.admin-empty`) with a `1px dashed var(--UC-BORDER)` border, the standard panel `--UC-RADIUS-MD`, and no box shadow.
 - Include a square-rounded `.empty-icon` / `.admin-empty-icon` container (`width: 3.25rem; height: 3.25rem;` and `font-size: 1.45rem;`) styled with the sage-tinted custom background color (`var(--UC-SURFACE)`) and a darkened text color (`var(--UC-TEXT-MAIN)`) with no border, matching the `.uc-cat-icon` style. Nested icons must inherit color and font size.
 - Every empty state card must feature exactly one call-to-action button containing both a descriptive icon and text (e.g. `bi-plus-lg` for posting, `bi-x-circle` for clearing filters, `bi-arrow-clockwise` for moderation queues). For the Student Messages workspace layout, the detailed empty state panel (containing the "No Message Threads Yet" title and the "Browse Marketplace" CTA button) is translocated to the wide right-hand conversation panel when the inbox has zero threads to keep the narrow sidebar clean. In this empty state, the left-hand sidebar displays a disabled search box and a simple "Inbox is empty" text block. When active threads exist, the sidebar search box is enabled and filters thread cards dynamically, and the right-hand panel renders a "Select a Listing Conversation" placeholder without any CTA buttons. The sidebar search and Recent/Unread controls share one compact top toolbar: the search uses the standard gray control surface with a `0.5px` semantic outer border and a fixed leading icon cell separated by a matching `0.5px` divider, while each sort control stacks an icon above a small monospace label and uses only a quiet surface shift for its active state. General empty layout styles must target direct child elements (using child combinators like `> i`) to prevent illustration styles from leaking into nested button icons.
 - Student Messages uses the global portal content ceiling: the breadcrumb is the page locator, the split-pane workspace is the first content surface, and Browse Marketplace appears once in the portal header as the primary yellow action. On desktop, the split pane fills the remaining viewport height after the portal header, 2rem top ceiling, and 2.5rem bottom gutter; it is not capped to an arbitrary fixed maximum. Tablet and mobile use automatic stacked height. Authenticated student CTAs linking to `/listings` use Browse Marketplace; public navigation may retain Browse Listings.

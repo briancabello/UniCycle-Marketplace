@@ -1000,7 +1000,7 @@ small,
     padding: 3rem 1.5rem !important;
     background: transparent !important;
     border: 1px dashed var(--UC-BORDER) !important;
-    border-radius: var(--UC-RADIUS-LG) !important;
+    border-radius: var(--UC-RADIUS-MD) !important;
     box-shadow: none !important;
     gap: 0.5rem;
 }

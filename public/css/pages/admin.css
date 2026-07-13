@@ -422,7 +422,7 @@
     padding: 3rem 1.5rem;
     background: var(--UC-BG-CARD);
     border: 1px dashed var(--UC-BORDER-STRONG);
-    border-radius: var(--UC-RADIUS-LG);
+    border-radius: var(--UC-RADIUS-MD);
 }
 
 .admin-empty--sm {

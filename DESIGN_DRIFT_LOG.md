@@ -769,6 +769,23 @@ Seller Activity uses one selected-period maximum. Equal totals must render equal
 Files affected:
 `views/student/dashboard.ejs`, `public/css/pages/student-pages.css`, `.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
 
+## Dashboard empty-state containment and soft-rectangle radius (2026-07-13)
+
+Date: 2026-07-13
+Component/page: Shared portal empty states and Student Dashboard listing tabs.
+
+Observed inconsistency:
+The dashboard's preserved listing-grid height stretched the Drafts empty-state card across all reserved dead space, causing its dashed border to outline a very large empty region. Shared empty states also used the rare 16px large-panel radius instead of the standard 12px soft-rectangle panel radius.
+
+Correction:
+Kept the grid's invisible minimum height for viewport stability but aligned the visible dashboard empty card to the start at its natural content height. Changed shared `.ux-card--empty` and `.admin-empty` surfaces to `--UC-RADIUS-MD`, including the earlier admin declaration, while preserving the established 1px dashed semantic border.
+
+Rule updated:
+Layout-stability reservations belong to the parent layout and must not become visible empty-state borders. Standard empty-state cards use the same 12px soft-rectangle radius as other portal panels; reserve 16px for rare large composed panels.
+
+Files affected:
+`public/css/pages/student-pages.css`, `public/css/pages/admin.css`, `public/css/ux-rebuild.css`, `.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
+
 ## Student Dashboard shell hierarchy and grid alignment (2026-07-13)
 
 Date: 2026-07-13
@@ -1036,10 +1053,10 @@ Observed inconsistency:
 Draft listings were mixed into Recent Listings and duplicated in Needs Attention, while a proposed Buyer or Order column had no trustworthy persisted sale relationship behind it.
 
 Correction:
-Added a compact Recent Listings / Drafts count filter that reuses the existing listing grid and provides a small inline empty state. Removed drafts from Needs Attention so only rejected listings remain there. Kept Recent Transactions limited to the recorded listing, sold date, and actual sale price instead of inferring a buyer from potentially multiple message threads.
+Added a compact Recent Listings / Drafts count filter that reuses the existing listing grid. Replaced its one-line zero-result placeholders with the shared `.ux-card--empty` structure and one contextual action while preserving the grid's stable height. Removed drafts from Needs Attention so only rejected listings remain there. Kept Recent Transactions limited to the recorded listing, sold date, and actual sale price instead of inferring a buyer from potentially multiple message threads.
 
 Rule updated:
-Dashboard drafts use the shared listing grid rather than a separate section. Recent Transactions may add Buyer or Order only after the Mark as Sold workflow persists an explicit relationship.
+Dashboard drafts use the shared listing grid rather than a separate section, and dashboard listing-tab empty states reuse the global portal empty-state component. Recent Transactions may add Buyer or Order only after the Mark as Sold workflow persists an explicit relationship.
 
 Files affected:
 `views/student/dashboard.ejs`, `public/css/pages/student-pages.css`, `.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
