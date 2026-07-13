@@ -648,6 +648,7 @@ small,
 .portal-main {
     /* Full-bleed background strip; the inner wrapper holds the padding + width cap. */
     background: var(--UC-BG-BODY);
+    padding: 0;
 }
 
 /* Caps and centers page content so it never stretches edge-to-edge on wide
@@ -664,9 +665,21 @@ small,
     .portal-main-inner {
         padding: 2.5rem;
     }
+
+    .portal-main--student-dashboard > .portal-main-inner {
+        padding: var(--UC-SPACE-4) 2.5rem 2.5rem;
+    }
+}
+
+.portal-main--student-dashboard > .portal-main-inner > .alert {
+    margin-bottom: var(--UC-SPACE-4) !important;
 }
 
 /* Unified Navigation Links (Nav & Sidebar Alignment) */
+.portal-nav-list {
+    gap: calc(var(--UC-SPACE-1) * 0.75);
+}
+
 .navbar-nav .nav-link,
 .portal-nav-list .nav-link {
     font-family: var(--UC-FONT-BODY) !important;
@@ -677,6 +690,11 @@ small,
     padding: 0.6rem 0.9rem !important;
     box-shadow: none !important;
     transition: all 0.18s ease !important;
+}
+
+.portal-nav-list .nav-link {
+    min-height: var(--UC-CONTROL-HEIGHT);
+    padding-block: var(--UC-SPACE-2) !important;
 }
 
 .navbar-nav .nav-link:hover,

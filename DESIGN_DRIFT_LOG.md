@@ -786,6 +786,23 @@ The Student Dashboard uses its workspace breadcrumb as the primary page locator,
 Files affected:
 `views/partials/sidebar.ejs`, `views/partials/portal-header.ejs`, `views/student/dashboard.ejs`, `public/css/layout/nav.css`, `public/css/pages/student-pages.css`, `.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
 
+## Portal sidebar density and Dashboard top alignment (2026-07-13)
+
+Date: 2026-07-13
+Component/page: Portal sidebar and Student Dashboard content shell.
+
+Observed inconsistency:
+The student sidebar link stack retained looser spacing than the dashboard's compact operational cards. After removing the duplicate visible page heading, the first KPI row also kept the general 2.5rem desktop page inset and sat lower than the active Dashboard navigation control. Dashboard section gaps then alternated between 1rem and 1.75rem, while Recent Listings used a wider card gutter.
+
+Correction:
+Reduced the sidebar link padding to `--UC-SPACE-2` and the row gap by 25% while preserving the standard 44px control height. Normalized the sidebar brand-to-navigation offset to `--UC-SPACE-4`. Removed the base `main` element padding from `.portal-main` so `.portal-main-inner` is the sole gutter owner. Added the route-scoped `.portal-main--student-dashboard` selector with a `--UC-SPACE-4` top inset and standard 2.5rem side/bottom gutters. Added `.student-dashboard-flow` as the single owner of a `--UC-SPACE-4` section gap, removed competing top-level margins, and changed Recent Listings to the matching Bootstrap `g-3` gutter. A dashboard flash alert now occupies the aligned first-surface position when present and uses the same `--UC-SPACE-4` gap before the KPI flow. Recent Transactions row padding and action spacing remain unchanged.
+
+Rule updated:
+Portal navigation uses compact token-derived spacing without sacrificing touch targets. Only the Student Dashboard receives the reduced desktop top inset needed for sidebar-to-content alignment; page-header routes retain the standard portal padding. The dashboard's first visible surface, including a flash alert when present, owns that aligned top position. Dashboard section spacing is owned by one flow container plus the equivalent alert-to-flow gap rather than accumulated margins.
+
+Files affected:
+`views/partials/sidebar.ejs`, `views/layouts/main.ejs`, `views/student/dashboard.ejs`, `public/css/utilities.css`, `public/css/ux-rebuild.css`, `public/css/pages/student-pages.css`, `.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
+
 ## Explicit sale details and stable dashboard filters (2026-07-13)
 
 Date: 2026-07-13

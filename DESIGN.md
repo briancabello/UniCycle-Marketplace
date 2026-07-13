@@ -206,6 +206,7 @@ Rules:
 - Input height: standard `--UC-CONTROL-HEIGHT-LG` of 2.9rem for forms.
 - Table density: 0.75rem to 1.15rem cell padding.
 - Navigation: portal header 64px, sidebar width 260px desktop.
+- Portal sidebar links retain the 44px control-height target while using 0.5rem vertical padding and a token-derived 0.1875rem row gap for compact operational density.
 - Modal width: Bootstrap defaults are acceptable unless a specific workflow requires more.
 - Touch targets: minimum 44px.
 - Main content width: portal non-home content maxes near 1180px; public landing shell maxes 1360px.
@@ -286,6 +287,7 @@ Sidebar:
 Main content:
 
 - Portal pages use compact section headers and task-first layouts.
+- `.portal-main` is the full-bleed scroll surface and carries no padding. `.portal-main-inner` exclusively owns page gutters so portal pages do not accumulate the base `main` element padding with their documented 1.5rem mobile / 2.5rem desktop inset.
 - Public pages may use full-width bands with constrained inner content.
 
 Grids:
@@ -316,6 +318,8 @@ Dashboard layouts:
 - Moderation queues and listings should favor scanable rows/lists.
 - On the Student Dashboard, the portal breadcrumb is the page locator; do not repeat it with a large `My Dashboard` title and subtitle. Keep the single icon-and-label Sell Item action in the portal header and omit the nearby duplicate from the student sidebar.
 - Student Dashboard KPI and content rows share the same outer content boundary. KPI tracks use `minmax(0, 1fr)` so their content cannot force that row wider than Sales Overview, Seller Activity, Recent Transactions, or Recent Listings.
+- At desktop widths, `.portal-main--student-dashboard` begins one `--UC-SPACE-4` below the portal header so its first visible surface aligns with the top of the sidebar's Dashboard control. Normally that surface is the KPI row; when a flash alert exists, the alert takes that aligned position. Its left, right, and bottom padding remain the standard 2.5rem; other portal routes retain the standard inset on all sides for their visible page headers.
+- `.student-dashboard-flow` owns a single `--UC-SPACE-4` vertical gap between the KPI row, analytics row, Needs Attention, Recent Transactions, and Recent Listings. A direct dashboard flash alert uses the same `--UC-SPACE-4` gap before that flow. Top-level dashboard sections do not add separate bottom margins. Recent Listings uses Bootstrap `g-3` so its card gutter matches the dashboard section rhythm; component-internal padding remains unchanged.
 
 ## 11. Responsive Behaviour
 

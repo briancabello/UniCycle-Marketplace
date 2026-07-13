@@ -394,10 +394,19 @@
     font-size: 0.82rem;
 }
 
+.student-dashboard-flow {
+    display: grid;
+    gap: var(--UC-SPACE-4);
+}
+
+.student-dashboard-flow > * {
+    min-width: 0;
+}
+
 .student-kpi-grid {
     width: 100%;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    margin-bottom: 1rem;
+    margin-bottom: 0;
 }
 
 .seller-analytics-grid {
@@ -405,7 +414,7 @@
     grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
     align-items: stretch;
     gap: 1rem;
-    margin-bottom: 1.75rem;
+    margin-bottom: 0;
 }
 
 .sales-overview-panel,
@@ -646,8 +655,13 @@
 .recent-transactions-panel {
     display: grid;
     gap: 0.9rem;
-    margin-bottom: 1.75rem;
+    margin-bottom: 0;
     padding: 1.15rem;
+}
+
+.dashboard-attention {
+    display: grid;
+    gap: var(--UC-SPACE-4);
 }
 
 .recent-transactions-head {
@@ -792,7 +806,7 @@
 
 .recent-transaction-end {
     justify-content: end;
-    gap: var(--UC-SPACE-3);
+    gap: 0.55rem;
 }
 
 .recent-transaction-payout {

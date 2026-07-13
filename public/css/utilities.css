@@ -527,7 +527,7 @@
        reads as one continuous bar across sidebar + header. */
     height: var(--UC-HEADER-HEIGHT);
     padding: 0 0.9rem;
-    margin-bottom: 0.9rem;
+    margin-bottom: var(--UC-SPACE-4);
     border-bottom: 0.5px solid var(--UC-BORDER);
 }
 

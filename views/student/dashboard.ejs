@@ -9,6 +9,7 @@
 %>
 <h1 class="visually-hidden">My Dashboard</h1>
 
+<div class="student-dashboard-flow">
 <!-- Student Dashboard KPIs. Rejections remain in Needs attention; drafts use
      the listing status tabs and unread communication mirrors the sidebar. -->
 <div class="stat-card-grid student-kpi-grid">
@@ -195,54 +196,56 @@
 
 <!-- Needs attention: drafts to finish, rejections to fix -->
 <% if (needsAttention.length > 0) { %>
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h5 class="fw-bold mb-0">Needs attention</h5>
-        <span class="status-chip status-pending"><%= needsAttention.length %></span>
-    </div>
-    <div class="ux-card admin-queue mb-4">
-        <div class="list-group list-group-flush">
-            <% needsAttention.forEach(item => { %>
-                <div class="list-group-item d-flex align-items-center gap-3">
-                    <% const needsAttentionImg = item.images && item.images[0] ? item.images[0].path : null; %>
-                    <span class="listing-thumb--queue-wrap <%= needsAttentionImg ? '' : 'is-empty' %>">
-                        <span class="listing-thumb--queue-fallback" aria-hidden="true"><i class="bi bi-image" aria-hidden="true"></i></span>
-                        <% if (needsAttentionImg) { %>
-                            <img src="<%= needsAttentionImg %>"
-                                 class="listing-thumb listing-thumb--queue"
-                                 alt="<%= item.title %>"
-                                 onerror="this.closest('.listing-thumb--queue-wrap').classList.add('is-empty');">
-                        <% } %>
-                    </span>
-                    <div class="flex-grow-1 min-w-0">
-                        <div class="d-flex align-items-center gap-2 mb-1">
-                            <h6 class="fw-bold mb-0 text-truncate"><%= item.title %></h6>
-                            <span class="status-chip <%= item.status === 'Draft' ? 'status-inactive' : 'status-rejected' %> flex-shrink-0">
-                                <%= item.status %>
-                            </span>
-                        </div>
-                        <% if (item.status === 'Rejected' && item.rejectionReason) { %>
-                            <p class="text-muted small mb-0 text-truncate">
-                                Reason: <%= item.rejectionReason %>
-                            </p>
-                        <% } else { %>
-                            <p class="text-muted small mb-0">Add photos to submit this listing for review.</p>
-                        <% } %>
-                    </div>
-                    <div class="flex-shrink-0">
-                        <% if (item.status === 'Draft') { %>
-                            <a href="/listings/upload/<%= item._id %>" class="btn btn-sm btn-uc-main">
-                                <i class="bi bi-camera me-2" aria-hidden="true"></i>Add Photos
-                            </a>
-                        <% } else { %>
-                            <a href="/listings/edit/<%= item._id %>" class="btn btn-sm btn-uc-main">
-                                <i class="bi bi-pencil me-2" aria-hidden="true"></i>Fix &amp; Resubmit
-                            </a>
-                        <% } %>
-                    </div>
-                </div>
-            <% }) %>
+    <section class="dashboard-attention" aria-labelledby="needsAttentionTitle">
+        <div class="d-flex justify-content-between align-items-center">
+            <h5 class="fw-bold mb-0" id="needsAttentionTitle">Needs attention</h5>
+            <span class="status-chip status-pending"><%= needsAttention.length %></span>
         </div>
-    </div>
+        <div class="ux-card admin-queue">
+            <div class="list-group list-group-flush">
+                <% needsAttention.forEach(item => { %>
+                    <div class="list-group-item d-flex align-items-center gap-3">
+                        <% const needsAttentionImg = item.images && item.images[0] ? item.images[0].path : null; %>
+                        <span class="listing-thumb--queue-wrap <%= needsAttentionImg ? '' : 'is-empty' %>">
+                            <span class="listing-thumb--queue-fallback" aria-hidden="true"><i class="bi bi-image" aria-hidden="true"></i></span>
+                            <% if (needsAttentionImg) { %>
+                                <img src="<%= needsAttentionImg %>"
+                                     class="listing-thumb listing-thumb--queue"
+                                     alt="<%= item.title %>"
+                                     onerror="this.closest('.listing-thumb--queue-wrap').classList.add('is-empty');">
+                            <% } %>
+                        </span>
+                        <div class="flex-grow-1 min-w-0">
+                            <div class="d-flex align-items-center gap-2 mb-1">
+                                <h6 class="fw-bold mb-0 text-truncate"><%= item.title %></h6>
+                                <span class="status-chip <%= item.status === 'Draft' ? 'status-inactive' : 'status-rejected' %> flex-shrink-0">
+                                    <%= item.status %>
+                                </span>
+                            </div>
+                            <% if (item.status === 'Rejected' && item.rejectionReason) { %>
+                                <p class="text-muted small mb-0 text-truncate">
+                                    Reason: <%= item.rejectionReason %>
+                                </p>
+                            <% } else { %>
+                                <p class="text-muted small mb-0">Add photos to submit this listing for review.</p>
+                            <% } %>
+                        </div>
+                        <div class="flex-shrink-0">
+                            <% if (item.status === 'Draft') { %>
+                                <a href="/listings/upload/<%= item._id %>" class="btn btn-sm btn-uc-main">
+                                    <i class="bi bi-camera me-2" aria-hidden="true"></i>Add Photos
+                                </a>
+                            <% } else { %>
+                                <a href="/listings/edit/<%= item._id %>" class="btn btn-sm btn-uc-main">
+                                    <i class="bi bi-pencil me-2" aria-hidden="true"></i>Fix &amp; Resubmit
+                                </a>
+                            <% } %>
+                        </div>
+                    </div>
+                <% }) %>
+            </div>
+        </div>
+    </section>
 <% } %>
 
 <% if (recentTransactions.length > 0) { %>
@@ -357,7 +360,7 @@
                data-drafts-href="/listings/my-listings?status=Draft">View all</a>
         </div>
 
-        <div class="row g-4 dashboard-listings-grid" data-dashboard-listings-grid>
+        <div class="row g-3 dashboard-listings-grid" data-dashboard-listings-grid>
         <% dashboardListings.forEach(item => { %>
             <% const listingGroup = item.status === 'Draft' ? 'drafts' : 'recent'; %>
             <div class="col-md-6 col-lg-4 col-xl-3"
@@ -504,6 +507,7 @@
         </a>
     </div>
 <% } %>
+</div>
 
 <% if (listings.some(item => item.status === 'Active')) { %>
     <%- include('../partials/mark-sold-modal') %>
