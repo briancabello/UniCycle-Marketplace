@@ -80,7 +80,7 @@ const mapThread = (row) => ({
             retail: Number(row.listing_retail_price || 0)
         },
         condition: row.listing_condition,
-        image: row.listing_image_path || '/img/placeholder.jpg'
+        image: row.listing_image_path || '/img/placeholder.svg'
     },
     buyer: {
         _id: row.buyer_id,

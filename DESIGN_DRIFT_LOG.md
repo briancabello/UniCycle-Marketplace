@@ -649,3 +649,20 @@ Rule updated:
 
 Files affected:
 `views/listings/index.ejs`, `views/listings/details.ejs`, `public/css/pages/marketplace.css`, and `DESIGN_DRIFT_LOG.md`.
+
+## Icon and SVG system enforcement (2026-07-12)
+
+Date: 2026-07-12
+Component/page: Project-wide icon markup, category illustration data, theme toggle, message status, and listing placeholder assets.
+
+Observed inconsistency:
+The intended Bootstrap/Lucide/custom-SVG split existed in the brand guidance but was not mechanically enforced. Decorative Bootstrap Icon markup applied `aria-hidden` inconsistently, message sent/seen state relied on icon titles, the theme SVG was duplicated across two partials, and the listing placeholder contained SVG markup under a `.jpg` filename.
+
+Correction:
+Preserved every established icon-library role and verified current names against the installed packages. Standardized Bootstrap Icon accessibility, added text equivalents for message status, extracted the theme artwork into one shared partial, corrected the placeholder extension, documented the approved custom SVG register, and added `npm run check:icons`.
+
+Rule updated:
+Bootstrap Icons own operational controls, Lucide through `lucideIcon()` owns established category/public-board illustration, and custom SVG is limited to registered UniCycle brand/theme assets. Decorative icon markup is hidden from assistive technology; meaning belongs to visible labels, accessible control names, or visually hidden status text. Icon names and asset formats must pass the repository check.
+
+Files affected:
+`AGENTS.md`, `BrandGuidelines.md`, `DESIGN.md`, `docs/ICON-SYSTEM.md`, `package.json`, `scripts/checkIcons.js`, `views/**/*.ejs`, `public/img/placeholder.svg`, `src/interfaces/web/dtos/ListingDTO.js`, `src/infrastructure/database/mysql/repositories/messagingRepository.js`, and `DESIGN_DRIFT_LOG.md`.

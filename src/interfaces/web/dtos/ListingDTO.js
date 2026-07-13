@@ -49,7 +49,7 @@ export class ListingDisplayDTO {
             (listing.price.retail > 0
                 ? Math.round(((listing.price.retail - listing.price.asking) / listing.price.retail) * 100)
                 : 0);
-        this.primaryImage = listing.images?.[0]?.path || '/img/placeholder.jpg';
+        this.primaryImage = listing.images?.[0]?.path || '/img/placeholder.svg';
         this.images = listing.images || [];
         this.condition = listing.condition;
         this.status = listing.status;

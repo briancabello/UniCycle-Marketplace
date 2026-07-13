@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300">
+    <rect fill="#e9ecef" width="400" height="300"/>
+    <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="system-ui, sans-serif" font-size="20" fill="#6c757d">
+        No Image
+    </text>
+    <g fill="#adb5bd" transform="translate(170, 100)">
+        <path d="M4.502 9a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/>
+        <path d="M14.002 13a2 2 0 0 1-2 2h-10a2 2 0 0 1-2-2V5A2 2 0 0 1 2 3h10a2 2 0 0 1 2 2v8zm-10.44-4.56a.5.5 0 0 0-.72.04L.002 11V13h10.001l-3.77-4.5a.5.5 0 0 0-.79 0l-2.5 3.5-.73-.8z" transform="scale(3)"/>
+    </g>
+</svg>

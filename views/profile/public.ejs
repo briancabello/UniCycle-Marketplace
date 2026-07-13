@@ -60,7 +60,7 @@
                         %>
                             <a href="<%= listingUrl(item) %>" class="profile-listing-row">
                                 <span class="profile-listing-media <%= image ? '' : 'is-empty' %>">
-                                    <span class="profile-listing-fallback" aria-hidden="true"><i class="bi bi-image"></i></span>
+                                    <span class="profile-listing-fallback" aria-hidden="true"><i class="bi bi-image" aria-hidden="true"></i></span>
                                     <% if (image) { %>
                                         <img src="<%= image %>"
                                              alt="<%= item.title %>"

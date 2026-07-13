@@ -78,14 +78,14 @@
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
                             <h6 class="fw-bold mb-1">
-                                <i class="bi bi-images me-2"></i>Images
+                                <i class="bi bi-images me-2" aria-hidden="true"></i>Images
                             </h6>
                             <small class="text-muted">
                                 <%= listing.images ? listing.images.length : 0 %> of 5 images uploaded
                             </small>
                         </div>
                         <a href="/listings/upload/<%= listing._id %>" class="btn btn-uc-subtle btn-sm">
-                            <i class="bi bi-pencil me-1"></i>Manage Images
+                            <i class="bi bi-pencil me-1" aria-hidden="true"></i>Manage Images
                         </a>
                     </div>
                 </div>
@@ -96,12 +96,12 @@
                 <div class="d-flex justify-content-between align-items-center">
                     <button type="button" class="btn btn-uc-subtle text-danger"
                             data-bs-toggle="modal" data-bs-target="#deleteListingModal">
-                        <i class="bi bi-trash me-1"></i>Delete Listing
+                        <i class="bi bi-trash me-1" aria-hidden="true"></i>Delete Listing
                     </button>
                     <div class="d-flex gap-2">
                         <a href="<%= listingUrl(listing) %>" class="btn btn-uc-subtle px-4">Cancel</a>
                         <button type="submit" class="btn btn-uc-main px-4">
-                            <i class="bi bi-check-lg me-1"></i>Save Changes
+                            <i class="bi bi-check-lg me-1" aria-hidden="true"></i>Save Changes
                         </button>
                     </div>
                 </div>
@@ -137,7 +137,7 @@
                 </button>
                 <form action="/listings/delete/<%= listing._id %>" method="POST" class="m-0">
                     <button type="submit" class="btn btn-danger px-4">
-                        <i class="bi bi-trash me-2"></i>Delete
+                        <i class="bi bi-trash me-2" aria-hidden="true"></i>Delete
                     </button>
                 </form>
             </div>

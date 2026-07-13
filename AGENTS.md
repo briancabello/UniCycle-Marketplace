@@ -25,6 +25,7 @@ Read these documents before related work:
 - Current design audit: `DESIGN_AUDIT.md`
 - Design drift log: `DESIGN_DRIFT_LOG.md`
 - Theme overview: `docs/THEME-SYSTEM.md`
+- Icon and SVG system: `docs/ICON-SYSTEM.md`
 
 ## Working Rules
 
@@ -58,6 +59,16 @@ Read these documents before related work:
 - Preserve visible focus states, labels, validation feedback, touch targets, and responsive behavior.
 - Update `DESIGN.md` and `DESIGN_DRIFT_LOG.md` when a legitimate new visual pattern is introduced.
 
+## Icon and SVG Rules
+
+- Keep the intentional icon split: Bootstrap Icons for operational interface controls, Lucide through `lucideIcon()` for established category/public-board illustrations, and custom SVG only for UniCycle brand or theme artwork.
+- Do not add another icon library or replace icons across systems merely for visual uniformity.
+- Verify icon names against the installed package before using them; do not rely on an external catalogue or a newer package version.
+- Bootstrap Icon markup is decorative and must use `aria-hidden="true"`; expose meaning through visible text, an accessible control name, or visually hidden status text.
+- Primary, destructive, important, and uncommon actions use an icon with a visible text label. Icon-only actions require an explicit accessible name.
+- Add or update custom SVG only for an approved brand-specific role documented in `docs/ICON-SYSTEM.md`.
+- Run `npm run check:icons` after changing icons, SVG assets, icon dependencies, category icon data, or icon-related templates.
+
 ## Assistant Instruction File Structure
 
 The intended structure is:
@@ -85,6 +96,7 @@ Use targeted verification first:
 - `npm run check:architecture` for architecture-boundary changes.
 - `npm test` for application/use-case behavior changes.
 - Compile touched EJS templates when editing views.
+- `npm run check:icons` for icon, SVG, placeholder-asset, or icon-accessibility changes.
 - Use `git diff --check` before finishing.
 
 Do not run database migrations, full test suites, dependency installs, or other high-impact commands unless the task needs them or the user approves.

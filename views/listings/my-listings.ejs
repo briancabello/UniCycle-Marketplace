@@ -10,7 +10,7 @@
         </p>
     </div>
     <a href="/listings/create" class="btn btn-uc-main px-4">
-        <i class="bi bi-plus-lg me-2"></i>Sell New Item
+        <i class="bi bi-plus-lg me-2" aria-hidden="true"></i>Sell New Item
     </a>
 </div>
 
@@ -80,7 +80,7 @@
                 <a href="<%= listingUrl(item) %>" class="text-decoration-none text-reset flex-grow-1 d-flex flex-column">
                     <div class="position-relative">
                         <div class="listing-thumb--card-wrap <%= cardImgPath ? '' : 'is-empty' %>">
-                            <span class="listing-thumb--card-fallback" aria-hidden="true"><i class="bi bi-image"></i></span>
+                            <span class="listing-thumb--card-fallback" aria-hidden="true"><i class="bi bi-image" aria-hidden="true"></i></span>
                             <% if (cardImgPath) { %>
                                 <img src="<%= cardImgPath %>"
                                      class="listing-thumb listing-thumb--card"
@@ -134,7 +134,7 @@
 
                         <% if (item.status === 'Rejected' && item.rejectionReason) { %>
                             <div class="alert alert-danger small py-2 px-3 mt-3 mb-0">
-                                <i class="bi bi-exclamation-circle me-1"></i>
+                                <i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>
                                 <%= item.rejectionReason %>
                             </div>
                         <% } %>

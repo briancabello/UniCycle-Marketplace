@@ -42,7 +42,7 @@
                                         const queueImgPath = (isEditRequest && item.pendingImages && item.pendingImages[0]) ? item.pendingImages[0].path : (item.images && item.images[0] ? item.images[0].path : null);
                                     %>
                                     <span class="listing-thumb--queue-wrap <%= queueImgPath ? '' : 'is-empty' %>">
-                                        <span class="listing-thumb--queue-fallback" aria-hidden="true"><i class="bi bi-image"></i></span>
+                                        <span class="listing-thumb--queue-fallback" aria-hidden="true"><i class="bi bi-image" aria-hidden="true"></i></span>
                                         <% if (queueImgPath) { %>
                                             <img src="<%= queueImgPath %>"
                                                  class="listing-thumb listing-thumb--queue"
@@ -115,7 +115,7 @@
                                                     <div class="small text-muted fw-bold mb-3">CURRENT VERSION</div>
                                                     <div class="d-flex gap-3">
                                                         <div class="review-thumb-wrap <%= (item.images && item.images[0]) ? '' : 'is-empty' %>">
-                                                            <span class="review-thumb-fallback" aria-hidden="true"><i class="bi bi-image"></i></span>
+                                                            <span class="review-thumb-fallback" aria-hidden="true"><i class="bi bi-image" aria-hidden="true"></i></span>
                                                             <% if (item.images && item.images[0]) { %>
                                                                 <img src="<%= item.images[0].path %>"
                                                                      alt="Current listing photo"
@@ -141,7 +141,7 @@
                                                     <div class="d-flex gap-3">
                                                         <% if (item.pendingImages && item.pendingImages.length > 0) { %>
                                                             <div class="review-thumb-wrap">
-                                                                <span class="review-thumb-fallback" aria-hidden="true"><i class="bi bi-image"></i></span>
+                                                                <span class="review-thumb-fallback" aria-hidden="true"><i class="bi bi-image" aria-hidden="true"></i></span>
                                                                 <img src="<%= item.pendingImages[0].path %>"
                                                                      alt="Requested listing photo"
                                                                      onerror="this.closest('.review-thumb-wrap').classList.add('is-empty');">
@@ -182,7 +182,7 @@
                                         <div class="approval-review">
                                             <div class="approval-gallery">
                                                 <div class="approval-gallery-main">
-                                                    <img src="<%= item.images && item.images[0] ? item.images[0].path : '/img/placeholder.jpg' %>"
+                                                    <img src="<%= item.images && item.images[0] ? item.images[0].path : '/img/placeholder.svg' %>"
                                                          alt="<%= item.title %>">
                                                     <span class="approval-photocount">
                                                         <i class="bi bi-images" aria-hidden="true"></i>

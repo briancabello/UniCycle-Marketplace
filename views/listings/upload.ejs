@@ -13,7 +13,7 @@
         <div class="ux-card mb-4">
             <div class="d-flex align-items-center">
                 <div class="icon-box me-3">
-                    <i class="bi bi-box-seam"></i>
+                    <i class="bi bi-box-seam" aria-hidden="true"></i>
                 </div>
                 <div class="flex-grow-1">
                     <h5 class="fw-bold mb-1"><%= listing.title %></h5>
@@ -69,13 +69,13 @@
                         <!-- Drop Zone -->
                         <div class="upload-zone border border-2 border-dashed rounded-3 p-5 text-center" 
                              id="dropZone">
-                            <i class="bi bi-cloud-upload display-4 text-muted mb-3 d-block"></i>
+                            <i class="bi bi-cloud-upload display-4 text-muted mb-3 d-block" aria-hidden="true"></i>
                             <p class="mb-1 fw-medium">Click to select or drag images here</p>
                             <p class="small text-muted mb-3">
                                 JPG, PNG, or WebP • Max 5MB each • Up to <%= remainingSlots %> more image<%= remainingSlots > 1 ? 's' : '' %>
                             </p>
                             <label for="imageInput" class="btn btn-uc-subtle btn-sm">
-                                <i class="bi bi-folder2-open me-1"></i>Browse Files
+                                <i class="bi bi-folder2-open me-1" aria-hidden="true"></i>Browse Files
                             </label>
                         </div>
 
@@ -110,7 +110,7 @@
                     <div class="d-flex gap-2 flex-wrap">
                         <a href="/listings/my-listings" class="btn btn-uc-subtle px-4">Back</a>
                         <button type="submit" class="btn btn-uc-main flex-grow-1" id="submitBtn">
-                            <i class="bi bi-upload me-2"></i>Upload & Submit for Review
+                            <i class="bi bi-upload me-2" aria-hidden="true"></i>Upload & Submit for Review
                         </button>
                     </div>
                 </form>
@@ -125,19 +125,19 @@
                     <form action="/listings/upload/<%= listing._id %>" method="POST" enctype="multipart/form-data">
                         <input type="hidden" name="submitOnly" value="true">
                         <button type="submit" class="btn btn-uc-main">
-                            <i class="bi bi-send me-2"></i>Submit for Review
+                            <i class="bi bi-send me-2" aria-hidden="true"></i>Submit for Review
                         </button>
                     </form>
                 <% } else { %>
                     <a href="<%= listingUrl(listing) %>" class="btn btn-uc-subtle">
-                        <i class="bi bi-eye me-2"></i>View Listing
+                        <i class="bi bi-eye me-2" aria-hidden="true"></i>View Listing
                     </a>
                 <% } %>
             </div>
         <% } %>
 
         <p class="text-center text-muted small mt-3">
-            <i class="bi bi-info-circle me-1"></i>
+            <i class="bi bi-info-circle me-1" aria-hidden="true"></i>
             After uploading, your listing will be reviewed by our team before going live.
         </p>
     </div>
@@ -167,7 +167,7 @@
                     Cancel
                 </button>
                 <button type="button" class="btn btn-danger px-4" id="confirmDeleteImageBtn">
-                    <i class="bi bi-trash me-2"></i>Delete
+                    <i class="bi bi-trash me-2" aria-hidden="true"></i>Delete
                 </button>
             </div>
         </div>
@@ -344,7 +344,7 @@
             await deleteImage(pendingDeleteImage.listingId, pendingDeleteImage.imageId);
 
             confirmDeleteImageBtn.disabled = false;
-            confirmDeleteImageBtn.innerHTML = '<i class="bi bi-trash me-2"></i>Delete Image';
+            confirmDeleteImageBtn.innerHTML = '<i class="bi bi-trash me-2" aria-hidden="true"></i>Delete Image';
         });
     }
 </script>

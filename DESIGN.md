@@ -698,8 +698,9 @@ Terminology:
 
 Approved icon sources:
 
-- Existing Bootstrap Icons for portal/navigation.
-- Existing Lucide helper for public board/category visuals.
+- Bootstrap Icons for familiar operational controls and status indicators.
+- Lucide through `lucideIcon()` for established category and public-board illustrations.
+- Purpose-built UniCycle SVG for branding, theme artwork, favicon, and documented brand-specific assets only.
 
 Icon rules:
 
@@ -708,13 +709,18 @@ Icon rules:
 - Standalone icons should use an icon tile when repeated.
 - Icons placed over a grey background wrapper (`var(--UC-SURFACE)`) must use a dark, high-contrast foreground color (`var(--UC-TEXT-MAIN)`) rather than muted tones and have no borders, matching the `.uc-cat-icon` style.
 - Decorative icons must be removed if they add no meaning.
+- Bootstrap Icon elements use `aria-hidden="true"`; visible text, an accessible control name, or visually hidden status text owns the meaning.
+- Primary, destructive, important, and uncommon actions use an icon plus a visible label. Icon-only controls are limited to familiar compact actions and require an explicit accessible name.
+- Do not replace Bootstrap Icons with Lucide in portal flows, use Lucide as a general-purpose interface set, or create custom SVG for ordinary controls.
+- Verify names against the installed `bootstrap-icons` and `lucide-static` packages before committing.
+- `docs/ICON-SYSTEM.md` owns the detailed usage matrix, approved custom-SVG register, authoring examples, and automated checks.
 
 Imagery:
 
 - Listing images use 4:3 or fixed thumbnails with `object-fit: cover`. Active listings shown in rows on the public seller profile stack use `3rem` square thumbnails with `object-fit: cover` to match moderation queue rows.
 - Detail pages should preserve item inspection.
 - Admin approval review images scale proportionally to fill container width with `height: auto` and `object-fit: contain` (max-height: 500px) to prevent letterbox backgrounds or cut-offs/zooms during moderation.
-- Placeholder image: `/img/placeholder.jpg`.
+- Placeholder image: `/img/placeholder.svg`.
 - Public pattern blocks are acceptable only where they support the board metaphor.
 
 ## 18. Motion and Interaction

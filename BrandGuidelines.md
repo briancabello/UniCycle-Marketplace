@@ -152,10 +152,13 @@ Mobile typography behavior:
 
 Icon style:
 
-- Keep existing Bootstrap Icons for current portal/navigation flows.
-- Use Lucide via `lucideIcon()` for public board and category illustrations where already established.
-- Do not mix new icon libraries.
-- Icons must clarify object type, action, status, or navigation.
+- Bootstrap Icons are the operational interface system: portal navigation, header actions, buttons, listing actions, save/bookmark controls, search/filter controls, notifications, messaging, moderation, status, menus, form actions, portal empty states, and ordinary public CTA arrows.
+- Lucide is the expressive illustration system. Use it only through `lucideIcon()` for category illustrations, category selection, the category icon picker, public marketplace categories, homepage trust indicators, and established public-board visuals.
+- Custom SVG is reserved for the UniCycle wordmark/symbol, theme sun/moon artwork, favicon, and approved brand-specific artwork that is not appropriately available in the installed systems.
+- Do not add another icon library, create custom SVG for ordinary controls, or move an established icon to another system merely for visual uniformity.
+- Icons must clarify object type, action, status, or navigation. Primary, destructive, important, and uncommon actions pair the icon with visible text.
+- Decorative icons are hidden from assistive technology. Meaningful icon-only controls require an accessible name; icon-only status must also expose equivalent text.
+- Verify every icon name against the installed dependency version. The detailed implementation contract and approved SVG register live in `docs/ICON-SYSTEM.md`.
 
 Illustration style:
 

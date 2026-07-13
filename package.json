@@ -10,6 +10,7 @@
         "start": "node app.js",
         "dev": "nodemon app.js",
         "check:architecture": "node scripts/checkArchitecture.js",
+        "check:icons": "node scripts/checkIcons.js",
         "test": "node --test",
         "db:migrate": "node database/migrate.js",
         "db:seed:admin": "node database/seedAdmin.js",

@@ -5,7 +5,7 @@
             <% const hasImages = listing.images && listing.images.length > 0; %>
             <div class="listing-gallery-main <%= hasImages ? '' : 'is-empty' %>">
                 <span class="listing-gallery-fallback" aria-hidden="true">
-                    <i class="bi bi-image"></i>
+                    <i class="bi bi-image" aria-hidden="true"></i>
                 </span>
                 <% if (hasImages) { %>
                     <img src="<%= listing.images[0].path %>"
@@ -79,8 +79,8 @@
                 <% } %>
             </div>
             <div class="text-muted small text-end pb-1">
-                <div class="mb-1"><i class="bi bi-eye me-1"></i><%= listing.views || 0 %> views</div>
-                <div><i class="bi bi-calendar me-1"></i>Listed <%= new Date(listing.createdAt).toLocaleDateString() %></div>
+                <div class="mb-1"><i class="bi bi-eye me-1" aria-hidden="true"></i><%= listing.views || 0 %> views</div>
+                <div><i class="bi bi-calendar me-1" aria-hidden="true"></i>Listed <%= new Date(listing.createdAt).toLocaleDateString() %></div>
             </div>
         </div>
 
@@ -88,14 +88,14 @@
         <div class="row g-3 mb-4">
             <div class="col-6">
                 <div class="ux-card py-3 text-center">
-                    <i class="bi bi-star-fill text-warning fs-5"></i>
+                    <i class="bi bi-star-fill text-warning fs-5" aria-hidden="true"></i>
                     <div class="small text-muted mt-1">Condition</div>
                     <div class="fw-bold"><%= listing.condition || 'Good' %></div>
                 </div>
             </div>
             <div class="col-6">
                 <div class="ux-card py-3 text-center">
-                    <i class="bi bi-geo-alt text-primary fs-5"></i>
+                    <i class="bi bi-geo-alt text-primary fs-5" aria-hidden="true"></i>
                     <div class="small text-muted mt-1">Pickup</div>
                     <div class="fw-bold"><%= listing.meetupLocation || 'Campus' %></div>
                 </div>
@@ -130,13 +130,13 @@
         <% if (isOwner) { %>
             <div class="d-flex gap-2">
                 <a href="/listings/edit/<%= listing._id %>" class="btn btn-uc-subtle flex-grow-1">
-                    <i class="bi bi-pencil me-2"></i>Edit Listing
+                    <i class="bi bi-pencil me-2" aria-hidden="true"></i>Edit Listing
                 </a>
                 <% if (listing.status === 'Active') { %>
                     <form action="/listings/status/<%= listing._id %>" method="POST" class="flex-grow-1">
                         <input type="hidden" name="status" value="Sold">
                         <button type="submit" class="btn btn-uc-main w-100">
-                            <i class="bi bi-check-circle me-2"></i>Mark as Sold
+                            <i class="bi bi-check-circle me-2" aria-hidden="true"></i>Mark as Sold
                         </button>
                     </form>
                 <% } %>
@@ -144,7 +144,7 @@
         <% } else if (listing.status === 'Active') { %>
             <div class="d-grid gap-2">
                 <a href="/dashboard/messages/start/<%= listing._id %>" class="btn btn-uc-main btn-lg w-100">
-                    <i class="bi bi-chat-dots me-2"></i>Message Seller
+                    <i class="bi bi-chat-dots me-2" aria-hidden="true"></i>Message Seller
                 </a>
                 <% if (typeof canSave !== 'undefined' && canSave) { %>
                     <form action="/listings/favorite/<%= listing._id %>" method="POST" class="detail-save-form">
@@ -155,7 +155,7 @@
                     </form>
                 <% } %>
                 <small class="text-center text-muted">
-                    <i class="bi bi-shield-check me-1"></i>
+                    <i class="bi bi-shield-check me-1" aria-hidden="true"></i>
                     All transactions happen on campus for your safety.
                     <% if (typeof canSave !== 'undefined' && canSave) { %>
                         <span class="mx-1">&bull;</span>
@@ -191,7 +191,7 @@
                         <div class="position-relative">
                             <div class="listing-thumb--card-wrap <%= cardImgPath ? '' : 'is-empty' %>">
                                 <span class="listing-thumb--card-fallback" aria-hidden="true">
-                                    <i class="bi bi-image"></i>
+                                    <i class="bi bi-image" aria-hidden="true"></i>
                                 </span>
                                 <% if (cardImgPath) { %>
                                     <img src="<%= cardImgPath %>"
