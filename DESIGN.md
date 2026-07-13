@@ -264,6 +264,7 @@ Application shell:
 
 - Public pages use `navbar--public`, `app-main--home`, `landing-shell`, and public page CSS.
 - Authenticated pages use `portal-layout`, `portal-sidebar`, `portal-header`, and `portal-main`.
+- Portal sidebar active links retain their full-row control target but remain transparent, using an inset 3px `--UC-PRIMARY` inline-start rail with a 1px tip radius and bold `--UC-TEXT-MAIN` instead of an inverse or neutral-filled block. Render the rail independently from the rounded link container so its ends remain straight rather than following the container curve. Keep palette yellow on the indicator rather than navigation text so light-theme contrast remains accessible. The active marker communicates location; it never defines the main-content alignment axis.
 - **Fixed shell (desktop ≥992px, updated 2026-07-10):** `.portal-layout` is
   `height:100vh; overflow:hidden`. The sidebar and `.portal-header` stay fixed;
   **only `.portal-main` scrolls** (`flex:1; min-height:0; overflow-y:auto`). The

@@ -956,6 +956,24 @@ Portal content aligns to the top of the Dashboard text label, never to a control
 Files affected:
 `views/layouts/main.ejs`, `public/css/ux-rebuild.css`, `public/css/pages/messaging.css`, `.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
 
+## Portal sidebar active-link treatment (2026-07-13)
+
+Date: 2026-07-13
+
+Component/page: Student and admin portal sidebars.
+
+Observed inconsistency:
+The heavy inverse active-link block visually competed with the main content ceiling and encouraged aligning page surfaces to the active control wrapper rather than the stable Dashboard text axis.
+
+Correction:
+Replaced the portal-only inverse block with an inset 3px palette-primary inline-start rail on a transparent row and bold, accessible theme text. The rail is rendered independently with a 1px tip radius so it does not inherit the rounded link silhouette. The full 44px row remains the interaction target. Public/header navigation retains its existing active treatment.
+
+Rule updated:
+Portal location state uses a straight, subtly tipped left rail plus highlighted theme text without an active-row fill. Active-link position never controls page layout alignment.
+
+Files affected:
+`public/css/ux-rebuild.css`, `.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
+
 ## My Listings visible-tab ceiling alignment (2026-07-13)
 
 Date: 2026-07-13

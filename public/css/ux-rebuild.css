@@ -689,6 +689,7 @@ small,
 }
 
 .portal-nav-list .nav-link {
+    position: relative;
     min-height: var(--UC-CONTROL-HEIGHT);
     padding-block: var(--UC-SPACE-2) !important;
 }
@@ -699,10 +700,28 @@ small,
     background-color: var(--UC-SURFACE) !important;
 }
 
-.navbar-nav .nav-link.active,
-.portal-nav-list .nav-link.active {
+.navbar-nav .nav-link.active {
     background-color: var(--UC-NAV-ACTIVE-BG) !important;
     color: var(--UC-NAV-ACTIVE-TEXT) !important;
+}
+
+/* Portal navigation uses a persistent positional cue without filling the row.
+   Main theme text and increased weight keep the label accessible in both
+   themes; palette yellow is reserved for the non-text accent. */
+.portal-nav-list .nav-link.active {
+    background-color: transparent !important;
+    color: var(--UC-TEXT-MAIN) !important;
+    font-weight: var(--UC-FONT-WEIGHT-BOLD) !important;
+}
+
+.portal-nav-list .nav-link.active::before {
+    content: "";
+    position: absolute;
+    inset-block: 0.45rem;
+    inset-inline-start: 0;
+    width: 3px;
+    border-radius: 1px;
+    background: var(--UC-PRIMARY);
 }
 
 /* Sidebar footer account button — a custom dropdown toggle. Hover tints the
