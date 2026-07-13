@@ -433,6 +433,68 @@ try {
         }
     }
 
+    // Migration 007 — explicit buyer and payment details for completed sales.
+    const saleDetailColumns = [
+        ['sold_to_user_id', 'ADD COLUMN sold_to_user_id INT NULL AFTER sold_at'],
+        ['payment_status', "ADD COLUMN payment_status ENUM('Paid', 'Pending') NULL AFTER sold_to_user_id"],
+        ['payment_method', "ADD COLUMN payment_method ENUM('Cash', 'E-Transfer', 'Venmo', 'Cash App', 'Trade / Swap', 'Other') NULL AFTER payment_status"],
+        ['payment_method_other', 'ADD COLUMN payment_method_other VARCHAR(60) NULL AFTER payment_method']
+    ];
+
+    for (const [columnName, definition] of saleDetailColumns) {
+        if (!(await columnExists('listings', columnName))) {
+            await db.query(`ALTER TABLE listings ${definition}`);
+            console.log(`Added listings.${columnName}.`);
+        } else {
+            console.log(`Skipped listings.${columnName}. Column already exists.`);
+        }
+    }
+
+    if (!(await constraintExists('listings', 'fk_listings_sold_to_user'))) {
+        await db.query(
+            `ALTER TABLE listings
+             ADD CONSTRAINT fk_listings_sold_to_user
+             FOREIGN KEY (sold_to_user_id) REFERENCES users(id) ON DELETE SET NULL`
+        );
+        console.log('Added fk_listings_sold_to_user.');
+    } else {
+        console.log('Skipped fk_listings_sold_to_user. Constraint already exists.');
+    }
+
+    if (!(await indexExists('listings', 'idx_listings_sold_to_user'))) {
+        await db.query('CREATE INDEX idx_listings_sold_to_user ON listings(sold_to_user_id)');
+        console.log('Added idx_listings_sold_to_user.');
+    } else {
+        console.log('Skipped idx_listings_sold_to_user. Index already exists.');
+    }
+
+    const statusEventSaleDetailColumns = [
+        ['buyer_id', 'ADD COLUMN buyer_id INT NULL AFTER sale_price'],
+        ['payment_status', "ADD COLUMN payment_status ENUM('Paid', 'Pending') NULL AFTER buyer_id"],
+        ['payment_method', "ADD COLUMN payment_method ENUM('Cash', 'E-Transfer', 'Venmo', 'Cash App', 'Trade / Swap', 'Other') NULL AFTER payment_status"],
+        ['payment_method_other', 'ADD COLUMN payment_method_other VARCHAR(60) NULL AFTER payment_method']
+    ];
+
+    for (const [columnName, definition] of statusEventSaleDetailColumns) {
+        if (!(await columnExists('listing_status_events', columnName))) {
+            await db.query(`ALTER TABLE listing_status_events ${definition}`);
+            console.log(`Added listing_status_events.${columnName}.`);
+        } else {
+            console.log(`Skipped listing_status_events.${columnName}. Column already exists.`);
+        }
+    }
+
+    if (!(await constraintExists('listing_status_events', 'fk_listing_status_events_buyer'))) {
+        await db.query(
+            `ALTER TABLE listing_status_events
+             ADD CONSTRAINT fk_listing_status_events_buyer
+             FOREIGN KEY (buyer_id) REFERENCES users(id) ON DELETE SET NULL`
+        );
+        console.log('Added fk_listing_status_events_buyer.');
+    } else {
+        console.log('Skipped fk_listing_status_events_buyer. Constraint already exists.');
+    }
+
     console.log('Database migrations complete.');
 } catch (error) {
     console.error(`Database migration failed: ${error.message}`);

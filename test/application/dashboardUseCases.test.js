@@ -9,10 +9,27 @@ test('student dashboard returns trustworthy weekly metrics and history-aware sel
         favoriteRepository: {
             getFavoriteListingIds: async () => ['8', '9']
         },
+        messagingRepository: {
+            listBuyerCandidatesForListings: async () => []
+        },
         marketplaceReadRepository: {
             getUserListings: async () => [
                 { id: 10, title: 'Desk Chair', status: 'Active', price: { asking: 100, sale: null }, createdAt: new Date('2026-07-01T12:00:00'), soldAt: null },
-                { id: 11, title: 'Desk Lamp', status: 'Sold', price: { asking: 20, sale: 18 }, createdAt: new Date('2026-07-05T12:00:00'), soldAt: new Date('2026-07-12T12:00:00') },
+                {
+                    id: 11,
+                    title: 'Desk Lamp',
+                    status: 'Sold',
+                    price: { asking: 20, sale: 18 },
+                    createdAt: new Date('2026-07-05T12:00:00'),
+                    soldAt: new Date('2026-07-12T12:00:00'),
+                    saleDetails: {
+                        buyer: { id: 9, firstName: 'John', lastName: 'Davis' },
+                        threadId: 81,
+                        paymentStatus: 'Paid',
+                        paymentMethod: 'Other',
+                        paymentMethodOther: 'Campus Credit'
+                    }
+                },
                 { id: 12, title: 'Textbook', status: 'Pending', price: { asking: 45, sale: null }, createdAt: new Date('2026-07-10T12:00:00'), soldAt: null }
             ],
             getSellerWeeklyStats: async () => weekly,
@@ -50,7 +67,13 @@ test('student dashboard returns trustworthy weekly metrics and history-aware sel
         _id: 11,
         title: 'Desk Lamp',
         salePrice: 18,
-        soldAt: new Date('2026-07-12T12:00:00')
+        soldAt: new Date('2026-07-12T12:00:00'),
+        buyer: { id: 9, firstName: 'John', lastName: 'Davis' },
+        buyerName: 'John Davis',
+        buyerThreadId: 81,
+        paymentStatus: 'Paid',
+        paymentMethod: 'Campus Credit',
+        paymentSummary: 'Paid via Campus Credit'
     }]);
     assert.equal(result.value.data.sellerActivity.days, 13);
     assert.deepEqual(result.value.data.sellerActivity.periods, [

@@ -63,6 +63,7 @@ export const createContainer = () => {
     const listingUseCases = createListingUseCases({
         listingRepository,
         marketplaceReadRepository,
+        messagingRepository,
         listingImageStorage: localListingImageStorage,
         notificationRepository,
         userRepository,
@@ -92,7 +93,8 @@ export const createContainer = () => {
     const dashboardUseCases = createDashboardUseCases({
         userRepository,
         marketplaceReadRepository,
-        favoriteRepository
+        favoriteRepository,
+        messagingRepository
     });
     const homeUseCases = createHomeUseCases({
         marketplaceReadRepository,

@@ -769,6 +769,23 @@ Seller Activity uses one selected-period maximum. Equal totals must render equal
 Files affected:
 `views/student/dashboard.ejs`, `public/css/pages/student-pages.css`, `.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
 
+## Explicit sale details and stable dashboard filters (2026-07-13)
+
+Date: 2026-07-13
+Component/page: Mark as Sold modal, Recent Transactions, Messages report handoff, and Recent Listings / Drafts tabs.
+
+Observed inconsistency:
+Recent Transactions could not show a trustworthy buyer or payment method, contextual receipt language would have implied a payment system that UniCycle does not provide, and switching from a populated listing tab to a short or empty tab reduced the document height enough to move the viewport upward.
+
+Correction:
+Added nullable persisted buyer, payment status, payment method, and custom payment method fields to completed sales and their status history. The sale modal now requires actual price and payment metadata, offers only real message-thread participants as optional buyer candidates, and requires explicit seller selection. Recent Transactions now uses three responsive visual areas for sale identity/date, buyer/payment details, and total payout/actions. Message Buyer and Report an Issue appear only when the selected buyer has a linked thread; View Listing replaces fake receipt/invoice wording. Legacy sales retain explicit not-recorded fallbacks. The shared listing grid retains its initial rendered height while filtering so Drafts and Recent Listings do not move the user up the page.
+
+Rule updated:
+Never infer a completed-sale buyer, invent an order number, or imply that UniCycle generated a payment receipt. Payment metadata is required for new sales, buyer linkage is optional and explicit, and dashboard filter changes must preserve viewport stability.
+
+Files affected:
+`database/schema.sql`, `database/migrate.js`, `database/migrations/007_add_sale_completion_details.sql`, listing/dashboard application and repository files, shared Mark as Sold and Student Dashboard views, Messages report handoff, `public/css/pages/student-pages.css`, targeted tests, `.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
+
 ## Sales Overview reading-order polish (2026-07-13)
 
 Date: 2026-07-13

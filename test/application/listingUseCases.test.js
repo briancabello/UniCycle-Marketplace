@@ -32,6 +32,7 @@ test('updateListing submits active student edits for review and notifies admins'
             findById: async () => listing
         },
         marketplaceReadRepository: {},
+        messagingRepository: {},
         listingImageStorage: {},
         unitOfWork: {
             run: (work) => work({
@@ -140,12 +141,16 @@ test('updateListingStatus records the actual sale price and status event atomica
             findById: async () => ({ id: 10, ownerId: 7, status: 'Active' })
         },
         marketplaceReadRepository: {},
+        messagingRepository: {},
         listingImageStorage: {},
         unitOfWork: {
             run: (work) => work({
                 listingRepository: {
-                    markSold: async (id, salePrice) => events.push(['mark-sold', id, salePrice]),
+                    markSold: async (id, saleDetails) => events.push(['mark-sold', id, saleDetails]),
                     recordStatusEvent: async (data) => events.push(['status-event', data])
+                },
+                messagingRepository: {
+                    findBuyerThreadForListing: async () => ({ id: 91 })
                 }
             })
         }
@@ -153,19 +158,36 @@ test('updateListingStatus records the actual sale price and status event atomica
 
     const result = await listingUseCases.updateListingStatus(
         10,
-        { status: 'Sold', salePrice: 42.5 },
+        {
+            status: 'Sold',
+            salePrice: 42.5,
+            buyerId: 12,
+            paymentStatus: 'Paid',
+            paymentMethod: 'E-Transfer',
+            paymentMethodOther: null
+        },
         currentUser
     );
 
     assert.equal(result.ok, true);
     assert.deepEqual(events, [
-        ['mark-sold', 10, 42.5],
+        ['mark-sold', 10, {
+            salePrice: 42.5,
+            buyerId: 12,
+            paymentStatus: 'Paid',
+            paymentMethod: 'E-Transfer',
+            paymentMethodOther: null
+        }],
         ['status-event', {
             listingId: 10,
             fromStatus: 'Active',
             toStatus: 'Sold',
             changedBy: 7,
-            salePrice: 42.5
+            salePrice: 42.5,
+            buyerId: 12,
+            paymentStatus: 'Paid',
+            paymentMethod: 'E-Transfer',
+            paymentMethodOther: null
         }]
     ]);
 });
@@ -177,6 +199,7 @@ test('updateListingStatus rejects a missing or invalid actual sale price', async
             findById: async () => ({ id: 10, ownerId: 7, status: 'Active' })
         },
         marketplaceReadRepository: {},
+        messagingRepository: {},
         listingImageStorage: {},
         unitOfWork: {
             run: async () => { wrote = true; }
@@ -189,6 +212,57 @@ test('updateListingStatus rejects a missing or invalid actual sale price', async
     assert.equal(missing.error.code, 'INVALID_SALE_PRICE');
     assert.equal(negative.error.code, 'INVALID_SALE_PRICE');
     assert.equal(wrote, false);
+});
+
+test('updateListingStatus requires valid payment details and verifies a selected buyer', async () => {
+    let buyerLookupCount = 0;
+    const listingUseCases = createListingUseCases({
+        listingRepository: {
+            findById: async () => ({ id: 10, ownerId: 7, status: 'Active' })
+        },
+        marketplaceReadRepository: {},
+        messagingRepository: {},
+        listingImageStorage: {},
+        unitOfWork: {
+            run: (work) => work({
+                listingRepository: {
+                    markSold: async () => {
+                        throw new Error('should not write');
+                    },
+                    recordStatusEvent: async () => {
+                        throw new Error('should not write');
+                    }
+                },
+                messagingRepository: {
+                    findBuyerThreadForListing: async () => {
+                        buyerLookupCount += 1;
+                        return null;
+                    }
+                }
+            })
+        }
+    });
+
+    const missingPayment = await listingUseCases.updateListingStatus(
+        10,
+        { status: 'Sold', salePrice: 20, buyerId: null },
+        currentUser
+    );
+    const invalidBuyer = await listingUseCases.updateListingStatus(
+        10,
+        {
+            status: 'Sold',
+            salePrice: 20,
+            buyerId: 22,
+            paymentStatus: 'Paid',
+            paymentMethod: 'Cash'
+        },
+        currentUser
+    );
+
+    assert.equal(missingPayment.error.code, 'INVALID_PAYMENT_STATUS');
+    assert.equal(invalidBuyer.error.code, 'INVALID_SALE_BUYER');
+    assert.equal(buyerLookupCount, 1);
 });
 
 test('uploadListingImages removes newly uploaded files when the transaction fails', async () => {

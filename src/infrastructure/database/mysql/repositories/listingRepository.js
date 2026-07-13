@@ -58,6 +58,18 @@ const mapListing = (row, images = []) => ({
         phoneNumber: row.owner_phone_number,
         createdAt: row.owner_created_at
     } : null,
+    saleDetails: {
+        buyer: row.sold_to_user_id ? {
+            _id: row.sold_to_user_id,
+            id: row.sold_to_user_id,
+            firstName: row.sold_buyer_first_name,
+            lastName: row.sold_buyer_last_name
+        } : null,
+        threadId: row.sold_thread_id || null,
+        paymentStatus: row.payment_status || null,
+        paymentMethod: row.payment_method || null,
+        paymentMethodOther: row.payment_method_other || null
+    },
     createdAt: row.created_at,
     updatedAt: row.updated_at,
     soldAt: row.sold_at
@@ -74,13 +86,21 @@ const listingDetailsSelect = `
     u.avatar AS owner_avatar,
     u.email AS owner_email,
     u.phone_number AS owner_phone_number,
-    u.created_at AS owner_created_at
+    u.created_at AS owner_created_at,
+    sold_buyer.first_name AS sold_buyer_first_name,
+    sold_buyer.last_name AS sold_buyer_last_name,
+    sold_thread.id AS sold_thread_id
 `;
 
 const listingDetailsJoins = `
     LEFT JOIN categories c ON c.id = l.category_id
     LEFT JOIN categories pc ON pc.id = l.pending_category_id
     LEFT JOIN users u ON u.id = l.owner_id
+    LEFT JOIN users sold_buyer ON sold_buyer.id = l.sold_to_user_id
+    LEFT JOIN message_threads sold_thread
+      ON sold_thread.listing_id = l.id
+     AND sold_thread.buyer_id = l.sold_to_user_id
+     AND sold_thread.seller_id = l.owner_id
 `;
 
 const getImagesForListing = async (dbClient, listingId) => {
@@ -290,27 +310,62 @@ export const createListingRepository = (dbClient) => ({
         );
     },
 
-    async markSold(id, salePrice) {
+    async markSold(id, saleDetails) {
         await dbClient.query(
             `UPDATE listings
              SET status = 'Sold',
                  sale_price = ?,
-                 sold_at = NOW()
+                 sold_at = NOW(),
+                 sold_to_user_id = ?,
+                 payment_status = ?,
+                 payment_method = ?,
+                 payment_method_other = ?
              WHERE id = ?`,
-            [salePrice, id]
+            [
+                saleDetails.salePrice,
+                saleDetails.buyerId,
+                saleDetails.paymentStatus,
+                saleDetails.paymentMethod,
+                saleDetails.paymentMethodOther,
+                id
+            ]
         );
     },
 
-    async recordStatusEvent({ listingId, fromStatus, toStatus, changedBy, salePrice = null }) {
+    async recordStatusEvent({
+        listingId,
+        fromStatus,
+        toStatus,
+        changedBy,
+        salePrice = null,
+        buyerId = null,
+        paymentStatus = null,
+        paymentMethod = null,
+        paymentMethodOther = null
+    }) {
         await dbClient.query(
             `INSERT INTO listing_status_events (
                 listing_id,
                 from_status,
                 to_status,
                 changed_by,
-                sale_price
-             ) VALUES (?, ?, ?, ?, ?)`,
-            [listingId, fromStatus, toStatus, changedBy || null, salePrice]
+                sale_price,
+                buyer_id,
+                payment_status,
+                payment_method,
+                payment_method_other
+             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            [
+                listingId,
+                fromStatus,
+                toStatus,
+                changedBy || null,
+                salePrice,
+                buyerId,
+                paymentStatus,
+                paymentMethod,
+                paymentMethodOther
+            ]
         );
     },
 

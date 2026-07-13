@@ -137,7 +137,8 @@
                                     data-bs-toggle="modal" data-bs-target="#markSoldModal"
                                     data-mark-sold-id="<%= item._id %>"
                                     data-mark-sold-title="<%= item.title %>"
-                                    data-mark-sold-price="<%= item.price.asking.toFixed(2) %>">
+                                    data-mark-sold-price="<%= item.price.asking.toFixed(2) %>"
+                                    data-mark-sold-buyers="<%= encodeURIComponent(JSON.stringify(item.buyerCandidates || [])) %>">
                                 <i class="bi bi-check-circle me-2" aria-hidden="true"></i>Mark as Sold
                             </button>
                         </div>

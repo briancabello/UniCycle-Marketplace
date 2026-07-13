@@ -1,4 +1,5 @@
 import { ok } from '../../shared/result.js';
+import { attachBuyerCandidates } from '../listings/saleBuyerCandidates.js';
 
 const ACTIVITY_SERIES = Object.freeze([
     { key: 'view', label: 'Listing Views' },
@@ -150,18 +151,36 @@ const buildRecentTransactions = (listings) => listings
         && !Number.isNaN(new Date(listing.soldAt).getTime()))
     .sort((left, right) => new Date(right.soldAt) - new Date(left.soldAt))
     .slice(0, 3)
-    .map(listing => ({
-        id: listing.id,
-        _id: listing._id || listing.id,
-        title: listing.title,
-        salePrice: listing.price.sale,
-        soldAt: listing.soldAt
-    }));
+    .map(listing => {
+        const buyer = listing.saleDetails?.buyer || null;
+        const paymentMethod = listing.saleDetails?.paymentMethod === 'Other'
+            ? listing.saleDetails?.paymentMethodOther
+            : listing.saleDetails?.paymentMethod;
+
+        return {
+            id: listing.id,
+            _id: listing._id || listing.id,
+            title: listing.title,
+            salePrice: listing.price.sale,
+            soldAt: listing.soldAt,
+            buyer,
+            buyerName: buyer
+                ? [buyer.firstName, buyer.lastName].filter(Boolean).join(' ')
+                : 'Buyer not recorded',
+            buyerThreadId: listing.saleDetails?.threadId || null,
+            paymentStatus: listing.saleDetails?.paymentStatus || null,
+            paymentMethod: paymentMethod || null,
+            paymentSummary: listing.saleDetails?.paymentStatus && paymentMethod
+                ? `${listing.saleDetails.paymentStatus} via ${paymentMethod}`
+                : 'Payment not recorded'
+        };
+    });
 
 export const createDashboardUseCases = ({
     userRepository,
     marketplaceReadRepository,
     favoriteRepository,
+    messagingRepository,
     clock = () => new Date()
 }) => ({
     async getDashboard(currentUser) {
@@ -213,12 +232,17 @@ export const createDashboardUseCases = ({
             });
         }
 
-        const [listings, savedIds, weekly, activityRows] = await Promise.all([
+        const [ownedListings, savedIds, weekly, activityRows] = await Promise.all([
             marketplaceReadRepository.getUserListings(currentUser.id),
             favoriteRepository.getFavoriteListingIds(currentUser.id),
             marketplaceReadRepository.getSellerWeeklyStats(currentUser.id),
             marketplaceReadRepository.getSellerActivity(currentUser.id, 28)
         ]);
+        const buyerCandidates = await messagingRepository.listBuyerCandidatesForListings(
+            ownedListings.filter(listing => listing.status === 'Active').map(listing => listing.id),
+            currentUser.id
+        );
+        const listings = attachBuyerCandidates(ownedListings, buyerCandidates);
         const stats = {
             total: listings.length,
             active: listings.filter((listing) => listing.status === 'Active').length,

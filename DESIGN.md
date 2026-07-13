@@ -535,16 +535,21 @@ Dashboard stat cards / KPIs (added 2026-07-10):
   uppercase date ranges for windows of up to 7, 14, and 28 days. Available
   history begins at the seller's first listing and date ranges include the year;
   do not repeat the range below the control. Do not move these charts into cards.
-- A completed sale records the actual agreed price through the shared Mark as
-  Sold modal. Sales Overview remains macro-only. Up to three accurately tracked
-  records appear in a separate **Recent Transactions** list with title, recorded
-  price, and explicit sold date. Do not infer the buyer from message threads or
-  present a listing ID as an order ID; either column requires an explicit
-  persisted sale-to-buyer or order relationship.
+- A completed sale records the actual agreed price, Paid/Pending state, and
+  approved payment method through the shared Mark as Sold modal. `Other`
+  requires a short seller-entered method. Message-thread participants may be
+  offered as buyer candidates, but buyer selection remains explicit and
+  optional for off-platform sales. Sales Overview remains macro-only. Up to
+  three accurately tracked records appear in **Recent Transactions** with sale
+  identity/date, buyer/payment metadata, and payout. Legacy unknowns are labelled
+  as not recorded. Never infer the buyer, present a listing ID as an order ID, or
+  call the listing page a receipt/invoice.
 - The Student Dashboard listing area uses a compact **Recent Listings / Drafts**
   count filter over one shared card grid. Recent Listings excludes drafts, and a
-  zero-draft state stays inline. Drafts do not also appear in Needs Attention;
-  rejected listings remain there because they require corrective action.
+  zero-draft state stays inline. Keep the rendered grid height stable while
+  switching filters so an empty/short tab does not shift the viewport upward.
+  Drafts do not also appear in Needs Attention; rejected listings remain there
+  because they require corrective action.
 - Seller performance belongs on the Student Dashboard. Profile Settings stays
   focused on identity, contact information, photo management, and account
   controls; do not duplicate dashboard KPI cards there.

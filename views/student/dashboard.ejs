@@ -258,27 +258,80 @@
         <div class="recent-transactions-head">
             <div>
                 <h5 id="recentTransactionsTitle">Recent Transactions</h5>
-                <p>Your latest completed sales with recorded prices.</p>
+                <p>Your latest completed sales with recorded handoff details.</p>
             </div>
             <a href="/listings/my-listings?status=Sold" class="board-link">View all sold items</a>
         </div>
         <ol class="recent-transactions-list">
             <% recentTransactions.forEach(transaction => { %>
                 <li>
-                    <a href="<%= listingUrl(transaction) %>" class="recent-transaction-row">
-                        <span class="recent-transaction-icon" aria-hidden="true">
-                            <i class="bi bi-check-lg" aria-hidden="true"></i>
-                        </span>
-                        <span class="recent-transaction-copy">
-                            <strong><%= transaction.title %></strong>
-                            <time datetime="<%= new Date(transaction.soldAt).toISOString() %>">
-                                Sold <%= new Date(transaction.soldAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) %>
-                            </time>
-                        </span>
-                        <strong class="recent-transaction-price">
-                            $<%= transaction.salePrice.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %>
-                        </strong>
-                    </a>
+                    <div class="recent-transaction-row">
+                        <div class="recent-transaction-primary">
+                            <span class="recent-transaction-icon" aria-hidden="true">
+                                <i class="bi bi-check-lg" aria-hidden="true"></i>
+                            </span>
+                            <span class="recent-transaction-copy">
+                                <a href="<%= listingUrl(transaction) %>"><%= transaction.title %></a>
+                                <time datetime="<%= new Date(transaction.soldAt).toISOString() %>">
+                                    Sold <%= new Date(transaction.soldAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) %>
+                                </time>
+                            </span>
+                        </div>
+
+                        <div class="recent-transaction-details">
+                            <span class="recent-transaction-buyer">
+                                <i class="bi bi-person" aria-hidden="true"></i>
+                                <span><%= transaction.buyerName %></span>
+                            </span>
+                            <span class="recent-transaction-payment <%= transaction.paymentStatus === 'Paid' ? 'is-paid' : (transaction.paymentStatus === 'Pending' ? 'is-pending' : 'is-unrecorded') %>">
+                                <i class="bi bi-wallet2" aria-hidden="true"></i>
+                                <span><%= transaction.paymentSummary %></span>
+                            </span>
+                        </div>
+
+                        <div class="recent-transaction-end">
+                            <span class="recent-transaction-payout">
+                                <small>Total Payout</small>
+                                <strong class="recent-transaction-price">
+                                    $<%= transaction.salePrice.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %>
+                                </strong>
+                            </span>
+                            <div class="dropdown">
+                                <button type="button"
+                                        class="btn btn-sm recent-transaction-menu"
+                                        data-bs-toggle="dropdown"
+                                        aria-expanded="false"
+                                        aria-label="Actions for <%= transaction.title %>">
+                                    <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <% if (transaction.buyerThreadId) { %>
+                                        <li>
+                                            <a class="dropdown-item" href="/dashboard/messages?thread=<%= transaction.buyerThreadId %>">
+                                                <i class="bi bi-chat-dots" aria-hidden="true"></i>
+                                                <span>Message Buyer</span>
+                                            </a>
+                                        </li>
+                                    <% } %>
+                                    <li>
+                                        <a class="dropdown-item" href="<%= listingUrl(transaction) %>">
+                                            <i class="bi bi-eye" aria-hidden="true"></i>
+                                            <span>View Listing</span>
+                                        </a>
+                                    </li>
+                                    <% if (transaction.buyerThreadId) { %>
+                                        <li><hr class="dropdown-divider"></li>
+                                        <li>
+                                            <a class="dropdown-item" href="/dashboard/messages?thread=<%= transaction.buyerThreadId %>&amp;action=report">
+                                                <i class="bi bi-flag" aria-hidden="true"></i>
+                                                <span>Report an Issue</span>
+                                            </a>
+                                        </li>
+                                    <% } %>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
                 </li>
             <% }) %>
         </ol>
@@ -312,7 +365,7 @@
                data-drafts-href="/listings/my-listings?status=Draft">View all</a>
         </div>
 
-        <div class="row g-4" data-dashboard-listings-grid>
+        <div class="row g-4 dashboard-listings-grid" data-dashboard-listings-grid>
         <% dashboardListings.forEach(item => { %>
             <% const listingGroup = item.status === 'Draft' ? 'drafts' : 'recent'; %>
             <div class="col-md-6 col-lg-4 col-xl-3"
@@ -373,7 +426,8 @@
                                         data-bs-toggle="modal" data-bs-target="#markSoldModal"
                                         data-mark-sold-id="<%= item._id %>"
                                         data-mark-sold-title="<%= item.title %>"
-                                        data-mark-sold-price="<%= item.price.asking.toFixed(2) %>">
+                                        data-mark-sold-price="<%= item.price.asking.toFixed(2) %>"
+                                        data-mark-sold-buyers="<%= encodeURIComponent(JSON.stringify(item.buyerCandidates || [])) %>">
                                     <i class="bi bi-check-circle me-2" aria-hidden="true"></i>Mark as Sold
                                 </button>
                             </div>
@@ -408,6 +462,11 @@
             const cards = Array.from(document.querySelectorAll('[data-dashboard-listing-card]'));
             const emptyStates = Array.from(document.querySelectorAll('[data-dashboard-listing-empty]'));
             const viewAll = document.querySelector('[data-dashboard-listing-view-all]');
+            const grid = document.querySelector('[data-dashboard-listings-grid]');
+
+            if (grid) {
+                grid.style.setProperty('--dashboard-listings-stable-height', `${grid.getBoundingClientRect().height}px`);
+            }
 
             const applyListingFilter = (group) => {
                 filters.forEach(filter => {
@@ -434,7 +493,8 @@
             };
 
             filters.forEach(filter => {
-                filter.addEventListener('click', () => {
+                filter.addEventListener('click', (event) => {
+                    event.preventDefault();
                     applyListingFilter(filter.dataset.dashboardListingFilter);
                 });
             });

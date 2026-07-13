@@ -197,6 +197,62 @@ const getThreadById = async (dbClient, threadId) => {
 };
 
 export const createMessagingRepository = (dbClient) => ({
+    async listBuyerCandidatesForListings(listingIds, sellerId) {
+        const ids = [...new Set(listingIds.map(Number).filter(Number.isInteger))];
+        if (ids.length === 0) return [];
+
+        const placeholders = ids.map(() => '?').join(', ');
+        const [rows] = await dbClient.query(
+            `SELECT
+                mt.id AS thread_id,
+                mt.listing_id,
+                mt.buyer_id,
+                buyer.first_name AS buyer_first_name,
+                buyer.last_name AS buyer_last_name
+             FROM message_threads mt
+             INNER JOIN users buyer ON buyer.id = mt.buyer_id
+             WHERE mt.seller_id = ?
+               AND mt.listing_id IN (${placeholders})
+               AND buyer.account_status = 'Active'
+               AND EXISTS (
+                   SELECT 1 FROM messages candidate_message
+                   WHERE candidate_message.thread_id = mt.id
+               )
+             ORDER BY COALESCE(mt.last_message_at, mt.created_at) DESC, mt.id DESC`,
+            [sellerId, ...ids]
+        );
+
+        return rows.map(row => ({
+            listingId: row.listing_id,
+            threadId: row.thread_id,
+            buyer: {
+                _id: row.buyer_id,
+                id: row.buyer_id,
+                firstName: row.buyer_first_name,
+                lastName: row.buyer_last_name
+            }
+        }));
+    },
+
+    async findBuyerThreadForListing({ listingId, buyerId, sellerId }) {
+        const [rows] = await dbClient.query(
+            `SELECT mt.id, mt.listing_id, mt.buyer_id, mt.seller_id
+             FROM message_threads mt
+             INNER JOIN users buyer ON buyer.id = mt.buyer_id
+             WHERE mt.listing_id = ?
+               AND mt.buyer_id = ?
+               AND mt.seller_id = ?
+               AND buyer.account_status = 'Active'
+               AND EXISTS (
+                   SELECT 1 FROM messages candidate_message
+                   WHERE candidate_message.thread_id = mt.id
+               )
+             LIMIT 1`,
+            [listingId, buyerId, sellerId]
+        );
+        return rows[0] || null;
+    },
+
     async countUnreadForUser(userId) {
         const [rows] = await dbClient.query(
             'SELECT COUNT(*) AS total FROM messages WHERE recipient_id = ? AND read_at IS NULL',

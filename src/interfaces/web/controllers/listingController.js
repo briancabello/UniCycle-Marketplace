@@ -331,7 +331,7 @@ export const createListingController = ({ listingUseCases, favoriteUseCases }) =
             }
 
             req.flash('success_msg', req.body.status === 'Sold'
-                ? 'Listing marked as sold with the actual sale price recorded.'
+                ? 'Listing marked as sold with its sale details recorded.'
                 : `Listing marked as ${req.body.status}.`);
             res.redirect('/listings/my-listings');
         } catch (error) {

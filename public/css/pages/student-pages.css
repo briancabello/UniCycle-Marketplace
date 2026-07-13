@@ -668,16 +668,23 @@
 
 .recent-transaction-row {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: minmax(14rem, 1.35fr) minmax(11rem, 1fr) auto;
     align-items: center;
-    gap: 0.75rem;
-    padding: 0.8rem 0;
+    gap: 1.25rem;
+    padding: 0.9rem 0;
     color: var(--UC-TEXT-MAIN);
-    text-decoration: none;
 }
 
-.recent-transaction-row:hover .recent-transaction-copy strong,
-.recent-transaction-row:focus-visible .recent-transaction-copy strong {
+.recent-transaction-primary {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+}
+
+.recent-transaction-copy a:hover,
+.recent-transaction-copy a:focus-visible {
     color: var(--UC-GLAUCOUS);
 }
 
@@ -698,9 +705,11 @@
     min-width: 0;
 }
 
-.recent-transaction-copy strong {
+.recent-transaction-copy a {
     overflow: hidden;
     color: var(--UC-TEXT-MAIN);
+    font-weight: var(--UC-FONT-WEIGHT-BOLD);
+    text-decoration: none;
     text-overflow: ellipsis;
     white-space: nowrap;
     transition: color var(--UC-MOTION-FAST) var(--UC-EASE-STANDARD);
@@ -711,11 +720,127 @@
     font-size: 0.75rem;
 }
 
+.recent-transaction-details {
+    display: grid;
+    gap: 0.35rem;
+    min-width: 0;
+}
+
+.recent-transaction-buyer,
+.recent-transaction-payment {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-width: 0;
+    color: var(--UC-TEXT-MAIN);
+    font-size: 0.82rem;
+}
+
+.recent-transaction-buyer i,
+.recent-transaction-payment i {
+    width: 1rem;
+    color: var(--UC-GLAUCOUS);
+    text-align: center;
+}
+
+.recent-transaction-buyer span,
+.recent-transaction-payment span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.recent-transaction-payment {
+    justify-self: start;
+    width: fit-content;
+    border-radius: var(--UC-RADIUS-SM);
+    padding: 0.2rem 0.45rem;
+    color: var(--UC-TEXT-MUTED);
+    background: var(--UC-SURFACE-2);
+}
+
+.recent-transaction-payment.is-paid {
+    color: var(--UC-SUCCESS);
+    background: var(--UC-STATE-SUCCESS-BG);
+}
+
+.recent-transaction-payment.is-paid i {
+    color: var(--UC-SUCCESS);
+}
+
+.recent-transaction-payment.is-pending i {
+    color: var(--UC-WARNING);
+}
+
+.recent-transaction-payment.is-pending {
+    color: var(--UC-TEXT-MAIN);
+    background: var(--UC-STATE-WARNING-BG);
+}
+
+.recent-transaction-end,
+.recent-transaction-payout {
+    display: flex;
+    align-items: center;
+}
+
+.recent-transaction-end {
+    justify-content: end;
+    gap: 0.55rem;
+}
+
+.recent-transaction-payout {
+    align-items: end;
+    flex-direction: column;
+    gap: 0.05rem;
+}
+
+.recent-transaction-payout small {
+    color: var(--UC-TEXT-SOFT);
+    font-size: 0.68rem;
+    font-weight: var(--UC-FONT-WEIGHT-BOLD);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
 .recent-transaction-price {
     color: var(--UC-TEXT-MAIN);
     font-family: var(--UC-FONT-DISPLAY);
     font-size: 1rem;
     font-variant-numeric: tabular-nums;
+}
+
+.recent-transaction-menu {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 0;
+    border-radius: var(--UC-RADIUS-SM);
+    color: var(--UC-TEXT-MUTED);
+    background: transparent;
+}
+
+.recent-transaction-menu:hover,
+.recent-transaction-menu:focus-visible,
+.recent-transaction-menu[aria-expanded="true"] {
+    color: var(--UC-TEXT-MAIN);
+    background: var(--UC-SURFACE-2);
+}
+
+.recent-transaction-row .dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.dashboard-listings-grid {
+    min-height: var(--dashboard-listings-stable-height, auto);
+}
+
+.mark-sold-fields {
+    display: grid;
+    gap: 1.25rem;
 }
 
 .seller-activity-empty {
@@ -993,15 +1118,34 @@
     .profile-avatar-actions {
         width: 100%;
     }
+
+    .recent-transaction-row {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .recent-transaction-details {
+        grid-column: 1;
+        padding-left: 3rem;
+    }
+
+    .recent-transaction-end {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+    }
 }
 
 @media (max-width: 575.98px) {
     .recent-transaction-row {
-        grid-template-columns: auto minmax(0, 1fr);
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 0.85rem;
     }
 
-    .recent-transaction-price {
-        grid-column: 2;
+    .recent-transaction-details {
+        padding-left: 0;
+    }
+
+    .recent-transaction-payout small {
+        display: none;
     }
 
     .saved-listing-actions {

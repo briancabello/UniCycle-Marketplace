@@ -31,5 +31,11 @@ export const toUpdateListingStatusCommand = (body) => ({
     status: body.status || null,
     salePrice: body.salePrice === '' || body.salePrice === undefined
         ? null
-        : Number(body.salePrice)
+        : Number(body.salePrice),
+    buyerId: body.buyerId === '' || body.buyerId === undefined
+        ? null
+        : Number(body.buyerId),
+    paymentStatus: body.paymentStatus || null,
+    paymentMethod: body.paymentMethod || null,
+    paymentMethodOther: body.paymentMethodOther ? body.paymentMethodOther.trim() : null
 });

@@ -2,10 +2,14 @@ import {
     canManageListing,
     canUploadListingImages,
     canViewListing,
+    isValidCustomPaymentMethod,
     isValidSalePrice,
     LISTING_ACTIVITY_TYPES,
     LISTING_STATUSES,
     remainingImageSlots,
+    SALE_PAYMENT_METHODS,
+    VALID_SALE_PAYMENT_METHODS,
+    VALID_SALE_PAYMENT_STATUSES,
     VALID_LISTING_STATUS_UPDATES
 } from '../../domain/listings/listingRules.js';
 import {
@@ -13,6 +17,7 @@ import {
     NOTIFICATION_TYPES
 } from '../../domain/notifications/notificationRules.js';
 import { fail, ok } from '../../shared/result.js';
+import { attachBuyerCandidates } from './saleBuyerCandidates.js';
 
 const sortOwnedListings = (listings, sort) => {
     if (sort === 'price_asc') {
@@ -29,6 +34,7 @@ const sortOwnedListings = (listings, sort) => {
 export const createListingUseCases = ({
     listingRepository,
     marketplaceReadRepository,
+    messagingRepository,
     listingImageStorage,
     unitOfWork
 }) => ({
@@ -64,6 +70,13 @@ export const createListingUseCases = ({
         }
 
         const isOwner = currentUser?.id?.toString() === listing.ownerId?.toString();
+        if (isOwner && listing.status === LISTING_STATUSES.ACTIVE) {
+            const candidates = await messagingRepository.listBuyerCandidatesForListings(
+                [listing.id],
+                currentUser.id
+            );
+            listing.buyerCandidates = candidates;
+        }
         if (!isOwner) {
             await unitOfWork.run(async ({ listingRepository: transactionalListingRepository }) => {
                 await transactionalListingRepository.incrementViews(id);
@@ -327,9 +340,53 @@ export const createListingUseCases = ({
             ? Math.round(salePrice * 100) / 100
             : null;
 
-        await unitOfWork.run(async ({ listingRepository: transactionalListingRepository }) => {
+        const buyerId = status === LISTING_STATUSES.SOLD && command.buyerId != null
+            ? Number(command.buyerId)
+            : null;
+        if (status === LISTING_STATUSES.SOLD && buyerId !== null && !Number.isInteger(buyerId)) {
+            return fail('Select a valid buyer.', 'INVALID_SALE_BUYER');
+        }
+
+        const paymentStatus = status === LISTING_STATUSES.SOLD ? command.paymentStatus : null;
+        if (status === LISTING_STATUSES.SOLD && !VALID_SALE_PAYMENT_STATUSES.includes(paymentStatus)) {
+            return fail('Select the payment status.', 'INVALID_PAYMENT_STATUS');
+        }
+
+        const paymentMethod = status === LISTING_STATUSES.SOLD ? command.paymentMethod : null;
+        if (status === LISTING_STATUSES.SOLD && !VALID_SALE_PAYMENT_METHODS.includes(paymentMethod)) {
+            return fail('Select the payment method.', 'INVALID_PAYMENT_METHOD');
+        }
+
+        const paymentMethodOther = status === LISTING_STATUSES.SOLD && paymentMethod === SALE_PAYMENT_METHODS.OTHER
+            ? command.paymentMethodOther
+            : null;
+        if (status === LISTING_STATUSES.SOLD && !isValidCustomPaymentMethod(paymentMethod, paymentMethodOther)) {
+            return fail('Enter a valid custom payment method.', 'INVALID_CUSTOM_PAYMENT_METHOD');
+        }
+
+        const saleDetails = {
+            salePrice: normalizedSalePrice,
+            buyerId,
+            paymentStatus,
+            paymentMethod,
+            paymentMethodOther
+        };
+
+        const statusUpdated = await unitOfWork.run(async ({
+            listingRepository: transactionalListingRepository,
+            messagingRepository: transactionalMessagingRepository
+        }) => {
+            if (status === LISTING_STATUSES.SOLD && buyerId !== null) {
+                const buyerThread = await transactionalMessagingRepository.findBuyerThreadForListing({
+                    listingId: listing.id,
+                    buyerId,
+                    sellerId: listing.ownerId
+                });
+                if (!buyerThread) return false;
+            }
+
             if (status === LISTING_STATUSES.SOLD) {
-                await transactionalListingRepository.markSold(listing.id, normalizedSalePrice);
+                await transactionalListingRepository.markSold(listing.id, saleDetails);
             } else {
                 await transactionalListingRepository.updateStatus(listing.id, status);
             }
@@ -339,15 +396,29 @@ export const createListingUseCases = ({
                 fromStatus: listing.status,
                 toStatus: status,
                 changedBy: currentUser.id,
-                salePrice: normalizedSalePrice
+                ...saleDetails
             });
+
+            return true;
         });
 
-        return ok({ status, salePrice: normalizedSalePrice });
+        if (!statusUpdated) {
+            return fail('The selected buyer is not linked to this listing.', 'INVALID_SALE_BUYER');
+        }
+
+        return ok({ status, ...saleDetails });
     },
 
     async getMyListings(userId, filters = {}) {
         let listings = await marketplaceReadRepository.getUserListings(userId);
+        const activeListingIds = listings
+            .filter(listing => listing.status === LISTING_STATUSES.ACTIVE)
+            .map(listing => listing.id);
+        const buyerCandidates = await messagingRepository.listBuyerCandidatesForListings(
+            activeListingIds,
+            userId
+        );
+        listings = attachBuyerCandidates(listings, buyerCandidates);
 
         if (filters.status) {
             listings = listings.filter((listing) => listing.status === filters.status);

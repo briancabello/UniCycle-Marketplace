@@ -619,6 +619,15 @@ document.addEventListener('DOMContentLoaded', () => {
         reportThreadModal.addEventListener('hidden.bs.modal', () => {
             document.getElementById('reportThreadForm')?.reset();
         });
+
+        if (new URLSearchParams(window.location.search).get('action') === 'report') {
+            const reportTrigger = document.querySelector(
+                `.thread-report-action[data-report-url="/dashboard/messages/<%= activeThread ? activeThread.id : '' %>/report"]`
+            );
+            if (reportTrigger) {
+                bootstrap.Modal.getOrCreateInstance(reportThreadModal).show(reportTrigger);
+            }
+        }
     }
 
     document.querySelectorAll('.mark-unread-form').forEach((form) => {

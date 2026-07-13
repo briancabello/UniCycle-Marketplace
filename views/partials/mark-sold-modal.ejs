@@ -1,6 +1,6 @@
 <div class="modal fade" id="markSoldModal" tabindex="-1"
      aria-labelledby="markSoldModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content">
             <form action="" method="POST" id="markSoldForm">
                 <input type="hidden" name="status" value="Sold">
@@ -15,16 +15,56 @@
                     <button type="button" class="btn-close ms-auto" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-divider"></div>
-                <div class="modal-body py-4">
-                    <label class="form-label fw-bold" for="markSoldSalePrice">Actual Sale Price</label>
-                    <div class="input-group">
-                        <span class="input-group-text">$</span>
-                        <input type="number" class="form-control" id="markSoldSalePrice" name="salePrice"
-                               min="0" max="99999999.99" step="0.01" inputmode="decimal" required>
+                <div class="modal-body py-4 mark-sold-fields">
+                    <div>
+                        <label class="form-label fw-bold" for="markSoldSalePrice">Actual Sale Price</label>
+                        <div class="input-group">
+                            <span class="input-group-text">$</span>
+                            <input type="number" class="form-control" id="markSoldSalePrice" name="salePrice"
+                                   min="0" max="99999999.99" step="0.01" inputmode="decimal" required>
+                        </div>
+                        <small class="text-muted d-block mt-2">
+                            Enter the final amount agreed during the campus handoff.
+                        </small>
                     </div>
-                    <small class="text-muted d-block mt-2">
-                        Enter the final amount agreed during the campus handoff. This powers your sales summary.
-                    </small>
+
+                    <div>
+                        <label class="form-label fw-bold" for="markSoldBuyer">Buyer <span class="text-muted fw-normal">(Optional)</span></label>
+                        <select class="form-select" id="markSoldBuyer" name="buyerId">
+                            <option value="">Buyer not recorded</option>
+                        </select>
+                        <small class="text-muted d-block mt-2" id="markSoldBuyerHelp">
+                            Link a buyer only when they contacted you about this listing.
+                        </small>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold" for="markSoldPaymentStatus">Payment Status</label>
+                            <select class="form-select" id="markSoldPaymentStatus" name="paymentStatus" required>
+                                <option value="Paid" selected>Paid</option>
+                                <option value="Pending">Payment Pending</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold" for="markSoldPaymentMethod">Payment Method</label>
+                            <select class="form-select" id="markSoldPaymentMethod" name="paymentMethod" required>
+                                <option value="Cash" selected>Cash</option>
+                                <option value="E-Transfer">E-Transfer</option>
+                                <option value="Venmo">Venmo</option>
+                                <option value="Cash App">Cash App</option>
+                                <option value="Trade / Swap">Trade / Swap</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="markSoldOtherMethodField" hidden>
+                        <label class="form-label fw-bold" for="markSoldPaymentMethodOther">Custom Payment Method</label>
+                        <input type="text" class="form-control" id="markSoldPaymentMethodOther"
+                               name="paymentMethodOther" maxlength="60" autocomplete="off"
+                               placeholder="For example, Revolut or Campus Credit">
+                    </div>
                 </div>
                 <div class="modal-divider"></div>
                 <div class="modal-footer border-0 pt-4 pb-3 d-flex justify-content-end align-items-center gap-2">
@@ -45,6 +85,40 @@
         const form = document.getElementById('markSoldForm');
         const priceInput = document.getElementById('markSoldSalePrice');
         const listingTitle = document.getElementById('markSoldListingTitle');
+        const buyerSelect = document.getElementById('markSoldBuyer');
+        const buyerHelp = document.getElementById('markSoldBuyerHelp');
+        const paymentStatus = document.getElementById('markSoldPaymentStatus');
+        const paymentMethod = document.getElementById('markSoldPaymentMethod');
+        const otherMethodField = document.getElementById('markSoldOtherMethodField');
+        const otherMethodInput = document.getElementById('markSoldPaymentMethodOther');
+
+        const updateOtherMethod = () => {
+            const isOther = paymentMethod.value === 'Other';
+            otherMethodField.hidden = !isOther;
+            otherMethodInput.required = isOther;
+            if (!isOther) otherMethodInput.value = '';
+        };
+
+        const populateBuyers = (encodedBuyers) => {
+            let candidates = [];
+            try {
+                candidates = JSON.parse(decodeURIComponent(encodedBuyers || '[]'));
+            } catch {
+                candidates = [];
+            }
+
+            buyerSelect.replaceChildren(new Option('Buyer not recorded', ''));
+            candidates.forEach(candidate => {
+                const buyer = candidate.buyer || {};
+                const name = [buyer.firstName, buyer.lastName].filter(Boolean).join(' ');
+                if (buyer.id && name) buyerSelect.add(new Option(name, buyer.id));
+            });
+
+            buyerSelect.disabled = candidates.length === 0;
+            buyerHelp.textContent = candidates.length > 0
+                ? 'Choose the student who completed this purchase, or leave the buyer unrecorded.'
+                : 'No buyers have contacted you about this listing yet.';
+        };
 
         modal?.addEventListener('show.bs.modal', (event) => {
             const trigger = event.relatedTarget;
@@ -54,11 +128,24 @@
             form.action = `/listings/status/${encodeURIComponent(listingId)}`;
             priceInput.value = askingPrice;
             listingTitle.textContent = trigger?.dataset.markSoldTitle || '';
+            populateBuyers(trigger?.dataset.markSoldBuyers || '');
+            paymentStatus.value = 'Paid';
+            paymentMethod.value = 'Cash';
+            updateOtherMethod();
         });
 
         modal?.addEventListener('shown.bs.modal', () => {
             priceInput.focus();
             priceInput.select();
+        });
+
+        paymentMethod?.addEventListener('change', updateOtherMethod);
+
+        modal?.addEventListener('hidden.bs.modal', () => {
+            form.reset();
+            buyerSelect.replaceChildren(new Option('Buyer not recorded', ''));
+            buyerSelect.disabled = false;
+            updateOtherMethod();
         });
     })();
 </script>

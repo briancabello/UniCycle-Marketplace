@@ -17,6 +17,24 @@ export const VALID_LISTING_STATUS_UPDATES = Object.freeze([
 
 export const MAX_LISTING_IMAGES = 5;
 export const MAX_LISTING_PRICE = 99999999.99;
+export const MAX_CUSTOM_PAYMENT_METHOD_LENGTH = 60;
+
+export const SALE_PAYMENT_STATUSES = Object.freeze({
+    PAID: 'Paid',
+    PENDING: 'Pending'
+});
+
+export const SALE_PAYMENT_METHODS = Object.freeze({
+    CASH: 'Cash',
+    E_TRANSFER: 'E-Transfer',
+    VENMO: 'Venmo',
+    CASH_APP: 'Cash App',
+    TRADE_SWAP: 'Trade / Swap',
+    OTHER: 'Other'
+});
+
+export const VALID_SALE_PAYMENT_STATUSES = Object.freeze(Object.values(SALE_PAYMENT_STATUSES));
+export const VALID_SALE_PAYMENT_METHODS = Object.freeze(Object.values(SALE_PAYMENT_METHODS));
 
 export const LISTING_ACTIVITY_TYPES = Object.freeze({
     VIEW: 'View',
@@ -27,6 +45,13 @@ export const LISTING_ACTIVITY_TYPES = Object.freeze({
 export const isValidSalePrice = (salePrice) => Number.isFinite(salePrice) &&
     salePrice >= 0 &&
     salePrice <= MAX_LISTING_PRICE;
+
+export const isValidCustomPaymentMethod = (paymentMethod, customMethod) => {
+    if (paymentMethod !== SALE_PAYMENT_METHODS.OTHER) return true;
+    return typeof customMethod === 'string' &&
+        customMethod.length > 0 &&
+        customMethod.length <= MAX_CUSTOM_PAYMENT_METHOD_LENGTH;
+};
 
 export const canManageListing = (listing, currentUser) => {
     if (!listing || !currentUser) return false;

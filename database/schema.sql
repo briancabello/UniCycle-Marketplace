@@ -55,6 +55,10 @@ CREATE TABLE listings (
     item_condition ENUM('New', 'Like New', 'Good', 'Fair', 'Poor') NOT NULL DEFAULT 'Good',
     status ENUM('Draft', 'Pending', 'Active', 'Sold', 'Private', 'Rejected') NOT NULL DEFAULT 'Draft',
     sold_at DATETIME NULL,
+    sold_to_user_id INT NULL,
+    payment_status ENUM('Paid', 'Pending') NULL,
+    payment_method ENUM('Cash', 'E-Transfer', 'Venmo', 'Cash App', 'Trade / Swap', 'Other') NULL,
+    payment_method_other VARCHAR(60) NULL,
     views INT NOT NULL DEFAULT 0,
     meetup_location VARCHAR(200) NOT NULL DEFAULT 'Campus Center',
     moderated_by INT NULL,
@@ -72,6 +76,7 @@ CREATE TABLE listings (
     updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     CONSTRAINT fk_listings_category FOREIGN KEY (category_id) REFERENCES categories(id),
     CONSTRAINT fk_listings_owner FOREIGN KEY (owner_id) REFERENCES users(id),
+    CONSTRAINT fk_listings_sold_to_user FOREIGN KEY (sold_to_user_id) REFERENCES users(id) ON DELETE SET NULL,
     CONSTRAINT fk_listings_moderated_by FOREIGN KEY (moderated_by) REFERENCES users(id),
     CONSTRAINT fk_listings_pending_category FOREIGN KEY (pending_category_id) REFERENCES categories(id),
     CONSTRAINT chk_listings_retail_price CHECK (retail_price >= 0),
@@ -86,9 +91,14 @@ CREATE TABLE listing_status_events (
     to_status ENUM('Draft', 'Pending', 'Active', 'Sold', 'Private', 'Rejected') NOT NULL,
     changed_by INT NULL,
     sale_price DECIMAL(10, 2) NULL,
+    buyer_id INT NULL,
+    payment_status ENUM('Paid', 'Pending') NULL,
+    payment_method ENUM('Cash', 'E-Transfer', 'Venmo', 'Cash App', 'Trade / Swap', 'Other') NULL,
+    payment_method_other VARCHAR(60) NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_listing_status_events_listing FOREIGN KEY (listing_id) REFERENCES listings(id) ON DELETE CASCADE,
     CONSTRAINT fk_listing_status_events_user FOREIGN KEY (changed_by) REFERENCES users(id) ON DELETE SET NULL,
+    CONSTRAINT fk_listing_status_events_buyer FOREIGN KEY (buyer_id) REFERENCES users(id) ON DELETE SET NULL,
     CONSTRAINT chk_listing_status_event_sale_price CHECK (sale_price IS NULL OR sale_price >= 0)
 );
 
@@ -96,6 +106,8 @@ CREATE INDEX idx_listing_status_events_listing_created
     ON listing_status_events(listing_id, created_at);
 CREATE INDEX idx_listing_status_events_status_created
     ON listing_status_events(to_status, created_at);
+CREATE INDEX idx_listings_sold_to_user
+    ON listings(sold_to_user_id);
 
 CREATE TABLE listing_activity_events (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,

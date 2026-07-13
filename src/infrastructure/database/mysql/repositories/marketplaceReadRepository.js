@@ -45,6 +45,18 @@ const mapListing = (row) => ({
         avatar: row.owner_avatar,
         email: row.owner_email
     } : null,
+    saleDetails: {
+        buyer: row.sold_to_user_id ? {
+            _id: row.sold_to_user_id,
+            id: row.sold_to_user_id,
+            firstName: row.sold_buyer_first_name,
+            lastName: row.sold_buyer_last_name
+        } : null,
+        threadId: row.sold_thread_id || null,
+        paymentStatus: row.payment_status || null,
+        paymentMethod: row.payment_method || null,
+        paymentMethodOther: row.payment_method_other || null
+    },
     createdAt: row.created_at,
     updatedAt: row.updated_at,
     soldAt: row.sold_at
@@ -82,6 +94,9 @@ const listingSelect = `
     u.avatar AS owner_avatar,
     u.email AS owner_email,
     u.created_at AS owner_created_at,
+    sold_buyer.first_name AS sold_buyer_first_name,
+    sold_buyer.last_name AS sold_buyer_last_name,
+    sold_thread.id AS sold_thread_id,
     img.path AS image_path,
     img.filename AS image_filename
 `;
@@ -90,6 +105,11 @@ const listingJoins = `
     LEFT JOIN categories c ON c.id = l.category_id
     LEFT JOIN categories pc ON pc.id = l.pending_category_id
     LEFT JOIN users u ON u.id = l.owner_id
+    LEFT JOIN users sold_buyer ON sold_buyer.id = l.sold_to_user_id
+    LEFT JOIN message_threads sold_thread
+      ON sold_thread.listing_id = l.id
+     AND sold_thread.buyer_id = l.sold_to_user_id
+     AND sold_thread.seller_id = l.owner_id
     LEFT JOIN listing_images img ON img.id = (
         SELECT li.id FROM listing_images li
         WHERE li.listing_id = l.id
