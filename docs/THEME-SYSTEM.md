@@ -25,17 +25,21 @@ The UniCycle brand system uses a curated 5-color palette, mapping primary, secon
 To prevent visual flattening and ensure clean spatial depth, both themes follow a strict **Elevation Lighting Model** (body $\rightarrow$ cards $\rightarrow$ modals):
 
 ```
-[Level 0: Body Bg]  -->  [Level 1: Cards & Panels]  -->  [Level 2: Modals & Dropdowns]
-   (Darkest base)           (Slightly lighter surface)         (Lightest dark surface)
+[Chrome: Sidebar/Header]  -->  [Level 0: Body]  -->  [Level 1: Cards]  -->  [Level 2: Modals/Dropdowns]
+   (Darkest — frames)            (Workspace)          (Panels)              (Lightest dark surface)
 ```
 
+The dark theme uses **four** distinct surface steps so the page, sidebar, header,
+cards and elevated surfaces read apart from each other.
+
 ### Dark Theme (`[data-bs-theme="dark"]`)
-* **Level 0 (Body Background)**: `--UC-BG-BODY: #30323d;` (Solid Graphite base).
-* **Level 1 (Card Background)**: `--UC-BG-CARD: #3a3d4a;` (Opaque hybrid dark gray, preventing scroll text bleed).
-* **Level 2 (Elevated Background)**: `--UC-BG-ELEVATED: #4d5061;` (Charcoal, making modals and dropdowns stand out naturally).
-* **Borders**: `--UC-BORDER: rgba(205, 209, 196, 0.13);` (Subtle Ash Grey divider).
+* **Chrome (Sidebar + Header)**: `--UC-BG-SIDEBAR: #20222a;` (Darkest — frames the workspace; `.portal-sidebar`/`.portal-header`).
+* **Level 0 (Body Background)**: `--UC-BG-BODY: #252730;` (Workspace / page canvas).
+* **Level 1 (Card Background)**: `--UC-BG-CARD: #30333e;` (Cards & panels — clearly lighter than the body).
+* **Level 2 (Elevated Background)**: `--UC-BG-ELEVATED: #3a3e4a;` (Modals, dropdowns, selected nav fill).
+* **Borders**: `--UC-BORDER: color-mix(in srgb, var(--UC-ASH-GREY) 13%, transparent);` / `--UC-BORDER-STRONG: 23%`.
 * **Text Main**: `--UC-TEXT-MAIN: #f2f3ee;` (Clear comfortable off-white).
-* **Text Muted**: `--UC-TEXT-MUTED: #cdd1c4;` (Ash Grey, high legibility for body copy).
+* **Text Muted / Soft**: `--UC-TEXT-MUTED: #b9bdc3;` / `--UC-TEXT-SOFT: #8f949f;`.
 
 ### Light Theme (`:root`)
 * **Level 0 (Body Background)**: `--UC-BG-BODY: #f4f3ee;` (Paper base).
@@ -54,12 +58,22 @@ Do not write raw hex colors inside EJS templates or stylesheets. Always utilize 
 * **Primary buttons & interactive CTAs**:
   Use `var(--UC-PRIMARY)` (Tuscan Sun `#e8c547`). 
   * *Important*: Buttons must lock the text ink color to `var(--UC-GRAPHITE)` (Graphite `#30323d`) in both themes to maintain accessibility contrast ratios (> 4.5:1).
-* **Secondary links & info tags**:
-  Use `var(--UC-ACCENT)` (Glaucous `#5c80bc` in Light, `#7da2db` in Dark).
-* **Success states & active listings**:
-  Use `var(--UC-SUCCESS)` (Glaucous blue variants to fit the brand palette).
-* **Errors & warnings**:
-  Use `var(--UC-DANGER)` (`#b65b54` in Light, `#e07a72` in Dark).
+* **Links & informational context** (welcome messages, guidance, info badges):
+  Use `var(--UC-INFO)` / `var(--UC-ACCENT)` (Glaucous `#5c80bc` Light, `#7da2db` Dark).
+  Glaucous is reserved for links/info — it no longer doubles as the success colour.
+* **Success states** (Active, Available, Approved, Completed, successful ops):
+  Use `var(--UC-SUCCESS)` — a distinct green (`#2f7350` Light, `#69ad87` Dark).
+* **Warning / caution** (New, Pending, Awaiting Review):
+  Use `var(--UC-WARNING)` (Tuscan Sun).
+* **Errors & destructive** (Rejected, Suspended, delete):
+  Use `var(--UC-DANGER)` (`#b65b54` Light, `#e07a72` Dark).
+
+Soft status fills are derived once in `:root` via `color-mix()` from these
+semantic tokens (e.g. `--UC-STATE-SUCCESS-BG: color-mix(in srgb, var(--UC-SUCCESS) 14%, transparent)`),
+so they track each role's colour and adapt per theme with no per-theme overrides.
+
+Status must never rely on colour alone — badges always carry readable text, and
+the selected nav item keeps a gold accent bar + bold label in addition to colour.
 
 ---
 
@@ -76,4 +90,8 @@ All tokens are defined inside `public/css/tokens.css`. Make sure to query them u
 
 ---
 
-*Last verified against `public/css/tokens.css`: 2026-07-08 — all palette hexes, light/dark elevation tokens (body/card/elevated/border/text), and semantic accent/success/danger mappings match. No drift.*
+*Last updated 2026-07-14 — dark surface hierarchy deepened to four steps
+(added `--UC-BG-SIDEBAR`), success separated from glaucous into a dedicated green
+(`--UC-SUCCESS`), soft status fills moved to `color-mix()` off the semantic tokens,
+and the selected nav item changed from a bright white pill to a transparent row
+with a gold accent bar. Verified against `public/css/tokens.css`.*

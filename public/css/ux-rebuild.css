@@ -579,7 +579,7 @@ small,
     .portal-sidebar {
         height: 100vh;
         overflow-y: auto;
-        background: var(--UC-BG-CARD);
+        background: var(--UC-BG-SIDEBAR);
         border-right: 0.5px solid var(--UC-BORDER);
         display: flex;
         flex-direction: column;
@@ -613,7 +613,7 @@ small,
 @media (max-width: 991.98px) {
     .portal-sidebar {
         width: 280px;
-        background: var(--UC-BG-CARD);
+        background: var(--UC-BG-SIDEBAR);
         border-right: 0.5px solid var(--UC-BORDER);
         padding: 1.5rem;
     }
@@ -628,7 +628,7 @@ small,
 
 .portal-header {
     height: var(--UC-HEADER-HEIGHT);
-    background: var(--UC-BG-CARD);
+    background: var(--UC-BG-SIDEBAR);
     border-bottom: 0.5px solid var(--UC-BORDER);
     display: flex;
     align-items: center;

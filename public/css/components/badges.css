@@ -22,7 +22,7 @@
 .status-approved,
 .status-published {
     background: var(--UC-STATE-SUCCESS-BG) !important;
-    color: var(--UC-ACCENT-DARK) !important;
+    color: var(--UC-SUCCESS) !important;
 }
 
 .badge-soft-warning,

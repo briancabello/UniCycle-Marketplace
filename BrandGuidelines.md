@@ -73,21 +73,22 @@ The palette must be documented by semantic role, not only by visual labels.
 
 | Token | Value | Semantic role | Approved uses | Prohibited uses |
 |---|---|---|---|---|
-| `--UC-BG-BODY` | Light `#f4f3ee`, dark `#30323d` | Page background | Body canvas, portal workspace base | Individual badges or CTA fills |
-| `--UC-BG-CARD` | Light `rgba(255, 255, 250, 0.92)`, dark `#3a3d4a` | Main panel surface | Cards, panels, form containers, portal surfaces | Decorative overlays without content |
-| `--UC-BG-ELEVATED` | Light `#fbfcf7`, dark `#4d5061` | Elevated or inset surface | Inputs, dropdowns, modal surfaces, message surfaces | Page backgrounds |
+| `--UC-BG-SIDEBAR` | Light = card, dark `#20222a` | Portal chrome surface | Sidebar + header (darkest frame in dark mode) | Content panels, cards |
+| `--UC-BG-BODY` | Light `#f4f3ee`, dark `#252730` | Page background | Body canvas, portal workspace base | Individual badges or CTA fills |
+| `--UC-BG-CARD` | Light `rgba(255, 255, 250, 0.92)`, dark `#30333e` | Main panel surface | Cards, panels, form containers, portal surfaces | Decorative overlays without content |
+| `--UC-BG-ELEVATED` | Light `#fbfcf7`, dark `#3a3e4a` | Elevated or inset surface | Inputs, dropdowns, modal surfaces, selected nav fill | Page backgrounds |
 | `--UC-TEXT-MAIN` | Light `#30323d`, dark `#f2f3ee` | Primary text | Headings, body, labels where high contrast is needed | Muted metadata |
-| `--UC-TEXT-MUTED` | Light `rgba(77, 80, 97, 0.76)`, dark `#cdd1c4` | Secondary text | Help text, descriptions, metadata | Error messages or primary action labels |
-| `--UC-TEXT-SOFT` | Light `rgba(77, 80, 97, 0.58)`, dark `#8d90a0` | Low-emphasis text | Timestamps, placeholders, disabled hints | Required content |
+| `--UC-TEXT-MUTED` | Light `rgba(77, 80, 97, 0.76)`, dark `#b9bdc3` | Secondary text | Help text, descriptions, metadata | Error messages or primary action labels |
+| `--UC-TEXT-SOFT` | Light `rgba(77, 80, 97, 0.58)`, dark `#8f949f` | Low-emphasis text | Timestamps, placeholders, disabled hints | Required content |
 | `--UC-BORDER` | Theme-specific alpha border | Standard separation | Cards, tables, inputs, nav dividers | Focus indication by itself |
 | `--UC-BORDER-STRONG` | Theme-specific stronger alpha border | Emphasized separation | Hover border, selected state, important boundaries | Decorative grid lines everywhere |
 | `--UC-PRIMARY` | `#e8c547` | Primary brand accent | Primary CTA fills, selected state, pins/tape accents | Large background washes without purpose |
 | `--UC-PRIMARY-DARK` | Light `#b8951f`, dark `#fcd85c` | Accent text | Price marks, section numbers, small brand emphasis | Body text paragraphs |
 | `--UC-ACCENT` | Light `#5c80bc`, dark `#7da2db` | Secondary information accent | Info states, links, category/image accents | Competing primary CTA color |
-| `--UC-SUCCESS` | Glaucous family | Positive status | Success alerts, approved/active states | Decorative green badges |
+| `--UC-SUCCESS` | Light `#2f7350`, dark `#69ad87` (green) | Positive status | Active/Available/Approved/Completed, success alerts | Links or informational context (that is glaucous) |
 | `--UC-WARNING` | Tuscan Sun family | Pending or caution status | Pending status, warnings | Primary text on light backgrounds without contrast check |
 | `--UC-DANGER` | Light `#b65b54`, dark `#e07a72` | Error or destructive state | Validation errors, reject/delete actions | Non-destructive emphasis |
-| `--UC-INFO` | Glaucous family | Informational state | Info badges, category context | Random icon color |
+| `--UC-INFO` | Glaucous family | Links & informational state | Welcome/guidance messages, info badges, links, category context | Positive/success status (that is green) |
 | `--UC-FOCUS-RING` | Tuscan Sun alpha | Keyboard focus | `:focus-visible` outlines | Decorative outlines |
 
 Light-theme behavior:
@@ -98,9 +99,9 @@ Light-theme behavior:
 
 Dark-theme behavior:
 
-- Dark mode uses Graphite body, slightly lighter card surfaces, and Charcoal elevated surfaces.
-- Shadows remain disabled in portal screens.
-- Semantic colors are slightly softer to avoid glare.
+- Dark mode uses a four-step surface ladder for depth: sidebar/header chrome (`#20222a`, darkest) → body (`#252730`) → cards (`#30333e`) → elevated (`#3a3e4a`).
+- Shadows remain disabled in portal screens; hierarchy comes from surface steps and hairline borders, not shadows.
+- Semantic colors are slightly softer to avoid glare; success is a distinct green, and glaucous is reserved for links/info.
 
 ## 4. Typography
 

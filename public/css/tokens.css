@@ -40,12 +40,15 @@
     --UC-TEXT-PRIMARY: var(--tuscan-ink); /* Deep gold ink for light theme contrast compliance */
     --UC-ACCENT: var(--UC-GREEN);
     --UC-ACCENT-DARK: var(--UC-GREEN-DARK);
-    --UC-SUCCESS: var(--UC-GREEN);
+    /* Success is its own editorial green — glaucous is reserved for links/info.
+       Light value chosen for AA on the soft-success tint (~4.7:1). */
+    --UC-SUCCESS: #2f7350;
     --UC-WARNING: var(--UC-AMBER);
     --UC-DANGER: var(--UC-RED);
     --UC-INFO: var(--UC-TEAL);
 
     --UC-BG-BODY: var(--paper);
+    --UC-BG-SIDEBAR: var(--UC-BG-CARD); /* Light: same as card (preserve current look) */
     --UC-BG-CARD: rgba(255, 255, 250, 0.92);
     --UC-BG-ELEVATED: #fbfcf7;
     --UC-SURFACE: rgba(205, 209, 196, 0.38);
@@ -110,10 +113,12 @@
     --UC-CONTROL-BORDER-FOCUS: var(--UC-BORDER-STRONG);
     --UC-CONTROL-DISABLED-BG: var(--UC-SURFACE);
     --UC-CONTROL-DISABLED-TEXT: var(--UC-TEXT-SOFT);
-    --UC-STATE-SUCCESS-BG: rgba(92, 128, 188, 0.16);
-    --UC-STATE-WARNING-BG: rgba(232, 197, 71, 0.18);
-    --UC-STATE-DANGER-BG: rgba(182, 91, 84, 0.14);
-    --UC-STATE-INFO-BG: rgba(92, 128, 188, 0.15);
+    /* Soft status fills derive from the semantic tokens via color-mix, so they
+       track each role's colour and adapt per theme automatically. */
+    --UC-STATE-SUCCESS-BG: color-mix(in srgb, var(--UC-SUCCESS) 14%, transparent);
+    --UC-STATE-WARNING-BG: color-mix(in srgb, var(--UC-WARNING) 18%, transparent);
+    --UC-STATE-DANGER-BG: color-mix(in srgb, var(--UC-DANGER) 14%, transparent);
+    --UC-STATE-INFO-BG: color-mix(in srgb, var(--UC-INFO) 15%, transparent);
 
     /* Public board compatibility tokens */
     --UC-NAV-BG: rgba(245, 246, 241, 0.96);
@@ -161,21 +166,25 @@
     --UC-AMBER: var(--UC-TUSCAN-SUN);
     --UC-RED: #e07a72;
     --UC-TEAL: #7da2db;
+    /* Success is a distinct green in dark too (glaucous stays links/info). */
+    --UC-SUCCESS: #69ad87;
 
-    /* Authoritative elevation lighting: body (darkest) -> card (lighter) -> elevated/modal (lightest) */
-    --UC-BG-BODY: #30323d;                /* Graphite: Level 0 surface base */
-    --UC-BG-CARD: #3a3d4a;                /* Solid hybrid: Level 1 surface card (prevents background content bleed) */
-    --UC-BG-ELEVATED: #4d5061;            /* Charcoal: Level 2 surface dropdowns/modals */
-    
+    /* Elevation ladder — four distinct steps for real depth in dark:
+       sidebar/header chrome (darkest) -> page -> card -> elevated (lightest). */
+    --UC-BG-SIDEBAR: #20222a;             /* Level -1: sidebar + header chrome */
+    --UC-BG-BODY: #252730;                /* Level 0: page / workspace */
+    --UC-BG-CARD: #30333e;                /* Level 1: cards / panels */
+    --UC-BG-ELEVATED: #3a3e4a;            /* Level 2: dropdowns / modals / active */
+
     --UC-SURFACE: rgba(205, 209, 196, 0.08);
     --UC-SURFACE-2: rgba(205, 209, 196, 0.16);
     --UC-TEXT-MAIN: #f2f3ee;
-    --UC-TEXT-MUTED: #cdd1c4;             /* Ash Grey: Palette-anchored muted descriptions */
-    --UC-TEXT-SOFT: #8d90a0;              /* Muted slate: Secondary/timestamp items */
+    --UC-TEXT-MUTED: #b9bdc3;             /* Muted body/descriptions */
+    --UC-TEXT-SOFT: #8f949f;              /* Secondary / timestamps */
     --UC-TEXT-INVERSE: #f8f8f3;
-    
-    --UC-BORDER: rgba(205, 209, 196, 0.13);       /* Subtle Ash Grey outline */
-    --UC-BORDER-STRONG: rgba(205, 209, 196, 0.24);/* Active/focus outlines */
+
+    --UC-BORDER: color-mix(in srgb, var(--UC-ASH-GREY) 13%, transparent);        /* Subtle ash outline */
+    --UC-BORDER-STRONG: color-mix(in srgb, var(--UC-ASH-GREY) 23%, transparent); /* Active/focus outlines */
     --UC-GLASS-BG: rgba(48, 50, 61, 0.88);
     --UC-SHADOW: none;
     --UC-SHADOW-SOFT: none;
@@ -185,16 +194,16 @@
     --UC-CONTROL-BORDER-FOCUS: rgba(205, 209, 196, 0.34);
     --UC-CONTROL-DISABLED-BG: rgba(205, 209, 196, 0.08);
     --UC-CONTROL-DISABLED-TEXT: var(--UC-TEXT-SOFT);
-    --UC-STATE-SUCCESS-BG: rgba(125, 162, 219, 0.18);
-    --UC-STATE-WARNING-BG: rgba(232, 197, 71, 0.18);
-    --UC-STATE-DANGER-BG: rgba(224, 122, 114, 0.16);
-    --UC-STATE-INFO-BG: rgba(125, 162, 219, 0.16);
+    /* State fills inherit the :root color-mix definitions, which resolve against
+       this theme's SUCCESS/INFO/WARNING/DANGER — no per-theme overrides needed. */
     --UC-NAV-BG: rgba(48, 50, 61, 0.96);
     --UC-ACTION-BG: var(--UC-PRIMARY);
     --UC-ACTION-TEXT: var(--UC-GRAPHITE);
     --UC-BAND-BG: #23252d;
-    --UC-NAV-ACTIVE-BG: #ffffff;
-    --UC-NAV-ACTIVE-TEXT: var(--UC-GRAPHITE);
+    /* Selected nav item belongs to the dark theme: a raised elevated surface with
+       a gold accent bar (see .portal-nav-list .nav-link.active) — not a white pill. */
+    --UC-NAV-ACTIVE-BG: var(--UC-BG-ELEVATED);
+    --UC-NAV-ACTIVE-TEXT: var(--UC-TEXT-MAIN);
     --UC-PUBLIC-SURFACE: var(--UC-BG-CARD);
     --UC-PUBLIC-SURFACE-2: var(--UC-BG-ELEVATED);
     --UC-PUBLIC-INK: var(--UC-TEXT-MAIN);
