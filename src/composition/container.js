@@ -1,6 +1,7 @@
 import { createAdminUseCases } from '../application/admin/adminUseCases.js';
 import { createAuthUseCases } from '../application/auth/authUseCases.js';
 import { createCategoryUseCases } from '../application/categories/categoryUseCases.js';
+import { createCaseUseCases } from '../application/cases/caseUseCases.js';
 import { createDashboardUseCases } from '../application/dashboard/dashboardUseCases.js';
 import { createFavoriteUseCases } from '../application/favorites/favoriteUseCases.js';
 import { createHomeUseCases } from '../application/home/homeUseCases.js';
@@ -12,7 +13,9 @@ import { bcryptPasswordHasher } from '../infrastructure/security/bcryptPasswordH
 import { mysqlUnitOfWork } from '../infrastructure/database/mysql/mysqlUnitOfWork.js';
 import { localListingImageStorage } from '../infrastructure/storage/localListingImageStorage.js';
 import { localAvatarStorage } from '../infrastructure/storage/localAvatarStorage.js';
+import { localCaseEvidenceStorage } from '../infrastructure/storage/localCaseEvidenceStorage.js';
 import { categoryRepository } from '../infrastructure/database/mysql/repositories/categoryRepository.js';
+import { caseRepository } from '../infrastructure/database/mysql/repositories/caseRepository.js';
 import { favoriteRepository } from '../infrastructure/database/mysql/repositories/favoriteRepository.js';
 import { listingRepository } from '../infrastructure/database/mysql/repositories/listingRepository.js';
 import { marketplaceReadRepository } from '../infrastructure/database/mysql/repositories/marketplaceReadRepository.js';
@@ -24,6 +27,7 @@ import { smtpMailer } from '../infrastructure/mail/smtpMailer.js';
 import { createAdminController } from '../interfaces/web/controllers/adminController.js';
 import { createAuthController } from '../interfaces/web/controllers/authController.js';
 import { createCategoryController } from '../interfaces/web/controllers/categoryController.js';
+import { createCaseController } from '../interfaces/web/controllers/caseController.js';
 import { createDashboardController } from '../interfaces/web/controllers/dashboardController.js';
 import { createHomeController } from '../interfaces/web/controllers/homeController.js';
 import { createListingController } from '../interfaces/web/controllers/listingController.js';
@@ -34,6 +38,7 @@ import { createAuthMiddleware } from '../interfaces/web/middleware/authMiddlewar
 import { createAdminRoutes } from '../interfaces/web/routes/adminRoutes.js';
 import { createAuthRoutes } from '../interfaces/web/routes/authRoutes.js';
 import { createCategoryRoutes } from '../interfaces/web/routes/categoryRoutes.js';
+import { createCaseRoutes } from '../interfaces/web/routes/caseRoutes.js';
 import { createDashboardRoutes } from '../interfaces/web/routes/dashboardRoutes.js';
 import { createHomeRoutes } from '../interfaces/web/routes/homeRoutes.js';
 import { createListingRoutes } from '../interfaces/web/routes/listingRoutes.js';
@@ -41,9 +46,11 @@ import { createMessageRoutes } from '../interfaces/web/routes/messageRoutes.js';
 import { createNotificationRoutes } from '../interfaces/web/routes/notificationRoutes.js';
 import { createProfileRoutes } from '../interfaces/web/routes/profileRoutes.js';
 import { siteContent } from '../../data/siteContent.js';
+import { supportContent } from '../../data/supportContent.js';
 
 export const createContainer = () => {
     const repositories = {
+        caseRepository,
         categoryRepository,
         listingRepository,
         marketplaceReadRepository,
@@ -83,6 +90,7 @@ export const createContainer = () => {
         unitOfWork: mysqlUnitOfWork
     });
     const adminUseCases = createAdminUseCases({
+        caseRepository,
         userRepository,
         listingRepository,
         categoryRepository,
@@ -98,9 +106,11 @@ export const createContainer = () => {
     });
     const homeUseCases = createHomeUseCases({
         marketplaceReadRepository,
-        siteContent
+        siteContent,
+        supportContent
     });
     const messagingUseCases = createMessagingUseCases({
+        caseRepository,
         messagingRepository,
         listingRepository,
         notificationRepository,
@@ -114,10 +124,20 @@ export const createContainer = () => {
     const notificationUseCases = createNotificationUseCases({
         notificationRepository
     });
+    const caseUseCases = createCaseUseCases({
+        caseRepository,
+        listingRepository,
+        messagingRepository,
+        notificationRepository,
+        userRepository,
+        caseEvidenceStorage: localCaseEvidenceStorage,
+        unitOfWork: mysqlUnitOfWork
+    });
 
     const useCases = {
         adminUseCases,
         authUseCases,
+        caseUseCases,
         categoryUseCases,
         dashboardUseCases,
         favoriteUseCases,
@@ -130,6 +150,7 @@ export const createContainer = () => {
 
     const authMiddleware = createAuthMiddleware({
         userRepository,
+        caseRepository,
         messagingRepository,
         marketplaceReadRepository,
         notificationUseCases
@@ -138,6 +159,7 @@ export const createContainer = () => {
     const controllers = {
         adminController: createAdminController({ adminUseCases }),
         authController: createAuthController({ authUseCases }),
+        caseController: createCaseController({ caseUseCases }),
         categoryController: createCategoryController({ categoryUseCases }),
         dashboardController: createDashboardController({ dashboardUseCases }),
         homeController: createHomeController({ homeUseCases }),
@@ -154,6 +176,10 @@ export const createContainer = () => {
         }),
         authRoutes: createAuthRoutes({
             authController: controllers.authController
+        }),
+        caseRoutes: createCaseRoutes({
+            caseController: controllers.caseController,
+            authMiddleware
         }),
         categoryRoutes: createCategoryRoutes({
             categoryController: controllers.categoryController,

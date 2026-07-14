@@ -1,0 +1,76 @@
+<section class="support-safety-hero" aria-labelledby="safety-centre-title">
+    <div class="support-shell">
+        <nav class="support-breadcrumbs" aria-label="Breadcrumb">
+            <a href="/support">Help Centre</a>
+            <i class="bi bi-chevron-right" aria-hidden="true"></i>
+            <span aria-current="page">Safety Centre</span>
+        </nav>
+
+        <div class="support-safety-title-grid">
+            <div>
+                <span class="support-kicker">Safety Centre / Campus exchange</span>
+                <h1 id="safety-centre-title">Slow the trade down when something feels wrong.</h1>
+                <p>Plan visible meetups, protect your credentials, recognize pressure tactics, and use the right escalation route.</p>
+            </div>
+            <div class="support-emergency-notice" role="note" aria-label="Emergency guidance">
+                <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+                <span>
+                    <strong>Immediate danger?</strong>
+                    Call 911. Contact campus security through your school’s official directory and move to a staffed or public place.
+                </span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="support-section" aria-labelledby="safety-principles-title">
+    <div class="support-shell">
+        <header class="support-section-heading">
+            <div>
+                <span class="support-kicker">Before the handoff</span>
+                <h2 id="safety-principles-title">Four checks that keep you in control.</h2>
+            </div>
+        </header>
+
+        <div class="support-safety-grid">
+            <% priorityArticles.forEach((article, index) => { %>
+                <a href="/support/articles/<%= article.slug %>" class="support-safety-route">
+                    <span class="support-index-number"><%= String(index + 1).padStart(2, '0') %></span>
+                    <small><%= article.categoryDetails.label %></small>
+                    <strong><%= article.title %></strong>
+                    <p><%= article.summary %></p>
+                    <span class="support-text-link">Read guidance <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
+                </a>
+            <% }) %>
+        </div>
+    </div>
+</section>
+
+<section class="support-section support-section--surface" aria-labelledby="warning-signs-title">
+    <div class="support-shell support-warning-layout">
+        <div>
+            <span class="support-kicker">Pause the exchange</span>
+            <h2 id="warning-signs-title">Warning signs are reasons to stop, not obstacles to work around.</h2>
+        </div>
+        <ul class="support-warning-list">
+            <li><span>01</span><strong>Advance payment</strong><p>You are asked to pay, deposit, or reserve the item before seeing it.</p></li>
+            <li><span>02</span><strong>Credential request</strong><p>Someone asks for a password, banking login, student ID, or one-time code.</p></li>
+            <li><span>03</span><strong>Unexpected link</strong><p>A message sends you to a sign-in, verification, delivery, or payment page.</p></li>
+            <li><span>04</span><strong>Moving target</strong><p>The item, price, person, location, or story changes when you ask reasonable questions.</p></li>
+        </ul>
+    </div>
+</section>
+
+<section class="support-handoff" aria-labelledby="safety-escalation-title">
+    <div class="support-shell support-handoff-grid">
+        <div>
+            <span class="support-kicker">Escalate with context</span>
+            <h2 id="safety-escalation-title">Use the report action where the concern happened.</h2>
+            <p>Report from the listing or marketplace conversation when possible. For a general safety question or technical problem, contact Support. Never include passwords or banking credentials.</p>
+        </div>
+        <div class="support-handoff-actions">
+            <a href="/support/articles/report-a-listing-or-conversation" class="support-primary-action">Reporting guide <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+            <a href="/support/report" class="support-secondary-action">Report a concern</a>
+        </div>
+    </div>
+</section>

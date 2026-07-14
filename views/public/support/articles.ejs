@@ -1,0 +1,80 @@
+<section class="support-page-header">
+    <div class="support-shell">
+        <nav class="support-breadcrumbs" aria-label="Breadcrumb">
+            <a href="/support">Help Centre</a>
+            <i class="bi bi-chevron-right" aria-hidden="true"></i>
+            <span aria-current="page">Articles</span>
+        </nav>
+        <span class="support-kicker">Help index / Articles</span>
+        <h1><%= selectedCategory ? selectedCategory.label : (query ? 'Search results' : 'Every help article') %></h1>
+        <p>
+            <% if (query) { %>
+                Results for “<%= query %>”. Refine the search or choose a desk topic.
+            <% } else if (selectedCategory) { %>
+                <%= selectedCategory.description %>
+            <% } else { %>
+                Practical guidance for buying, selling, messaging, safety, reporting, and account care.
+            <% } %>
+        </p>
+
+        <form class="support-search support-search--compact" action="/support/articles" method="get" role="search">
+            <label for="article-search-input">Search help articles</label>
+            <div class="support-search-control">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <input id="article-search-input" name="q" type="search" value="<%= query %>" placeholder="Search help articles">
+                <% if (selectedCategory) { %>
+                    <input type="hidden" name="category" value="<%= selectedCategory.slug %>">
+                <% } %>
+                <button type="submit">Search</button>
+            </div>
+        </form>
+    </div>
+</section>
+
+<section class="support-section">
+    <div class="support-shell support-library-layout">
+        <aside class="support-topic-nav" aria-label="Help topics">
+            <span class="support-desk-label">Browse by topic</span>
+            <a href="/support/articles<%= query ? `?q=${encodeURIComponent(query)}` : '' %>" class="<%= !selectedCategory ? 'is-active' : '' %>">All topics</a>
+            <% categories.forEach((category) => { %>
+                <a
+                    href="/support/articles?category=<%= category.slug %><%= query ? `&q=${encodeURIComponent(query)}` : '' %>"
+                    class="<%= selectedCategory?.slug === category.slug ? 'is-active' : '' %>"
+                ><%= category.label %></a>
+            <% }) %>
+        </aside>
+
+        <div>
+            <div class="support-result-count" aria-live="polite">
+                <strong><%= articles.length %></strong> <%= articles.length === 1 ? 'article' : 'articles' %>
+                <% if (selectedCategory) { %>in <%= selectedCategory.label %><% } %>
+            </div>
+
+            <% if (articles.length > 0) { %>
+                <div class="support-article-ledger support-article-ledger--library">
+                    <% articles.forEach((article, index) => { %>
+                        <a href="/support/articles/<%= article.slug %>" class="support-article-row">
+                            <span class="support-index-number"><%= String(index + 1).padStart(2, '0') %></span>
+                            <span class="support-article-row-copy">
+                                <small><%= article.categoryDetails.label %> · <%= article.readTime %></small>
+                                <strong><%= article.title %></strong>
+                                <span><%= article.summary %></span>
+                            </span>
+                            <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                        </a>
+                    <% }) %>
+                </div>
+            <% } else { %>
+                <div class="support-empty-state">
+                    <span class="support-index-number">00</span>
+                    <h2>No matching article yet.</h2>
+                    <p>Try a shorter term, choose another topic, or send the issue to Support.</p>
+                    <div>
+                        <a href="/support/articles" class="support-primary-action">Clear filters</a>
+                        <a href="/support/contact" class="support-secondary-action">Open tracked case</a>
+                    </div>
+                </div>
+            <% } %>
+        </div>
+    </div>
+</section>

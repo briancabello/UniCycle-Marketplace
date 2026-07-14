@@ -1,0 +1,65 @@
+<section class="support-page-header support-page-header--article">
+    <div class="support-shell">
+        <nav class="support-breadcrumbs" aria-label="Breadcrumb">
+            <a href="/support">Help Centre</a>
+            <i class="bi bi-chevron-right" aria-hidden="true"></i>
+            <a href="/support/articles?category=<%= article.category %>"><%= article.categoryDetails.label %></a>
+            <i class="bi bi-chevron-right" aria-hidden="true"></i>
+            <span aria-current="page">Article</span>
+        </nav>
+        <span class="support-kicker"><%= article.categoryDetails.label %> / <%= article.readTime %></span>
+        <h1><%= article.title %></h1>
+        <p><%= article.summary %></p>
+        <span class="support-updated">Reviewed <%= article.updatedAt %></span>
+    </div>
+</section>
+
+<section class="support-section">
+    <div class="support-shell support-article-layout">
+        <article class="support-article-content">
+            <% article.sections.forEach((section, sectionIndex) => { %>
+                <section aria-labelledby="article-section-<%= sectionIndex %>">
+                    <span class="support-index-number"><%= String(sectionIndex + 1).padStart(2, '0') %></span>
+                    <h2 id="article-section-<%= sectionIndex %>"><%= section.heading %></h2>
+                    <% (section.paragraphs || []).forEach((paragraph) => { %>
+                        <p><%= paragraph %></p>
+                    <% }) %>
+                    <% if (section.steps?.length) { %>
+                        <ol class="support-checklist">
+                            <% section.steps.forEach((step) => { %>
+                                <li><i class="bi bi-check2" aria-hidden="true"></i><span><%= step %></span></li>
+                            <% }) %>
+                        </ol>
+                    <% } %>
+                </section>
+            <% }) %>
+        </article>
+
+        <aside class="support-article-aside" aria-label="Related help">
+            <div class="support-aside-block support-aside-block--safety">
+                <span class="support-desk-label">Safety first</span>
+                <strong>Immediate danger cannot wait for a platform response.</strong>
+                <p>Call 911 or use your school’s official directory to contact campus security.</p>
+                <a href="/support/safety">Open Safety Centre <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+            </div>
+
+            <% if (article.relatedArticles.length > 0) { %>
+                <div class="support-aside-block">
+                    <span class="support-desk-label">Related articles</span>
+                    <% article.relatedArticles.forEach((relatedArticle) => { %>
+                        <a href="/support/articles/<%= relatedArticle.slug %>" class="support-related-link">
+                            <span><%= relatedArticle.title %></span>
+                            <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                        </a>
+                    <% }) %>
+                </div>
+            <% } %>
+
+            <div class="support-aside-block">
+                <span class="support-desk-label">Still stuck?</span>
+                <p>Send a general or technical inquiry without including passwords or payment credentials.</p>
+                <a href="/support/contact" class="support-primary-action">Open tracked case</a>
+            </div>
+        </aside>
+    </div>
+</section>

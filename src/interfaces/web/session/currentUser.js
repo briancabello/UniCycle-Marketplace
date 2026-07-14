@@ -7,6 +7,7 @@ export const getCurrentUser = (req) => {
         id: req.session.userId,
         _id: req.session.userId,
         role: req.session.userRole,
+        staffRole: req.user?.staffRole || null,
         name: req.session.userName,
         accountStatus: req.session.accountStatus,
         avatar: req.user?.avatar || DEFAULT_AVATAR_PATH,

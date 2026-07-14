@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createMessagingUseCases } from '../../src/application/messaging/messagingUseCases.js';
-import { INQUIRY_STATUSES, INQUIRY_TYPES } from '../../src/domain/messaging/messageRules.js';
+import { INQUIRY_TYPES } from '../../src/domain/messaging/messageRules.js';
 import {
     NOTIFICATION_TARGET_TYPES,
     NOTIFICATION_TYPES
 } from '../../src/domain/notifications/notificationRules.js';
+import { CASE_PRIORITIES, CASE_STATUSES, CASE_TYPES, SUPPORT_TOPICS } from '../../src/domain/cases/caseRules.js';
 
 const student = {
     id: 7,
@@ -18,6 +19,12 @@ const seller = {
 };
 
 const createUseCases = (overrides = {}) => createMessagingUseCases({
+    caseRepository: {
+        hasActiveRestriction: async () => false,
+        isUserBlockedBetween: async () => false,
+        findBySubmissionKey: async () => null,
+        ...overrides.caseRepository
+    },
     messagingRepository: {
         createInquiry: async (data) => ({ id: 1, ...data }),
         findOrCreateThread: async () => ({ id: 12, listingId: 3, buyerId: 7, sellerId: 9 }),
@@ -49,6 +56,13 @@ const createUseCases = (overrides = {}) => createMessagingUseCases({
     },
     unitOfWork: {
         run: async (work) => work({
+            caseRepository: {
+                createCase: async (data) => ({ id: 1, reference: 'UC-2026-000001', ...data }),
+                addSupportDetails: async () => {},
+                addMessage: async () => {},
+                addEvent: async () => {},
+                ...overrides.transactionalCaseRepository
+            },
             listingRepository: {
                 recordActivityEvent: async () => {},
                 ...overrides.transactionalListingRepository
@@ -81,76 +95,13 @@ const createUseCases = (overrides = {}) => createMessagingUseCases({
     }
 });
 
-test('submitListingReport creates a report inquiry and notifies admins', async () => {
-    let createdInquiry = null;
-    let notified = null;
-    const messagingUseCases = createUseCases({
-        transactionalMessagingRepository: {
-            createInquiry: async (data) => { createdInquiry = data; return { id: 55, ...data }; }
-        },
-        transactionalNotificationRepository: {
-            createForUsers: async (input) => { notified = input; }
-        }
-    });
-
-    const result = await messagingUseCases.submitListingReport(
-        3,
-        { message: 'This looks like a scam.' },
-        { ...student, email: 'maya@campus.local' }
-    );
-
-    assert.equal(result.ok, true);
-    assert.equal(createdInquiry.inquiryType, INQUIRY_TYPES.REPORT);
-    assert.equal(createdInquiry.listingId, 3);
-    assert.equal(createdInquiry.userId, student.id);
-    assert.equal(notified.targetId, 55);
-});
-
-test('submitListingReport rejects reporting your own listing and empty messages', async () => {
+test('legacy listing-report and inquiry-reply mutation APIs are read-only', async () => {
     const messagingUseCases = createUseCases();
+    const report = await messagingUseCases.submitListingReport(3, { message: 'Legacy write.' }, student);
+    const reply = await messagingUseCases.addSupportReply(4, { body: 'Legacy reply.' }, student);
 
-    const own = await messagingUseCases.submitListingReport(3, { message: 'bad' }, seller);
-    assert.equal(own.error.code, 'OWN_LISTING');
-
-    const empty = await messagingUseCases.submitListingReport(3, { message: '   ' }, student);
-    assert.equal(empty.error.code, 'INVALID_REPORT');
-});
-
-test('addSupportReply enforces ownership and reopens resolved tickets on student reply', async () => {
-    let statusSet = null;
-    let replyCreated = null;
-    const buildDeps = (inquiry) => ({
-        messagingRepository: {
-            findInquiryById: async () => inquiry
-        },
-        transactionalMessagingRepository: {
-            addInquiryReply: async (data) => { replyCreated = data; return { id: 9, ...data }; },
-            setInquiryStatus: async (id, status) => { statusSet = { id, status }; }
-        }
-    });
-
-    // Stranger cannot reply to someone else's inquiry.
-    const stranger = createUseCases(buildDeps({ id: 4, userId: 99, status: INQUIRY_STATUSES.UNRESOLVED, subject: 'Hi' }));
-    const forbidden = await stranger.addSupportReply(4, { body: 'hello' }, student);
-    assert.equal(forbidden.error.code, 'REPLY_FORBIDDEN');
-
-    // Owner replying to a resolved ticket reopens it.
-    const owner = createUseCases(buildDeps({ id: 4, userId: student.id, status: INQUIRY_STATUSES.RESOLVED, subject: 'Hi' }));
-    const reopened = await owner.addSupportReply(4, { body: 'Still broken.' }, student);
-    assert.equal(reopened.ok, true);
-    assert.equal(replyCreated.isAdmin, false);
-    assert.deepEqual(statusSet, { id: 4, status: INQUIRY_STATUSES.IN_PROGRESS });
-});
-
-test('addSupportReply blocks admin replies to anonymous inquiries', async () => {
-    const messagingUseCases = createUseCases({
-        messagingRepository: {
-            findInquiryById: async () => ({ id: 4, userId: null, status: INQUIRY_STATUSES.UNRESOLVED, subject: 'Anon' })
-        }
-    });
-
-    const result = await messagingUseCases.addSupportReply(4, { body: 'hello' }, { id: 1, role: 'admin' });
-    assert.equal(result.error.code, 'NO_LINKED_ACCOUNT');
+    assert.equal(report.error.code, 'LEGACY_INQUIRIES_READ_ONLY');
+    assert.equal(reply.error.code, 'LEGACY_INQUIRIES_READ_ONLY');
 });
 
 test('startListingThread rejects a missing listing', async () => {
@@ -473,51 +424,9 @@ test('setThreadPinned stores a private pin for a thread participant', async () =
     assert.deepEqual(events, [[12, 7, true]]);
 });
 
-test('reportThread creates a linked support inquiry with conversation context', async () => {
-    const events = [];
-    const messagingUseCases = createUseCases({
-        messagingRepository: {
-            findThreadForUser: async () => ({
-                id: 12,
-                listingId: 3,
-                buyerId: 7,
-                sellerId: 9,
-                listing: { title: 'Desk Lamp' },
-                buyer: { firstName: 'Brian', lastName: 'Student' },
-                seller: { firstName: 'Sam', lastName: 'Seller' }
-            }),
-            listMessagesForThread: async () => [{
-                body: 'Please send a deposit first.',
-                createdAt: '2026-07-11T12:00:00.000Z',
-                sender: { firstName: 'Sam', lastName: 'Seller' }
-            }]
-        },
-        transactionalMessagingRepository: {
-            createInquiry: async (data) => {
-                events.push(['inquiry', data]);
-                return { id: 81, ...data };
-            }
-        },
-        transactionalNotificationRepository: {
-            createForUsers: async (data) => events.push(['notification', data])
-        },
-        transactionalUserRepository: {
-            listActiveAdminIds: async () => [1, 2]
-        }
-    });
-
-    const result = await messagingUseCases.reportThread(12, {
-        reason: 'Spam or scam',
-        note: 'The seller requested an off-platform deposit.',
-        email: 'brian@example.com'
-    }, { ...student, name: 'Brian Student' });
-
-    assert.equal(result.ok, true);
-    assert.match(events[0][1].message, /Reason: Spam or scam/);
-    assert.match(events[0][1].message, /Sam Seller: Please send a deposit first\./);
-    assert.equal(events[0][1].userId, 7);
-    assert.deepEqual(events[1][1].userIds, [1, 2]);
-    assert.equal(events[1][1].targetId, 81);
+test('legacy conversation-report mutation API is read-only', async () => {
+    const result = await createUseCases().reportThread(12, {}, student);
+    assert.equal(result.error.code, 'LEGACY_INQUIRIES_READ_ONLY');
 });
 
 test('submitInquiry rejects missing contact details', async () => {
@@ -534,14 +443,17 @@ test('submitInquiry rejects missing contact details', async () => {
     assert.equal(result.error.code, 'INVALID_INQUIRY');
 });
 
-test('submitInquiry stores a valid public inquiry and notifies active admins', async () => {
+test('submitInquiry stores a one-way public contact as a shared case and notifies active admins', async () => {
     const events = [];
     const messagingUseCases = createUseCases({
-        transactionalMessagingRepository: {
-            createInquiry: async (data) => {
-                events.push(['inquiry', data]);
-                return { id: 1, ...data };
-            }
+        transactionalCaseRepository: {
+            createCase: async (data) => {
+                events.push(['case', data]);
+                return { id: 1, reference: 'UC-2026-000001', ...data };
+            },
+            addSupportDetails: async (data) => events.push(['details', data]),
+            addMessage: async (data) => events.push(['message', data]),
+            addEvent: async (data) => events.push(['event', data])
         },
         transactionalUserRepository: {
             listActiveAdminIds: async () => [2, 3]
@@ -561,80 +473,48 @@ test('submitInquiry stores a valid public inquiry and notifies active admins', a
     });
 
     assert.equal(result.ok, true);
+    assert.ok(events[0][1].dueAt instanceof Date);
     assert.deepEqual(events, [
-        ['inquiry', {
-            email: 'student@example.com',
+        ['case', {
+            caseType: CASE_TYPES.SUPPORT,
+            internalStatus: CASE_STATUSES.NEW,
             subject: 'Need help',
-            message: 'I cannot upload a listing image.',
-            inquiryType: INQUIRY_TYPES.TECHNICAL,
-            userId: null,
-            status: INQUIRY_STATUSES.UNRESOLVED
+            suggestedPriority: CASE_PRIORITIES.NORMAL,
+            createdBy: null,
+            submissionKey: null,
+            dueAt: events[0][1].dueAt
+        }],
+        ['details', {
+            caseId: 1,
+            topic: SUPPORT_TOPICS.GENERAL,
+            preferredResponseMethod: 'email',
+            contactEmail: 'student@example.com'
+        }],
+        ['message', {
+            caseId: 1,
+            senderId: null,
+            authorType: 'requester',
+            messageKind: 'initial',
+            body: 'I cannot upload a listing image.'
+        }],
+        ['event', {
+            caseId: 1,
+            actorId: null,
+            eventType: 'anonymous_contact_received',
+            afterData: { caseType: CASE_TYPES.SUPPORT, status: CASE_STATUSES.NEW }
         }],
         ['notification', {
             userIds: [2, 3],
-            type: NOTIFICATION_TYPES.SUPPORT_INQUIRY,
+            type: NOTIFICATION_TYPES.CASE_CREATED,
             actorId: null,
-            targetType: NOTIFICATION_TARGET_TYPES.INQUIRY,
+            targetType: NOTIFICATION_TARGET_TYPES.CASE,
             targetId: 1,
-            message: 'New support request: "Need help".'
+            message: 'New one-way contact UC-2026-000001: "Need help".'
         }]
     ]);
 });
 
-test('updateInquiry rejects invalid support statuses', async () => {
-    const messagingUseCases = createUseCases();
-
-    const result = await messagingUseCases.updateInquiry(1, {
-        status: 'Closed',
-        adminNote: ''
-    }, seller);
-
-    assert.equal(result.ok, false);
-    assert.equal(result.error.code, 'INVALID_INQUIRY_STATUS');
-});
-
-test('updateInquiry notifies a linked user about the admin status change', async () => {
-    const events = [];
-    const messagingUseCases = createUseCases({
-        transactionalMessagingRepository: {
-            updateInquiry: async (id, data) => {
-                events.push(['inquiry-update', id, data]);
-                return {
-                    id,
-                    userId: 7,
-                    subject: 'Upload problem',
-                    status: data.status,
-                    ...data
-                };
-            }
-        },
-        transactionalNotificationRepository: {
-            createForUsers: async (data) => events.push(['notification', data])
-        }
-    });
-
-    const result = await messagingUseCases.updateInquiry(18, {
-        status: INQUIRY_STATUSES.RESOLVED,
-        adminNote: 'Upload limit explained.'
-    }, {
-        id: 1,
-        role: 'admin'
-    });
-
-    assert.equal(result.ok, true);
-    assert.deepEqual(events, [
-        ['inquiry-update', 18, {
-            status: INQUIRY_STATUSES.RESOLVED,
-            adminNote: 'Upload limit explained.',
-            resolvedBy: 1
-        }],
-        ['notification', {
-            userIds: [7],
-            type: NOTIFICATION_TYPES.SUPPORT_UPDATED,
-            actorId: 1,
-            targetType: NOTIFICATION_TARGET_TYPES.INQUIRY,
-            targetId: 18,
-            message: 'Your support request "Upload problem" is now resolved.'
-        }]
-    ]);
+test('legacy inquiry update mutation API is read-only', async () => {
+    const result = await createUseCases().updateInquiry(18, {}, { id: 1, role: 'admin' });
+    assert.equal(result.error.code, 'LEGACY_INQUIRIES_READ_ONLY');
 });

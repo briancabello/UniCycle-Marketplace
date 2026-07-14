@@ -57,6 +57,25 @@ export const createNotificationRepository = (dbClient) => ({
             [values]
         );
 
+        if (['case', 'moderation_action'].includes(targetType)) {
+            const [users] = await dbClient.query(
+                'SELECT id, email FROM users WHERE id IN (?)',
+                [recipients]
+            );
+            const emailByUserId = new Map(users.map((user) => [String(user.id), user.email]));
+            const deliveryValues = recipients.flatMap((userId, index) => {
+                const email = emailByUserId.get(String(userId));
+                return email ? [[result.insertId + index, email]] : [];
+            });
+            if (deliveryValues.length) {
+                await dbClient.query(
+                    `INSERT IGNORE INTO notification_deliveries (notification_id, recipient)
+                     VALUES ?`,
+                    [deliveryValues]
+                );
+            }
+        }
+
         return recipients.map((userId, index) => ({
             id: result.insertId + index,
             userId,

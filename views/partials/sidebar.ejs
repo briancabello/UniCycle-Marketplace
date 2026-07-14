@@ -7,6 +7,9 @@
     };
     const marketplaceActive = ['/listings', '/listings/latest', '/listings/budget', '/listings/like-new']
         .includes(navPath) ? 'active' : '';
+    const staffRole = user?.staffRole || (userRole === 'admin' ? 'administrator' : null);
+    const canViewReports = ['moderator', 'senior_moderator', 'administrator'].includes(staffRole);
+    const canViewAppeals = ['senior_moderator', 'administrator'].includes(staffRole);
 %>
 <div class="offcanvas-lg offcanvas-start portal-sidebar" tabindex="-1" id="sidebarMenu" aria-labelledby="sidebarMenuLabel">
     <div class="d-flex flex-column h-100 w-100 justify-content-between">
@@ -61,7 +64,7 @@
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link d-flex align-items-center gap-3 <%= navActive('/dashboard/support') %>" href="/dashboard/support">
+                        <a class="nav-link d-flex align-items-center gap-3 <%= navActive('/support/cases') %>" href="/support/cases">
                             <i class="bi bi-life-preserver fs-5" aria-hidden="true"></i>
                             <span>Support</span>
                         </a>
@@ -71,7 +74,7 @@
                 <!-- Admin workspace -->
                 <% if (userRole === 'admin') { %>
                     <li class="portal-nav-label" aria-hidden="true">Moderation</li>
-                    <li class="nav-item">
+                    <% if (canViewReports) { %><li class="nav-item">
                         <a class="nav-link d-flex align-items-center gap-3 <%= navActive('/admin/approvals') %>" href="/admin/approvals">
                             <i class="bi bi-clipboard-check fs-5" aria-hidden="true"></i>
                             <span>Listing Approvals</span>
@@ -82,15 +85,17 @@
                             <i class="bi bi-tags fs-5" aria-hidden="true"></i>
                             <span>Categories</span>
                         </a>
-                    </li>
+                    </li><% } %>
 
                     <li class="portal-nav-label" aria-hidden="true">Management</li>
-                    <li class="nav-item">
-                        <a class="nav-link d-flex align-items-center gap-3 <%= navActive('/admin/users') %>" href="/admin/users">
-                            <i class="bi bi-people fs-5" aria-hidden="true"></i>
-                            <span>Manage Users</span>
-                        </a>
-                    </li>
+                    <% if (!user?.staffRole || user.staffRole === 'administrator') { %>
+                        <li class="nav-item">
+                            <a class="nav-link d-flex align-items-center gap-3 <%= navActive('/admin/users') %>" href="/admin/users">
+                                <i class="bi bi-people fs-5" aria-hidden="true"></i>
+                                <span>Manage Users</span>
+                            </a>
+                        </li>
+                    <% } %>
                     <li class="nav-item">
                         <a class="nav-link d-flex align-items-center gap-3 <%= navActive('/admin/stats') %>" href="/admin/stats">
                             <i class="bi bi-graph-up fs-5" aria-hidden="true"></i>
@@ -106,6 +111,26 @@
                             <% } %>
                         </a>
                     </li>
+                    <% if (canViewReports) { %><li class="nav-item">
+                        <a class="nav-link d-flex align-items-center gap-3 <%= navActive('/admin/reports') %>" href="/admin/reports">
+                            <i class="bi bi-flag fs-5" aria-hidden="true"></i>
+                            <span>Reports</span>
+                            <% if (typeof openReportsCount !== 'undefined' && openReportsCount > 0) { %><span class="badge-pill badge-soft-warning ms-auto"><%= openReportsCount %></span><% } %>
+                        </a>
+                    </li><% } %>
+                    <% if (canViewAppeals) { %><li class="nav-item">
+                        <a class="nav-link d-flex align-items-center gap-3 <%= navActive('/admin/appeals') %>" href="/admin/appeals">
+                            <i class="bi bi-arrow-counterclockwise fs-5" aria-hidden="true"></i>
+                            <span>Appeals</span>
+                            <% if (typeof openAppealsCount !== 'undefined' && openAppealsCount > 0) { %><span class="badge-pill badge-soft-warning ms-auto"><%= openAppealsCount %></span><% } %>
+                        </a>
+                    </li><% } %>
+                    <% if (canViewReports) { %><li class="nav-item">
+                        <a class="nav-link d-flex align-items-center gap-3 <%= navActive('/admin/moderation-history') %>" href="/admin/moderation-history">
+                            <i class="bi bi-clock-history fs-5" aria-hidden="true"></i>
+                            <span>Moderation History</span>
+                        </a>
+                    </li><% } %>
                 <% } %>
             </ul>
         </div>

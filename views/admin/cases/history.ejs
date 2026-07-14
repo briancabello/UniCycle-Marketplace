@@ -1,0 +1,21 @@
+<section class="case-page" aria-labelledby="moderation-history-title">
+    <header class="case-page-head">
+        <div><span class="case-eyebrow">Trust operations</span><h1 id="moderation-history-title">Moderation history</h1></div>
+        <a href="/admin/reports" class="btn btn-uc-subtle">Reports queue</a>
+    </header>
+    <form action="/admin/moderation-history" method="GET" class="case-filter-row">
+        <input name="search" class="form-control case-filter-search" value="<%= filters.search %>" placeholder="Case, subject, or policy reason" aria-label="Search moderation history">
+        <select name="actionType" class="form-select case-filter-select" aria-label="Action type"><option value="">All actions</option><% moderationActions.forEach((action) => { %><option value="<%= action %>" <%= filters.actionType === action ? 'selected' : '' %>><%= action.replaceAll('_', ' ') %></option><% }) %></select>
+        <select name="status" class="form-select case-filter-select" aria-label="Action status"><option value="">All statuses</option><% ['active', 'reversed', 'expired'].forEach((status) => { %><option value="<%= status %>" <%= filters.status === status ? 'selected' : '' %>><%= status %></option><% }) %></select>
+        <button type="submit" class="btn btn-uc-subtle"><i class="bi bi-funnel me-2" aria-hidden="true"></i>Filter</button>
+    </form>
+    <div class="case-panel table-responsive">
+        <table class="table align-middle mb-0">
+            <thead><tr><th scope="col">Case</th><th scope="col">Action</th><th scope="col">Target</th><th scope="col">Decision</th><th scope="col">Status</th><th scope="col">Recorded</th></tr></thead>
+            <tbody>
+                <% if (!actions.length) { %><tr><td colspan="6" class="text-center text-muted py-5">No moderation actions match these filters.</td></tr><% } %>
+                <% actions.forEach((action) => { %><tr><td><a href="/admin/reports?case=<%= action.caseId %>" class="case-reference"><%= action.caseReference %></a><div class="small text-muted"><%= action.caseSubject %></div></td><td class="text-capitalize"><strong><%= action.actionType.replaceAll('_', ' ') %></strong><div class="small text-muted"><%= action.policyReason %></div></td><td class="text-capitalize"><%= action.targetType %> #<%= action.targetId %></td><td><%= action.actor ? `${action.actor.firstName} ${action.actor.lastName}` : 'System' %><% if (action.approver) { %><div class="small text-muted">Approved by <%= action.approver.firstName %> <%= action.approver.lastName %></div><% } %></td><td><span class="case-status"><%= action.actionStatus %></span></td><td><time datetime="<%= new Date(action.createdAt).toISOString() %>"><%= formatDateTime(action.createdAt) %></time></td></tr><% }) %>
+            </tbody>
+        </table>
+    </div>
+</section>

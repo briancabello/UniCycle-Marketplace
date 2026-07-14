@@ -1,0 +1,40 @@
+<section class="case-form-shell" aria-labelledby="support-contact-title">
+    <div class="case-form-head">
+        <div>
+            <span class="case-eyebrow">Tracked support</span>
+            <h1 id="support-contact-title">How can we help?</h1>
+        </div>
+        <a href="/support/cases" class="btn btn-uc-subtle">My cases</a>
+    </div>
+    <p class="case-form-intro">Send a private request to the campus support team. You will receive a case reference and can continue the conversation from your workspace.</p>
+
+    <form action="/support/contact" method="POST" class="case-form-grid">
+        <input type="hidden" name="submissionKey" value="<%= formData.submissionKey || caseSubmissionKey %>">
+        <div>
+            <label for="supportTopic" class="form-label">Topic</label>
+            <select id="supportTopic" name="topic" class="form-select" required>
+                <option value="">Choose a topic</option>
+                <% supportTopics.forEach((topic) => { %>
+                    <option value="<%= topic %>" <%= formData.topic === topic ? 'selected' : '' %>><%= topic.replaceAll('_', ' ') %></option>
+                <% }) %>
+            </select>
+        </div>
+        <div>
+            <label for="supportSubject" class="form-label">Subject</label>
+            <input id="supportSubject" name="subject" class="form-control" maxlength="120" value="<%= formData.subject || '' %>" required>
+        </div>
+        <div>
+            <label for="supportBody" class="form-label">What do you need help with?</label>
+            <textarea id="supportBody" name="body" class="form-control" rows="7" maxlength="2000" required><%= formData.body || '' %></textarea>
+            <div class="form-text">Do not include passwords, payment card details, or unnecessary personal information.</div>
+        </div>
+        <div class="case-help-note">
+            <i class="bi bi-shield-check" aria-hidden="true"></i>
+            <div><strong>Private by default.</strong> Your request and replies are visible only to you and authorized support staff.</div>
+        </div>
+        <div class="case-action-row justify-content-end">
+            <a href="/support" class="btn btn-uc-subtle">Cancel</a>
+            <button type="submit" class="btn btn-uc-main"><i class="bi bi-send me-2" aria-hidden="true"></i>Submit request</button>
+        </div>
+    </form>
+</section>

@@ -1,4 +1,7 @@
+import { STAFF_ROLES } from '../../../domain/users/userRules.js';
 import { getCurrentUser, preserveSafeFormData, syncSessionUser } from '../session/currentUser.js';
+
+const staffRoles = Object.values(STAFF_ROLES);
 
 export const createAdminController = ({ adminUseCases }) => ({
     async getApprovals(req, res) {
@@ -92,6 +95,7 @@ export const createAdminController = ({ adminUseCases }) => ({
             mode: 'create',
             formAction: '/admin/users/create',
             formData: res.locals.formData || {},
+            staffRoles,
             user: getCurrentUser(req)
         });
     },
@@ -134,6 +138,7 @@ export const createAdminController = ({ adminUseCases }) => ({
                 formAction: `/admin/users/${result.value.targetUser.id}/edit`,
                 targetUser: result.value.targetUser,
                 formData,
+                staffRoles,
                 user: getCurrentUser(req)
             });
         } catch (error) {
@@ -145,7 +150,7 @@ export const createAdminController = ({ adminUseCases }) => ({
 
     async updateUser(req, res) {
         try {
-            const result = await adminUseCases.updateUser(req.params.id, req.body, getCurrentUser(req));
+            const result = await adminUseCases.updateUser(req.params.id, req.body, req.user);
 
             if (!result.ok) {
                 req.flash('error_msg', result.error.message);
@@ -169,7 +174,7 @@ export const createAdminController = ({ adminUseCases }) => ({
 
     async updateUserRole(req, res) {
         try {
-            const result = await adminUseCases.updateUserRole(req.params.id, req.body.role, getCurrentUser(req));
+            const result = await adminUseCases.updateUserRole(req.params.id, req.body.role, req.user);
             req.flash(result.ok ? 'success_msg' : 'error_msg', result.ok ? `User role updated to ${req.body.role}.` : result.error.message);
         } catch (error) {
             console.error('Update Role Error:', error);
@@ -183,7 +188,7 @@ export const createAdminController = ({ adminUseCases }) => ({
             const result = await adminUseCases.updateUserAccountStatus(
                 req.params.id,
                 req.body.accountStatus,
-                getCurrentUser(req)
+                req.user
             );
             req.flash(result.ok ? 'success_msg' : 'error_msg',
                 result.ok ? `User account status updated to ${req.body.accountStatus}.` : result.error.message);
@@ -196,7 +201,7 @@ export const createAdminController = ({ adminUseCases }) => ({
 
     async deleteUser(req, res) {
         try {
-            const result = await adminUseCases.deleteUser(req.params.id, getCurrentUser(req));
+            const result = await adminUseCases.deleteUser(req.params.id, req.user);
             req.flash(result.ok ? 'success_msg' : 'error_msg', result.ok ? 'User deleted successfully.' : result.error.message);
         } catch (error) {
             console.error('Delete User Error:', error);

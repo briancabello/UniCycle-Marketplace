@@ -427,11 +427,22 @@
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <form action="/listings/<%= listing._id %>/report" method="POST">
+                <input type="hidden" name="submissionKey" value="<%= caseSubmissionKey %>">
                 <div class="modal-header">
                     <h5 class="modal-title" id="reportListingModalLabel">Report: <%= listing.title %></h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
+                    <label class="form-label" for="reportListingReason">Reason</label>
+                    <select id="reportListingReason" name="reason" class="form-select mb-3" required>
+                        <option value="">Choose the closest reason</option>
+                        <option value="prohibited_item">Prohibited item</option>
+                        <option value="misleading_listing">Misleading listing</option>
+                        <option value="spam_or_scam">Spam or scam</option>
+                        <option value="wrong_category">Wrong category</option>
+                        <option value="unavailable_item">Unavailable item</option>
+                        <option value="other">Other</option>
+                    </select>
                     <label class="form-label" for="reportListingMessage">What is wrong with this listing?</label>
                     <textarea id="reportListingMessage" name="message" class="form-control" rows="4" required
                               maxlength="2000"

@@ -1,12 +1,10 @@
 import {
     canStartListingThread,
     getThreadRecipientId,
-    INQUIRY_STATUSES,
     INQUIRY_TYPES,
     isThreadParticipant,
     isValidInquiryStatus,
     isValidInquiryType,
-    isValidThreadReportReason,
     MESSAGE_LIMITS
 } from '../../domain/messaging/messageRules.js';
 import {
@@ -15,8 +13,17 @@ import {
 } from '../../domain/notifications/notificationRules.js';
 import { fail, ok } from '../../shared/result.js';
 import { LISTING_ACTIVITY_TYPES } from '../../domain/listings/listingRules.js';
+import {
+    CASE_PRIORITIES,
+    CASE_STATUSES,
+    CASE_SUBJECT_TYPES,
+    CASE_TYPES,
+    MODERATION_ACTION_TYPES,
+    SUPPORT_TOPICS
+} from '../../domain/cases/caseRules.js';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const SUBMISSION_KEY_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 const requiredText = (value) => typeof value === 'string' && value.trim().length > 0;
 
@@ -60,35 +67,25 @@ const validateMessageBody = (body) => {
     return null;
 };
 
-const normalizeTranscriptBody = (body) => String(body || '').replace(/\s+/g, ' ').trim();
-
-const buildThreadReportMessage = ({ thread, messages, currentUser, input }) => {
-    const peer = String(thread.buyerId) === String(currentUser.id) ? thread.seller : thread.buyer;
-    const reportHeader = [
-        `Reason: ${input.reason}`,
-        `Reported by: ${currentUser.name || `User #${currentUser.id}`}`,
-        `Conversation: #${thread.id}`,
-        `Listing: ${thread.listing?.title || `Listing #${thread.listingId}`}`,
-        `Other participant: ${peer?.firstName || 'User'} ${peer?.lastName || ''}`.trim(),
-        input.note ? `Reporter note: ${input.note}` : null
-    ].filter(Boolean).join('\n');
-    const transcriptHeading = '\n\nRecent conversation messages:\n';
-    const transcriptLines = [];
-
-    for (const message of [...messages].reverse()) {
-        const senderName = `${message.sender?.firstName || 'User'} ${message.sender?.lastName || ''}`.trim();
-        const timestamp = message.createdAt ? new Date(message.createdAt).toISOString() : 'Unknown time';
-        const line = `[${timestamp}] ${senderName}: ${normalizeTranscriptBody(message.body)}`;
-        const candidate = [line, ...transcriptLines].join('\n');
-
-        if ((reportHeader + transcriptHeading + candidate).length > MESSAGE_LIMITS.MESSAGE_MAX_LENGTH) break;
-        transcriptLines.unshift(line);
-    }
-
-    return `${reportHeader}${transcriptHeading}${transcriptLines.join('\n') || 'No messages were available.'}`;
+const isMessagingRestrictedFor = async (caseRepository, userId) => {
+    const restrictions = await Promise.all([
+        MODERATION_ACTION_TYPES.TEMPORARY_MESSAGING_RESTRICTION,
+        MODERATION_ACTION_TYPES.TEMPORARY_ACCOUNT_RESTRICTION,
+        MODERATION_ACTION_TYPES.PERMANENT_SUSPENSION
+    ].map((actionType) => caseRepository.hasActiveRestriction(
+        CASE_SUBJECT_TYPES.ACCOUNT,
+        userId,
+        actionType
+    )));
+    return restrictions.some(Boolean);
 };
 
 export const createMessagingUseCases = ({
+    caseRepository = {
+        hasActiveRestriction: async () => false,
+        isUserBlockedBetween: async () => false,
+        findBySubmissionKey: async () => null
+    },
     messagingRepository,
     listingRepository,
     notificationRepository,
@@ -99,79 +96,67 @@ export const createMessagingUseCases = ({
         if (validationMessage) {
             return fail(validationMessage, 'INVALID_INQUIRY');
         }
+        const submissionKey = String(input.submissionKey || '').trim();
+        if (submissionKey && !SUBMISSION_KEY_PATTERN.test(submissionKey)) {
+            return fail('This form has expired. Refresh the page and try again.', 'INVALID_SUBMISSION_KEY');
+        }
+        if (submissionKey) {
+            const existingCase = await caseRepository.findBySubmissionKey(submissionKey);
+            if (existingCase) return ok({ inquiry: existingCase, case: existingCase, duplicate: true });
+        }
 
         const inquiry = await unitOfWork.run(async ({
-            messagingRepository: transactionalMessagingRepository,
+            caseRepository: transactionalCaseRepository,
             notificationRepository: transactionalNotificationRepository,
             userRepository: transactionalUserRepository
         }) => {
-            const createdInquiry = await transactionalMessagingRepository.createInquiry({
-                email: input.email,
+            const caseType = CASE_TYPES.SUPPORT;
+            const createdCase = await transactionalCaseRepository.createCase({
+                caseType,
+                internalStatus: CASE_STATUSES.NEW,
                 subject: input.subject,
-                message: input.message,
-                inquiryType: input.inquiryType || INQUIRY_TYPES.GENERAL,
-                userId: input.userId || null,
-                status: INQUIRY_STATUSES.UNRESOLVED
+                suggestedPriority: CASE_PRIORITIES.NORMAL,
+                createdBy: null,
+                submissionKey: submissionKey || null,
+                dueAt: new Date(Date.now() + (72 * 60 * 60 * 1000))
+            });
+            if (createdCase.wasDuplicate) return createdCase;
+            await transactionalCaseRepository.addSupportDetails({
+                caseId: createdCase.id,
+                topic: SUPPORT_TOPICS.GENERAL,
+                preferredResponseMethod: 'email',
+                contactEmail: input.email
+            });
+            await transactionalCaseRepository.addMessage({
+                caseId: createdCase.id,
+                senderId: null,
+                authorType: 'requester',
+                messageKind: 'initial',
+                body: input.message
+            });
+            await transactionalCaseRepository.addEvent({
+                caseId: createdCase.id,
+                actorId: null,
+                eventType: 'anonymous_contact_received',
+                afterData: { caseType, status: CASE_STATUSES.NEW }
             });
             const adminIds = await transactionalUserRepository.listActiveAdminIds();
             await transactionalNotificationRepository.createForUsers({
                 userIds: adminIds,
-                type: NOTIFICATION_TYPES.SUPPORT_INQUIRY,
-                actorId: input.userId || null,
-                targetType: NOTIFICATION_TARGET_TYPES.INQUIRY,
-                targetId: createdInquiry.id,
-                message: `New support request: "${createdInquiry.subject}".`
+                type: NOTIFICATION_TYPES.CASE_CREATED,
+                actorId: null,
+                targetType: NOTIFICATION_TARGET_TYPES.CASE,
+                targetId: createdCase.id,
+                message: `New one-way contact ${createdCase.reference}: "${createdCase.subject}".`
             });
-            return createdInquiry;
+            return createdCase;
         });
 
-        return ok({ inquiry });
+        return ok({ inquiry, case: inquiry, duplicate: Boolean(inquiry.wasDuplicate) });
     },
 
     async submitListingReport(listingId, input, currentUser) {
-        const message = (input.message || '').trim();
-        if (!message) {
-            return fail('Please describe what is wrong with this listing.', 'INVALID_REPORT');
-        }
-        if (message.length > MESSAGE_LIMITS.MESSAGE_MAX_LENGTH) {
-            return fail(`Report must be ${MESSAGE_LIMITS.MESSAGE_MAX_LENGTH} characters or fewer.`, 'INVALID_REPORT');
-        }
-
-        const listing = await listingRepository.findById(listingId);
-        if (!listing) {
-            return fail('Listing not found.', 'LISTING_NOT_FOUND');
-        }
-        if (listing.ownerId?.toString() === currentUser.id?.toString()) {
-            return fail('You cannot report your own listing.', 'OWN_LISTING');
-        }
-
-        const inquiry = await unitOfWork.run(async ({
-            messagingRepository: transactionalMessagingRepository,
-            notificationRepository: transactionalNotificationRepository,
-            userRepository: transactionalUserRepository
-        }) => {
-            const createdInquiry = await transactionalMessagingRepository.createInquiry({
-                email: currentUser.email || '',
-                subject: `Report: ${listing.title}`.slice(0, MESSAGE_LIMITS.SUBJECT_MAX_LENGTH),
-                message,
-                inquiryType: INQUIRY_TYPES.REPORT,
-                userId: currentUser.id,
-                listingId: listing.id,
-                status: INQUIRY_STATUSES.UNRESOLVED
-            });
-            const adminIds = await transactionalUserRepository.listActiveAdminIds();
-            await transactionalNotificationRepository.createForUsers({
-                userIds: adminIds,
-                type: NOTIFICATION_TYPES.SUPPORT_INQUIRY,
-                actorId: currentUser.id,
-                targetType: NOTIFICATION_TARGET_TYPES.INQUIRY,
-                targetId: createdInquiry.id,
-                message: `Listing reported: "${listing.title}".`
-            });
-            return createdInquiry;
-        });
-
-        return ok({ inquiry });
+        return fail('Legacy inquiry reports are read-only. Submit reports through the shared case workflow.', 'LEGACY_INQUIRIES_READ_ONLY');
     },
 
     async getMySupportRequests(currentUser) {
@@ -189,68 +174,7 @@ export const createMessagingUseCases = ({
     },
 
     async addSupportReply(inquiryId, input, currentUser) {
-        const body = (input.body || '').trim();
-        if (!body) {
-            return fail('Reply cannot be empty.', 'INVALID_REPLY');
-        }
-        if (body.length > MESSAGE_LIMITS.REPLY_MAX_LENGTH) {
-            return fail(`Reply must be ${MESSAGE_LIMITS.REPLY_MAX_LENGTH} characters or fewer.`, 'INVALID_REPLY');
-        }
-
-        const inquiry = await messagingRepository.findInquiryById(inquiryId);
-        if (!inquiry) {
-            return fail('Support request not found.', 'INQUIRY_NOT_FOUND');
-        }
-
-        const isAdmin = currentUser.role === 'admin';
-        if (!isAdmin && inquiry.userId?.toString() !== currentUser.id?.toString()) {
-            return fail('You can only reply to your own support requests.', 'REPLY_FORBIDDEN');
-        }
-        if (isAdmin && !inquiry.userId) {
-            return fail('This inquiry has no linked account, so in-app replies cannot reach the requester.', 'NO_LINKED_ACCOUNT');
-        }
-
-        const reply = await unitOfWork.run(async ({
-            messagingRepository: transactionalMessagingRepository,
-            notificationRepository: transactionalNotificationRepository,
-            userRepository: transactionalUserRepository
-        }) => {
-            const createdReply = await transactionalMessagingRepository.addInquiryReply({
-                inquiryId: inquiry.id,
-                senderId: currentUser.id,
-                isAdmin,
-                body
-            });
-
-            // A requester following up on a resolved ticket reopens it.
-            if (!isAdmin && inquiry.status === INQUIRY_STATUSES.RESOLVED) {
-                await transactionalMessagingRepository.setInquiryStatus(inquiry.id, INQUIRY_STATUSES.IN_PROGRESS);
-            }
-
-            if (isAdmin) {
-                await transactionalNotificationRepository.createForUsers({
-                    userIds: [inquiry.userId],
-                    type: NOTIFICATION_TYPES.SUPPORT_REPLY,
-                    actorId: currentUser.id,
-                    targetType: NOTIFICATION_TARGET_TYPES.INQUIRY,
-                    targetId: inquiry.id,
-                    message: `Support replied to "${inquiry.subject}".`
-                });
-            } else {
-                const adminIds = await transactionalUserRepository.listActiveAdminIds();
-                await transactionalNotificationRepository.createForUsers({
-                    userIds: adminIds,
-                    type: NOTIFICATION_TYPES.SUPPORT_FOLLOW_UP,
-                    actorId: currentUser.id,
-                    targetType: NOTIFICATION_TARGET_TYPES.INQUIRY,
-                    targetId: inquiry.id,
-                    message: `New reply on support request "${inquiry.subject}".`
-                });
-            }
-            return createdReply;
-        });
-
-        return ok({ reply });
+        return fail('Legacy inquiry replies are read-only. Continue communication through the shared case workflow.', 'LEGACY_INQUIRIES_READ_ONLY');
     },
 
     async startListingThread(listingId, currentUser) {
@@ -263,6 +187,13 @@ export const createMessagingUseCases = ({
         if (!canStartListingThread(listing, currentUser)) {
             return fail('You cannot start a message thread for this listing.', 'THREAD_FORBIDDEN');
         }
+
+        const [isRestricted, isBlocked] = await Promise.all([
+            isMessagingRestrictedFor(caseRepository, currentUser.id),
+            caseRepository.isUserBlockedBetween(currentUser.id, listing.ownerId)
+        ]);
+        if (isRestricted) return fail('Your account is temporarily restricted from messaging.', 'MESSAGING_RESTRICTED');
+        if (isBlocked) return fail('Messaging is unavailable between these accounts.', 'USER_BLOCKED');
 
         const thread = await unitOfWork.run(async ({
             listingRepository: transactionalListingRepository,
@@ -348,6 +279,13 @@ export const createMessagingUseCases = ({
         if (!recipientId) {
             return fail('You cannot send a message in this thread.', 'THREAD_FORBIDDEN');
         }
+
+        const [isRestricted, isBlocked] = await Promise.all([
+            isMessagingRestrictedFor(caseRepository, currentUser.id),
+            caseRepository.isUserBlockedBetween(currentUser.id, recipientId)
+        ]);
+        if (isRestricted) return fail('Your account is temporarily restricted from messaging.', 'MESSAGING_RESTRICTED');
+        if (isBlocked) return fail('Messaging is unavailable between these accounts.', 'USER_BLOCKED');
 
         const message = await unitOfWork.run(async ({
             messagingRepository: transactionalMessagingRepository,
@@ -438,54 +376,7 @@ export const createMessagingUseCases = ({
     },
 
     async reportThread(threadId, input, currentUser) {
-        const thread = await messagingRepository.findThreadForUser(threadId, currentUser.id);
-        if (!thread || !isThreadParticipant(thread, currentUser)) {
-            return fail('Message thread not found.', 'THREAD_NOT_FOUND');
-        }
-
-        if (!isValidThreadReportReason(input.reason)) {
-            return fail('Please select a valid report reason.', 'INVALID_REPORT_REASON');
-        }
-
-        if ((input.note || '').length > MESSAGE_LIMITS.REPORT_NOTE_MAX_LENGTH) {
-            return fail(`Report details must be ${MESSAGE_LIMITS.REPORT_NOTE_MAX_LENGTH} characters or fewer.`, 'INVALID_REPORT_NOTE');
-        }
-
-        if (!requiredText(input.email) || !EMAIL_PATTERN.test(input.email)) {
-            return fail('Your account needs a valid email address to submit a report.', 'INVALID_REPORT_EMAIL');
-        }
-
-        const messages = await messagingRepository.listMessagesForThread(thread.id);
-        const subject = `Reported conversation: ${thread.listing?.title || `Thread #${thread.id}`}`
-            .slice(0, MESSAGE_LIMITS.SUBJECT_MAX_LENGTH);
-        const reportMessage = buildThreadReportMessage({ thread, messages, currentUser, input });
-
-        const inquiry = await unitOfWork.run(async ({
-            messagingRepository: transactionalMessagingRepository,
-            notificationRepository: transactionalNotificationRepository,
-            userRepository: transactionalUserRepository
-        }) => {
-            const createdInquiry = await transactionalMessagingRepository.createInquiry({
-                email: input.email,
-                subject,
-                message: reportMessage,
-                inquiryType: INQUIRY_TYPES.TECHNICAL,
-                userId: currentUser.id,
-                status: INQUIRY_STATUSES.UNRESOLVED
-            });
-            const adminIds = await transactionalUserRepository.listActiveAdminIds();
-            await transactionalNotificationRepository.createForUsers({
-                userIds: adminIds,
-                type: NOTIFICATION_TYPES.SUPPORT_INQUIRY,
-                actorId: currentUser.id,
-                targetType: NOTIFICATION_TARGET_TYPES.INQUIRY,
-                targetId: createdInquiry.id,
-                message: `New reported conversation: "${thread.listing?.title || `Thread #${thread.id}`}".`
-            });
-            return createdInquiry;
-        });
-
-        return ok({ inquiry });
+        return fail('Legacy conversation reports are read-only. Submit reports through the shared case workflow.', 'LEGACY_INQUIRIES_READ_ONLY');
     },
 
     async listSupportInquiries(filters = {}) {
@@ -508,42 +399,6 @@ export const createMessagingUseCases = ({
     },
 
     async updateInquiry(id, input, currentUser) {
-        if (!isValidInquiryStatus(input.status)) {
-            return fail('Invalid inquiry status.', 'INVALID_INQUIRY_STATUS');
-        }
-
-        if ((input.adminNote || '').length > MESSAGE_LIMITS.ADMIN_NOTE_MAX_LENGTH) {
-            return fail(`Admin note must be ${MESSAGE_LIMITS.ADMIN_NOTE_MAX_LENGTH} characters or fewer.`, 'INVALID_ADMIN_NOTE');
-        }
-
-        const updatedInquiry = await unitOfWork.run(async ({
-            messagingRepository: transactionalMessagingRepository,
-            notificationRepository: transactionalNotificationRepository
-        }) => {
-            const savedInquiry = await transactionalMessagingRepository.updateInquiry(id, {
-                status: input.status,
-                adminNote: input.adminNote || '',
-                resolvedBy: input.status === INQUIRY_STATUSES.RESOLVED ? currentUser.id : null
-            });
-
-            if (savedInquiry?.userId) {
-                await transactionalNotificationRepository.createForUsers({
-                    userIds: [savedInquiry.userId],
-                    type: NOTIFICATION_TYPES.SUPPORT_UPDATED,
-                    actorId: currentUser.id,
-                    targetType: NOTIFICATION_TARGET_TYPES.INQUIRY,
-                    targetId: savedInquiry.id,
-                    message: `Your support request "${savedInquiry.subject}" is now ${savedInquiry.status.toLowerCase()}.`
-                });
-            }
-
-            return savedInquiry;
-        });
-
-        if (!updatedInquiry) {
-            return fail('Inquiry not found.', 'INQUIRY_NOT_FOUND');
-        }
-
-        return ok({ inquiry: updatedInquiry });
+        return fail('Legacy inquiry updates are read-only. Manage support through the shared case workflow.', 'LEGACY_INQUIRIES_READ_ONLY');
     }
 });

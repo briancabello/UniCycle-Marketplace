@@ -1,12 +1,11 @@
 import { INQUIRY_TYPES, INQUIRY_STATUSES } from '../../../domain/messaging/messageRules.js';
 
 export const toInquiryCommand = (body, currentUser = null, sessionUser = null) => ({
+    submissionKey: (body.submissionKey || '').trim(),
     email: (body.email || sessionUser?.email || '').trim().toLowerCase(),
     subject: (body.subject || '').trim(),
     message: (body.message || '').trim(),
-    inquiryType: body.inquiryType === 'technical' || body.technicalSupport === 'on'
-        ? INQUIRY_TYPES.TECHNICAL
-        : INQUIRY_TYPES.GENERAL,
+    inquiryType: INQUIRY_TYPES.GENERAL,
     userId: currentUser?.id || null
 });
 

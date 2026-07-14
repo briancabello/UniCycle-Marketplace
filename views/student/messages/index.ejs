@@ -388,6 +388,7 @@
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <form id="reportThreadForm" action="" method="POST">
+                <input type="hidden" name="submissionKey" value="<%= caseSubmissionKey %>">
                 <div class="modal-header border-0 pb-3 d-flex align-items-center gap-3">
                     <div class="modal-alert-icon modal-alert-icon--danger flex-shrink-0">
                         <i class="bi bi-flag fs-5" aria-hidden="true"></i>
@@ -420,7 +421,8 @@
                                   name="note"
                                   class="form-control"
                                   rows="4"
-                                  maxlength="500"
+                                  maxlength="1000"
+                                  required
                                   placeholder="Tell the admin what happened."></textarea>
                     </div>
                     <p class="report-thread-privacy mb-0">

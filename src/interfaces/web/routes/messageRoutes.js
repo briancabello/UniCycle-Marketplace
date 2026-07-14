@@ -2,35 +2,22 @@ import express from 'express';
 
 export const createMessageRoutes = ({ messageController, authMiddleware }) => {
     const router = express.Router();
+    const limitPublicContact = (req, res, next) => {
+        const now = Date.now();
+        const oneHourAgo = now - (60 * 60 * 1000);
+        const recent = (req.session.publicContactSubmissionTimes || [])
+            .filter((timestamp) => timestamp > oneHourAgo);
+        if (recent.length >= 3) {
+            req.flash('error_msg', 'You have sent several inquiries recently. Please wait before trying again.');
+            req.flash('formData', req.body);
+            return res.redirect('/contact');
+        }
+        req.session.publicContactSubmissionTimes = [...recent, now];
+        return next();
+    };
 
     router.get('/contact', messageController.getContact);
-    router.post('/contact', messageController.postContact);
-
-    router.post(
-        '/listings/:listingId/report',
-        authMiddleware.isAuthenticated,
-        authMiddleware.isStudent,
-        messageController.postReportListing
-    );
-
-    router.get(
-        '/dashboard/support',
-        authMiddleware.isAuthenticated,
-        authMiddleware.isStudent,
-        messageController.getMySupport
-    );
-    router.post(
-        '/dashboard/support/:id/reply',
-        authMiddleware.isAuthenticated,
-        authMiddleware.isStudent,
-        messageController.postMySupportReply
-    );
-    router.post(
-        '/admin/support/:id/reply',
-        authMiddleware.isAuthenticated,
-        authMiddleware.isAdmin,
-        messageController.postAdminSupportReply
-    );
+    router.post('/contact', limitPublicContact, messageController.postContact);
 
     router.get(
         '/dashboard/messages',
@@ -69,29 +56,10 @@ export const createMessageRoutes = ({ messageController, authMiddleware }) => {
         messageController.postSetThreadPinned
     );
     router.post(
-        '/dashboard/messages/:threadId/report',
-        authMiddleware.isAuthenticated,
-        authMiddleware.isStudent,
-        messageController.postReportThread
-    );
-    router.post(
         '/dashboard/messages/:threadId',
         authMiddleware.isAuthenticated,
         authMiddleware.isStudent,
         messageController.postSendMessage
-    );
-
-    router.get(
-        '/admin/support',
-        authMiddleware.isAuthenticated,
-        authMiddleware.isAdmin,
-        messageController.getAdminSupport
-    );
-    router.post(
-        '/admin/support/:id',
-        authMiddleware.isAuthenticated,
-        authMiddleware.isAdmin,
-        messageController.postUpdateInquiry
     );
 
     return router;

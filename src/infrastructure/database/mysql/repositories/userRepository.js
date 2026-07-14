@@ -9,6 +9,7 @@ const userColumns = `
     email,
     password,
     role,
+    staff_role,
     account_status,
     date_of_birth,
     phone_number,
@@ -36,6 +37,7 @@ const mapUser = (row) => {
         email: row.email,
         password: row.password,
         role: row.role,
+        staffRole: row.staff_role || null,
         accountStatus: row.account_status || 'Active',
         dateOfBirth: row.date_of_birth,
         phoneNumber: row.phone_number,
@@ -131,6 +133,7 @@ export const createUserRepository = (dbClient) => ({
                 email,
                 password,
                 role,
+                staff_role,
                 account_status,
                 date_of_birth,
                 phone_number,
@@ -138,7 +141,7 @@ export const createUserRepository = (dbClient) => ({
                 city,
                 state,
                 zip_code
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
             [
                 data.firstName,
                 data.middleName || '',
@@ -147,6 +150,7 @@ export const createUserRepository = (dbClient) => ({
                 data.email,
                 data.password,
                 data.role || 'student',
+                data.staffRole || (data.role === 'admin' ? 'administrator' : null),
                 data.accountStatus || 'Active',
                 data.dateOfBirth,
                 data.phoneNumber,
@@ -204,7 +208,26 @@ export const createUserRepository = (dbClient) => ({
     },
 
     async updateRole(id, role) {
-        await dbClient.query('UPDATE users SET role = ? WHERE id = ?', [role, id]);
+        await dbClient.query(
+            `UPDATE users
+             SET role = ?,
+                 staff_role = CASE
+                    WHEN ? = 'admin' THEN COALESCE(staff_role, 'administrator')
+                    ELSE NULL
+                 END
+             WHERE id = ?`,
+            [role, role, id]
+        );
+        return this.findById(id);
+    },
+
+    async updateStaffRole(id, staffRole) {
+        await dbClient.query(
+            `UPDATE users
+             SET staff_role = CASE WHEN role = 'admin' THEN ? ELSE NULL END
+             WHERE id = ?`,
+            [staffRole, id]
+        );
         return this.findById(id);
     },
 
@@ -222,6 +245,7 @@ export const createUserRepository = (dbClient) => ({
                  username = ?,
                  email = ?,
                  role = ?,
+                 staff_role = ?,
                  account_status = ?,
                  date_of_birth = ?,
                  phone_number = ?,
@@ -238,6 +262,7 @@ export const createUserRepository = (dbClient) => ({
                 data.username,
                 data.email,
                 data.role,
+                data.role === 'admin' ? (data.staffRole || 'administrator') : null,
                 data.accountStatus,
                 data.dateOfBirth,
                 data.phoneNumber,
@@ -302,6 +327,7 @@ export const createUserRepository = (dbClient) => ({
                 u.username,
                 u.email,
                 u.role,
+                u.staff_role,
                 u.account_status,
                 u.phone_number,
                 u.street,

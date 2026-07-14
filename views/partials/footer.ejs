@@ -1,9 +1,12 @@
-<% const useLandingFooter = !userId && (['Home', 'How It Works', 'Safety Tips'].includes(title) || typeof listingView !== 'undefined' || typeof publicPage !== 'undefined'); %>
+<%
+    const usePublicFooter = !userId || (typeof forcePublicLayout !== 'undefined' && forcePublicLayout);
+    const useLandingFooter = usePublicFooter && (['Home', 'How It Works', 'Safety Tips'].includes(title) || typeof listingView !== 'undefined' || typeof publicPage !== 'undefined');
+%>
 
 <% if (useLandingFooter) { %>
     <%- include('landing-footer') %>
 <% } else { %>
-    <% if (userId) { %>
+    <% if (!usePublicFooter) { %>
         <!-- Portal Footer: Quiet, left-aligned, professional metadata layout -->
         <footer class="portal-footer py-3 mt-auto">
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">

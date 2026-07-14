@@ -14,12 +14,13 @@
             </div>
             <div class="contact-note-list">
                 <span><i class="bi bi-envelope" aria-hidden="true"></i> Public inquiries</span>
-                <span><i class="bi bi-tools" aria-hidden="true"></i> Technical support</span>
                 <span><i class="bi bi-shield-check" aria-hidden="true"></i> Safety questions</span>
+                <span><i class="bi bi-person-lock" aria-hidden="true"></i> One-way contact</span>
             </div>
         </aside>
 
         <form action="/contact" method="POST" class="contact-form-panel">
+            <input type="hidden" name="submissionKey" value="<%= formData.submissionKey || caseSubmissionKey %>">
             <div>
                 <label class="form-label fw-bold small text-uppercase text-muted" for="contactEmail">Email</label>
                 <input id="contactEmail"
@@ -44,32 +45,9 @@
                        placeholder="Question about my account">
             </div>
 
-            <div>
-                <span class="form-label fw-bold small text-uppercase text-muted d-block mb-2">Inquiry Type</span>
-                <div class="row g-3">
-                    <div class="col-sm-6">
-                        <input type="radio" name="inquiryType" id="inquiryTypeGeneral" value="general" class="btn-check"
-                               <%= formData.technicalSupport !== 'on' && formData.inquiryType !== 'technical' ? 'checked' : '' %>>
-                        <label for="inquiryTypeGeneral" class="status-radio-tile status-radio-tile--proposed p-3 h-100 d-flex flex-column align-items-start text-start">
-                            <span class="tile-title d-flex align-items-center gap-2 mb-1">
-                                <i class="bi bi-envelope text-uc-primary tile-icon" aria-hidden="true"></i>
-                                General Inquiry
-                            </span>
-                            <span class="tile-desc">Questions about listings, accounts, or campus operations.</span>
-                        </label>
-                    </div>
-                    <div class="col-sm-6">
-                        <input type="radio" name="inquiryType" id="inquiryTypeTechnical" value="technical" class="btn-check"
-                               <%= formData.technicalSupport === 'on' || formData.inquiryType === 'technical' ? 'checked' : '' %>>
-                        <label for="inquiryTypeTechnical" class="status-radio-tile status-radio-tile--active p-3 h-100 d-flex flex-column align-items-start text-start">
-                            <span class="tile-title d-flex align-items-center gap-2 mb-1">
-                                <i class="bi bi-tools text-uc-primary tile-icon" aria-hidden="true"></i>
-                                Technical Support
-                            </span>
-                            <span class="tile-desc">Use this for login, listing upload, or account access issues.</span>
-                        </label>
-                    </div>
-                </div>
+            <div class="case-help-note">
+                <i class="bi bi-info-circle" aria-hidden="true"></i>
+                <div><strong>This form is one-way.</strong> For tracked technical help and replies, <a href="/support/contact">sign in and contact Support</a>.</div>
             </div>
 
             <div>

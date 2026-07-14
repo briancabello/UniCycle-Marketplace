@@ -1,0 +1,55 @@
+<section class="case-form-shell" aria-labelledby="report-title">
+    <div class="case-form-head">
+        <div>
+            <span class="case-eyebrow">Trust &amp; safety</span>
+            <h1 id="report-title">Report a concern</h1>
+        </div>
+        <a href="/support/cases" class="btn btn-uc-subtle">My cases</a>
+    </div>
+    <p class="case-form-intro">Reports are reviewed using the listing or conversation context you identify. Report volume never determines punishment.</p>
+
+    <form action="/support/report" method="POST" class="case-form-grid">
+        <input type="hidden" name="submissionKey" value="<%= formData.submissionKey || caseSubmissionKey %>">
+        <div class="case-form-grid case-form-grid--two">
+            <div>
+                <label for="reportTargetType" class="form-label">Where did this happen?</label>
+                <select id="reportTargetType" name="targetType" class="form-select" required>
+                    <option value="">Choose context</option>
+                    <option value="listing" <%= formData.targetType === 'listing' ? 'selected' : '' %>>A listing</option>
+                    <option value="conversation" <%= formData.targetType === 'conversation' ? 'selected' : '' %>>A conversation</option>
+                    <option value="account" <%= formData.targetType === 'account' ? 'selected' : '' %>>A student account</option>
+                </select>
+            </div>
+            <div>
+                <label for="reportTargetId" class="form-label">Listing, conversation, or account ID</label>
+                <input id="reportTargetId" name="targetId" inputmode="numeric" pattern="[0-9]+" class="form-control" value="<%= formData.targetId || '' %>" required>
+            </div>
+        </div>
+        <div>
+            <label for="reportReason" class="form-label">Reason</label>
+            <select id="reportReason" name="reason" class="form-select" required>
+                <option value="">Choose the closest reason</option>
+                <% reportReasons.forEach((reason) => { %>
+                    <option value="<%= reason %>" <%= formData.reason === reason ? 'selected' : '' %>><%= reason.replaceAll('_', ' ') %></option>
+                <% }) %>
+            </select>
+        </div>
+        <div>
+            <label for="reportBody" class="form-label">What happened?</label>
+            <textarea id="reportBody" name="body" class="form-control" rows="7" maxlength="1000" required><%= formData.body || '' %></textarea>
+            <div class="form-text">Include specific behavior and timing. Relevant marketplace context is preserved as immutable evidence.</div>
+        </div>
+        <div class="form-check">
+            <input id="immediateDanger" name="immediateDanger" class="form-check-input" type="checkbox" <%= formData.immediateDanger ? 'checked' : '' %>>
+            <label for="immediateDanger" class="form-check-label">This involves an immediate safety concern</label>
+        </div>
+        <div class="case-safety-note">
+            <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+            <div><strong>In immediate danger?</strong> Leave the situation and contact campus security or local emergency services. UniCycle is not an emergency service.</div>
+        </div>
+        <div class="case-action-row justify-content-end">
+            <a href="/support/safety" class="btn btn-uc-subtle">Safety guidance</a>
+            <button type="submit" class="btn btn-danger"><i class="bi bi-flag me-2" aria-hidden="true"></i>Submit report</button>
+        </div>
+    </form>
+</section>

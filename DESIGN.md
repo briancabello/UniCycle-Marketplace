@@ -291,6 +291,11 @@ Main content:
 - Portal pages use compact section headers and task-first layouts.
 - `.portal-main` is the full-bleed scroll surface and carries no padding. `.portal-main-inner` exclusively owns page gutters so portal pages do not accumulate the base `main` element padding. Mobile uses a 1.5rem inset. Desktop uses one global `--UC-SPACE-6` (2rem) top ceiling with 2.5rem left, right, and bottom gutters.
 - Public pages may use full-width bands with constrained inner content.
+- Public Help and Safety pages use the campus desk index pattern: an editorial
+  route heading, one clear search or escalation action, border-separated topic
+  and article ledgers, and a constrained reading column. The pattern uses
+  semantic surfaces, flat borders, mono index labels, and no paper-card motion
+  or shadows. Signed-in users still see these routes in the public shell.
 
 Grids:
 

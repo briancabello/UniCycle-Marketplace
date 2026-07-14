@@ -14,6 +14,10 @@ const notificationIcon = (type) => {
     if (type === NOTIFICATION_TYPES.LISTING_REJECTED || type === NOTIFICATION_TYPES.CATEGORY_REJECTED) return 'bi-x-circle';
     if (type === NOTIFICATION_TYPES.CATEGORY_PROPOSAL || type === NOTIFICATION_TYPES.CATEGORY_UPDATE) return 'bi-tags';
     if (type === NOTIFICATION_TYPES.SUPPORT_INQUIRY || type === NOTIFICATION_TYPES.SUPPORT_UPDATED || type === NOTIFICATION_TYPES.SUPPORT_REPLY || type === NOTIFICATION_TYPES.SUPPORT_FOLLOW_UP) return 'bi-life-preserver';
+    if (type === NOTIFICATION_TYPES.REPORT_CREATED) return 'bi-flag';
+    if (type === NOTIFICATION_TYPES.APPEAL_CREATED) return 'bi-arrow-counterclockwise';
+    if (type === NOTIFICATION_TYPES.MODERATION_ACTION) return 'bi-shield-exclamation';
+    if (type === NOTIFICATION_TYPES.CASE_CREATED || type === NOTIFICATION_TYPES.CASE_REPLY || type === NOTIFICATION_TYPES.CASE_UPDATED) return 'bi-life-preserver';
     if (type === NOTIFICATION_TYPES.NEW_MESSAGE) return 'bi-chat-dots';
     return 'bi-bell';
 };
@@ -45,6 +49,23 @@ const notificationHref = (notification) => {
 
     if (notification.targetType === NOTIFICATION_TARGET_TYPES.THREAD) {
         return `/dashboard/messages?thread=${notification.targetId}`;
+    }
+
+    if (notification.targetType === NOTIFICATION_TARGET_TYPES.CASE) {
+        if (notification.type === NOTIFICATION_TYPES.REPORT_CREATED) {
+            return `/admin/reports#case-${notification.targetId}`;
+        }
+        if (notification.type === NOTIFICATION_TYPES.APPEAL_CREATED) {
+            return `/admin/appeals#case-${notification.targetId}`;
+        }
+        if (notification.type === NOTIFICATION_TYPES.CASE_CREATED) {
+            return `/admin/support#case-${notification.targetId}`;
+        }
+        return `/support/cases/${notification.targetId}`;
+    }
+
+    if (notification.targetType === NOTIFICATION_TARGET_TYPES.MODERATION_ACTION) {
+        return `/support/actions/${notification.targetId}`;
     }
 
     return '/notifications';

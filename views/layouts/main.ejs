@@ -1,5 +1,6 @@
 <%
     const useLandingMain = ['Home', 'How It Works', 'Safety Tips'].includes(title) || typeof publicPage !== 'undefined';
+    const usePublicLayout = !userId || (typeof forcePublicLayout !== 'undefined' && forcePublicLayout);
 %>
 <!DOCTYPE html>
 <html lang="en" data-bs-theme="light">
@@ -33,16 +34,16 @@
     <link rel="stylesheet" href="/css/style.css">
 </head>
 
-<body class="min-vh-100 <%= useLandingMain ? 'home-landing' : '' %> <%= userId ? 'portal-body' : 'd-flex flex-column' %>">
+<body class="min-vh-100 <%= useLandingMain ? 'home-landing' : '' %> <%= usePublicLayout ? 'd-flex flex-column' : 'portal-body' %>">
     <a href="#main-content" class="skip-link">Skip to content</a>
 
-    <% if (userId) { %>
+    <% if (!usePublicLayout) { %>
         <div class="portal-layout">
             <%- include('../partials/sidebar') %>
-            
+
             <div class="portal-content-wrapper">
                 <%- include('../partials/portal-header') %>
-                
+
                 <main id="main-content" class="portal-main flex-grow-1">
                     <div class="portal-main-inner">
                         <%# Flash Messages %>
@@ -95,14 +96,17 @@
 
         <%- include('../partials/footer') %>
     <% } %>
-    
+
     <!-- Bootstrap JS (self-hosted, pinned via npm) -->
     <script src="/vendor/bootstrap/js/bootstrap.bundle.min.js" defer></script>
-    
+
     <!-- Custom JS -->
     <script src="/js/theme-toggle.js" defer></script>
     <script src="/js/icon-picker.js" defer></script>
     <script src="/js/nav-scroll.js" defer></script>
+    <% if (typeof publicPage !== 'undefined' && publicPage === 'support') { %>
+        <script src="/js/support-search.js" defer></script>
+    <% } %>
 </body>
 
 </html>

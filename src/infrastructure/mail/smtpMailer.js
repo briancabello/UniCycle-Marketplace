@@ -34,5 +34,26 @@ export const smtpMailer = {
                 <p style="color:#6b7280;font-size:13px">If you did not request this, you can safely ignore this email.</p>
             `
         });
+    },
+
+    async sendTrustSupportEmail(to, actionUrl) {
+        await transport.sendMail({
+            from: MAIL_FROM,
+            to,
+            subject: 'Update to your UniCycle Trust & Support activity',
+            text: [
+                'There is an update to your UniCycle Trust & Support activity.',
+                '',
+                'Sign in to view the update securely:',
+                actionUrl,
+                '',
+                'For privacy, this email does not include case details or evidence.'
+            ].join('\n'),
+            html: `
+                <p>There is an update to your UniCycle Trust &amp; Support activity.</p>
+                <p><a href="${actionUrl}">Sign in to view the update securely</a>.</p>
+                <p style="color:#6b7280;font-size:13px">For privacy, this email does not include case details or evidence.</p>
+            `
+        });
     }
 };

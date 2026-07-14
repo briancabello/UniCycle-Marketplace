@@ -1,0 +1,28 @@
+<section class="case-action-notice" aria-labelledby="action-title">
+    <span class="case-eyebrow">Marketplace moderation</span>
+    <h1 id="action-title" class="mt-2">A moderation action was applied</h1>
+    <div class="case-context-item my-4">
+        <div class="case-meta"><%= action.actionType.replaceAll('_', ' ') %></div>
+        <p class="mb-0 mt-2"><%= action.studentExplanation %></p>
+    </div>
+    <dl class="row">
+        <dt class="col-sm-4">Started</dt><dd class="col-sm-8"><%= formatDateTime(action.startsAt) %></dd>
+        <% if (action.endsAt) { %><dt class="col-sm-4">Ends</dt><dd class="col-sm-8"><%= formatDateTime(action.endsAt) %></dd><% } %>
+        <dt class="col-sm-4">Status</dt><dd class="col-sm-8 text-capitalize"><%= action.actionStatus %></dd>
+    </dl>
+    <% if (action.isAppealable) { %>
+        <hr>
+        <h2 class="h5">Appeal this decision</h2>
+        <p class="text-muted">You have 30 days from notification. A different eligible staff member reviews the appeal.</p>
+        <form action="/support/actions/<%= action.id %>/appeal" method="POST">
+            <input type="hidden" name="submissionKey" value="<%= caseSubmissionKey %>">
+            <label for="appealStatement" class="form-label">Why should this action be reconsidered?</label>
+            <textarea id="appealStatement" name="statement" class="form-control" rows="6" maxlength="2000" required></textarea>
+            <div class="case-action-row justify-content-end mt-3">
+                <button type="submit" class="btn btn-uc-main"><i class="bi bi-arrow-counterclockwise me-2" aria-hidden="true"></i>Submit appeal</button>
+            </div>
+        </form>
+    <% } else { %>
+        <p class="case-help-note mb-0">This action is not eligible for appeal or the appeal window has closed.</p>
+    <% } %>
+</section>

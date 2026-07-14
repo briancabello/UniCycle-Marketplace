@@ -33,6 +33,15 @@
             Report to Admin
         </button>
     </li>
+    <li>
+        <form action="/support/blocks/<%= peer.id %>" method="POST" onsubmit="return confirm('Block this student from starting or continuing marketplace messages with you?');">
+            <input type="hidden" name="isBlocked" value="true">
+            <button type="submit" class="dropdown-item">
+                <i class="bi bi-person-slash" aria-hidden="true"></i>
+                Block student
+            </button>
+        </form>
+    </li>
     <li><hr class="dropdown-divider"></li>
     <li>
         <button type="button"

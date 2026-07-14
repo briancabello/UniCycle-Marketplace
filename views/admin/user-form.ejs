@@ -34,6 +34,16 @@
                     </div>
                 </div>
 
+                <div class="mb-4" id="staffRoleField" <%= formData.role === 'admin' ? '' : 'hidden' %>>
+                    <label class="form-label fw-bold" for="adminStaffRole">Staff classification</label>
+                    <select id="adminStaffRole" name="staffRole" class="form-select">
+                        <% staffRoles.forEach((staffRole) => { %>
+                            <option value="<%= staffRole %>" <%= (formData.staffRole || 'administrator') === staffRole ? 'selected' : '' %>><%= staffRole.replaceAll('_', ' ') %></option>
+                        <% }) %>
+                    </select>
+                    <div class="form-text">Support agents handle support only; moderators investigate and apply reversible actions; senior moderators review appeals and permanent actions.</div>
+                </div>
+
                 <div class="row g-3 mb-4">
                     <div class="col-md-3">
                         <label class="form-label fw-bold" for="adminUsername">Username</label>
@@ -170,6 +180,16 @@
         const zipInput = document.getElementById('zipCode');
         const passwordInput = document.getElementById('password');
         const confirmPasswordInput = document.getElementById('confirmPassword');
+        const roleInput = document.getElementById('adminRole');
+        const staffRoleField = document.getElementById('staffRoleField');
+        const staffRoleInput = document.getElementById('adminStaffRole');
+
+        const syncStaffRole = () => {
+            const isAdmin = roleInput.value === 'admin';
+            staffRoleField.hidden = !isAdmin;
+            staffRoleInput.disabled = !isAdmin;
+            staffRoleInput.required = isAdmin;
+        };
 
         const formatPhoneNumber = (value) => {
             const numbers = value.replace(/\D/g, '').slice(0, 10);
@@ -216,5 +236,7 @@
 
         passwordInput.addEventListener('input', validatePasswordMatch);
         confirmPasswordInput.addEventListener('input', validatePasswordMatch);
+        roleInput.addEventListener('change', syncStaffRole);
+        syncStaffRole();
     })();
 </script>

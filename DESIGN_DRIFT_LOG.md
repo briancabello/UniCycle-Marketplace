@@ -1111,3 +1111,40 @@ Student Support and Admin Support use a split-pane workspace layout. The left co
 
 Files affected:
 `public/css/pages/messaging.css`, `views/student/support.ejs`, `views/admin/messages/support.ejs`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
+
+## Public Help and Safety campus desk index (2026-07-14)
+
+Date: 2026-07-14
+Component/page: Public Help Centre, article library/detail, and Safety Centre.
+
+Observed inconsistency:
+The product had a single Safety Tips page and a one-way Contact form, but no
+public support index, searchable repo-authored guidance, or structured route
+from marketplace problem to answer, safety guidance, and escalation.
+
+Correction:
+Added a public campus desk index across `/support`, the article library and
+detail routes, and `/support/safety`. The pattern uses an editorial route title,
+flat border-separated topic and article ledgers, mono index labels, a constrained
+article reading column, visible emergency guidance, and token-based light/dark
+surfaces. Search works without JavaScript and progressively adds accessible
+multi-term suggestions. Signed-in users remain in the public shell, including
+its footer and theme control. Existing `/safety` and `/safety-tips` URLs remain
+compatibility aliases.
+
+Rule updated:
+Public Help and Safety discovery uses the campus desk index pattern, not a
+generic card wall or accordion-only FAQ. Preserve one dominant search or
+escalation action per section, border-first hierarchy, readable article width,
+explicit emergency boundaries, keyboard-visible focus, and mobile stacking by
+content priority. Keep content repo-authored until an editorial workflow is
+approved.
+
+Files affected:
+`data/supportContent.js`, `src/application/home/homeUseCases.js`,
+`src/interfaces/web/controllers/homeController.js`,
+`src/interfaces/web/routes/homeRoutes.js`, `views/public/support/*`,
+`views/layouts/main.ejs`, `views/partials/footer.ejs`,
+`views/partials/landing-footer.ejs`, `public/css/pages/support-pages.css`,
+`public/js/support-search.js`, `DESIGN.md`, `DESIGN_DRIFT_LOG.md`, and
+`docs/TRUST-SUPPORT-ROADMAP.md`.

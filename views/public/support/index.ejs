@@ -1,0 +1,126 @@
+<section class="support-hero" aria-labelledby="support-title">
+    <div class="support-shell support-hero-grid">
+        <div class="support-hero-copy">
+            <span class="support-kicker">Campus help desk / <%= categories.length %> topics</span>
+            <h1 id="support-title">Find the next useful step.</h1>
+            <p>Start with the issue in front of you. Get a clear answer, review the safety guidance, or hand the right context to Support.</p>
+
+            <form class="support-search" action="/support/articles" method="get" role="search" data-support-search autocomplete="off">
+                <label for="support-search-input">Search the Help Centre</label>
+                <div class="support-search-control">
+                    <i class="bi bi-search" aria-hidden="true"></i>
+                    <input
+                        id="support-search-input"
+                        name="q"
+                        type="search"
+                        placeholder="Try “safe meetup” or “listing rejected”"
+                        aria-describedby="support-search-hint"
+                        aria-controls="support-search-suggestions"
+                        aria-expanded="false"
+                        data-support-search-input
+                    >
+                    <button type="submit">Search</button>
+                </div>
+                <span id="support-search-hint" class="support-search-hint">Searches titles, guidance, and common marketplace terms.</span>
+                <div
+                    id="support-search-suggestions"
+                    class="support-search-suggestions"
+                    data-support-search-suggestions
+                    aria-live="polite"
+                    hidden
+                ></div>
+            </form>
+        </div>
+
+        <aside class="support-hero-desk" aria-label="Fast support routes">
+            <span class="support-desk-label">Start here</span>
+            <a href="/support/safety" class="support-desk-route support-desk-route--priority">
+                <span>01</span>
+                <strong>Safety concern</strong>
+                <small>Urgent guidance and reporting routes</small>
+                <i class="bi bi-arrow-right" aria-hidden="true"></i>
+            </a>
+            <a href="/support/articles?category=reports-moderation" class="support-desk-route">
+                <span>02</span>
+                <strong>Listing or message issue</strong>
+                <small>Reporting and moderation guidance</small>
+                <i class="bi bi-arrow-right" aria-hidden="true"></i>
+            </a>
+            <a href="/contact" class="support-desk-route">
+                <span>03</span>
+                <strong>General or technical help</strong>
+                <small>Send a one-way inquiry to Support</small>
+                <i class="bi bi-arrow-right" aria-hidden="true"></i>
+            </a>
+        </aside>
+    </div>
+</section>
+
+<section class="support-section" aria-labelledby="support-categories-title">
+    <div class="support-shell">
+        <header class="support-section-heading">
+            <div>
+                <span class="support-kicker">Help index</span>
+                <h2 id="support-categories-title">Choose the part of the trade.</h2>
+            </div>
+            <a href="/support/articles" class="support-text-link">View every article <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+        </header>
+
+        <div class="support-category-index">
+            <% categories.forEach((category, index) => { %>
+                <a href="/support/articles?category=<%= category.slug %>" class="support-category-row">
+                    <span class="support-index-number"><%= String(index + 1).padStart(2, '0') %></span>
+                    <span>
+                        <strong><%= category.label %></strong>
+                        <small><%= category.description %></small>
+                    </span>
+                    <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+                </a>
+            <% }) %>
+        </div>
+    </div>
+</section>
+
+<section class="support-section support-section--surface" aria-labelledby="support-popular-title">
+    <div class="support-shell">
+        <header class="support-section-heading">
+            <div>
+                <span class="support-kicker">Desk favourites</span>
+                <h2 id="support-popular-title">Useful before most handoffs.</h2>
+            </div>
+        </header>
+
+        <div class="support-article-ledger">
+            <% featuredArticles.forEach((article, index) => { %>
+                <a href="/support/articles/<%= article.slug %>" class="support-article-row">
+                    <span class="support-index-number"><%= String(index + 1).padStart(2, '0') %></span>
+                    <span class="support-article-row-copy">
+                        <small><%= article.categoryDetails.label %> · <%= article.readTime %></small>
+                        <strong><%= article.title %></strong>
+                        <span><%= article.summary %></span>
+                    </span>
+                    <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </a>
+            <% }) %>
+        </div>
+    </div>
+</section>
+
+<section class="support-handoff" aria-labelledby="support-handoff-title">
+    <div class="support-shell support-handoff-grid">
+        <div>
+            <span class="support-kicker">Need a human?</span>
+            <h2 id="support-handoff-title">Bring the issue, not your credentials.</h2>
+            <p>Open a tracked case for questions, feedback, and technical issues. Use a contextual report when the concern is tied to marketplace activity. Anonymous general contact remains one-way.</p>
+        </div>
+        <div class="support-handoff-actions">
+            <a href="/support/contact" class="support-primary-action">
+                Open tracked case
+                <i class="bi bi-arrow-right" aria-hidden="true"></i>
+            </a>
+            <a href="/support/report" class="support-secondary-action">Report with context</a>
+        </div>
+    </div>
+</section>
+
+<script type="application/json" id="support-search-index"><%- JSON.stringify(searchIndex) %></script>

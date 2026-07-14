@@ -4,6 +4,7 @@ import {
     NOTIFICATION_TYPES
 } from '../../domain/notifications/notificationRules.js';
 import { fail, ok } from '../../shared/result.js';
+import { STAFF_PERMISSIONS, hasStaffPermission } from '../../domain/users/userRules.js';
 
 export const createCategoryUseCases = ({
     categoryRepository,
@@ -40,7 +41,7 @@ export const createCategoryUseCases = ({
             return fail(`Category "${command.name}" already exists.`, 'CATEGORY_ALREADY_EXISTS');
         }
 
-        const isAdmin = currentUser?.role === 'admin';
+        const isAdmin = hasStaffPermission(currentUser, STAFF_PERMISSIONS.ENFORCE_REVERSIBLE);
 
         await unitOfWork.run(async ({
             categoryRepository: transactionalCategoryRepository,
@@ -97,7 +98,7 @@ export const createCategoryUseCases = ({
             return fail('Category not found.', 'CATEGORY_NOT_FOUND');
         }
 
-        if (currentUser.role === 'admin') {
+        if (hasStaffPermission(currentUser, STAFF_PERMISSIONS.ENFORCE_REVERSIBLE)) {
             await unitOfWork.run(async ({ categoryRepository: transactionalCategoryRepository }) => {
                 await transactionalCategoryRepository.updateDirect(id, {
                     ...command,

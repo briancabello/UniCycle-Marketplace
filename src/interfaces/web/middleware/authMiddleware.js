@@ -1,13 +1,14 @@
-import { ACCOUNT_STATUSES } from '../../../domain/users/userRules.js';
+import { ACCOUNT_STATUSES, hasStaffPermission } from '../../../domain/users/userRules.js';
 import { clearSessionUser } from '../session/currentUser.js';
 
 export const createAuthMiddleware = ({
     userRepository,
+    caseRepository = null,
     messagingRepository = null,
     marketplaceReadRepository = null,
     notificationUseCases = null
 }) => {
-    const isAuthenticated = (req, res, next) => {
+    const isAuthenticated = async (req, res, next) => {
         if (!req.session.userId) {
             req.session.returnTo = req.originalUrl;
             req.flash('error_msg', 'Please log in to view that resource.');
@@ -31,7 +32,25 @@ export const createAuthMiddleware = ({
             return res.redirect('/login');
         }
 
-        next();
+        if (caseRepository) {
+            try {
+                const restriction = await caseRepository.findLatestActiveAccountRestriction(req.user.id);
+                if (restriction) {
+                    req.activeModerationRestriction = restriction;
+                    res.locals.activeModerationRestriction = restriction;
+                    const allowed = ['/support', '/notifications', '/logout']
+                        .some((prefix) => req.path === prefix || req.path.startsWith(`${prefix}/`));
+                    if (!allowed) {
+                        req.flash('error_msg', 'Your marketplace access is restricted. Review the action notice or submit an appeal.');
+                        return res.redirect(`/support/actions/${restriction.id}`);
+                    }
+                }
+            } catch (error) {
+                return next(error);
+            }
+        }
+
+        return next();
     };
 
     const isStudent = (req, res, next) => {
@@ -63,6 +82,20 @@ export const createAuthMiddleware = ({
         next();
     };
 
+    const requireStaffPermission = (permission) => (req, res, next) => {
+        if (!req.session.userId || !req.user) {
+            req.session.returnTo = req.originalUrl;
+            return res.redirect('/login');
+        }
+
+        if (!hasStaffPermission(req.user, permission)) {
+            req.flash('error_msg', 'You do not have permission to access that staff workspace.');
+            return res.redirect('/admin');
+        }
+
+        return next();
+    };
+
     const attachUser = async (req, res, next) => {
         if (req.session.userId) {
             try {
@@ -85,16 +118,19 @@ export const createAuthMiddleware = ({
                 }
 
                 if (marketplaceReadRepository && req.session.userRole === 'admin') {
-                    const [pendingListings, pendingCategories, unresolvedSupport, newSupportThisWeek] = await Promise.all([
+                    const [pendingListings, pendingCategories, openCaseCounts, newSupportThisWeek] = await Promise.all([
                         marketplaceReadRepository.countPendingListings(),
                         marketplaceReadRepository.countPendingCategories(),
-                        messagingRepository ? messagingRepository.countUnresolvedInquiries() : 0,
-                        messagingRepository ? messagingRepository.countInquiriesSince(7) : 0
+                        caseRepository ? caseRepository.countOpenByType() : {},
+                        caseRepository ? caseRepository.countCreatedSince(7) : 0
                     ]);
                     res.locals.pendingListingsCount = pendingListings;
                     res.locals.pendingCategoriesCount = pendingCategories;
                     res.locals.pendingApprovalsCount = pendingListings + pendingCategories;
-                    res.locals.unresolvedSupportCount = unresolvedSupport;
+                    res.locals.unresolvedSupportCount = (openCaseCounts.support || 0) +
+                        (openCaseCounts.technical_issue || 0) + (openCaseCounts.feedback || 0);
+                    res.locals.openReportsCount = openCaseCounts.report || 0;
+                    res.locals.openAppealsCount = openCaseCounts.appeal || 0;
                     res.locals.newSupportThisWeek = newSupportThisWeek;
                 }
             } catch (error) {
@@ -108,6 +144,7 @@ export const createAuthMiddleware = ({
         isAuthenticated,
         isStudent,
         isAdmin,
+        requireStaffPermission,
         attachUser
     };
 };

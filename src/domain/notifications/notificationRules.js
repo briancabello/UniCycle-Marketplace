@@ -11,6 +11,12 @@ export const NOTIFICATION_TYPES = Object.freeze({
     SUPPORT_UPDATED: 'support_updated',
     SUPPORT_REPLY: 'support_reply',
     SUPPORT_FOLLOW_UP: 'support_follow_up',
+    CASE_CREATED: 'case_created',
+    CASE_REPLY: 'case_reply',
+    CASE_UPDATED: 'case_updated',
+    REPORT_CREATED: 'report_created',
+    APPEAL_CREATED: 'appeal_created',
+    MODERATION_ACTION: 'moderation_action',
     NEW_MESSAGE: 'new_message'
 });
 
@@ -18,6 +24,8 @@ export const NOTIFICATION_TARGET_TYPES = Object.freeze({
     LISTING: 'listing',
     CATEGORY: 'category',
     INQUIRY: 'inquiry',
+    CASE: 'case',
+    MODERATION_ACTION: 'moderation_action',
     THREAD: 'thread'
 });
 

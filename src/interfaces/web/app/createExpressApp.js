@@ -14,6 +14,7 @@ import {
 import { listingUrl } from '../view-helpers/listingUrls.js';
 import { isCampusEmailAddress } from '../../../domain/users/userRules.js';
 import { getAvatarPresentation } from '../../../shared/avatar.js';
+import { enforceSameOriginWrites } from '../middleware/securityMiddleware.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -39,6 +40,7 @@ export const createExpressApp = () => {
         error_msg: [],
         error: [],
         formData: {},
+        caseSubmissionKey: '',
         states: [],
         userId: null,
         userName: null,
@@ -76,7 +78,7 @@ export const createExpressApp = () => {
         cookie: {
             secure: isProduction,
             httpOnly: true,
-            sameSite: isProduction ? 'none' : 'lax',
+            sameSite: 'lax',
             maxAge: 1000 * 60 * 60 * 24
         }
     }));
@@ -85,9 +87,11 @@ export const createExpressApp = () => {
     app.use(container.authMiddleware.attachUser);
     app.use(globalVariables);
     app.use(dateHelpers);
+    app.use(enforceSameOriginWrites);
 
     app.use('/', container.routes.homeRoutes);
     app.use('/', container.routes.authRoutes);
+    app.use('/', container.routes.caseRoutes);
     app.use('/dashboard', container.authMiddleware.isAuthenticated, container.routes.dashboardRoutes);
     app.use('/listings', container.routes.listingRoutes);
     app.use('/', container.routes.messageRoutes);

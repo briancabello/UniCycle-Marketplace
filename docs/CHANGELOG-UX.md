@@ -54,11 +54,13 @@ Companion docs: `docs/UX-REBUILD-PLAN.md`, `docs/ADMIN-FINALIZATION-PLAN.md`, `D
     in-progress work.
   - Long messages clamp at 14rem with internal scroll (`.support-message-text`).
   - Search toolbar proportions matched to Manage Users (col-md-4 + col-md-2).
-- **Brief written, awaiting approval** (`docs/SUPPORT-CONVERSATIONS-BRIEF.md`):
+- **Brief written (later approved and implemented in Session 10c)**
+  (`docs/SUPPORT-CONVERSATIONS-BRIEF.md`):
   Part A listing-linked reports (inquiries.listing_id + report type + report
   action on listing detail); Part B two-way support conversations
   (inquiry_replies table, student "My Support Requests" page, admin reply panel
-  distinct from internal notes). Both are schema changes.
+  distinct from internal notes). Both were schema changes; the canonical future
+  direction now lives in `docs/TRUST-SUPPORT-ROADMAP.md`.
 
 ## 2026-07-10 — Session 10 (Fable): Reports tile, brand details, Support rebuild
 

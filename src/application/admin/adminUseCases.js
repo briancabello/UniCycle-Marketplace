@@ -1,9 +1,11 @@
 import {
     ACCOUNT_STATUSES,
+    STAFF_ROLES,
     canDeleteUser,
     isValidAdminUsername,
     USER_ROLES,
     VALID_ACCOUNT_STATUSES,
+    VALID_STAFF_ROLES,
     VALID_USER_ROLES
 } from '../../domain/users/userRules.js';
 import {
@@ -15,6 +17,19 @@ import { fail, ok } from '../../shared/result.js';
 import { isUSPhoneNumber, isUSZipCode } from '../../shared/validation/usContactValidation.js';
 
 const NOTIFICATION_MESSAGE_MAX_LENGTH = 255;
+
+const emptyTrustSupportMetrics = Object.freeze({
+    total: 0,
+    open: 0,
+    openReports: 0,
+    openAppeals: 0,
+    urgentOpen: 0,
+    overdue: 0,
+    averageFirstResponseMinutes: 0,
+    averageResolutionMinutes: 0,
+    reopened: 0,
+    reversals: 0
+});
 
 const listingRejectionMessage = (listing, reason) => {
     const reviewLabel = listing.pendingStatus === 'Pending Review'
@@ -40,6 +55,9 @@ const normalizeUserForm = (body) => ({
     username: body.username?.trim().toLowerCase(),
     email: body.email?.trim().toLowerCase(),
     role: body.role,
+    staffRole: body.role === USER_ROLES.ADMIN
+        ? (body.staffRole || STAFF_ROLES.ADMINISTRATOR)
+        : null,
     accountStatus: body.accountStatus || ACCOUNT_STATUSES.ACTIVE,
     dateOfBirth: body.dateOfBirth,
     phoneNumber: body.phoneNumber?.trim(),
@@ -61,6 +79,10 @@ const validateUserForm = (data) => {
 
     if (!VALID_USER_ROLES.includes(data.role)) {
         return 'Invalid role selected.';
+    }
+
+    if (data.role === USER_ROLES.ADMIN && !VALID_STAFF_ROLES.includes(data.staffRole)) {
+        return 'Invalid staff role selected.';
     }
 
     if (!VALID_ACCOUNT_STATUSES.includes(data.accountStatus)) {
@@ -107,6 +129,7 @@ export const createAdminUseCases = ({
     listingRepository,
     categoryRepository,
     marketplaceReadRepository,
+    caseRepository = { getOperationalMetrics: async () => emptyTrustSupportMetrics },
     passwordHasher,
     unitOfWork
 }) => ({
@@ -350,6 +373,10 @@ export const createAdminUseCases = ({
             return fail('You cannot block or deactivate your own account.', 'SELF_STATUS_DENIED');
         }
 
+        if (isSelf && data.staffRole !== targetUser.staffRole) {
+            return fail('Use another administrator to change your own staff classification.', 'SELF_STAFF_ROLE_DENIED');
+        }
+
         if (await wouldRemoveLastActiveAdmin(userRepository, targetUser, data)) {
             return fail('You must keep at least one active admin account.', 'LAST_ADMIN_DENIED');
         }
@@ -481,7 +508,8 @@ export const createAdminUseCases = ({
                 total: await marketplaceReadRepository.countAllCategories(),
                 active: await marketplaceReadRepository.countCategoriesByStatus('Active'),
                 proposed: await marketplaceReadRepository.countCategoriesByStatus('Proposed')
-            }
+            },
+            trustSupport: await caseRepository.getOperationalMetrics()
         };
 
         const recentListings = await marketplaceReadRepository.getRecentListings(5);

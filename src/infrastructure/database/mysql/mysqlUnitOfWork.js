@@ -1,5 +1,6 @@
 import { db } from './mysqlConnection.js';
 import { createCategoryRepository } from './repositories/categoryRepository.js';
+import { createCaseRepository } from './repositories/caseRepository.js';
 import { createFavoriteRepository } from './repositories/favoriteRepository.js';
 import { createListingRepository } from './repositories/listingRepository.js';
 import { createMarketplaceReadRepository } from './repositories/marketplaceReadRepository.js';
@@ -9,6 +10,7 @@ import { createPasswordResetTokenRepository } from './repositories/passwordReset
 import { createUserRepository } from './repositories/userRepository.js';
 
 const createRepositories = (dbClient) => ({
+    caseRepository: createCaseRepository(dbClient),
     categoryRepository: createCategoryRepository(dbClient),
     favoriteRepository: createFavoriteRepository(dbClient),
     listingRepository: createListingRepository(dbClient),

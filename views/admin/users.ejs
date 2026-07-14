@@ -172,6 +172,7 @@
                                 <span class="status-chip <%= u.role === 'admin' ? 'status-pending' : 'status-neutral' %>">
                                     <%= u.role === 'admin' ? 'Admin' : 'Student' %>
                                 </span>
+                                <% if (u.role === 'admin') { %><span class="status-chip status-neutral"><%= (u.staffRole || 'administrator').replaceAll('_', ' ') %></span><% } %>
                                 <% const statusBadgeClass = u.accountStatus === 'Active' ? 'status-active' : (u.accountStatus === 'Blocked' ? 'status-suspended' : 'status-inactive'); %>
                                 <span class="status-chip <%= statusBadgeClass %>">
                                     <i class="bi <%= u.accountStatus === 'Active' ? 'bi-unlock' : 'bi-lock' %>" aria-hidden="true"></i>

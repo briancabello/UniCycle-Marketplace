@@ -1,16 +1,61 @@
 # UniCycle Trust & Support Roadmap
 
-- **Status:** Canonical implementation plan
+- **Status:** Canonical implementation and operating roadmap
 - **Last reviewed against the repository:** 2026-07-14
 - **Scope:** Help Centre, Safety Centre, support cases, contextual reports,
   message evidence, moderation, appeals, notifications, privacy, accessibility,
   and production operations.
 
-This document is the source of truth for future Trust & Support work. It
-replaces feature planning based only on the original inquiry screens while
-preserving those screens as the implemented baseline. Product and engineering
-work must follow the release gates here instead of building Support, Reports,
-and Appeals as unrelated systems.
+This document is the source of truth for Trust & Support implementation and
+operations. The shared case system now replaces inquiry-only planning while
+retaining legacy inquiry tables read-only for reconciliation and rollback.
+Product and engineering work must follow the release gates here instead of
+building Support, Reports, and Appeals as unrelated systems.
+
+### Implementation progress
+
+- **Releases A–B implemented (2026-07-14):** the repository now has the shared
+  case schema and idempotent legacy backfill; tracked student support;
+  contextual listing, account, and conversation reports; immutable snapshots;
+  private evidence; separate user blocking; staff queues; internal notes; audit
+  events; assignment; priority; linked safety reports; and reversible,
+  human-reviewed enforcement. `/dashboard/support` remains a compatibility
+  redirect to `/support/cases`.
+- **Release C implementation foundation complete (2026-07-14):** subordinate
+  staff classifications and use-case permissions, independent 30-day appeals,
+  second approval for permanent suspension, audited reversals, case-targeted
+  notifications, a neutral email outbox with retry/dead-letter state, private
+  PDF quarantine and ClamAV worker, same-origin write protection, submission
+  throttling and server-issued idempotency keys, retention holds and dry-run
+  retention jobs, service deadlines, health monitoring, and privacy-safe
+  operational metrics are implemented.
+- **Release C operating gates remain:** production SMTP and malware-scanner
+  configuration, scheduled workers, backup/restore exercises, and full manual
+  accessibility/security verification must pass in the deployment environment.
+  These are operational release gates, not permission to bypass the controls.
+- **Release D remains intentionally disabled:** no automatic AI enforcement,
+  mandatory geolocation, public reliability scoring, or shadow banning was
+  introduced. Optional safe-swap and human-reviewed triage experiments require
+  the Phase 8 evidence, privacy, bias, notice, override, and rollback review.
+
+### Operations commands
+
+- `npm run db:migrate` applies the additive case, permission, outbox, scan, and
+  retention-hold schema and reconciles legacy inquiries without deleting them.
+- `npm run trust:health` is read-only and reports invalid references,
+  incomplete reports, missing private files, urgent overdue cases, dead-letter
+  email, and exhausted evidence scans.
+- `npm run trust:notifications` processes up to 25 neutral case-email outbox
+  records with retry and dead-letter handling.
+- `npm run trust:scan-evidence` processes quarantined PDFs through the command
+  configured by `CLAMDSCAN_PATH`; an unavailable scanner leaves the PDF private
+  and unavailable rather than bypassing inspection.
+- `npm run trust:retention` is dry-run by default. `-- --apply` expires elapsed
+  actions, removes eligible 12-month case content/evidence, and removes eligible
+  24-month audit history only when no retention hold applies.
+
+Production schedules must serialize each worker, alert on non-zero health
+counts, and record backup/restore evidence before retention `--apply` is enabled.
 
 ## 1. Product direction
 
@@ -40,20 +85,20 @@ using the Clean Architecture boundaries documented in
 
 | Area | Current implementation | Limitation to address |
 | --- | --- | --- |
-| Public contact | `/contact` creates an `inquiries` record and can link an authenticated user. | Anonymous requests are intentionally one-way and do not have secure case access. |
-| Student support | `/dashboard/support` lists a student's linked inquiries and `inquiry_replies`. | Support, listing reports, and conversation reports share a coarse inquiry type and status model. |
-| Admin support | `/admin/support` supports search, status handling, public replies, and `admin_note`. | There is no assignment, priority, case event timeline, evidence authorization, or separate report queue. |
-| Listing reports | `POST /listings/:listingId/report` creates a `Listing Report` inquiry linked through `inquiries.listing_id`. | The submitted listing state is not preserved as immutable evidence. |
-| Conversation reports | `POST /dashboard/messages/:threadId/report` serializes a recent transcript into an inquiry message. | The inquiry is currently typed as technical support and has no queryable conversation/message evidence model. |
-| Marketplace messaging | `message_threads` and `messages` provide listing-linked student conversations, read state, pinning, and per-user inbox hiding. | There is no user-block relationship or permission-gated evidence expansion. |
-| Notifications | `notifications` stores in-app events and routes inquiry targets to student/admin Support. | There is no case target, email delivery state, retry state, or failure queue. |
-| Moderation | Admins can approve/reject listings and block/deactivate accounts through existing admin workflows. Listing status events exist for seller analytics. | Actions are not linked to cases, do not share a Trust & Support audit model, and permanent actions have no second-review workflow. |
-| Authentication | Users have `student` or `admin` roles. | Support-agent and moderator permissions do not exist. |
-| Uploads | Listing images use Multer staging, metadata checks, 5 MB limits, and JPG/PNG/WebP binary-signature validation. | Evidence has no private storage adapter or case-scoped download authorization. |
+| Help and Safety | `/support`, article list/detail, and `/support/safety` render structured repo-authored guidance with server-side search and progressive suggestions. `/safety` and `/safety-tips` are aliases. | Content remains intentionally code-reviewed; editorial publishing is deferred until a real workflow is justified. |
+| Public contact | `/contact` creates an internal shared case with no authenticated participant and stores only the contact email needed for handling. | Anonymous requests are intentionally one-way and do not have secure case access. |
+| Student support | `/support/contact`, `/support/cases`, and case detail provide tracked requests, derived public status, replies, evidence, and UC references. | Deployment still needs full assistive-technology and mobile-device acceptance testing. |
+| Admin support | `/admin/support` is a case queue with assignment, priority, status, public replies, information requests, internal notes, and audit history. | Response templates and richer team workload views remain optional operational enhancements. |
+| Listing/account reports | Contextual forms create normalized report cases with verified subjects and immutable snapshots. | Dedicated transaction and meetup entities remain deferred; structured answers link to current marketplace context. |
+| Conversation reports | The reporter must be a participant; a bounded message window is captured as immutable evidence while the original chat remains private. | Per-message selection can be expanded without granting unrestricted chat browsing. |
+| Marketplace messaging | `user_blocks` and case-linked messaging restrictions prevent new contact while preserving readable history and evidence. | Unblock controls can be expanded where product research demonstrates need. |
+| Notifications | Existing notifications use case/action targets; sensitive case email uses `notification_deliveries` with neutral content, retries, and dead-letter state. | Production must schedule the worker and configure SMTP monitoring. |
+| Moderation | Case-linked actions require verified targets and written reasons; permanent suspension needs a distinct eligible approver; appeals create audited reversals. | Policy owners must maintain reason guidance and review reversal/appeal metrics. |
+| Authentication | `student`/`admin` remains stable; admins receive support-agent, moderator, senior-moderator, or administrator classification beneath it. | Staff onboarding and periodic access review are deployment responsibilities. |
+| Uploads | Private JPG/PNG/WebP evidence is signature-validated; PDFs remain quarantined until the configured ClamAV worker passes them. | Production must provide and monitor the scanner; unscanned PDFs are never downloadable. |
 
-The current student and admin Support pages are the presentation baseline.
-Future case screens should evolve their established split-pane, flat,
-border-driven workspace pattern and must follow [`../DESIGN.md`](../DESIGN.md),
+The case workspaces evolve the established split-pane, flat, border-driven
+Support pattern and must continue to follow [`../DESIGN.md`](../DESIGN.md),
 [`../BrandGuidelines.md`](../BrandGuidelines.md), and
 [`THEME-SYSTEM.md`](THEME-SYSTEM.md).
 
@@ -139,10 +184,11 @@ the product records those entities.
   hide/remove/restore, and temporary account or messaging restrictions.
 - Permanent suspension is disabled until Release C permissions and confirmation
   controls exist.
-- In production, a permanent action requires an eligible second approver who is
-  not the proposing moderator. Development fixtures must include distinct staff
+- A permanent action requires an eligible second approver who is not the
+  proposing moderator. Development fixtures must include distinct staff
   accounts for this workflow.
-- An appeal reviewer must differ from the original moderator in production.
+- An appeal reviewer must differ from the original moderator in every
+  environment.
   Reversal creates a new audited action; it never edits the original action.
 
 ## 4. Target information architecture
@@ -160,10 +206,9 @@ the product records those entities.
 | `/support/cases` | Authenticated | Student's support, report, and appeal activity | A |
 | `/support/cases/:caseId` | Authorized participant | Case detail, replies, evidence, and outcome | A |
 
-Context is passed through verified query parameters such as `listing`, `user`,
-`conversation`, or `message`. The server loads the target and confirms the
-student is allowed to reference it; it never trusts a pasted URL or arbitrary
-identifier.
+Context is passed through `targetType` and `targetId` or a contextual listing or
+conversation endpoint. The server loads the target and confirms the student is
+allowed to reference it; it never trusts a pasted URL or arbitrary identifier.
 
 ### 4.2 Admin routes
 
@@ -196,8 +241,8 @@ identifier.
 
 | Record | Responsibility |
 | --- | --- |
-| `cases` | Internal ID, `UC-YYYY-NNNNNN` reference, type, internal status, suggested/final priority, creator, assignee, SLA timestamps, closure, and optional legacy inquiry ID. |
-| `support_case_details` | Topic, diagnostics, preferred response method, and product context. |
+| `cases` | Internal ID, `UC-YYYY-NNNNNN` reference, type, internal status, suggested/final priority, creator, assignee, server-issued submission key, SLA timestamps, closure, and optional legacy inquiry ID. |
+| `support_case_details` | Topic, diagnostics, preferred response method, optional one-way contact email, and product context. |
 | `report_case_details` | Normalized reason, incident answers, immediate-danger flag, and withdrawal state. |
 | `appeal_case_details` | Original action, appeal statement, new evidence, reviewer, and outcome. |
 | `case_participants` | Requester, reporter, reported student, staff responder, reviewer, and other authorized participants. |
@@ -205,7 +250,7 @@ identifier.
 | `case_messages` | Student-visible case communication and information requests. |
 | `case_internal_notes` | Staff-only investigation notes with author and timestamp. |
 | `case_attachments` | Private file metadata, owner, validation/scan state, storage key, and retention state. |
-| `evidence_snapshots` | Immutable JSON snapshots of the reported object and selected context, including capture time and source IDs. |
+| `case_evidence_snapshots` | Immutable JSON snapshots of the reported object and selected context, including capture time and source IDs. |
 | `case_events` | Append-only actor, event, target, before/after data, reason, and timestamp. |
 | `case_links` | Duplicate, related, converted-from-support, parent-appeal, and merged relationships. |
 | `moderation_actions` | Action, target, policy reason, duration, internal/student explanations, actor, approval, and reversal relationship. |
@@ -316,8 +361,8 @@ retention handling.
 
 ## 6. Clean Architecture placement
 
-Future implementation should separate case management from marketplace
-messaging instead of continuing to grow one messaging use-case module.
+The implementation separates case management from marketplace messaging and
+uses these Clean Architecture placements:
 
 - `src/domain/cases/`: case types, statuses, transitions, priorities,
   permissions, appeal eligibility, withdrawal rules, and public-status mapping.
@@ -329,8 +374,8 @@ messaging instead of continuing to grow one messaging use-case module.
   storage, authorized retrieval, and deletion adapters.
 - `src/interfaces/web/commands/`: form parsing and normalization for support,
   reports, evidence selection, moderation, and appeals.
-- `src/interfaces/web/controllers/` and `routes/`: separate support, case,
-  report, and moderation delivery modules.
+- `src/interfaces/web/controllers/` and `routes/`: case-specific support,
+  report, moderation, and appeal delivery handlers.
 - `src/composition/container.js` and the MySQL unit of work: register every new
   repository and wire use cases, controllers, and routes.
 
@@ -345,6 +390,9 @@ Each phase must pass its exit gate before a later phase relies on it. Release
 ownership below means the primary workstream, not a separate staffing promise.
 
 ### Phase 0 — Policy, vocabulary, and UX contract
+
+**Implementation status:** Complete in the canonical policy, domain vocabulary,
+route contract, and risk redesign decisions below.
 
 - **Release:** A
 - **Owner:** Product rules and Trust & Support architecture
@@ -379,6 +427,9 @@ ownership below means the primary workstream, not a separate staffing promise.
 - No unresolved decision can change the Release A schema or access model.
 
 ### Phase 1 — Shared case foundation and migration
+
+**Implementation status:** Complete. Migration 008 is additive and idempotent;
+legacy inquiry tables remain available for reconciliation and rollback.
 
 - **Release:** A
 - **Owner:** Backend foundation and data migration
@@ -419,6 +470,9 @@ ownership below means the primary workstream, not a separate staffing promise.
 
 ### Phase 2 — Help Centre and Safety Centre
 
+**Implementation status:** Complete with structured repo-authored content,
+multi-term search, accessible suggestions, and compatibility aliases.
+
 - **Release:** A
 - **Owner:** Public support content and accessible discovery
 - **Depends on:** Phase 0; may proceed alongside late Phase 1 work.
@@ -455,6 +509,9 @@ ownership below means the primary workstream, not a separate staffing promise.
   Report a Concern in no more than two meaningful navigation steps.
 
 ### Phase 3 — Tracked support and case communication
+
+**Implementation status:** Complete for tracked in-app support, case timelines,
+private attachments, assignment, linked safety reports, and neutral queued email.
 
 - **Release:** A
 - **Owner:** Support vertical slice
@@ -497,6 +554,9 @@ ownership below means the primary workstream, not a separate staffing promise.
 
 ### Phase 4 — Contextual reporting, blocking, and evidence
 
+**Implementation status:** Complete for listing, account, and bounded
+conversation context, immutable snapshots, separate blocking, and withdrawal.
+
 - **Release:** B
 - **Owner:** Student safety and evidence capture
 - **Depends on:** Release A exit gate.
@@ -536,14 +596,17 @@ ownership below means the primary workstream, not a separate staffing promise.
 
 ### Phase 5 — Reports queue, investigation, and reversible enforcement
 
+**Implementation status:** Complete with human-reviewed case controls,
+restricted evidence, written rationale, reversible actions, and audit events.
+
 - **Release:** B
 - **Owner:** Admin moderation workflow
 - **Depends on:** Phase 4.
 
 **Deliverables**
 
-- Add separate report queue filters for needs review, urgent, unassigned,
-  waiting, overdue, and resolved work, with URL-backed query state.
+- Add separate report queue filters for status, priority, assignee/unassigned,
+  and search, with URL-backed query state and service-deadline visibility.
 - Build an investigation workspace with reporter statement, structured answers,
   subject-specific evidence, snapshot/current comparison, related-case
   suggestions, complete timeline, and case controls.
@@ -578,6 +641,10 @@ ownership below means the primary workstream, not a separate staffing promise.
 
 ### Phase 6 — Appeals, staff roles, and moderation history
 
+**Implementation status:** Complete with granular staff permissions, a separate
+Appeals queue, permanent-action dual control, independent review, audited
+reversal, and searchable moderation history.
+
 - **Release:** C
 - **Owner:** Procedural fairness and operations
 - **Depends on:** Release B exit gate.
@@ -594,8 +661,10 @@ ownership below means the primary workstream, not a separate staffing promise.
   review.
 - Add permanent-action proposal and separate approval, no self-approval, and
   distinct appeal reviewer enforcement.
-- Add searchable moderation history, My Cases/team views, service targets,
-  overdue indicators, response templates, and an Action Center.
+- Add searchable moderation history, assignment/team filters, service targets,
+  overdue indicators, and student action notices. Response templates and a
+  consolidated Action Center require usage evidence before becoming separate
+  product surfaces.
 
 **Targeted tests**
 
@@ -618,6 +687,13 @@ ownership below means the primary workstream, not a separate staffing promise.
   reconstruct every view, change, communication, approval, and reversal.
 
 ### Phase 7 — Production hardening, accessibility, and analytics
+
+**Implementation status:** Engineering foundation complete. Deployment-specific
+scanner/SMTP scheduling, backup/restore exercises, and the full manual
+accessibility/security acceptance matrix remain mandatory release gates.
+Durable draft recovery beyond the implemented validation-error recovery remains
+pre-production follow-up work and requires a privacy review before sensitive
+report narratives are stored in a browser or long-lived server session.
 
 - **Release:** C
 - **Owner:** Platform security, reliability, and operations
@@ -663,6 +739,10 @@ ownership below means the primary workstream, not a separate staffing promise.
   runbook exercises pass before production Trust & Support is declared ready.
 
 ### Phase 8 — Evidence-led advanced features
+
+**Implementation status:** Intentionally gated and disabled. No candidate may be
+enabled until it satisfies every evidence, privacy, bias, human-control, notice,
+appeal, and rollback criterion in this phase.
 
 - **Release:** D
 - **Owner:** Product review with privacy, security, and policy approval

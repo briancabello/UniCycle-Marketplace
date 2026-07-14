@@ -95,6 +95,21 @@
     </div>
 </div>
 
+<section class="ux-card mb-5" aria-labelledby="trust-operations-title">
+    <div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-4">
+        <div><h3 id="trust-operations-title" class="h6 fw-bold mb-1">Trust &amp; Support operations</h3><p class="text-muted small mb-0">Privacy-safe service and workload signals. No public reliability scores.</p></div>
+        <a href="/admin/reports" class="btn btn-uc-subtle btn-sm">Open reports queue</a>
+    </div>
+    <div class="row g-3 text-center">
+        <div class="col-6 col-lg-2"><div class="fs-4 fw-bold"><%= stats.trustSupport.open %></div><small class="text-muted">Open cases</small></div>
+        <div class="col-6 col-lg-2"><div class="fs-4 fw-bold"><%= stats.trustSupport.openReports %></div><small class="text-muted">Reports</small></div>
+        <div class="col-6 col-lg-2"><div class="fs-4 fw-bold"><%= stats.trustSupport.openAppeals %></div><small class="text-muted">Appeals</small></div>
+        <div class="col-6 col-lg-2"><div class="fs-4 fw-bold"><%= stats.trustSupport.overdue %></div><small class="text-muted">Overdue</small></div>
+        <div class="col-6 col-lg-2"><div class="fs-4 fw-bold"><%= stats.trustSupport.averageFirstResponseMinutes %>m</div><small class="text-muted">Avg first reply</small></div>
+        <div class="col-6 col-lg-2"><div class="fs-4 fw-bold"><%= stats.trustSupport.reversals %></div><small class="text-muted">Reversals</small></div>
+    </div>
+</section>
+
 <%
     const renderWeekLabel = (weekStart) => {
         const d = new Date(weekStart);

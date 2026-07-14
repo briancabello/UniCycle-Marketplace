@@ -77,6 +77,10 @@ npm run dev                       # nodemon, http://localhost:3002
 | `npm run db:migrate` | Run schema migrations |
 | `npm run db:seed:admin` | Seed the first admin |
 | `npm run db:seed:demo` | Seed demo students, categories, listings |
+| `npm run trust:health` | Read-only Trust & Support integrity and operations check |
+| `npm run trust:notifications` | Process neutral case-email outbox deliveries |
+| `npm run trust:scan-evidence` | Scan quarantined PDF evidence through ClamAV |
+| `npm run trust:retention` | Preview retention/expiry work; add `-- --apply` only after backup review |
 
 ## Testing
 
