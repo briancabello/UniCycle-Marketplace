@@ -3,9 +3,22 @@
     const canWithdraw = (item) => item.caseType === 'report'
         && !item.reportDetails?.immediateDanger
         && !['action_taken', 'resolved', 'closed', 'withdrawn'].includes(item.internalStatus);
+
+    // Map internalStatus/publicStatus to filter statuses
+    const getFilterStatus = (item) => {
+        const publicStatus = String(item.publicStatus || '').toLowerCase();
+        if (['submitted', 'under review'].includes(publicStatus)) {
+            return 'open';
+        } else if (publicStatus.includes('response') || publicStatus.includes('waiting')) {
+            return 'waiting';
+        } else if (['resolved', 'action taken'].includes(publicStatus)) {
+            return 'resolved';
+        }
+        return 'closed';
+    };
 %>
 <section class="case-page" aria-labelledby="my-cases-title">
-    <header class="case-page-head">
+    <header class="case-page-head mb-4">
         <div>
             <span class="case-eyebrow">Support workspace</span>
             <h1 id="my-cases-title">My cases</h1>
@@ -18,27 +31,47 @@
 
     <% if (!cases.length) { %>
         <div class="case-empty">
-            <i class="bi bi-life-preserver fs-2" aria-hidden="true"></i>
+            <i class="bi bi-clock-history fs-2" aria-hidden="true"></i>
             <h2 class="h4 mt-3">No tracked cases yet</h2>
             <p>Ask for support or use a contextual report when something happens in the marketplace.</p>
         </div>
     <% } else { %>
+        <!-- Dynamic Type Navigation Tabs -->
+        <div class="d-flex border-bottom mb-2 overflow-auto" role="tablist" aria-label="Case types">
+            <button class="case-filter-tabs-btn active" data-filter-type="all" role="tab" aria-selected="true">All</button>
+            <button class="case-filter-tabs-btn" data-filter-type="support" role="tab" aria-selected="false">Support Requests</button>
+            <button class="case-filter-tabs-btn" data-filter-type="report" role="tab" aria-selected="false">Reports</button>
+            <button class="case-filter-tabs-btn" data-filter-type="appeal" role="tab" aria-selected="false">Appeals</button>
+        </div>
+
+        <!-- Dynamic Status Filters -->
+        <div class="d-flex gap-2 p-3 bg-light border rounded mb-4 overflow-auto" role="group" aria-label="Case status filters">
+            <button class="case-filter-status-btn active" data-filter-status="all">All statuses</button>
+            <button class="case-filter-status-btn" data-filter-status="open">Open</button>
+            <button class="case-filter-status-btn" data-filter-status="waiting">Waiting for me</button>
+            <button class="case-filter-status-btn" data-filter-status="resolved">Resolved</button>
+            <button class="case-filter-status-btn" data-filter-status="closed">Closed</button>
+        </div>
+
         <div class="case-workspace">
+            <!-- Left sidebar list -->
             <aside class="case-list-pane" aria-label="Your cases">
-                <div class="case-list-head">
-                    <span class="case-section-label"><%= cases.length %> case<%= cases.length === 1 ? '' : 's' %></span>
+                <div class="case-list-head d-flex justify-content-between align-items-center">
+                    <span class="case-section-label" id="visibleCasesCount"><%= cases.length %> case<%= cases.length === 1 ? '' : 's' %></span>
                 </div>
-                <ul class="case-list">
-                    <% cases.forEach((item) => { %>
-                        <li class="case-list-item">
+                <ul class="case-list" id="caseCardsContainer">
+                    <% cases.forEach((item) => {
+                        const priorityClass = item.priority === 'urgent' || item.priority === 'high' ? 'case-sidebar-badge--urgent' : '';
+                    %>
+                        <li class="case-list-item" data-type="<%= item.caseType %>" data-status="<%= getFilterStatus(item) %>">
                             <a href="/support/cases/<%= item.id %>" class="case-list-link <%= isSelected(item) ? 'is-active' : '' %>" <%= isSelected(item) ? 'aria-current="page"' : '' %>>
                                 <span class="case-list-top">
                                     <span class="case-reference"><%= item.reference %></span>
-                                    <span class="case-priority case-priority--<%= item.priority %>"><%= item.priority %></span>
+                                    <span class="case-sidebar-badge <%= priorityClass %> text-uppercase"><%= item.priority %></span>
                                 </span>
                                 <span class="case-list-subject"><%= item.subject %></span>
                                 <span class="case-list-bottom">
-                                    <span class="case-status"><%= item.publicStatus %></span>
+                                    <span class="case-status text-capitalize font-weight-bold"><%= item.publicStatus %></span>
                                     <time class="case-meta" datetime="<%= new Date(item.updatedAt).toISOString() %>" title="<%= formatDateTime(item.updatedAt) %>"><%= timeAgo(item.updatedAt) %></time>
                                 </span>
                             </a>
@@ -47,72 +80,179 @@
                 </ul>
             </aside>
 
+            <!-- Case detail right pane -->
             <article class="case-detail-pane">
                 <% if (selectedCase) { %>
                     <header class="case-detail-head">
                         <div>
-                            <span class="case-reference"><%= selectedCase.reference %> · <%= selectedCase.caseType.replaceAll('_', ' ') %></span>
-                            <h2><%= selectedCase.subject %></h2>
+                            <span class="case-reference text-uppercase"><%= selectedCase.reference %> · <%= selectedCase.caseType.replaceAll('_', ' ') %></span>
+                            <h2 class="mt-1"><%= selectedCase.subject %></h2>
                         </div>
-                        <span class="case-status"><%= selectedCase.publicStatus %></span>
+                        <span class="case-status font-weight-bold" style="background: var(--UC-SURFACE);"><%= selectedCase.publicStatus %></span>
                     </header>
+
                     <div class="case-detail-scroll">
-                        <% if (selectedCase.subjects?.length) { %>
-                            <section class="case-detail-section" aria-labelledby="case-context-title">
-                                <h3 id="case-context-title" class="case-section-label mb-3">Linked context</h3>
-                                <div class="case-context-grid">
-                                    <% selectedCase.subjects.forEach((subject) => { %>
-                                        <div class="case-context-item">
-                                            <div class="case-meta"><%= subject.subjectType %></div>
-                                            <strong><%= subject.label || `#${subject.subjectId}` %></strong>
-                                        </div>
-                                    <% }) %>
-                                </div>
-                            </section>
-                        <% } %>
-                        <section class="case-detail-section" aria-labelledby="case-conversation-title">
-                            <h3 id="case-conversation-title" class="case-section-label mb-3">Case conversation</h3>
-                            <div class="case-message-list">
-                                <% selectedCase.messages.forEach((message) => { %>
-                                    <article class="case-message <%= message.authorType === 'staff' ? 'case-message--staff' : '' %> <%= String(message.senderId) === String(user.id) ? 'case-message--mine' : '' %>">
-                                        <div class="case-message-meta">
-                                            <strong><%= message.authorType === 'staff' ? 'UniCycle support' : 'You' %></strong>
-                                            <time class="case-meta" datetime="<%= new Date(message.createdAt).toISOString() %>" title="<%= formatDateTime(message.createdAt) %>"><%= timeAgo(message.createdAt) %></time>
-                                        </div>
-                                        <p><%= message.body %></p>
-                                    </article>
-                                <% }) %>
-                            </div>
-                        </section>
-                        <section class="case-detail-section" aria-labelledby="case-evidence-title">
-                            <h3 id="case-evidence-title" class="case-section-label mb-3">Private evidence</h3>
-                            <% if (selectedCase.attachments.length) { %>
-                                <ul class="list-unstyled mb-3">
-                                    <% selectedCase.attachments.forEach((attachment) => { %><li class="mb-2"><% if (attachment.storageStatus === 'active') { %><a href="/support/evidence/<%= attachment.id %>"><i class="bi bi-paperclip me-2" aria-hidden="true"></i><%= attachment.originalFilename %></a><% } else { %><span><i class="bi bi-hourglass-split me-2" aria-hidden="true"></i><%= attachment.originalFilename %> · scanning</span><% } %> <span class="case-meta">(<%= Math.ceil(attachment.byteSize / 1024) %> KB)</span></li><% }) %>
-                                </ul>
-                            <% } %>
-                            <% if (selectedCase.attachments.length < 5) { %>
-                                <form action="/support/cases/<%= selectedCase.id %>/evidence" method="POST" enctype="multipart/form-data" class="case-action-row">
-                                    <label class="visually-hidden" for="caseEvidence">Evidence file</label>
-                                    <input id="caseEvidence" name="evidence" type="file" class="form-control" accept="image/jpeg,image/png,image/webp,application/pdf" required>
-                                    <button class="btn btn-uc-subtle" type="submit"><i class="bi bi-paperclip me-2" aria-hidden="true"></i>Add evidence</button>
+                        <div class="case-detail-columns">
+                            <!-- Left Detail: Conversation list -->
+                            <div class="case-detail-left">
+                                <section aria-labelledby="case-conversation-title">
+                                    <h3 id="case-conversation-title" class="case-section-label mb-3">Case conversation</h3>
+                                    <div class="case-message-list">
+                                        <% selectedCase.messages.forEach((message) => { %>
+                                            <article class="case-message <%= message.authorType === 'staff' ? 'case-message--staff' : '' %> <%= String(message.senderId) === String(user.id) ? 'case-message--mine' : '' %>">
+                                                <div class="case-message-meta">
+                                                    <strong><%= message.authorType === 'staff' ? 'UniCycle Support' : 'You' %></strong>
+                                                    <time class="case-meta" datetime="<%= new Date(message.createdAt).toISOString() %>" title="<%= formatDateTime(message.createdAt) %>"><%= timeAgo(message.createdAt) %></time>
+                                                </div>
+                                                <p><%= message.body %></p>
+                                            </article>
+                                        <% }) %>
+                                    </div>
+                                </section>
+
+                                <!-- Reply composer -->
+                                <form action="/support/cases/<%= selectedCase.id %>/reply" method="POST" class="case-compose mt-4 pt-3">
+                                    <label for="caseReply" class="form-label font-weight-bold">Add a reply</label>
+                                    <textarea id="caseReply" name="body" class="form-control" rows="3" placeholder="Type your reply here..." maxlength="2000" required></textarea>
+                                    <div class="case-action-row justify-content-between mt-3">
+                                        <% if (canWithdraw(selectedCase)) { %>
+                                            <button type="submit" formaction="/support/cases/<%= selectedCase.id %>/withdraw" class="btn btn-uc-subtle" onclick="return confirm('Withdraw this report? Admin staff will stop active reviews.');">Withdraw report</button>
+                                        <% } else { %><span></span><% } %>
+                                        <button type="submit" class="btn btn-uc-main px-4"><i class="bi bi-send me-2" aria-hidden="true"></i>Send reply</button>
+                                    </div>
                                 </form>
-                                <div class="form-text">Private JPG, PNG, WebP, or PDF; up to 5 MB. PDFs stay quarantined until malware scanning passes.</div>
-                            <% } %>
-                        </section>
-                    </div>
-                    <form action="/support/cases/<%= selectedCase.id %>/reply" method="POST" class="case-compose">
-                        <label for="caseReply" class="form-label">Add a reply</label>
-                        <textarea id="caseReply" name="body" class="form-control" rows="3" maxlength="2000" required></textarea>
-                        <div class="case-action-row justify-content-between mt-3">
-                            <% if (canWithdraw(selectedCase)) { %>
-                                <button type="submit" formaction="/support/cases/<%= selectedCase.id %>/withdraw" class="btn btn-uc-subtle">Withdraw report</button>
-                            <% } else { %><span></span><% } %>
-                            <button type="submit" class="btn btn-uc-main"><i class="bi bi-send me-2" aria-hidden="true"></i>Send reply</button>
+                            </div>
+
+                            <!-- Right Detail: Sidebar details & Context -->
+                            <div class="case-detail-right">
+                                <!-- Linked Context -->
+                                <% if (selectedCase.subjects?.length) { %>
+                                    <div class="card border-0 bg-light p-3">
+                                        <span class="case-section-label mb-2">Linked context</span>
+                                        <div class="case-context-grid" style="grid-template-columns: 1fr; gap: 0.5rem;">
+                                            <% selectedCase.subjects.forEach((subject) => { %>
+                                                <div class="case-context-item rounded p-2">
+                                                    <div class="case-meta text-uppercase" style="font-size: 0.68rem;"><%= subject.subjectType %></div>
+                                                    <strong style="font-size: 0.9rem;"><%= subject.label || `#${subject.subjectId}` %></strong>
+                                                </div>
+                                            <% }) %>
+                                        </div>
+                                    </div>
+                                <% } %>
+
+                                <!-- Attachments & Evidence -->
+                                <div class="card border-0 bg-light p-3">
+                                    <span class="case-section-label mb-2">Private evidence</span>
+                                    <% if (selectedCase.attachments.length) { %>
+                                        <ul class="list-unstyled mb-3" style="font-size: 0.85rem;">
+                                            <% selectedCase.attachments.forEach((attachment) => { %>
+                                                <li class="mb-2 d-flex align-items-center justify-content-between">
+                                                    <% if (attachment.storageStatus === 'active') { %>
+                                                        <a href="/support/evidence/<%= attachment.id %>" class="text-truncate" style="max-width: 180px;">
+                                                            <i class="bi bi-paperclip me-1" aria-hidden="true"></i><%= attachment.originalFilename %>
+                                                        </a>
+                                                    <% } else { %>
+                                                        <span class="text-muted text-truncate" style="max-width: 180px;">
+                                                            <i class="bi bi-hourglass-split me-1" aria-hidden="true"></i><%= attachment.originalFilename %>
+                                                        </span>
+                                                    <% } %>
+                                                    <span class="case-meta" style="font-size: 0.72rem;">(<%= Math.ceil(attachment.byteSize / 1024) %> KB)</span>
+                                                </li>
+                                            <% }) %>
+                                        </ul>
+                                    <% } else { %>
+                                        <p class="text-muted small">No evidence files attached.</p>
+                                    <% } %>
+
+                                    <% if (selectedCase.attachments.length < 5) { %>
+                                        <form action="/support/cases/<%= selectedCase.id %>/evidence" method="POST" enctype="multipart/form-data" class="d-flex flex-column gap-2 mt-2">
+                                            <label class="visually-hidden" for="caseEvidence">Evidence file</label>
+                                            <input id="caseEvidence" name="evidence" type="file" class="form-control form-control-sm" accept="image/jpeg,image/png,image/webp,application/pdf" required>
+                                            <button class="btn btn-sm btn-uc-subtle w-100" type="submit">
+                                                <i class="bi bi-paperclip me-1" aria-hidden="true"></i>Add evidence
+                                            </button>
+                                        </form>
+                                        <div class="form-text" style="font-size: 0.72rem;">JPG, PNG, WebP, PDF; max 5 MB.</div>
+                                    <% } %>
+                                </div>
+
+                                <!-- Trust & Safety Guidance Box -->
+                                <div class="card border-0 bg-light p-3">
+                                    <span class="case-section-label mb-2">Safety guidance</span>
+                                    <p class="text-muted small mb-0" style="line-height: 1.45;">
+                                        Campus safety reviews are conducted by authorized student life administrators. Reports are kept strictly confidential.
+                                        If this case concerns dangerous activities off-campus, contact law enforcement immediately.
+                                    </p>
+                                </div>
+                            </div>
                         </div>
-                    </form>
+                    </div>
+                <% } else { %>
+                    <div class="case-empty h-100 d-flex flex-column align-items-center justify-content-center">
+                        <i class="bi bi-chat-left-dots fs-3 text-muted" aria-hidden="true"></i>
+                        <p class="mt-2 text-muted">Select a case from the list to view its activity logs and reply history.</p>
+                    </div>
                 <% } %>
             </article>
         </div>
     <% } %>
 </section>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // Tabs & Filters buttons
+    const typeButtons = document.querySelectorAll('.case-filter-tabs-btn');
+    const statusButtons = document.querySelectorAll('.case-filter-status-btn');
+    const caseCards = document.querySelectorAll('#caseCardsContainer > li');
+    const countSpan = document.getElementById('visibleCasesCount');
+
+    let activeType = 'all';
+    let activeStatus = 'all';
+
+    function updateFilters() {
+        let count = 0;
+
+        caseCards.forEach(card => {
+            const type = card.getAttribute('data-type');
+            const status = card.getAttribute('data-status');
+
+            const matchType = (activeType === 'all' || type === activeType);
+            const matchStatus = (activeStatus === 'all' || status === activeStatus);
+
+            if (matchType && matchStatus) {
+                card.classList.remove('d-none');
+                count++;
+            } else {
+                card.classList.add('d-none');
+            }
+        });
+
+        // Update count header
+        countSpan.textContent = `${count} case${count === 1 ? '' : 's'}`;
+    }
+
+    // Type Tabs handler
+    typeButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            typeButtons.forEach(b => {
+                b.classList.remove('active');
+                b.setAttribute('aria-selected', 'false');
+            });
+            btn.classList.add('active');
+            btn.setAttribute('aria-selected', 'true');
+            activeType = btn.getAttribute('data-filter-type');
+            updateFilters();
+        });
+    });
+
+    // Status Filters handler
+    statusButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            statusButtons.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            activeStatus = btn.getAttribute('data-filter-status');
+            updateFilters();
+        });
+    });
+});
+</script>

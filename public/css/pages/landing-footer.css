@@ -117,6 +117,7 @@
     border-radius: var(--UC-RADIUS-PILL);
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
+    min-height: var(--UC-TOUCH-TARGET);
 }
 
 .uc-theme-toggle:focus-visible {

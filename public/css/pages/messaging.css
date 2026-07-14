@@ -815,6 +815,21 @@
     font-weight: var(--UC-FONT-WEIGHT-EXTRABOLD);
 }
 
+.message-report-link {
+    align-items: center;
+    color: var(--UC-TEXT-MUTED);
+    display: inline-flex;
+    font-size: var(--UC-TYPE-CAPTION);
+    gap: var(--UC-SPACE-1);
+    min-height: var(--UC-TOUCH-TARGET);
+    padding-inline: var(--UC-SPACE-2);
+}
+
+.message-report-link:hover,
+.message-report-link:focus-visible {
+    color: var(--UC-DANGER);
+}
+
 .message-bubble p,
 .support-message p {
     color: var(--UC-TEXT-MAIN);

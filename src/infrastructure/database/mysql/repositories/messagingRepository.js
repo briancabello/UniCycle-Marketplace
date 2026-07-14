@@ -502,6 +502,25 @@ export const createMessagingRepository = (dbClient) => ({
         return rows[0] ? mapThread(rows[0]) : null;
     },
 
+    async findReceivedMessageForUser(messageId, userId) {
+        const [rows] = await dbClient.query(
+            `SELECT
+                m.*,
+                sender.first_name AS sender_first_name,
+                sender.last_name AS sender_last_name,
+                sender.avatar AS sender_avatar
+             FROM messages m
+             INNER JOIN message_threads mt ON mt.id = m.thread_id
+             INNER JOIN users sender ON sender.id = m.sender_id
+             WHERE m.id = ?
+               AND m.recipient_id = ?
+               AND (mt.buyer_id = ? OR mt.seller_id = ?)
+             LIMIT 1`,
+            [messageId, userId, userId, userId]
+        );
+        return rows[0] ? mapMessage(rows[0]) : null;
+    },
+
     async listThreadsForUser(userId) {
         const [rows] = await dbClient.query(
             `SELECT ${threadSelect},

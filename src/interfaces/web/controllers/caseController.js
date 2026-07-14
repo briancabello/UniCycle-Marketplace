@@ -58,24 +58,59 @@ export const createCaseController = ({ caseUseCases }) => ({
         }
     },
 
-    getReport(req, res) {
-        res.render('student/cases/report', {
-            title: 'Report a Concern',
-            formData: {
-                ...(res.locals.formData || {}),
-                targetType: req.query.targetType || res.locals.formData?.targetType || '',
-                targetId: req.query.targetId || res.locals.formData?.targetId || ''
-            },
-            ...formOptions,
-            user: req.user
-        });
+    async getReport(req, res) {
+        const formData = {
+            ...(res.locals.formData || {}),
+            targetType: req.query.targetType || res.locals.formData?.targetType || '',
+            targetId: req.query.targetId || res.locals.formData?.targetId || '',
+            conversationId: req.query.conversationId || res.locals.formData?.conversationId || '',
+            context: req.query.context || res.locals.formData?.context || ''
+        };
+        try {
+            const optionsResult = await caseUseCases.getReportOptions(req.user);
+            if (!optionsResult.ok) throw new Error(optionsResult.error.message);
+            let selectedContext = null;
+            if (formData.targetType || formData.targetId) {
+                const contextResult = await caseUseCases.getReportContext(formData, req.user);
+                if (!contextResult.ok) {
+                    req.flash('error_msg', contextResult.error.message);
+                    return res.redirect('/support/report');
+                }
+                selectedContext = contextResult.value;
+                formData.targetType = selectedContext.type;
+                formData.targetId = selectedContext.id;
+                formData.conversationId = selectedContext.conversationId || formData.conversationId;
+                formData.context = selectedContext.context || formData.context;
+            }
+            return res.render('student/cases/report', {
+                title: 'Report a Concern',
+                formData,
+                selectedContext,
+                reportOptions: optionsResult.value,
+                ...formOptions,
+                user: req.user
+            });
+        } catch (error) {
+            console.error('Report Form Error:', error);
+            req.flash('error_msg', 'Unable to load the report form.');
+            return res.redirect('/support');
+        }
     },
 
     async postReport(req, res) {
         const command = toReportCaseCommand(req.body);
         try {
-            const result = command.targetType === CASE_SUBJECT_TYPES.CONVERSATION
-                ? await caseUseCases.submitConversationReport(command.targetId, command, req.user)
+            const result = [CASE_SUBJECT_TYPES.CONVERSATION, CASE_SUBJECT_TYPES.MESSAGE].includes(command.targetType)
+                ? await caseUseCases.submitConversationReport(
+                    command.targetType === CASE_SUBJECT_TYPES.MESSAGE ? command.conversationId : command.targetId,
+                    {
+                        ...command,
+                        selectedMessageId: command.targetType === CASE_SUBJECT_TYPES.MESSAGE
+                            ? command.targetId
+                            : command.selectedMessageId
+                    },
+                    req.user
+                )
                 : command.targetType === CASE_SUBJECT_TYPES.ACCOUNT
                     ? await caseUseCases.submitAccountReport(command.targetId, command, req.user)
                     : await caseUseCases.submitListingReport(command.targetId, command, req.user);
@@ -227,22 +262,38 @@ export const createCaseController = ({ caseUseCases }) => ({
             status: req.query.status || '',
             priority: req.query.priority || '',
             assignedTo: req.query.assignedTo || '',
-            search: String(req.query.search || '').trim()
+            search: String(req.query.search || '').trim(),
+            subjectType: req.query.subjectType || '',
+            reason: req.query.reason || '',
+            dateFrom: req.query.dateFrom || '',
+            dateTo: req.query.dateTo || '',
+            overdueOnly: req.query.overdueOnly === '1',
+            context: req.query.context || '',
+            attention: req.query.attention || ''
         };
         try {
             const result = await caseUseCases.listAdminCases(queue, filters, req.user);
             if (!result.ok) {
                 req.flash('error_msg', result.error.message);
-                return res.redirect('/admin');
+                return res.redirect('/dashboard');
             }
-            const selectedId = req.query.case || req.params.caseId;
-            const selectedCase = selectedId
-                ? result.value.cases.find((item) => String(item.id) === String(selectedId)) || null
-                : result.value.cases[0] || null;
-            res.render('admin/cases/queue', {
+            const selectedId = req.params.caseId || req.query.case;
+            let selectedCase = null;
+            if (selectedId) {
+                const caseResult = await caseUseCases.getAdminCase(selectedId, req.user);
+                if (!caseResult.ok) return res.status(404).render('404', { title: 'Case Not Found', user: req.user });
+                selectedCase = caseResult.value.case;
+            }
+            const query = new URLSearchParams();
+            Object.entries(filters).forEach(([key, value]) => {
+                if (value) query.set(key, value === true ? '1' : String(value));
+            });
+            res.render(`admin/cases/${queue}-queue`, {
                 title: queue[0].toUpperCase() + queue.slice(1),
                 queue,
                 selectedCase,
+                filterQuery: query.toString(),
+                queueBackUrl: `${queuePath(queue)}${query.size ? `?${query}` : ''}`,
                 ...result.value,
                 ...formOptions,
                 staffCapabilities: {
@@ -258,7 +309,7 @@ export const createCaseController = ({ caseUseCases }) => ({
         } catch (error) {
             console.error('Admin Case Queue Error:', error);
             req.flash('error_msg', 'Unable to load this case queue.');
-            res.redirect('/admin');
+            res.redirect('/dashboard');
         }
     },
 
@@ -267,7 +318,7 @@ export const createCaseController = ({ caseUseCases }) => ({
             const result = await caseUseCases.listModerationHistory(req.query, req.user);
             if (!result.ok) {
                 req.flash('error_msg', result.error.message);
-                return res.redirect('/admin');
+                return res.redirect('/dashboard');
             }
             return res.render('admin/cases/history', {
                 title: 'Moderation History',

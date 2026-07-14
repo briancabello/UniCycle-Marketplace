@@ -285,7 +285,17 @@
     background: transparent;
     color: var(--UC-TEXT-MAIN);
     font-size: 1.45rem;
+    min-height: var(--UC-TOUCH-TARGET);
+    min-width: var(--UC-TOUCH-TARGET);
     transition: color 0.18s ease;
+}
+
+@media (max-width: 991.98px) {
+    .portal-header [data-bs-target="#sidebarMenu"],
+    .portal-sidebar .btn-close {
+        min-height: var(--UC-TOUCH-TARGET);
+        min-width: var(--UC-TOUCH-TARGET);
+    }
 }
 
 .portal-bell:hover,

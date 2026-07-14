@@ -12,7 +12,10 @@ const createHarness = ({
     evidencePath = '/private/case-evidence/evidence.jpg',
     activeStaff = [],
     existingSubmission = null,
-    duplicateOnCreate = false
+    duplicateOnCreate = false,
+    account = null,
+    thread = null,
+    messages = []
 } = {}) => {
     const calls = [];
     let nextId = 40;
@@ -40,14 +43,21 @@ const createHarness = ({
         async findBySubmissionKeyForUser() { return existingSubmission; }
     };
     const messagingRepository = {
-        async createInquiry(data) { calls.push(['createInquiry', data]); return { id: 12, ...data }; }
+        async createInquiry(data) { calls.push(['createInquiry', data]); return { id: 12, ...data }; },
+        async findThreadForUser() { return thread; },
+        async listMessagesForThread() { return messages; },
+        async findReceivedMessageForUser(messageId, userId) {
+            return messages.find((message) => String(message.id) === String(messageId)
+                && String(message.recipientId) === String(userId)) || null;
+        },
+        async listThreadsForUser() { return thread ? [thread] : []; }
     };
     const notificationRepository = {
         async createForUsers(data) { calls.push(['createForUsers', data]); return []; }
     };
     const userRepository = {
         async listActiveAdminIds() { return [8, 9]; },
-        async findById() { return null; }
+        async findById() { return account; }
     };
     const listingRepository = {
         async findById() { return listing; }
@@ -62,6 +72,7 @@ const createHarness = ({
     const unitOfWork = { async run(work) { return work(repositories); } };
     const useCases = createCaseUseCases({
         ...repositories,
+        marketplaceReadRepository: { async getActiveListings() { return listing ? [listing] : []; } },
         messagingRepository,
         unitOfWork,
         caseEvidenceStorage: { resolve: () => evidencePath }
@@ -160,6 +171,51 @@ test('a student cannot report their own listing', async () => {
     assert.equal(result.ok, false);
     assert.equal(result.error.code, 'OWN_LISTING');
     assert.equal(calls.length, 0);
+});
+
+test('report context accepts a received message and carries its authorized conversation', async () => {
+    const message = { id: 91, threadId: 14, recipientId: 3, senderId: 22, body: 'Send your password.', sender: { firstName: 'Morgan' } };
+    const thread = { id: 14, buyerId: 3, sellerId: 22, listingId: 7, listing: { title: 'Calculator' } };
+    const { useCases } = createHarness({ thread, messages: [message] });
+
+    const result = await useCases.getReportContext({
+        targetType: 'message',
+        targetId: '91',
+        conversationId: '14'
+    }, { id: 3, role: 'student' });
+
+    assert.equal(result.ok, true);
+    assert.equal(result.value.id, 91);
+    assert.equal(result.value.conversationId, 14);
+});
+
+test('report context rejects a sent message even when the student belongs to the thread', async () => {
+    const sentMessage = { id: 92, threadId: 14, recipientId: 22, senderId: 3, body: 'My own message.' };
+    const thread = { id: 14, buyerId: 3, sellerId: 22, listingId: 7, listing: { title: 'Calculator' } };
+    const { useCases } = createHarness({ thread, messages: [sentMessage] });
+
+    const result = await useCases.getReportContext({
+        targetType: 'message',
+        targetId: '92',
+        conversationId: '14'
+    }, { id: 3, role: 'student' });
+
+    assert.equal(result.ok, false);
+    assert.equal(result.error.code, 'INVALID_REPORT_TARGET');
+});
+
+test('self account context is allowed only for the compromised-account flow', async () => {
+    const account = { id: 3, role: 'student', firstName: 'Taylor', lastName: 'Student' };
+    const { useCases } = createHarness({ account });
+
+    const ordinary = await useCases.getReportContext({ targetType: 'account', targetId: '3' }, account);
+    const compromised = await useCases.getReportContext({
+        targetType: 'account', targetId: '3', context: 'compromised_account'
+    }, account);
+
+    assert.equal(ordinary.ok, false);
+    assert.equal(compromised.ok, true);
+    assert.equal(compromised.value.context, 'compromised_account');
 });
 
 test('support agents cannot use a support queue URL to reply to a report case', async () => {

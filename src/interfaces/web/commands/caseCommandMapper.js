@@ -35,11 +35,15 @@ export const toReportCaseCommand = (body) => ({
     body: text(body.body || body.message || body.note),
     note: text(body.note || body.body || body.message),
     selectedMessageId: text(body.selectedMessageId) || null,
+    conversationId: text(body.conversationId) || null,
+    context: text(body.context),
     immediateDanger: checked(body.immediateDanger),
     incidentAnswers: {
         occurredOffline: checked(body.occurredOffline),
         moneyExchanged: checked(body.moneyExchanged),
-        contactedElsewhere: checked(body.contactedElsewhere)
+        contactedElsewhere: checked(body.contactedElsewhere),
+        transactionRelated: checked(body.transactionRelated),
+        compromisedAccount: checked(body.compromisedAccount) || text(body.context) === 'compromised_account'
     }
 });
 

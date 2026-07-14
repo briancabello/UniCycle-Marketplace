@@ -1,40 +1,472 @@
 <section class="case-form-shell" aria-labelledby="support-contact-title">
-    <div class="case-form-head">
+    <div class="case-form-head mb-4">
         <div>
-            <span class="case-eyebrow">Tracked support</span>
+            <span class="case-eyebrow">Tracked Support</span>
             <h1 id="support-contact-title">How can we help?</h1>
         </div>
-        <a href="/support/cases" class="btn btn-uc-subtle">My cases</a>
+        <a href="/support/cases" class="btn btn-uc-subtle">
+            <i class="bi bi-clock-history me-2" aria-hidden="true"></i>My support activity
+        </a>
     </div>
-    <p class="case-form-intro">Send a private request to the campus support team. You will receive a case reference and can continue the conversation from your workspace.</p>
 
-    <form action="/support/contact" method="POST" class="case-form-grid">
+    <!-- Stepper Navigation Header -->
+    <div class="support-stepper-nav mb-5">
+        <div class="step-indicator active" data-step="1">
+            <div class="step-num">1</div>
+            <div class="step-name">Choose topic</div>
+        </div>
+        <div class="step-connector"></div>
+        <div class="step-indicator" data-step="2">
+            <div class="step-num">2</div>
+            <div class="step-name">Describe problem</div>
+        </div>
+        <div class="step-connector"></div>
+        <div class="step-indicator" data-step="3">
+            <div class="step-num">3</div>
+            <div class="step-name">Review &amp; submit</div>
+        </div>
+    </div>
+
+    <form id="contactSupportForm" action="/support/contact" method="POST" class="case-form-grid">
         <input type="hidden" name="submissionKey" value="<%= formData.submissionKey || caseSubmissionKey %>">
-        <div>
-            <label for="supportTopic" class="form-label">Topic</label>
-            <select id="supportTopic" name="topic" class="form-select" required>
-                <option value="">Choose a topic</option>
-                <% supportTopics.forEach((topic) => { %>
-                    <option value="<%= topic %>" <%= formData.topic === topic ? 'selected' : '' %>><%= topic.replaceAll('_', ' ') %></option>
-                <% }) %>
-            </select>
+        <input type="hidden" name="topic" id="selectedTopic" value="<%= formData.topic || '' %>">
+
+        <!-- Diagnostic details automatically gathered -->
+        <input type="hidden" name="page" id="diagnosticUrl">
+        <input type="hidden" name="browser" id="diagnosticAgent">
+
+        <!-- STEP 1: Choose a Topic -->
+        <div id="step-panel-1" class="step-panel">
+            <p class="case-form-intro mb-4">Select the option that best fits your inquiry. For rule violations or safety issues, please use the safety reports path.</p>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <button type="button" class="support-topic-card-btn w-100 h-100 text-start p-4" data-topic-value="messages">
+                        <i class="bi bi-chat-left-dots text-primary fs-3 mb-2 d-block" aria-hidden="true"></i>
+                        <strong>Buying &amp; Messaging</strong>
+                        <span class="text-muted d-block small mt-1">Questions about buying items, messaging other students, or planning meetups.</span>
+                    </button>
+                </div>
+                <div class="col-md-6">
+                    <button type="button" class="support-topic-card-btn w-100 h-100 text-start p-4" data-topic-value="listing">
+                        <i class="bi bi-tag text-primary fs-3 mb-2 d-block" aria-hidden="true"></i>
+                        <strong>Selling &amp; Listings</strong>
+                        <span class="text-muted d-block small mt-1">Issues listing items, modifying existing posts, categories, or transaction rules.</span>
+                    </button>
+                </div>
+                <div class="col-md-6">
+                    <button type="button" class="support-topic-card-btn w-100 h-100 text-start p-4" data-topic-value="account">
+                        <i class="bi bi-person-gear text-primary fs-3 mb-2 d-block" aria-hidden="true"></i>
+                        <strong>Account Access</strong>
+                        <span class="text-muted d-block small mt-1">Issues with student email verification, profile edits, password recovery, or deactivation.</span>
+                    </button>
+                </div>
+                <div class="col-md-6">
+                    <button type="button" class="support-topic-card-btn w-100 h-100 text-start p-4" data-topic-value="technical_issue">
+                        <i class="bi bi-cpu text-primary fs-3 mb-2 d-block" aria-hidden="true"></i>
+                        <strong>Technical Glitch</strong>
+                        <span class="text-muted d-block small mt-1">Found a bug or error page? Report site errors, image upload failures, or notification issues.</span>
+                    </button>
+                </div>
+                <div class="col-md-6">
+                    <button type="button" class="support-topic-card-btn w-100 h-100 text-start p-4" data-topic-value="feedback">
+                        <i class="bi bi-heart text-primary fs-3 mb-2 d-block" aria-hidden="true"></i>
+                        <strong>Product Feedback</strong>
+                        <span class="text-muted d-block small mt-1">Suggest features, tell us what you like or dislike, or help us improve UniCycle.</span>
+                    </button>
+                </div>
+                <div class="col-md-6">
+                    <button type="button" class="support-topic-card-btn w-100 h-100 text-start p-4" data-topic-value="general">
+                        <i class="bi bi-question-circle text-primary fs-3 mb-2 d-block" aria-hidden="true"></i>
+                        <strong>General / Something Else</strong>
+                        <span class="text-muted d-block small mt-1">For general questions or inquiries that do not fit into other support categories.</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Escalation Warning Banner (conditionally displayed) -->
+            <div id="escalationWarning" class="case-safety-note mt-4 d-none">
+                <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+                <div>
+                    <strong>Reporting a rule violation?</strong>
+                    If you are reporting a scammer, harassment, prohibited items, or unsafe behaviour, please use the <a href="/support/report" class="text-danger fw-bold text-decoration-underline">Report a Concern Wizard</a> to ensure immediate admin attention and evidence preservation.
+                </div>
+            </div>
+
+            <div class="case-action-row justify-content-end mt-4">
+                <a href="/support" class="btn btn-uc-subtle">Cancel</a>
+                <button type="button" class="btn btn-uc-main px-4" id="btnNext1" disabled>Next <i class="bi bi-arrow-right ms-2" aria-hidden="true"></i></button>
+            </div>
         </div>
-        <div>
-            <label for="supportSubject" class="form-label">Subject</label>
-            <input id="supportSubject" name="subject" class="form-control" maxlength="120" value="<%= formData.subject || '' %>" required>
+
+        <!-- STEP 2: Describe the Problem -->
+        <div id="step-panel-2" class="step-panel d-none">
+            <p class="case-form-intro mb-4">Provide detailed context about the problem. Keep descriptions clear and do not paste passwords or payment information.</p>
+
+            <div class="case-form-grid">
+                <div>
+                    <label for="supportSubject" class="form-label">Subject</label>
+                    <input id="supportSubject" name="subject" class="form-control" maxlength="120" value="<%= formData.subject || '' %>" placeholder="Short description of the issue" required>
+                    <div class="form-text d-flex justify-content-between">
+                        <span>Keep it concise.</span>
+                        <span id="subjectCharCount">0/120</span>
+                    </div>
+                </div>
+
+                <!-- Conditional input: Related listing -->
+                <div id="listingContextField" class="d-none">
+                    <label for="relatedListingId" class="form-label">Related Listing ID <span class="text-muted fw-normal">(Optional)</span></label>
+                    <input id="relatedListingId" name="relatedListingId" type="text" class="form-control" value="<%= formData.relatedListingId || '' %>" placeholder="e.g. 1234">
+                    <div class="form-text">If this inquiry is about a specific listing, provide its ID.</div>
+                </div>
+
+                <!-- Conditional input: Related conversation -->
+                <div id="messagesContextField" class="d-none">
+                    <label for="relatedConversationId" class="form-label">Related Conversation ID <span class="text-muted fw-normal">(Optional)</span></label>
+                    <input id="relatedConversationId" name="relatedConversationId" type="text" class="form-control" value="<%= formData.relatedConversationId || '' %>" placeholder="e.g. 5678">
+                    <div class="form-text">Provide the chat thread number if applicable.</div>
+                </div>
+
+                <div>
+                    <label for="supportBody" class="form-label">What do you need help with?</label>
+                    <textarea id="supportBody" name="body" class="form-control" rows="6" maxlength="2000" placeholder="Please describe the steps to reproduce the issue, expected results, and any relevant info..." required><%= formData.body || '' %></textarea>
+                    <div class="form-text d-flex justify-content-between">
+                        <span>Do not include passwords or payment credentials.</span>
+                        <span id="bodyCharCount">0/2000</span>
+                    </div>
+                </div>
+
+                <!-- Collapsible Diagnostics detail -->
+                <div class="card border-0 bg-light">
+                    <div class="card-header bg-transparent border-0 p-3 pb-0">
+                        <button type="button" class="btn btn-link p-0 text-decoration-none text-muted small fw-bold" data-bs-toggle="collapse" data-bs-target="#diagnosticsCollapse" aria-expanded="false" aria-controls="diagnosticsCollapse">
+                            <i class="bi bi-chevron-down me-2" aria-hidden="true"></i>Show technical diagnostics
+                        </button>
+                    </div>
+                    <div id="diagnosticsCollapse" class="collapse">
+                        <div class="card-body p-3 pt-2 text-muted" style="font-size: 0.8rem; font-family: var(--UC-FONT-MONO);">
+                            <div><strong>URL Context:</strong> <span id="diagUrlText">Gathering...</span></div>
+                            <div class="mt-1"><strong>Client Environment:</strong> <span id="diagAgentText">Gathering...</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="case-action-row justify-content-between mt-4">
+                <button type="button" class="btn btn-uc-subtle" id="btnBack2"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Back</button>
+                <button type="button" class="btn btn-uc-main px-4" id="btnNext2">Next <i class="bi bi-arrow-right ms-2" aria-hidden="true"></i></button>
+            </div>
         </div>
-        <div>
-            <label for="supportBody" class="form-label">What do you need help with?</label>
-            <textarea id="supportBody" name="body" class="form-control" rows="7" maxlength="2000" required><%= formData.body || '' %></textarea>
-            <div class="form-text">Do not include passwords, payment card details, or unnecessary personal information.</div>
-        </div>
-        <div class="case-help-note">
-            <i class="bi bi-shield-check" aria-hidden="true"></i>
-            <div><strong>Private by default.</strong> Your request and replies are visible only to you and authorized support staff.</div>
-        </div>
-        <div class="case-action-row justify-content-end">
-            <a href="/support" class="btn btn-uc-subtle">Cancel</a>
-            <button type="submit" class="btn btn-uc-main"><i class="bi bi-send me-2" aria-hidden="true"></i>Submit request</button>
+
+        <!-- STEP 3: Review and Submit -->
+        <div id="step-panel-3" class="step-panel d-none">
+            <p class="case-form-intro mb-4">Please verify the details below. Once submitted, support staff will receive your inquiry and you can track responses.</p>
+
+            <div class="card border-0 bg-light p-4 mb-4">
+                <div class="row g-3">
+                    <div class="col-sm-3 text-muted small fw-bold">Topic:</div>
+                    <div class="col-sm-9" id="reviewTopic">Not selected</div>
+                    <hr class="my-2">
+                    <div class="col-sm-3 text-muted small fw-bold">Subject:</div>
+                    <div class="col-sm-9 font-weight-bold" id="reviewSubject">Not set</div>
+                    <hr class="my-2">
+                    <div class="col-sm-3 text-muted small fw-bold">Description:</div>
+                    <div class="col-sm-9" style="white-space: pre-wrap;" id="reviewBody">Not set</div>
+
+                    <div id="reviewContextRow" class="d-none">
+                        <hr class="my-2">
+                        <div class="col-sm-3 text-muted small fw-bold" id="reviewContextLabel">Related Object:</div>
+                        <div class="col-sm-9" id="reviewContextValue">None</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="case-help-note mb-4">
+                <i class="bi bi-shield-check" aria-hidden="true"></i>
+                <div><strong>Private &amp; Tracked.</strong> Your case is private. Only you and campus support administrators can view this ticket.</div>
+            </div>
+
+            <div class="case-action-row justify-content-between mt-4">
+                <button type="button" class="btn btn-uc-subtle" id="btnBack3"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Back</button>
+                <button type="submit" class="btn btn-uc-main px-4"><i class="bi bi-send me-2" aria-hidden="true"></i>Submit support request</button>
+            </div>
         </div>
     </form>
 </section>
+
+<style>
+/* Guided Stepper Custom Styles */
+.support-stepper-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.step-indicator {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    flex: 1;
+    position: relative;
+    color: var(--UC-TEXT-SOFT);
+}
+.step-indicator .step-num {
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    border: 2px solid var(--UC-BORDER-STRONG);
+    background: var(--UC-BG-BODY);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: var(--UC-FONT-WEIGHT-BOLD);
+    margin-bottom: var(--UC-SPACE-2);
+    transition: all var(--UC-MOTION-FAST) var(--UC-EASE-OUT);
+}
+.step-indicator.active {
+    color: var(--UC-TEXT-MAIN);
+}
+.step-indicator.active .step-num {
+    border-color: var(--UC-PRIMARY);
+    background: var(--UC-PRIMARY);
+    color: var(--UC-GRAPHITE);
+}
+.step-indicator.complete {
+    color: var(--UC-TEXT-MAIN);
+}
+.step-indicator.complete .step-num {
+    border-color: var(--UC-ACCENT-DARK);
+    background: var(--UC-ACCENT-DARK);
+    color: white;
+}
+.step-indicator .step-name {
+    font-size: var(--UC-TYPE-CAPTION);
+    font-weight: var(--UC-FONT-WEIGHT-SEMIBOLD);
+}
+.step-connector {
+    height: 2px;
+    background: var(--UC-BORDER);
+    flex: 2;
+    margin-bottom: 1.5rem;
+}
+
+/* Card Button select styles */
+.support-topic-card-btn {
+    border: 0.5px solid var(--UC-BORDER-STRONG);
+    background: var(--UC-BG-CARD);
+    border-radius: var(--UC-RADIUS-SM);
+    transition: all var(--UC-MOTION-FAST) var(--UC-EASE-OUT);
+}
+.support-topic-card-btn:hover {
+    background: var(--UC-SURFACE);
+    border-color: var(--UC-PRIMARY);
+}
+.support-topic-card-btn.selected {
+    border-color: var(--UC-PRIMARY);
+    background: color-mix(in srgb, var(--UC-PRIMARY) 8%, var(--UC-BG-CARD));
+    outline: 2px solid var(--UC-PRIMARY);
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // DOM Elements
+    const form = document.getElementById('contactSupportForm');
+    const selectedTopicInput = document.getElementById('selectedTopic');
+    const topicCards = document.querySelectorAll('.support-topic-card-btn');
+    const escalationWarning = document.getElementById('escalationWarning');
+
+    // Step panels
+    const panel1 = document.getElementById('step-panel-1');
+    const panel2 = document.getElementById('step-panel-2');
+    const panel3 = document.getElementById('step-panel-3');
+
+    // Stepper navigation headers
+    const stepIndicators = document.querySelectorAll('.step-indicator');
+
+    // Step navigation buttons
+    const btnNext1 = document.getElementById('btnNext1');
+    const btnNext2 = document.getElementById('btnNext2');
+    const btnBack2 = document.getElementById('btnBack2');
+    const btnBack3 = document.getElementById('btnBack3');
+
+    // Conditional fields
+    const listingContextField = document.getElementById('listingContextField');
+    const messagesContextField = document.getElementById('messagesContextField');
+    const relatedListingInput = document.getElementById('relatedListingId');
+    const relatedConversationInput = document.getElementById('relatedConversationId');
+
+    // Inputs & Character Counters
+    const subjectInput = document.getElementById('supportSubject');
+    const subjectCharCount = document.getElementById('subjectCharCount');
+    const bodyInput = document.getElementById('supportBody');
+    const bodyCharCount = document.getElementById('bodyCharCount');
+
+    // Review placeholders
+    const reviewTopic = document.getElementById('reviewTopic');
+    const reviewSubject = document.getElementById('reviewSubject');
+    const reviewBody = document.getElementById('reviewBody');
+    const reviewContextRow = document.getElementById('reviewContextRow');
+    const reviewContextLabel = document.getElementById('reviewContextLabel');
+    const reviewContextValue = document.getElementById('reviewContextValue');
+
+    // Diagnostics
+    const diagnosticUrlInput = document.getElementById('diagnosticUrl');
+    const diagnosticAgentInput = document.getElementById('diagnosticAgent');
+    const diagUrlText = document.getElementById('diagUrlText');
+    const diagAgentText = document.getElementById('diagAgentText');
+
+    // Initialize Diagnostics
+    if (typeof window !== 'undefined') {
+        const currentUrl = window.location.href;
+        const userAgent = window.navigator.userAgent;
+        diagnosticUrlInput.value = currentUrl;
+        diagnosticAgentInput.value = userAgent;
+        diagUrlText.textContent = currentUrl;
+        diagAgentText.textContent = userAgent;
+    }
+
+    let currentStep = 1;
+
+    // Pre-populate if server validated error occurred
+    const initialTopic = "<%= formData.topic || '' %>";
+    if (initialTopic) {
+        selectedTopicInput.value = initialTopic;
+        const matchingCard = document.querySelector(`.support-topic-card-btn[data-topic-value="${initialTopic}"]`);
+        if (matchingCard) {
+            matchingCard.classList.add('selected');
+            btnNext1.disabled = false;
+        }
+        updateConditionalFields(initialTopic);
+    }
+
+    // Step navigation helper
+    function setStep(step) {
+        currentStep = step;
+
+        // Hide all panels
+        panel1.classList.add('d-none');
+        panel2.classList.add('d-none');
+        panel3.classList.add('d-none');
+
+        // Show active panel
+        document.getElementById(`step-panel-${step}`).classList.remove('d-none');
+
+        // Update visual stepper indicators
+        stepIndicators.forEach(ind => {
+            const stepNum = parseInt(ind.getAttribute('data-step'));
+            ind.classList.remove('active', 'complete');
+            if (stepNum === step) {
+                ind.classList.add('active');
+            } else if (stepNum < step) {
+                ind.classList.add('complete');
+            }
+        });
+
+        const activePanel = document.getElementById(`step-panel-${step}`);
+        const panelHeading = activePanel.querySelector('h2, legend, [role="heading"]');
+        if (panelHeading) {
+            panelHeading.setAttribute('tabindex', '-1');
+            panelHeading.focus({ preventScroll: true });
+        }
+        document.querySelector('.case-form-shell').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // Conditional fields helper
+    function updateConditionalFields(topic) {
+        listingContextField.classList.add('d-none');
+        messagesContextField.classList.add('d-none');
+        relatedListingInput.required = false;
+        relatedConversationInput.required = false;
+
+        if (topic === 'listing') {
+            listingContextField.classList.remove('d-none');
+        } else if (topic === 'messages') {
+            messagesContextField.classList.remove('d-none');
+        }
+
+        // Show warnings if user inputs safety or fraud keywords
+        if (['messages', 'listing', 'general'].includes(topic)) {
+            escalationWarning.classList.remove('d-none');
+        } else {
+            escalationWarning.classList.add('d-none');
+        }
+    }
+
+    // Character counters & Input validators
+    subjectInput.addEventListener('input', () => {
+        const len = subjectInput.value.length;
+        subjectCharCount.textContent = `${len}/120`;
+    });
+    bodyInput.addEventListener('input', () => {
+        const len = bodyInput.value.length;
+        bodyCharCount.textContent = `${len}/2000`;
+    });
+
+    // Topic Selection Cards Event
+    topicCards.forEach(card => {
+        card.addEventListener('click', () => {
+            topicCards.forEach(c => c.classList.remove('selected'));
+            card.classList.add('selected');
+
+            const topicVal = card.getAttribute('data-topic-value');
+            selectedTopicInput.value = topicVal;
+            btnNext1.disabled = false;
+
+            updateConditionalFields(topicVal);
+        });
+    });
+
+    // Stepper Button Events
+    btnNext1.addEventListener('click', () => {
+        if (selectedTopicInput.value) {
+            setStep(2);
+        }
+    });
+
+    btnBack2.addEventListener('click', () => {
+        setStep(1);
+    });
+
+    btnNext2.addEventListener('click', () => {
+        // Validate Step 2 inputs
+        if (!subjectInput.value.trim()) {
+            subjectInput.reportValidity();
+            return;
+        }
+        if (!bodyInput.value.trim()) {
+            bodyInput.reportValidity();
+            return;
+        }
+
+        // Prepare Step 3 Review details
+        const selectedLabel = document.querySelector(`.support-topic-card-btn.selected strong`).textContent;
+        reviewTopic.textContent = selectedLabel;
+        reviewSubject.textContent = subjectInput.value.trim();
+        reviewBody.textContent = bodyInput.value.trim();
+
+        const topic = selectedTopicInput.value;
+        reviewContextRow.classList.add('d-none');
+
+        if (topic === 'listing' && relatedListingInput.value.trim()) {
+            reviewContextRow.classList.remove('d-none');
+            reviewContextLabel.textContent = 'Listing ID:';
+            reviewContextValue.textContent = relatedListingInput.value.trim();
+        } else if (topic === 'messages' && relatedConversationInput.value.trim()) {
+            reviewContextRow.classList.remove('d-none');
+            reviewContextLabel.textContent = 'Conversation ID:';
+            reviewContextValue.textContent = relatedConversationInput.value.trim();
+        }
+
+        setStep(3);
+    });
+
+    btnBack3.addEventListener('click', () => {
+        setStep(2);
+    });
+
+    // Trigger initial character count checks
+    subjectInput.dispatchEvent(new Event('input'));
+    bodyInput.dispatchEvent(new Event('input'));
+});
+</script>

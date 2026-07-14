@@ -67,6 +67,9 @@
                         <a class="nav-link d-flex align-items-center gap-3 <%= navActive('/support/cases') %>" href="/support/cases">
                             <i class="bi bi-life-preserver fs-5" aria-hidden="true"></i>
                             <span>Support</span>
+                            <% if (typeof supportAttentionCount !== 'undefined' && supportAttentionCount > 0) { %>
+                                <span class="badge-pill badge-soft-warning ms-auto" aria-label="<%= supportAttentionCount %> support updates"><%= supportAttentionCount %></span>
+                            <% } %>
                         </a>
                     </li>
                 <% } %>
@@ -102,10 +105,11 @@
                             <span>Analytics</span>
                         </a>
                     </li>
+                    <li class="portal-nav-label" aria-hidden="true">Trust &amp; Support</li>
                     <li class="nav-item">
                         <a class="nav-link d-flex align-items-center gap-3 <%= navActive('/admin/support') %>" href="/admin/support">
                             <i class="bi bi-life-preserver fs-5" aria-hidden="true"></i>
-                            <span>Support</span>
+                            <span>Support Requests</span>
                             <% if (typeof unresolvedSupportCount !== 'undefined' && unresolvedSupportCount > 0) { %>
                                 <span class="badge-pill badge-soft-warning ms-auto"><%= unresolvedSupportCount %></span>
                             <% } %>

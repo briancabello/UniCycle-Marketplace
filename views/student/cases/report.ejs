@@ -1,55 +1,140 @@
-<section class="case-form-shell" aria-labelledby="report-title">
+<%
+    const groups = [
+        { key: 'listings', label: 'Listings' },
+        { key: 'accounts', label: 'Students' },
+        { key: 'conversations', label: 'Conversations' },
+        { key: 'messages', label: 'Received messages' }
+    ];
+    const reasonLabels = {
+        harassment: 'Harassment or abusive language',
+        spam_or_scam: 'Spam, scam, or fraud',
+        unsafe_meetup: 'Unsafe meetup or behaviour',
+        prohibited_item: 'Prohibited item',
+        other: 'Something else'
+    };
+%>
+<section class="case-form-shell case-report-form" aria-labelledby="report-title">
     <div class="case-form-head">
         <div>
-            <span class="case-eyebrow">Trust &amp; safety</span>
+            <span class="case-eyebrow">Trust &amp; Safety</span>
             <h1 id="report-title">Report a concern</h1>
         </div>
-        <a href="/support/cases" class="btn btn-uc-subtle">My cases</a>
+        <a href="/support/cases" class="btn btn-uc-subtle">
+            <i class="bi bi-clock-history me-2" aria-hidden="true"></i>My support activity
+        </a>
     </div>
-    <p class="case-form-intro">Reports are reviewed using the listing or conversation context you identify. Report volume never determines punishment.</p>
 
-    <form action="/support/report" method="POST" class="case-form-grid">
+    <p class="case-form-intro">Attach the marketplace context, explain what happened, and review what will be preserved for staff. Reports never trigger automatic penalties.</p>
+
+    <ol class="case-stepper" aria-label="Report progress">
+        <li class="is-active" data-step-indicator="1"><span>1</span>Context</li>
+        <li data-step-indicator="2"><span>2</span>Details</li>
+        <li data-step-indicator="3"><span>3</span>Review</li>
+    </ol>
+
+    <div class="case-form-error" id="report-error" role="alert" tabindex="-1" hidden></div>
+
+    <form action="/support/report" method="POST" data-case-wizard novalidate>
         <input type="hidden" name="submissionKey" value="<%= formData.submissionKey || caseSubmissionKey %>">
-        <div class="case-form-grid case-form-grid--two">
-            <div>
-                <label for="reportTargetType" class="form-label">Where did this happen?</label>
-                <select id="reportTargetType" name="targetType" class="form-select" required>
-                    <option value="">Choose context</option>
-                    <option value="listing" <%= formData.targetType === 'listing' ? 'selected' : '' %>>A listing</option>
-                    <option value="conversation" <%= formData.targetType === 'conversation' ? 'selected' : '' %>>A conversation</option>
-                    <option value="account" <%= formData.targetType === 'account' ? 'selected' : '' %>>A student account</option>
-                </select>
-            </div>
-            <div>
-                <label for="reportTargetId" class="form-label">Listing, conversation, or account ID</label>
-                <input id="reportTargetId" name="targetId" inputmode="numeric" pattern="[0-9]+" class="form-control" value="<%= formData.targetId || '' %>" required>
-            </div>
-        </div>
-        <div>
-            <label for="reportReason" class="form-label">Reason</label>
-            <select id="reportReason" name="reason" class="form-select" required>
-                <option value="">Choose the closest reason</option>
-                <% reportReasons.forEach((reason) => { %>
-                    <option value="<%= reason %>" <%= formData.reason === reason ? 'selected' : '' %>><%= reason.replaceAll('_', ' ') %></option>
-                <% }) %>
+        <input type="hidden" name="targetType" id="reportTargetType" value="<%= formData.targetType || '' %>">
+        <input type="hidden" name="targetId" id="reportTargetId" value="<%= formData.targetId || '' %>">
+        <input type="hidden" name="conversationId" id="reportConversationId" value="<%= formData.conversationId || '' %>">
+        <input type="hidden" name="context" value="<%= formData.context || '' %>">
+        <% if (formData.context === 'compromised_account') { %>
+            <input type="hidden" name="compromisedAccount" value="on">
+        <% } %>
+
+        <fieldset class="case-wizard-panel" data-step-panel="1">
+            <legend>What are you reporting?</legend>
+            <p class="text-muted">Choose only from objects your account is authorized to reference. You never need to type an ID.</p>
+
+            <% if (selectedContext) { %>
+                <div class="case-attached-context" data-context-label="<%= selectedContext.label %>">
+                    <i class="bi bi-link-45deg" aria-hidden="true"></i>
+                    <div>
+                        <span class="case-section-label">Verified attachment</span>
+                        <strong><%= selectedContext.label %></strong>
+                        <small><%= selectedContext.description %></small>
+                    </div>
+                    <span class="case-status">Attached</span>
+                </div>
+                <p class="case-inline-note">The server confirmed your relationship to this <%= selectedContext.type.replace('_', ' ') %>. Change it only by returning to the source page or selecting another context below.</p>
+            <% } %>
+
+            <label class="form-label" for="reportObject"><%= selectedContext ? 'Choose a different context (optional)' : 'Marketplace context' %></label>
+            <select class="form-select" id="reportObject" <%= selectedContext ? '' : 'required' %>>
+                <option value=""><%= selectedContext ? 'Keep the verified attachment' : 'Select a listing, student, conversation, or received message' %></option>
+                <% groups.forEach((group) => { const options = reportOptions[group.key] || []; if (options.length) { %>
+                    <optgroup label="<%= group.label %>">
+                        <% options.forEach((option) => { %>
+                            <option
+                                value="<%= option.type %>:<%= option.id %>"
+                                data-type="<%= option.type %>"
+                                data-id="<%= option.id %>"
+                                data-conversation-id="<%= option.conversationId || '' %>"
+                                data-label="<%= option.label %>"
+                                <%= String(formData.targetType) === String(option.type) && String(formData.targetId) === String(option.id) ? 'selected' : '' %>>
+                                <%= option.label %> — <%= option.description %>
+                            </option>
+                        <% }); %>
+                    </optgroup>
+                <% } }); %>
             </select>
-        </div>
-        <div>
-            <label for="reportBody" class="form-label">What happened?</label>
-            <textarea id="reportBody" name="body" class="form-control" rows="7" maxlength="1000" required><%= formData.body || '' %></textarea>
-            <div class="form-text">Include specific behavior and timing. Relevant marketplace context is preserved as immutable evidence.</div>
-        </div>
-        <div class="form-check">
-            <input id="immediateDanger" name="immediateDanger" class="form-check-input" type="checkbox" <%= formData.immediateDanger ? 'checked' : '' %>>
-            <label for="immediateDanger" class="form-check-label">This involves an immediate safety concern</label>
-        </div>
-        <div class="case-safety-note">
-            <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
-            <div><strong>In immediate danger?</strong> Leave the situation and contact campus security or local emergency services. UniCycle is not an emergency service.</div>
-        </div>
-        <div class="case-action-row justify-content-end">
-            <a href="/support/safety" class="btn btn-uc-subtle">Safety guidance</a>
-            <button type="submit" class="btn btn-danger"><i class="bi bi-flag me-2" aria-hidden="true"></i>Submit report</button>
-        </div>
+            <div class="case-action-row case-action-row--end">
+                <a href="/support" class="btn btn-uc-subtle">Cancel</a>
+                <button type="button" class="btn btn-uc-main" data-next-step>Continue</button>
+            </div>
+        </fieldset>
+
+        <fieldset class="case-wizard-panel" data-step-panel="2" hidden>
+            <legend>Tell us what happened</legend>
+            <div class="case-form-grid">
+                <div>
+                    <span class="form-label">Reason</span>
+                    <div class="case-choice-grid">
+                        <% reportReasons.forEach((reason) => { %>
+                            <label class="case-choice">
+                                <input type="radio" name="reason" value="<%= reason %>" <%= formData.reason === reason ? 'checked' : '' %> required>
+                                <span><strong><%= reasonLabels[reason] || reason.replaceAll('_', ' ') %></strong></span>
+                            </label>
+                        <% }); %>
+                    </div>
+                </div>
+                <div>
+                    <label for="reportBody" class="form-label">What happened?</label>
+                    <textarea id="reportBody" name="body" class="form-control" rows="7" maxlength="1000" required aria-describedby="reportBodyHelp"><%= formData.body || '' %></textarea>
+                    <div id="reportBodyHelp" class="form-text">Include dates, behaviour, payments, or meetup details. Be factual; unresolved reports are not violations.</div>
+                </div>
+                <div class="case-check-grid">
+                    <label class="form-check"><input name="occurredOffline" class="form-check-input" type="checkbox" <%= formData.occurredOffline ? 'checked' : '' %>><span class="form-check-label">This happened during an in-person meetup</span></label>
+                    <label class="form-check"><input name="moneyExchanged" class="form-check-input" type="checkbox" <%= formData.moneyExchanged ? 'checked' : '' %>><span class="form-check-label">Money was exchanged or sent</span></label>
+                    <label class="form-check"><input name="contactedElsewhere" class="form-check-input" type="checkbox" <%= formData.contactedElsewhere ? 'checked' : '' %>><span class="form-check-label">They contacted me outside UniCycle</span></label>
+                    <label class="form-check"><input name="transactionRelated" class="form-check-input" type="checkbox" <%= formData.transactionRelated ? 'checked' : '' %>><span class="form-check-label">This concerns a planned or completed transaction</span></label>
+                    <label class="form-check case-check-urgent"><input name="immediateDanger" class="form-check-input" type="checkbox" <%= formData.immediateDanger ? 'checked' : '' %>><span class="form-check-label">This involves an immediate threat to physical safety</span></label>
+                </div>
+                <div class="case-safety-note"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i><div><strong>Immediate threat?</strong> Contact 911. UniCycle reports are reviewed by people and are not a real-time emergency service.</div></div>
+            </div>
+            <div class="case-action-row case-action-row--between">
+                <button type="button" class="btn btn-uc-subtle" data-previous-step>Back</button>
+                <button type="button" class="btn btn-uc-main" data-next-step>Review report</button>
+            </div>
+        </fieldset>
+
+        <fieldset class="case-wizard-panel" data-step-panel="3" hidden>
+            <legend>Review and submit</legend>
+            <div class="case-review" aria-live="polite">
+                <div><span>Attached context</span><strong data-review-context><%= selectedContext?.label || 'Not selected' %></strong></div>
+                <div><span>Reason</span><strong data-review-reason>Not selected</strong></div>
+                <div><span>Immediate threat</span><strong data-review-urgent>No</strong></div>
+                <div class="case-review-full"><span>Your statement</span><p data-review-body></p></div>
+            </div>
+            <div class="case-help-note"><i class="bi bi-shield-check" aria-hidden="true"></i><div><strong>Evidence is preserved, not judged automatically.</strong> Authorized staff review the context, statement, and policy before any reversible action. Report count alone never establishes a violation.</div></div>
+            <label class="form-check mt-4"><input id="confirmReport" class="form-check-input" type="checkbox" required><span class="form-check-label">I confirm this report is accurate to the best of my knowledge.</span></label>
+            <div class="case-action-row case-action-row--between">
+                <button type="button" class="btn btn-uc-subtle" data-previous-step>Back</button>
+                <button type="submit" class="btn btn-danger"><i class="bi bi-flag me-2" aria-hidden="true"></i>Submit report</button>
+            </div>
+        </fieldset>
     </form>
 </section>
+<script src="/js/case-forms.js" defer></script>

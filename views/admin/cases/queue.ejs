@@ -10,12 +10,22 @@
             : ['senior_moderator', 'administrator'];
     const assignableStaff = staff.filter((member) => eligibleStaffRoles.includes(member.staffRole || 'administrator'));
     const permanentApprovers = staff.filter((member) => ['senior_moderator', 'administrator'].includes(member.staffRole || 'administrator'));
+    const queueStatuses = queue === 'support'
+        ? statuses.filter((status) => ['new', 'triaged', 'assigned', 'in_progress', 'waiting_on_requester', 'reopened', 'resolved', 'closed'].includes(status))
+        : queue === 'appeals'
+            ? statuses.filter((status) => ['new', 'assigned', 'in_progress', 'waiting_on_requester', 'resolved', 'closed'].includes(status))
+            : statuses;
+
+    // Find the reported student in the participants list
+    const reportedParticipant = selectedCase?.participants?.find(p => p.participantRole === 'reported_student' || p.participantRole === 'subject');
+    const reporterParticipant = selectedCase?.participants?.find(p => p.participantRole === 'reporter' || p.participantRole === 'requester');
 %>
 <section class="case-page" aria-labelledby="admin-case-title">
-    <header class="case-queue-head">
+    <header class="case-queue-head mb-3">
         <div>
             <span class="case-eyebrow">Trust &amp; support operations</span>
-            <h1 id="admin-case-title"><%= queueLabels[queue] %> queue</h1>
+            <h1 id="admin-case-title"><%= queueTitle %></h1>
+            <p class="case-queue-description"><%= queueDescription %></p>
         </div>
         <nav class="case-tabs" aria-label="Case queues">
             <% if (staffCapabilities.viewSupport) { %><a href="/admin/support" class="<%= queue === 'support' ? 'is-active' : '' %>">Support <%= counts.support || counts.technical_issue || counts.feedback ? `(${(counts.support || 0) + (counts.technical_issue || 0) + (counts.feedback || 0)})` : '' %></a><% } %>
@@ -24,11 +34,34 @@
         </nav>
     </header>
 
+    <div class="case-kpi-grid" aria-label="Queue attention items">
+        <a href="<%= queueUrl %>?attention=needs_review" class="case-kpi <%= filters.attention === 'needs_review' ? 'is-active' : '' %>"><span>Needs Review</span><strong><%= metrics.needsReview %></strong></a>
+        <a href="<%= queueUrl %>?priority=urgent" class="case-kpi <%= filters.priority === 'urgent' ? 'is-active' : '' %>"><span>Urgent</span><strong><%= metrics.urgent %></strong></a>
+        <a href="<%= queueUrl %>?assignedTo=unassigned" class="case-kpi <%= filters.assignedTo === 'unassigned' ? 'is-active' : '' %>"><span>Unassigned</span><strong><%= metrics.unassigned %></strong></a>
+        <% if (queue === 'reports') { %>
+            <a href="<%= queueUrl %>?attention=waiting" class="case-kpi <%= filters.attention === 'waiting' ? 'is-active' : '' %>"><span>Waiting on Student</span><strong><%= metrics.waitingOnStudent %></strong></a>
+            <a href="<%= queueUrl %>?overdueOnly=1" class="case-kpi <%= filters.overdueOnly ? 'is-active' : '' %>"><span>Overdue</span><strong><%= metrics.overdue %></strong></a>
+            <a href="<%= queueUrl %>?attention=resolved_week" class="case-kpi <%= filters.attention === 'resolved_week' ? 'is-active' : '' %>"><span>Resolved This Week</span><strong><%= metrics.resolvedThisWeek %></strong></a>
+        <% } %>
+    </div>
+
+    <% if (queue === 'reports') { %>
+        <nav class="case-type-tabs" aria-label="Report types">
+            <a href="/admin/reports" class="<%= !filters.subjectType && !filters.context ? 'is-active' : '' %>">All</a>
+            <a href="/admin/reports?subjectType=listing" class="<%= filters.subjectType === 'listing' ? 'is-active' : '' %>">Listings</a>
+            <a href="/admin/reports?subjectType=account" class="<%= filters.subjectType === 'account' ? 'is-active' : '' %>">Accounts</a>
+            <a href="/admin/reports?subjectType=messages" class="<%= filters.subjectType === 'messages' ? 'is-active' : '' %>">Messages</a>
+            <a href="/admin/reports?context=transactions" class="<%= filters.context === 'transactions' ? 'is-active' : '' %>">Transactions</a>
+            <a href="/admin/reports?context=safety" class="<%= filters.context === 'safety' ? 'is-active' : '' %>">Safety</a>
+        </nav>
+    <% } %>
+
+    <!-- Search & Filter Row -->
     <form action="<%= queueUrl %>" method="GET" class="case-filter-row" aria-label="Queue filters">
         <input name="search" class="form-control case-filter-search" value="<%= filters.search %>" placeholder="Reference, subject, or student">
         <select name="status" class="form-select case-filter-select" aria-label="Status">
             <option value="">All statuses</option>
-            <% statuses.forEach((status) => { %><option value="<%= status %>" <%= filters.status === status ? 'selected' : '' %>><%= status.replaceAll('_', ' ') %></option><% }) %>
+            <% queueStatuses.forEach((status) => { %><option value="<%= status %>" <%= filters.status === status ? 'selected' : '' %>><%= status.replaceAll('_', ' ') %></option><% }) %>
         </select>
         <select name="priority" class="form-select case-filter-select" aria-label="Priority">
             <option value="">All priorities</option>
@@ -39,151 +72,501 @@
             <option value="unassigned" <%= filters.assignedTo === 'unassigned' ? 'selected' : '' %>>Unassigned</option>
             <% staff.forEach((member) => { %><option value="<%= member.id %>" <%= String(filters.assignedTo) === String(member.id) ? 'selected' : '' %>><%= member.firstName %> <%= member.lastName %></option><% }) %>
         </select>
+        <% if (queue === 'reports') { %>
+            <select name="subjectType" class="form-select case-filter-select" aria-label="Report type">
+                <option value="">All types</option>
+                <option value="listing" <%= filters.subjectType === 'listing' ? 'selected' : '' %>>Listings</option>
+                <option value="account" <%= filters.subjectType === 'account' ? 'selected' : '' %>>Accounts</option>
+                <option value="messages" <%= filters.subjectType === 'messages' ? 'selected' : '' %>>Messages</option>
+            </select>
+            <select name="reason" class="form-select case-filter-select" aria-label="Report reason">
+                <option value="">All reasons</option>
+                <% reportReasons.forEach((reason) => { %><option value="<%= reason %>" <%= filters.reason === reason ? 'selected' : '' %>><%= reason.replaceAll('_', ' ') %></option><% }) %>
+            </select>
+            <label class="case-date-filter">From<input name="dateFrom" type="date" class="form-control" value="<%= filters.dateFrom %>"></label>
+            <label class="case-date-filter">To<input name="dateTo" type="date" class="form-control" value="<%= filters.dateTo %>"></label>
+            <label class="form-check case-overdue-filter"><input name="overdueOnly" value="1" class="form-check-input" type="checkbox" <%= filters.overdueOnly ? 'checked' : '' %>><span class="form-check-label">Overdue only</span></label>
+        <% } %>
         <button class="btn btn-uc-subtle" type="submit"><i class="bi bi-funnel me-2" aria-hidden="true"></i>Filter</button>
+        <a class="btn btn-link" href="<%= queueUrl %>">Clear filters</a>
     </form>
 
-    <% if (!cases.length) { %>
+    <% if (!cases.length && !selectedCase) { %>
         <div class="case-empty"><i class="bi bi-inbox fs-2" aria-hidden="true"></i><h2 class="h4 mt-3">Queue clear</h2><p>No cases match these filters.</p></div>
     <% } else { %>
         <div class="case-workspace">
+            <!-- Sidebar cases list -->
             <aside class="case-list-pane" aria-label="<%= queueLabels[queue] %> cases">
                 <div class="case-list-head"><span class="case-section-label"><%= cases.length %> visible</span></div>
                 <ul class="case-list">
-                    <% cases.forEach((item) => { %>
-                        <li class="case-list-item">
-                            <a href="<%= queueUrl %>?case=<%= item.id %>" class="case-list-link <%= String(item.id) === selectedId ? 'is-active' : '' %>" <%= String(item.id) === selectedId ? 'aria-current="page"' : '' %>>
-                                <span class="case-list-top"><span class="case-reference"><%= item.reference %></span><span class="case-priority case-priority--<%= item.priority %>"><%= item.priority %></span></span>
-                                <span class="case-list-subject"><%= item.subject %></span>
-                                <span class="case-list-bottom"><span class="case-status"><%= item.internalStatus.replaceAll('_', ' ') %></span><time class="case-meta" datetime="<%= new Date(item.updatedAt).toISOString() %>" title="<%= formatDateTime(item.updatedAt) %>"><%= timeAgo(item.updatedAt) %></time></span>
+                    <% cases.forEach((item) => {
+                        const isUrgent = item.priority === 'urgent';
+                        const isHigh = item.priority === 'high';
+                        const isOverdue = item.dueAt
+                            && !['resolved', 'closed', 'withdrawn'].includes(item.internalStatus)
+                            && new Date(item.dueAt).getTime() < Date.now();
+                        const isNew = item.internalStatus === 'new';
+
+                        let borderClass = '';
+                        if (isUrgent || isHigh) borderClass = 'border-start border-danger border-3';
+                        else if (isOverdue) borderClass = 'border-start border-warning border-3';
+                    %>
+                        <li class="case-list-item <%= borderClass %>">
+                            <a href="<%= queueUrl %>/<%= item.id %><%= filterQuery ? `?${filterQuery}` : '' %>" class="case-list-link <%= String(item.id) === selectedId ? 'is-active' : '' %>" <%= String(item.id) === selectedId ? 'aria-current="page"' : '' %>>
+                                <span class="case-list-top">
+                                    <span class="case-reference"><%= item.reference %></span>
+                                    <div class="d-flex gap-1 align-items-center">
+                                        <% if (isUrgent || isHigh) { %><span class="badge bg-danger small" style="font-size: 0.65rem;"><%= item.priority.toUpperCase() %></span><% } %>
+                                        <% if (isOverdue) { %><span class="case-due-status is-overdue"><i class="bi bi-clock-history" aria-hidden="true"></i> Overdue</span><% } %>
+                                    </div>
+                                </span>
+                                <span class="case-list-subject <%= isNew ? 'fw-bold text-dark' : '' %>"><%= item.subject %></span>
+                                <span class="case-list-bottom">
+                                    <span class="case-status text-capitalize"><%= item.internalStatus.replaceAll('_', ' ') %></span>
+                                    <span class="case-meta">Age <%= timeAgo(item.createdAt) %><% if (item.dueAt) { %> · due <%= formatDateTime(item.dueAt) %><% } %></span>
+                                </span>
                             </a>
                         </li>
                     <% }) %>
                 </ul>
             </aside>
 
+            <!-- Case details main workspace -->
             <article class="case-detail-pane">
                 <% if (selectedCase) { %>
                     <header class="case-detail-head">
-                        <div><span class="case-reference"><%= selectedCase.reference %> · <%= selectedCase.caseType.replaceAll('_', ' ') %></span><h2><%= selectedCase.subject %></h2></div>
-                        <span class="case-priority case-priority--<%= selectedCase.priority %>"><%= selectedCase.priority %></span>
+                        <div><span class="case-reference text-uppercase"><%= selectedCase.reference %> · <%= selectedCase.caseType.replaceAll('_', ' ') %></span><h2 class="mt-1"><%= selectedCase.subject %></h2></div>
+                        <div class="case-detail-head-actions">
+                            <span class="case-priority case-priority--<%= selectedCase.priority %> text-uppercase"><%= selectedCase.priority %></span>
+                            <a href="<%= queueBackUrl %>" class="btn btn-uc-subtle btn-sm"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Back to queue</a>
+                        </div>
                     </header>
                     <div class="case-detail-scroll">
                         <section class="case-detail-section">
                             <div class="case-detail-meta">
                                 <span><strong>Requester:</strong> <%= selectedCase.creator ? `${selectedCase.creator.firstName} ${selectedCase.creator.lastName}` : (selectedCase.supportDetails?.contactEmail || 'Anonymous contact') %></span>
-                                <span class="case-status"><%= selectedCase.internalStatus.replaceAll('_', ' ') %></span>
+                                <span class="case-status text-capitalize font-weight-bold" style="background: var(--UC-SURFACE);"><%= selectedCase.internalStatus.replaceAll('_', ' ') %></span>
                             </div>
+                            <dl class="case-service-summary">
+                                <div><dt>Age</dt><dd><%= timeAgo(selectedCase.createdAt) %></dd></div>
+                                <div><dt>Service deadline</dt><dd><%= selectedCase.dueAt ? formatDateTime(selectedCase.dueAt) : 'Not configured' %></dd></div>
+                                <div><dt>Deadline status</dt><dd><%= selectedCase.dueAt && new Date(selectedCase.dueAt).getTime() < Date.now() && !['resolved', 'closed', 'withdrawn'].includes(selectedCase.internalStatus) ? 'Overdue' : 'On track' %></dd></div>
+                                <div><dt>Priority</dt><dd><%= selectedCase.priority %></dd></div>
+                            </dl>
                             <% if (selectedCase.reportDetails) { %>
-                                <div class="case-help-note mt-3"><i class="bi bi-flag" aria-hidden="true"></i><div><strong><%= selectedCase.reportDetails.reason.replaceAll('_', ' ') %></strong><br>Suggested priority is evidence-informed and never triggers automatic enforcement.</div></div>
+                                <div class="case-help-note mt-3"><i class="bi bi-flag text-danger" aria-hidden="true"></i><div><strong>Report Reason: <%= selectedCase.reportDetails.reason.replaceAll('_', ' ') %></strong><br>Suggested priority is evidence-informed and never triggers automatic enforcement.</div></div>
                             <% } %>
                         </section>
 
-                        <% if (selectedCase.subjects.length) { %>
-                            <section class="case-detail-section">
-                                <h3 class="case-section-label mb-3">Verified subjects</h3>
-                                <div class="case-context-grid">
-                                    <% selectedCase.subjects.forEach((subject) => { %><div class="case-context-item"><div class="case-meta"><%= subject.subjectType %> · #<%= subject.subjectId %></div><strong><%= subject.label %></strong></div><% }) %>
-                                </div>
-                            </section>
-                        <% } %>
+                        <div class="row g-4 p-4">
+                            <!-- Left Detail: Conversation & Snapshots -->
+                            <div class="col-lg-8">
+                                <% if (selectedCase.subjects.length) { %>
+                                    <div class="mb-4">
+                                        <h3 class="case-section-label mb-3">Linked subjects</h3>
+                                        <div class="case-context-grid">
+                                            <% selectedCase.subjects.forEach((subject) => { %>
+                                                <div class="case-context-item rounded p-3">
+                                                    <div class="case-meta text-uppercase small" style="font-size: 0.7rem;"><%= subject.subjectType %> · #<%= subject.subjectId %></div>
+                                                    <strong class="d-block mt-1"><%= subject.label %></strong>
+                                                </div>
+                                            <% }) %>
+                                        </div>
+                                    </div>
+                                <% } %>
 
-                        <section class="case-detail-section">
-                            <h3 class="case-section-label mb-3">Public conversation</h3>
-                            <div class="case-message-list">
-                                <% selectedCase.messages.forEach((message) => { %>
-                                    <article class="case-message <%= message.authorType === 'staff' ? 'case-message--staff' : '' %>">
-                                        <div class="case-message-meta"><strong><%= message.authorType === 'staff' ? 'Staff' : 'Requester' %></strong><time class="case-meta"><%= formatDateTime(message.createdAt) %></time></div>
-                                        <p><%= message.body %></p>
-                                    </article>
-                                <% }) %>
+                                <!-- Conversation Thread -->
+                                <section class="mb-4">
+                                    <h3 class="case-section-label mb-3"><%= queue === 'reports' ? 'Reporter statement and public follow-up' : queue === 'appeals' ? 'Appeal statement and correspondence' : 'Support conversation' %></h3>
+                                    <div class="case-message-list">
+                                        <% selectedCase.messages.forEach((message) => { %>
+                                            <article class="case-message <%= message.authorType === 'staff' ? 'case-message--staff' : '' %>">
+                                                <div class="case-message-meta"><strong><%= message.authorType === 'staff' ? 'Staff Response' : 'Requester' %></strong><time class="case-meta"><%= formatDateTime(message.createdAt) %></time></div>
+                                                <p><%= message.body %></p>
+                                            </article>
+                                        <% }) %>
+                                    </div>
+                                </section>
+
+                                <% if (selectedCase.reportDetails?.incidentAnswers) { %>
+                                    <section class="case-evidence-section mb-4">
+                                        <h3 class="case-section-label">Structured answers</h3>
+                                        <dl class="case-structured-answers">
+                                            <% Object.entries(selectedCase.reportDetails.incidentAnswers).forEach(([key, value]) => { %>
+                                                <div><dt><%= key.replace(/([A-Z])/g, ' $1').replaceAll('_', ' ') %></dt><dd><%= value ? 'Yes' : 'No' %></dd></div>
+                                            <% }) %>
+                                        </dl>
+                                    </section>
+                                <% } %>
+
+                                <!-- Visual Evidence Snapshots (Captured vs Current) -->
+                                <% if (selectedCase.evidence.length) { %>
+                                    <section class="mb-4">
+                                        <h3 class="case-section-label mb-3">Immutable Evidence Snapshots</h3>
+                                        <% selectedCase.evidence.forEach((ev) => { %>
+                                            <div class="card border-0 bg-light p-3 mb-3">
+                                                <span class="case-reference text-uppercase font-monospace" style="font-size: 0.72rem;"><%= ev.evidenceType.replaceAll('_', ' ') %> · Captured <%= formatDateTime(ev.createdAt) %></span>
+
+                                                <% if (ev.evidenceType === 'listing_snapshot' && ev.snapshot) { %>
+                                                    <% const currentListing = selectedCase.subjects.find((subject) => subject.subjectType === 'listing' && String(subject.subjectId) === String(ev.subjectId))?.listing; %>
+                                                    <div class="border rounded p-3 bg-white mt-2">
+                                                        <h4 class="h6 font-weight-bold mb-2">Preserved Listing Details</h4>
+                                                        <div class="row g-2 text-muted small">
+                                                            <div class="col-sm-3 fw-bold">Title:</div><div class="col-sm-9 text-dark"><%= ev.snapshot.title %></div>
+                                                            <div class="col-sm-3 fw-bold">Asking Price:</div><div class="col-sm-9 text-dark">$<%= ev.snapshot.askingPrice %></div>
+                                                            <div class="col-sm-3 fw-bold">Condition:</div><div class="col-sm-9 text-dark text-capitalize"><%= ev.snapshot.condition %></div>
+                                                            <div class="col-sm-3 fw-bold">Description:</div><div class="col-sm-9 text-dark" style="white-space: pre-wrap;"><%= ev.snapshot.description %></div>
+                                                            <div class="col-sm-3 fw-bold">Meetup Spot:</div><div class="col-sm-9 text-dark"><%= ev.snapshot.meetupLocation || 'None specified' %></div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="case-current-comparison mt-2">
+                                                        <h4>Current listing comparison</h4>
+                                                        <% if (currentListing) { %>
+                                                            <dl><div><dt>Current title</dt><dd><%= currentListing.title %></dd></div><div><dt>Current status</dt><dd><%= currentListing.status %></dd></div></dl>
+                                                        <% } else { %>
+                                                            <p>The listing is no longer available in the current marketplace view. The preserved snapshot remains unchanged.</p>
+                                                        <% } %>
+                                                    </div>
+                                                <% } else if (ev.evidenceType === 'message_snapshot' || ev.evidenceType === 'chat_transcript' || ev.snapshot?.messages) { %>
+                                                    <div class="border rounded p-3 bg-white mt-2">
+                                                        <h4 class="h6 font-weight-bold mb-2">Preserved Chat Segment</h4>
+                                                        <div class="d-flex flex-column gap-2" style="max-height: 320px; overflow-y: auto;">
+                                                            <% (ev.snapshot.messages || []).forEach(msg => {
+                                                                const isReported = String(msg.id) === String(ev.snapshot.selectedMessageId);
+                                                            %>
+                                                                <div class="p-2 rounded <%= isReported ? 'bg-danger-subtle border-start border-danger border-3' : 'bg-light' %>" style="font-size: 0.85rem;">
+                                                                    <div class="d-flex justify-content-between font-monospace" style="font-size: 0.72rem;">
+                                                                        <strong>Sender #<%= msg.senderId %></strong>
+                                                                        <span><%= timeAgo(msg.createdAt) %></span>
+                                                                    </div>
+                                                                    <p class="mb-0 mt-1 text-dark"><%= msg.body %></p>
+                                                                    <% if (isReported) { %>
+                                                                        <span class="badge bg-danger mt-1 text-uppercase" style="font-size: 0.6rem;">Reported message</span>
+                                                                    <% } %>
+                                                                </div>
+                                                            <% }) %>
+                                                        </div>
+                                                    </div>
+                                                <% } else { %>
+                                                    <details class="mt-2">
+                                                        <summary class="small text-primary">View Raw Evidence Metadata</summary>
+                                                        <pre class="case-evidence mt-2 rounded bg-dark text-white p-3" style="font-size: 0.75rem;"><%= JSON.stringify(ev.snapshot, null, 2) %></pre>
+                                                    </details>
+                                                <% } %>
+                                            </div>
+                                        <% }) %>
+                                    </section>
+                                <% } %>
+
+                                <% if (selectedCase.events.length) { %>
+                                    <section class="case-evidence-section mb-4">
+                                        <h3 class="case-section-label">Timeline</h3>
+                                        <ol class="case-timeline">
+                                            <% selectedCase.events.forEach((event) => { %>
+                                                <li><span><%= event.eventType.replaceAll('_', ' ') %></span><time datetime="<%= new Date(event.createdAt).toISOString() %>"><%= formatDateTime(event.createdAt) %></time></li>
+                                            <% }) %>
+                                        </ol>
+                                    </section>
+                                <% } %>
                             </div>
-                        </section>
 
-                        <% if (selectedCase.evidence.length) { %>
-                            <section class="case-detail-section">
-                                <h3 class="case-section-label mb-3">Immutable evidence</h3>
-                                <% selectedCase.evidence.forEach((evidence) => { %><details class="mb-2"><summary><%= evidence.evidenceType.replaceAll('_', ' ') %> · <%= formatDateTime(evidence.createdAt) %></summary><pre class="case-evidence mt-2"><%= JSON.stringify(evidence.snapshot, null, 2) %></pre></details><% }) %>
-                            </section>
-                        <% } %>
+                            <div class="col-lg-4">
+                                <% if (selectedCase.accountContext) { %>
+                                    <section class="case-management-card mb-4" aria-labelledby="account-context-title">
+                                        <h3 id="account-context-title" class="case-section-label">Account and Moderation Context</h3>
+                                        <dl class="case-account-context">
+                                            <div><dt>Verification</dt><dd><%= selectedCase.accountContext.verificationStatus %></dd></div>
+                                            <div><dt>Account age</dt><dd><%= timeAgo(selectedCase.accountContext.createdAt) %></dd></div>
+                                            <div><dt>Active restrictions</dt><dd><%= selectedCase.accountContext.activeRestrictions %></dd></div>
+                                            <div><dt>Completed moderation actions</dt><dd><%= selectedCase.accountContext.completedActions %></dd></div>
+                                            <div><dt>Related open cases</dt><dd><%= selectedCase.accountContext.relatedOpenCases %></dd></div>
+                                        </dl>
+                                        <p class="case-context-disclaimer">Previous reports provide context but do not independently establish a violation.</p>
+                                    </section>
+                                <% } %>
 
-                        <section class="case-detail-section">
-                            <h3 class="case-section-label mb-3">Private attachments</h3>
-                            <% if (selectedCase.attachments.length) { %><ul class="list-unstyled"><% selectedCase.attachments.forEach((attachment) => { %><li class="mb-2"><% if (attachment.storageStatus === 'active') { %><a href="/support/evidence/<%= attachment.id %>"><i class="bi bi-paperclip me-2" aria-hidden="true"></i><%= attachment.originalFilename %></a><% } else { %><span><i class="bi bi-hourglass-split me-2" aria-hidden="true"></i><%= attachment.originalFilename %> · quarantined</span><% } %> <span class="case-meta"><%= Math.ceil(attachment.byteSize / 1024) %> KB</span></li><% }) %></ul><% } else { %><p class="text-muted small">No private attachments.</p><% } %>
-                            <% if (selectedCase.attachments.length < 5) { %><form action="/admin/<%= queue %>/<%= selectedCase.id %>/evidence" method="POST" enctype="multipart/form-data" class="case-action-row"><input name="evidence" type="file" class="form-control" accept="image/jpeg,image/png,image/webp,application/pdf" aria-label="Evidence file" required><button class="btn btn-uc-subtle" type="submit">Add evidence</button></form><% } %>
-                        </section>
+                                <% if (selectedCase.relatedCases?.length) { %>
+                                    <section class="case-management-card mb-4">
+                                        <h3 class="case-section-label">Related cases</h3>
+                                        <ul class="case-related-list">
+                                            <% selectedCase.relatedCases.forEach((related) => { %>
+                                                <li><a href="/admin/<%= related.caseType === 'appeal' ? 'appeals' : related.caseType === 'report' ? 'reports' : 'support' %>/<%= related.id %>"><%= related.reference %></a><span><%= related.internalStatus.replaceAll('_', ' ') %></span></li>
+                                            <% }) %>
+                                        </ul>
+                                    </section>
+                                <% } %>
 
-                        <% if (selectedCase.internalNotes.length || selectedCase.events.length) { %>
-                            <section class="case-detail-section">
-                                <h3 class="case-section-label mb-3">Audit trail &amp; internal notes</h3>
-                                <div class="case-timeline">
-                                    <% selectedCase.internalNotes.forEach((note) => { %><div class="case-context-item"><div class="case-meta">Internal note · <%= formatDateTime(note.createdAt) %></div><p class="mb-0 mt-2"><%= note.body %></p></div><% }) %>
-                                    <% selectedCase.events.slice(-8).reverse().forEach((event) => { %><div><span class="case-meta"><%= event.eventType.replaceAll('_', ' ') %> · <%= formatDateTime(event.createdAt) %></span><% if (event.reason) { %><div><%= event.reason %></div><% } %></div><% }) %>
+                                <!-- Case Attachments -->
+                                <div class="card border-0 bg-light p-3 mb-4">
+                                    <span class="case-section-label mb-2">Private attachments</span>
+                                    <% if (selectedCase.attachments.length) { %>
+                                        <ul class="list-unstyled mb-3" style="font-size: 0.85rem;">
+                                            <% selectedCase.attachments.forEach((attachment) => { %>
+                                                <li class="mb-2">
+                                                    <% if (attachment.storageStatus === 'active') { %>
+                                                        <a href="/support/evidence/<%= attachment.id %>"><i class="bi bi-paperclip me-1" aria-hidden="true"></i><%= attachment.originalFilename %></a>
+                                                    <% } else { %>
+                                                        <span><i class="bi bi-hourglass-split me-1" aria-hidden="true"></i><%= attachment.originalFilename %> · quarantined</span>
+                                                    <% } %>
+                                                    <span class="case-meta">(<%= Math.ceil(attachment.byteSize / 1024) %> KB)</span>
+                                                </li>
+                                            <% }) %>
+                                        </ul>
+                                    <% } else { %>
+                                        <p class="text-muted small">No private attachments.</p>
+                                    <% } %>
+                                    <% if (selectedCase.attachments.length < 5) { %>
+                                        <form action="/admin/<%= queue %>/<%= selectedCase.id %>/evidence" method="POST" enctype="multipart/form-data" class="d-flex flex-column gap-2 mt-2">
+                                            <input name="evidence" type="file" class="form-control form-control-sm" accept="image/jpeg,image/png,image/webp,application/pdf" aria-label="Evidence file" required>
+                                            <button class="btn btn-sm btn-uc-subtle w-100" type="submit">Add evidence</button>
+                                        </form>
+                                    <% } %>
                                 </div>
-                            </section>
-                        <% } %>
+                            </div>
+                        </div>
 
-                        <div class="case-admin-actions">
+                        <!-- Composers and Action Toolbox -->
+                        <div class="case-admin-actions p-4 bg-light border-top">
                             <% if (selectedCase.creator) { %>
-                            <form action="/admin/<%= queue %>/<%= selectedCase.id %>/reply" method="POST" class="case-admin-form">
-                                <h3 class="h6">Public reply</h3>
-                                <label class="form-label" for="messageKind">Reply type</label><select id="messageKind" name="messageKind" class="form-select mb-3"><option value="reply">Reply</option><option value="information_request">Request information</option><option value="resolution_summary">Resolution summary</option></select>
-                                <textarea name="body" class="form-control" rows="3" maxlength="2000" required></textarea>
-                                <div class="case-action-row justify-content-end mt-3"><button class="btn btn-uc-main" type="submit"><i class="bi bi-send me-2" aria-hidden="true"></i>Send reply</button></div>
-                            </form>
+                                <form action="/admin/<%= queue %>/<%= selectedCase.id %>/reply" method="POST" class="case-admin-form case-public-composer mb-4">
+                                    <!-- Recipient Safety Label -->
+                                    <div class="alert alert-warning border-0 p-2 mb-3 d-flex align-items-center gap-2" role="alert" style="font-size: 0.82rem;">
+                                        <i class="bi bi-shield-exclamation text-warning fs-5" aria-hidden="true"></i>
+                                        <span>
+                                            <strong>Sending Public Reply To:</strong> <%= selectedCase.creator.firstName %> <%= selectedCase.creator.lastName %> (<%= selectedCase.creator.email %>)
+                                        </span>
+                                    </div>
+                                    <h3 class="h6 font-weight-bold">Public reply</h3>
+                                    <div class="mb-3">
+                                        <label class="form-label" for="messageKind">Reply type</label>
+                                        <select id="messageKind" name="messageKind" class="form-select">
+                                            <option value="reply">Reply / Announcement</option>
+                                            <option value="information_request">Request information</option>
+                                            <option value="resolution_summary">Resolution summary</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label visually-hidden" for="replyBody">Message Body</label>
+                                        <textarea id="replyBody" name="body" class="form-control" rows="3" placeholder="Write reply to student..." maxlength="2000" required></textarea>
+                                    </div>
+                                    <div class="case-action-row justify-content-end"><button class="btn btn-uc-main px-4" type="submit"><i class="bi bi-send me-2" aria-hidden="true"></i>Send reply</button></div>
+                                </form>
                             <% } else { %>
-                                <div class="case-help-note"><i class="bi bi-envelope" aria-hidden="true"></i><div><strong>One-way public inquiry.</strong><br>This requester has no authenticated case access. Handle and resolve the case internally; do not place sensitive details in email.</div></div>
+                                <div class="case-help-note mb-4"><i class="bi bi-envelope" aria-hidden="true"></i><div><strong>One-way public inquiry.</strong><br>This requester has no authenticated case access. Handle and resolve the case internally; do not place sensitive details in email.</div></div>
                             <% } %>
 
-                            <form action="/admin/<%= queue %>/<%= selectedCase.id %>/update" method="POST" class="case-admin-form">
-                                <h3 class="h6">Case controls</h3>
-                                <div class="case-admin-grid">
-                                    <div><label class="form-label" for="caseStatus">Status</label><select id="caseStatus" name="status" class="form-select"><% statuses.forEach((status) => { %><option value="<%= status %>" <%= selectedCase.internalStatus === status ? 'selected' : '' %>><%= status.replaceAll('_', ' ') %></option><% }) %></select></div>
-                                    <div><label class="form-label" for="casePriority">Priority</label><select id="casePriority" name="priority" class="form-select"><% priorities.forEach((priority) => { %><option value="<%= priority %>" <%= selectedCase.priority === priority ? 'selected' : '' %>><%= priority %></option><% }) %></select></div>
-                                    <div><label class="form-label" for="caseAssignee">Assignee</label><select id="caseAssignee" name="assignedTo" class="form-select"><option value="">Unassigned</option><% assignableStaff.forEach((member) => { %><option value="<%= member.id %>" <%= String(selectedCase.assignedToId) === String(member.id) ? 'selected' : '' %>><%= member.firstName %> <%= member.lastName %> · <%= member.staffRole || 'administrator' %></option><% }) %></select></div>
-                                    <div><label class="form-label" for="caseReason">Change reason</label><input id="caseReason" name="reason" class="form-control" maxlength="255"></div>
+                            <!-- Case controls and Workflow buttons -->
+                            <form action="/admin/<%= queue %>/<%= selectedCase.id %>/update" method="POST" class="case-admin-form case-internal-composer" id="adminCaseUpdateForm">
+                                <div class="case-internal-recipient"><i class="bi bi-lock-fill" aria-hidden="true"></i><strong>Staff-only workspace</strong> — never shown to students</div>
+                                <h3 class="h6 font-weight-bold mb-3">Case management and internal notes</h3>
+
+                                <% if (selectedCase.internalNotes.length) { %>
+                                    <div class="case-internal-note-list" aria-label="Existing internal notes">
+                                        <% selectedCase.internalNotes.forEach((note) => { %>
+                                            <article><strong><%= note.author ? `${note.author.firstName} ${note.author.lastName}` : 'Staff member' %></strong><time><%= formatDateTime(note.createdAt) %></time><p><%= note.body %></p></article>
+                                        <% }) %>
+                                    </div>
+                                <% } %>
+
+                                <!-- Explicit Workflow Buttons -->
+                                <div class="mb-3">
+                                    <span class="form-label d-block mb-2">Workflow Actions:</span>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        <% if (selectedCase.internalStatus === 'new') { %>
+                                            <button type="button" class="btn btn-sm btn-outline-primary" onclick="triggerWorkflow('triaged')"><i class="bi bi-check-circle me-1" aria-hidden="true"></i> Acknowledge / Triage</button>
+                                        <% } %>
+                                        <% if (['new', 'triaged', 'assigned'].includes(selectedCase.internalStatus)) { %>
+                                            <button type="button" class="btn btn-sm btn-outline-info" onclick="triggerWorkflow('investigating')"><i class="bi bi-search me-1" aria-hidden="true"></i> Start Investigation</button>
+                                        <% } %>
+                                        <% if (!['resolved', 'closed', 'withdrawn'].includes(selectedCase.internalStatus)) { %>
+                                            <button type="button" class="btn btn-sm btn-outline-warning text-dark" onclick="triggerWorkflow('waiting_on_requester')"><i class="bi bi-question-circle me-1" aria-hidden="true"></i> Request Student Info</button>
+                                            <button type="button" class="btn btn-sm btn-outline-success" onclick="triggerWorkflow('resolved')"><i class="bi bi-check2-all me-1" aria-hidden="true"></i> Mark Resolved</button>
+                                        <% } %>
+                                        <% if (selectedCase.internalStatus === 'resolved') { %>
+                                            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="triggerWorkflow('closed')"><i class="bi bi-lock me-1" aria-hidden="true"></i> Close Ticket</button>
+                                        <% } %>
+                                        <% if (['closed', 'resolved'].includes(selectedCase.internalStatus)) { %>
+                                            <button type="button" class="btn btn-sm btn-outline-danger" onclick="triggerWorkflow('reopened')"><i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i> Reopen Ticket</button>
+                                        <% } %>
+                                    </div>
                                 </div>
-                                <label class="form-label mt-3" for="internalNote">Internal note</label><textarea id="internalNote" name="internalNote" class="form-control" rows="3" maxlength="1000"></textarea>
-                                <div class="case-action-row justify-content-end mt-3"><button class="btn btn-uc-subtle" type="submit"><i class="bi bi-check2 me-2" aria-hidden="true"></i>Save controls</button></div>
+
+                                <div class="case-admin-grid">
+                                    <div>
+                                        <label class="form-label" for="caseStatus">Manual Status Override</label>
+                                        <select id="caseStatus" name="status" class="form-select">
+                                            <% queueStatuses.forEach((status) => { %>
+                                                <option value="<%= status %>" <%= selectedCase.internalStatus === status ? 'selected' : '' %>><%= status.replaceAll('_', ' ') %></option>
+                                            <% }) %>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="form-label" for="casePriority">Priority</label>
+                                        <select id="casePriority" name="priority" class="form-select">
+                                            <% priorities.forEach((priority) => { %>
+                                                <option value="<%= priority %>" <%= selectedCase.priority === priority ? 'selected' : '' %>><%= priority %></option>
+                                            <% }) %>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="form-label" for="caseAssignee">Assignee</label>
+                                        <select id="caseAssignee" name="assignedTo" class="form-select">
+                                            <option value="">Unassigned</option>
+                                            <% assignableStaff.forEach((member) => { %>
+                                                <option value="<%= member.id %>" <%= String(selectedCase.assignedToId) === String(member.id) ? 'selected' : '' %>><%= member.firstName %> <%= member.lastName %> · <%= member.staffRole || 'administrator' %></option>
+                                            <% }) %>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="form-label" for="caseReason">Change Rationale</label>
+                                        <input id="caseReason" name="reason" class="form-control" placeholder="Required if changing priority" value="<%= filters.reason || '' %>" maxlength="255">
+                                    </div>
+                                </div>
+
+                                <div class="mt-3">
+                                    <label class="form-label" for="internalNote">Internal note <span class="text-muted small">(Staff only)</span></label>
+                                    <textarea id="internalNote" name="internalNote" class="form-control" rows="3" placeholder="Provide details of your action or note..." maxlength="1000"></textarea>
+                                </div>
+                                <div class="case-action-row justify-content-end mt-3">
+                                    <button class="btn btn-uc-subtle px-4" type="submit"><i class="bi bi-save me-2" aria-hidden="true"></i>Save updates</button>
+                                </div>
                             </form>
 
+                            <!-- Human Action Enforcement Toolbox -->
                             <% if (queue === 'reports' && subjectsForAction.length && staffCapabilities.enforceReversible) { %>
-                                <form action="/admin/reports/<%= selectedCase.id %>/actions" method="POST" class="case-admin-form">
-                                    <h3 class="h6">Apply human-reviewed action</h3>
+                                <form action="/admin/reports/<%= selectedCase.id %>/actions" method="POST" class="case-admin-form mt-4 border rounded p-4 bg-white">
+                                    <h3 class="h6 font-weight-bold text-danger mb-3"><i class="bi bi-shield-exclamation me-1" aria-hidden="true"></i> Human Enforcement Toolbox</h3>
                                     <p class="text-muted small">Actions require a verified case subject and written rationale. Permanent suspension requires a different eligible approver.</p>
                                     <div class="case-admin-grid">
-                                        <div><label class="form-label" for="actionType">Action</label><select id="actionType" name="actionType" class="form-select" required><option value="">Choose action</option><% moderationActions.filter((action) => action !== 'reversal' && (staffCapabilities.enforcePermanent || action !== 'permanent_suspension')).forEach((action) => { %><option value="<%= action %>"><%= action.replaceAll('_', ' ') %></option><% }) %></select></div>
-                                        <div><label class="form-label" for="actionTarget">Verified target</label><select id="actionTarget" class="form-select" required onchange="const [type,id]=this.value.split(':'); this.form.targetType.value=type; this.form.targetId.value=id;"><option value="">Choose target</option><% subjectsForAction.forEach((subject) => { %><option value="<%= subject.subjectType %>:<%= subject.subjectId %>"><%= subject.subjectType %> · <%= subject.label %></option><% }) %></select><input type="hidden" name="targetType"><input type="hidden" name="targetId"></div>
-                                        <div><label class="form-label" for="actionEnds">Restriction ends</label><input id="actionEnds" name="endsAt" type="datetime-local" class="form-control"></div>
-                                        <div><label class="form-label" for="actionApprover">Second approver</label><select id="actionApprover" name="approvedBy" class="form-select"><option value="">Not required</option><% permanentApprovers.filter((member) => String(member.id) !== String(user.id)).forEach((member) => { %><option value="<%= member.id %>"><%= member.firstName %> <%= member.lastName %></option><% }) %></select></div>
+                                        <div>
+                                            <label class="form-label" for="actionType">Action Type</label>
+                                            <select id="actionType" name="actionType" class="form-select" required>
+                                                <option value="">Choose action</option>
+                                                <% moderationActions.filter((action) => action !== 'reversal' && (staffCapabilities.enforcePermanent || action !== 'permanent_suspension')).forEach((action) => { %>
+                                                    <option value="<%= action %>"><%= action.replaceAll('_', ' ') %></option>
+                                                <% }) %>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label class="form-label" for="actionTarget">Verified Target Object</label>
+                                            <select id="actionTarget" class="form-select" required onchange="const [type,id]=this.value.split(':'); this.form.targetType.value=type; this.form.targetId.value=id;">
+                                                <option value="">Choose target</option>
+                                                <% subjectsForAction.forEach((subject) => { %>
+                                                    <option value="<%= subject.subjectType %>:<%= subject.subjectId %>"><%= subject.subjectType %> · <%= subject.label %></option>
+                                                <% }) %>
+                                            </select>
+                                            <input type="hidden" name="targetType">
+                                            <input type="hidden" name="targetId">
+                                        </div>
+                                        <div>
+                                            <label class="form-label" for="actionEnds">Restriction ends <span class="text-muted small">(Optional)</span></label>
+                                            <input id="actionEnds" name="endsAt" type="datetime-local" class="form-control">
+                                        </div>
+                                        <div>
+                                            <label class="form-label" for="actionApprover">Second Approver <span class="text-muted small">(Required for permanent bans)</span></label>
+                                            <select id="actionApprover" name="approvedBy" class="form-select">
+                                                <option value="">Not required</option>
+                                                <% permanentApprovers.filter((member) => String(member.id) !== String(user.id)).forEach((member) => { %>
+                                                    <option value="<%= member.id %>"><%= member.firstName %> <%= member.lastName %></option>
+                                                <% }) %>
+                                            </select>
+                                        </div>
                                     </div>
-                                    <label class="form-label mt-3" for="policyReason">Policy reason</label><input id="policyReason" name="policyReason" class="form-control" maxlength="255" required>
-                                    <label class="form-label mt-3" for="internalExplanation">Internal explanation</label><textarea id="internalExplanation" name="internalExplanation" class="form-control" rows="3" maxlength="1000" required></textarea>
-                                    <label class="form-label mt-3" for="studentExplanation">Student-facing explanation</label><textarea id="studentExplanation" name="studentExplanation" class="form-control" rows="3" maxlength="1000" required></textarea>
-                                    <div class="case-action-row justify-content-end mt-3"><button class="btn btn-danger" type="submit"><i class="bi bi-shield-exclamation me-2" aria-hidden="true"></i>Apply action</button></div>
+                                    <div class="mt-3">
+                                        <label class="form-label" for="policyReason">Policy Violator Rationale</label>
+                                        <input id="policyReason" name="policyReason" class="form-control" placeholder="e.g. Scams and unauthorized payments" maxlength="255" required>
+                                    </div>
+                                    <div class="mt-3">
+                                        <label class="form-label" for="internalExplanation">Internal Explanation <span class="text-muted small">(Staff view)</span></label>
+                                        <textarea id="internalExplanation" name="internalExplanation" class="form-control" rows="3" placeholder="Provide internal details..." maxlength="1000" required></textarea>
+                                    </div>
+                                    <div class="mt-3">
+                                        <label class="form-label" for="studentExplanation">Student-facing Explanation <span class="text-muted small">(Visible to violators)</span></label>
+                                        <textarea id="studentExplanation" name="studentExplanation" class="form-control" rows="3" placeholder="Details sent to student..." maxlength="1000" required></textarea>
+                                    </div>
+                                    <div class="case-action-row justify-content-end mt-3">
+                                        <button class="btn btn-danger px-4" type="submit"><i class="bi bi-shield-slash me-2" aria-hidden="true"></i>Confirm &amp; Enforce Action</button>
+                                    </div>
                                 </form>
                             <% } %>
 
+                            <!-- Linked Support to Report convert tool -->
                             <% if (queue === 'support' && staffCapabilities.manageReports) { %>
-                                <form action="/admin/support/<%= selectedCase.id %>/convert-report" method="POST" class="case-admin-form">
-                                    <h3 class="h6">Open a linked safety report</h3>
+                                <form action="/admin/support/<%= selectedCase.id %>/convert-report" method="POST" class="case-admin-form mt-4 border rounded p-4 bg-white">
+                                    <h3 class="h6 font-weight-bold">Open a linked safety report</h3>
                                     <p class="text-muted small">The support case stays unchanged. Its public conversation is preserved as evidence in a new restricted report.</p>
-                                    <div class="case-admin-grid"><div><label class="form-label" for="convertReason">Report reason</label><select id="convertReason" name="reason" class="form-select" required><option value="">Choose reason</option><% reportReasons.forEach((reason) => { %><option value="<%= reason %>"><%= reason.replaceAll('_', ' ') %></option><% }) %></select></div><div><label class="form-label" for="convertInternalReason">Internal rationale</label><input id="convertInternalReason" name="internalReason" class="form-control" maxlength="255" required></div></div>
+                                    <div class="case-admin-grid">
+                                        <div>
+                                            <label class="form-label" for="convertReason">Report reason</label>
+                                            <select id="convertReason" name="reason" class="form-select" required>
+                                                <option value="">Choose reason</option>
+                                                <% reportReasons.forEach((reason) => { %>
+                                                    <option value="<%= reason %>"><%= reason.replaceAll('_', ' ') %></option>
+                                                <% }) %>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label class="form-label" for="convertInternalReason">Internal rationale</label>
+                                            <input id="convertInternalReason" name="internalReason" class="form-control" placeholder="Provide context..." maxlength="255" required>
+                                        </div>
+                                    </div>
                                     <div class="form-check mt-3"><input id="convertDanger" name="immediateDanger" class="form-check-input" type="checkbox"><label for="convertDanger" class="form-check-label">Immediate safety concern</label></div>
                                     <div class="case-action-row justify-content-end mt-3"><button type="submit" class="btn btn-uc-subtle"><i class="bi bi-link-45deg me-2" aria-hidden="true"></i>Create linked report</button></div>
                                 </form>
                             <% } %>
 
+                            <!-- Appeals actions -->
                             <% if (queue === 'appeals' && !selectedCase.appealDetails?.outcome) { %>
-                                <form action="/admin/appeals/<%= selectedCase.id %>/decision" method="POST" class="case-admin-form">
-                                    <h3 class="h6">Appeal decision</h3>
-                                    <div class="case-admin-grid"><div><label class="form-label" for="appealOutcome">Outcome</label><select id="appealOutcome" name="outcome" class="form-select" required><option value="">Choose outcome</option><option value="upheld">Upheld</option><option value="modified">Modified</option><option value="reversed">Reversed</option></select></div><div><label class="form-label" for="appealReason">Decision reason</label><input id="appealReason" name="reason" class="form-control" maxlength="255" required></div></div>
-                                    <div class="case-action-row justify-content-end mt-3"><button class="btn btn-uc-main" type="submit"><i class="bi bi-arrow-counterclockwise me-2" aria-hidden="true"></i>Record decision</button></div>
+                                <form action="/admin/appeals/<%= selectedCase.id %>/decision" method="POST" class="case-admin-form mt-4 border rounded p-4 bg-white">
+                                    <h3 class="h6 font-weight-bold">Appeal Decision</h3>
+                                    <div class="case-admin-grid">
+                                        <div>
+                                            <label class="form-label" for="appealOutcome">Outcome</label>
+                                            <select id="appealOutcome" name="outcome" class="form-select" required>
+                                                <option value="">Choose outcome</option>
+                                                <option value="upheld">Upheld (Reject Appeal)</option>
+                                                <option value="modified">Modified (Reduce Penalty)</option>
+                                                <option value="reversed">Reversed (Dismiss Penalty)</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label class="form-label" for="appealReason">Decision Reason</label>
+                                            <input id="appealReason" name="reason" class="form-control" placeholder="Provide rationale..." maxlength="255" required>
+                                        </div>
+                                    </div>
+                                    <div class="case-action-row justify-content-end mt-3"><button class="btn btn-uc-main px-4" type="submit"><i class="bi bi-arrow-counterclockwise me-2" aria-hidden="true"></i>Record appeal decision</button></div>
                                 </form>
                             <% } %>
                         </div>
+                    </div>
+                <% } else { %>
+                    <div class="case-empty h-100 d-flex flex-column align-items-center justify-content-center">
+                        <i class="bi bi-inbox fs-3 text-muted" aria-hidden="true"></i>
+                        <p class="mt-2 text-muted">Select a case from the list to begin investigation.</p>
                     </div>
                 <% } %>
             </article>
         </div>
     <% } %>
 </section>
+
+<script>
+// Trigger state change of form and submit via quick buttons
+function triggerWorkflow(statusValue) {
+    const statusSelect = document.getElementById('caseStatus');
+    const updateForm = document.getElementById('adminCaseUpdateForm');
+
+    if (statusSelect && updateForm) {
+        statusSelect.value = statusValue;
+
+        // Add verification prompt for sensitive actions
+        if (statusValue === 'resolved') {
+            if (!confirm('Mark this case as resolved? The student will be notified.')) return;
+        } else if (statusValue === 'closed') {
+            if (!confirm('Close this ticket? This archives the case.')) return;
+        }
+
+        updateForm.submit();
+    }
+}
+</script>

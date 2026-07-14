@@ -127,6 +127,7 @@ export const createContainer = () => {
     const caseUseCases = createCaseUseCases({
         caseRepository,
         listingRepository,
+        marketplaceReadRepository,
         messagingRepository,
         notificationRepository,
         userRepository,

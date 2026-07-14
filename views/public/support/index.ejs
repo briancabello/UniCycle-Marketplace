@@ -1,12 +1,19 @@
 <section class="support-hero" aria-labelledby="support-title">
-    <div class="support-shell support-hero-grid">
+    <div class="support-shell">
         <div class="support-hero-copy">
-            <span class="support-kicker">Campus help desk / <%= categories.length %> topics</span>
-            <h1 id="support-title">Find the next useful step.</h1>
-            <p>Start with the issue in front of you. Get a clear answer, review the safety guidance, or hand the right context to Support.</p>
+            <div class="d-flex justify-content-between align-items-baseline flex-wrap gap-2">
+                <span class="support-kicker">Campus help desk</span>
+                <% if (user) { %>
+                    <a href="/support/cases" class="support-text-link" style="font-size: 0.9rem;">
+                        <i class="bi bi-clock-history" aria-hidden="true"></i> View my support activity
+                    </a>
+                <% } %>
+            </div>
+            <h1 id="support-title">How can we help?</h1>
+            <p>Search help articles, review campus safety guidelines, or get in touch with the UniCycle support team.</p>
 
             <form class="support-search" action="/support/articles" method="get" role="search" data-support-search autocomplete="off">
-                <label for="support-search-input">Search the Help Centre</label>
+                <label for="support-search-input" class="visually-hidden">Search the Help Centre</label>
                 <div class="support-search-control">
                     <i class="bi bi-search" aria-hidden="true"></i>
                     <input
@@ -18,10 +25,11 @@
                         aria-controls="support-search-suggestions"
                         aria-expanded="false"
                         data-support-search-input
+                        required
                     >
                     <button type="submit">Search</button>
                 </div>
-                <span id="support-search-hint" class="support-search-hint">Searches titles, guidance, and common marketplace terms.</span>
+                <span id="support-search-hint" class="support-search-hint">Searches titles, safety guidance, and common marketplace terms.</span>
                 <div
                     id="support-search-suggestions"
                     class="support-search-suggestions"
@@ -31,96 +39,162 @@
                 ></div>
             </form>
         </div>
-
-        <aside class="support-hero-desk" aria-label="Fast support routes">
-            <span class="support-desk-label">Start here</span>
-            <a href="/support/safety" class="support-desk-route support-desk-route--priority">
-                <span>01</span>
-                <strong>Safety concern</strong>
-                <small>Urgent guidance and reporting routes</small>
-                <i class="bi bi-arrow-right" aria-hidden="true"></i>
-            </a>
-            <a href="/support/articles?category=reports-moderation" class="support-desk-route">
-                <span>02</span>
-                <strong>Listing or message issue</strong>
-                <small>Reporting and moderation guidance</small>
-                <i class="bi bi-arrow-right" aria-hidden="true"></i>
-            </a>
-            <a href="/contact" class="support-desk-route">
-                <span>03</span>
-                <strong>General or technical help</strong>
-                <small>Send a one-way inquiry to Support</small>
-                <i class="bi bi-arrow-right" aria-hidden="true"></i>
-            </a>
-        </aside>
     </div>
 </section>
 
-<section class="support-section" aria-labelledby="support-categories-title">
+<!-- Quick Action Cards Grid (6 cards) -->
+<section class="support-section" aria-labelledby="quick-actions-title">
     <div class="support-shell">
-        <header class="support-section-heading">
-            <div>
-                <span class="support-kicker">Help index</span>
-                <h2 id="support-categories-title">Choose the part of the trade.</h2>
-            </div>
-            <a href="/support/articles" class="support-text-link">View every article <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
-        </header>
-
-        <div class="support-category-index">
-            <% categories.forEach((category, index) => { %>
-                <a href="/support/articles?category=<%= category.slug %>" class="support-category-row">
-                    <span class="support-index-number"><%= String(index + 1).padStart(2, '0') %></span>
-                    <span>
-                        <strong><%= category.label %></strong>
-                        <small><%= category.description %></small>
-                    </span>
-                    <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
-                </a>
-            <% }) %>
-        </div>
-    </div>
-</section>
-
-<section class="support-section support-section--surface" aria-labelledby="support-popular-title">
-    <div class="support-shell">
-        <header class="support-section-heading">
-            <div>
-                <span class="support-kicker">Desk favourites</span>
-                <h2 id="support-popular-title">Useful before most handoffs.</h2>
-            </div>
-        </header>
-
-        <div class="support-article-ledger">
-            <% featuredArticles.forEach((article, index) => { %>
-                <a href="/support/articles/<%= article.slug %>" class="support-article-row">
-                    <span class="support-index-number"><%= String(index + 1).padStart(2, '0') %></span>
-                    <span class="support-article-row-copy">
-                        <small><%= article.categoryDetails.label %> · <%= article.readTime %></small>
-                        <strong><%= article.title %></strong>
-                        <span><%= article.summary %></span>
-                    </span>
+        <h2 id="quick-actions-title" class="visually-hidden">Quick Help Topics</h2>
+        <div class="support-quick-grid">
+            <!-- 1. Buying -->
+            <a href="/support/articles?category=buying" class="support-quick-card">
+                <div class="support-quick-card-head">
+                    <i class="bi bi-bag quick-icon" aria-hidden="true"></i>
                     <i class="bi bi-arrow-right" aria-hidden="true"></i>
-                </a>
-            <% }) %>
+                </div>
+                <strong>Buying Help</strong>
+                <p>Learn how to message sellers, negotiate, and plan swaps.</p>
+            </a>
+
+            <!-- 2. Selling -->
+            <a href="/support/articles?category=selling" class="support-quick-card">
+                <div class="support-quick-card-head">
+                    <i class="bi bi-tag quick-icon" aria-hidden="true"></i>
+                    <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </div>
+                <strong>Selling Help</strong>
+                <p>Create listings, price items, and manage safe handoffs.</p>
+            </a>
+
+            <!-- 3. Listings -->
+            <a href="/support/articles?category=listings-categories" class="support-quick-card">
+                <div class="support-quick-card-head">
+                    <i class="bi bi-grid quick-icon" aria-hidden="true"></i>
+                    <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </div>
+                <strong>Listings &amp; Rules</strong>
+                <p>Understand pending reviews, categories, and take-downs.</p>
+            </a>
+
+            <!-- 4. Messages -->
+            <a href="/support/articles?category=messages-communication" class="support-quick-card">
+                <div class="support-quick-card-head">
+                    <i class="bi bi-chat-text quick-icon" aria-hidden="true"></i>
+                    <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </div>
+                <strong>Messages Help</strong>
+                <p>Keep conversations safe and report suspicious chats.</p>
+            </a>
+
+            <!-- 5. Account -->
+            <a href="/support/articles?category=account-profile" class="support-quick-card">
+                <div class="support-quick-card-head">
+                    <i class="bi bi-person-gear quick-icon" aria-hidden="true"></i>
+                    <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </div>
+                <strong>Account Care</strong>
+                <p>Manage student verification, deactivation, and settings.</p>
+            </a>
+
+            <!-- 6. Safety and Reporting -->
+            <a href="/support/safety" class="support-quick-card">
+                <div class="support-quick-card-head">
+                    <i class="bi bi-shield-lock quick-icon" aria-hidden="true"></i>
+                    <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </div>
+                <strong>Safety &amp; Concerns</strong>
+                <p>Read safe-swap tips and report rules or safety violations.</p>
+            </a>
         </div>
     </div>
 </section>
 
-<section class="support-handoff" aria-labelledby="support-handoff-title">
-    <div class="support-shell support-handoff-grid">
-        <div>
-            <span class="support-kicker">Need a human?</span>
-            <h2 id="support-handoff-title">Bring the issue, not your credentials.</h2>
-            <p>Open a tracked case for questions, feedback, and technical issues. Use a contextual report when the concern is tied to marketplace activity. Anonymous general contact remains one-way.</p>
+<!-- Main Support Columns Layout (Left: Main info, Right: sidebar helpers) -->
+<div class="support-shell support-columns-layout">
+    <main class="support-main-col">
+        <!-- Desk favourites (Popular with students) -->
+        <section class="support-sub-section" aria-labelledby="support-popular-title">
+            <h2 id="support-popular-title" class="support-sub-heading">Popular with students</h2>
+            <div class="support-article-ledger">
+                <% featuredArticles.forEach((article, index) => { %>
+                    <a href="/support/articles/<%= article.slug %>" class="support-article-row">
+                        <span class="support-index-number"><%= String(index + 1).padStart(2, '0') %></span>
+                        <span class="support-article-row-copy">
+                            <small><%= article.categoryDetails.label %> · <%= article.readTime %></small>
+                            <strong><%= article.title %></strong>
+                            <span><%= article.summary %></span>
+                        </span>
+                        <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                    </a>
+                <% }) %>
+            </div>
+        </section>
+
+        <!-- Browse by category -->
+        <section class="support-sub-section" aria-labelledby="support-categories-title">
+            <h2 id="support-categories-title" class="support-sub-heading">Browse all topics</h2>
+            <div class="support-category-grid">
+                <% categories.forEach((category) => { %>
+                    <a href="/support/articles?category=<%= category.slug %>" class="support-category-pill">
+                        <strong><%= category.label %></strong>
+                        <span><%= category.description %></span>
+                    </a>
+                <% }) %>
+            </div>
+        </section>
+    </main>
+
+    <aside class="support-sidebar-col" aria-label="Support resources">
+        <!-- Safety Reminder Panel -->
+        <div class="support-sidebar-panel">
+            <h3>Handoff Safety</h3>
+            <ul class="support-sidebar-list">
+                <li>
+                    <i class="bi bi-geo-alt" aria-hidden="true"></i>
+                    <span>Meet on campus in a visible, public daytime spot.</span>
+                </li>
+                <li>
+                    <i class="bi bi-card-checklist" aria-hidden="true"></i>
+                    <span>Always inspect and test items before paying.</span>
+                </li>
+                <li>
+                    <i class="bi bi-chat-left-dots" aria-hidden="true"></i>
+                    <span>Keep early communications inside UniCycle.</span>
+                </li>
+                <li>
+                    <i class="bi bi-shield-exclamation" aria-hidden="true"></i>
+                    <span>Never share passwords, codes, or verification pins.</span>
+                </li>
+            </ul>
+            <div class="support-sidebar-actions mt-4">
+                <a href="/support/safety" class="btn btn-uc-subtle w-100 mb-2">Read Safety Guidance</a>
+                <a href="/support/report" class="btn btn-danger w-100">
+                    <i class="bi bi-flag me-2" aria-hidden="true"></i>Report a Safety Concern
+                </a>
+            </div>
         </div>
-        <div class="support-handoff-actions">
-            <a href="/support/contact" class="support-primary-action">
-                Open tracked case
-                <i class="bi bi-arrow-right" aria-hidden="true"></i>
+
+        <!-- Contact Support Panel -->
+        <div class="support-sidebar-panel">
+            <h3>Still need help?</h3>
+            <p class="text-muted small">Open a tracked support ticket to request assistance with your account, report technical glitches, or send feedback to our team.</p>
+            <a href="/support/contact" class="btn btn-uc-main w-100">
+                <i class="bi bi-plus-lg me-2" aria-hidden="true"></i>Contact Support
             </a>
-            <a href="/support/report" class="support-secondary-action">Report with context</a>
         </div>
-    </div>
-</section>
+
+        <!-- My Open Requests Panel (for authenticated users) -->
+        <% if (user) { %>
+            <div class="support-sidebar-panel">
+                <h3>My Support Cases</h3>
+                <p class="text-muted small">Follow progress, answer moderator information requests, and appeal listings decisions from your tracker dashboard.</p>
+                <a href="/support/cases" class="btn btn-uc-subtle w-100">
+                    <i class="bi bi-clock-history me-2" aria-hidden="true"></i>View Active Cases
+                </a>
+            </div>
+        <% } %>
+    </aside>
+</div>
 
 <script type="application/json" id="support-search-index"><%- JSON.stringify(searchIndex) %></script>

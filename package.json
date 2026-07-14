@@ -15,6 +15,7 @@
         "db:migrate": "node database/migrate.js",
         "db:seed:admin": "node database/seedAdmin.js",
         "db:seed:demo": "node database/seedDemo.js",
+        "db:seed:trust-support": "node database/seedTrustSupportDemo.js",
         "trust:retention": "node scripts/runTrustSupportRetention.js",
         "trust:health": "node scripts/checkTrustSupportHealth.js",
         "trust:notifications": "node scripts/processTrustSupportNotifications.js",

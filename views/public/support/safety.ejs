@@ -14,10 +14,22 @@
             </div>
             <div class="support-emergency-notice" role="note" aria-label="Emergency guidance">
                 <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
-                <span>
-                    <strong>Immediate danger?</strong>
-                    Call 911. Contact campus security through your school’s official directory and move to a staffed or public place.
-                </span>
+                <div>
+                    <strong>Immediate danger? Call 911.</strong>
+                    <p class="mb-2"><strong>UniCycle is not an emergency service.</strong> If you feel unsafe, threatened, or in danger during an exchange, leave the location immediately and contact local police or campus dispatch.</p>
+
+                    <div class="support-campus-contact">
+                        <span class="support-desk-label">Campus security contact</span>
+                        <% if (campusSecurity) { %>
+                            <p class="mb-1"><strong><%= campusSecurity.name %></strong></p>
+                            <p class="mb-1"><strong>Phone:</strong> <a href="tel:<%= campusSecurity.phone.replace(/[^+\d]/g, '') %>"><%= campusSecurity.phone %></a></p>
+                            <% if (campusSecurity.office) { %><p class="mb-1"><strong>Office:</strong> <%= campusSecurity.office %></p><% } %>
+                            <% if (campusSecurity.hours) { %><p class="mb-0"><strong>Availability:</strong> <%= campusSecurity.hours %></p><% } %>
+                        <% } else { %>
+                            <p class="mb-0">Campus security contact information is not currently configured. If there is an immediate threat, contact 911.</p>
+                        <% } %>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -70,7 +82,9 @@
         </div>
         <div class="support-handoff-actions">
             <a href="/support/articles/report-a-listing-or-conversation" class="support-primary-action">Reporting guide <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
-            <a href="/support/report" class="support-secondary-action">Report a concern</a>
+            <a href="/support/report" class="support-secondary-action">
+                <i class="bi bi-flag me-2" aria-hidden="true"></i>Report a safety concern
+            </a>
         </div>
     </div>
 </section>

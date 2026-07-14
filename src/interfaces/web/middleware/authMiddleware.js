@@ -90,7 +90,7 @@ export const createAuthMiddleware = ({
 
         if (!hasStaffPermission(req.user, permission)) {
             req.flash('error_msg', 'You do not have permission to access that staff workspace.');
-            return res.redirect('/admin');
+            return res.redirect('/dashboard');
         }
 
         return next();
@@ -106,7 +106,12 @@ export const createAuthMiddleware = ({
                 }
 
                 if (messagingRepository && req.session.userRole === 'student') {
-                    res.locals.unreadMessages = await messagingRepository.countUnreadForUser(req.session.userId);
+                    const [unreadMessages, supportAttentionCount] = await Promise.all([
+                        messagingRepository.countUnreadForUser(req.session.userId),
+                        caseRepository ? caseRepository.countNeedsStudentAttention(req.session.userId) : 0
+                    ]);
+                    res.locals.unreadMessages = unreadMessages;
+                    res.locals.supportAttentionCount = supportAttentionCount;
                 }
 
                 if (notificationUseCases) {

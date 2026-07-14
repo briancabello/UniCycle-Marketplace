@@ -343,6 +343,26 @@ export const createCaseRepository = (dbClient) => ({
         return rows.map(mapCase);
     },
 
+    async countNeedsStudentAttention(userId) {
+        const [rows] = await dbClient.query(
+            `SELECT COUNT(DISTINCT c.id) AS total
+             FROM cases c
+             INNER JOIN case_participants participant
+               ON participant.case_id = c.id
+              AND participant.user_id = ?
+              AND participant.can_view_public_messages = 1
+             LEFT JOIN notifications notification
+               ON notification.target_type = 'case'
+              AND notification.target_id = c.id
+              AND notification.user_id = ?
+              AND notification.read_at IS NULL
+             WHERE c.internal_status = 'waiting_on_requester'
+                OR notification.id IS NOT NULL`,
+            [userId, userId]
+        );
+        return Number(rows[0]?.total || 0);
+    },
+
     async listForAdmin(filters = {}) {
         const where = [];
         const params = [];
@@ -364,6 +384,42 @@ export const createCaseRepository = (dbClient) => ({
         } else if (filters.assignedTo) {
             where.push('c.assigned_to = ?');
             params.push(filters.assignedTo);
+        }
+        if (filters.subjectType) {
+            if (filters.subjectType === 'messages') {
+                where.push("EXISTS (SELECT 1 FROM case_subjects filter_subject WHERE filter_subject.case_id = c.id AND filter_subject.subject_type IN ('message', 'conversation'))");
+            } else {
+                where.push('EXISTS (SELECT 1 FROM case_subjects filter_subject WHERE filter_subject.case_id = c.id AND filter_subject.subject_type = ?)');
+                params.push(filters.subjectType);
+            }
+        }
+        if (filters.reason) {
+            where.push('rcd.reason = ?');
+            params.push(filters.reason);
+        }
+        if (filters.dateFrom) {
+            where.push('DATE(c.created_at) >= ?');
+            params.push(filters.dateFrom);
+        }
+        if (filters.dateTo) {
+            where.push('DATE(c.created_at) <= ?');
+            params.push(filters.dateTo);
+        }
+        if (filters.overdueOnly) {
+            where.push("c.due_at < NOW() AND c.internal_status NOT IN ('resolved', 'closed', 'withdrawn')");
+        }
+        if (filters.context === 'transactions') {
+            where.push("JSON_EXTRACT(rcd.incident_answers, '$.transactionRelated') = true");
+        }
+        if (filters.context === 'safety') {
+            where.push("(rcd.immediate_danger = 1 OR rcd.reason = 'unsafe_meetup')");
+        }
+        if (filters.attention === 'needs_review') {
+            where.push("c.internal_status IN ('new', 'triaged')");
+        } else if (filters.attention === 'waiting') {
+            where.push("c.internal_status IN ('waiting_on_requester', 'waiting_on_reported_student')");
+        } else if (filters.attention === 'resolved_week') {
+            where.push('c.resolved_at >= DATE_SUB(NOW(), INTERVAL 7 DAY)');
         }
         if (filters.search) {
             where.push(`(
@@ -450,6 +506,73 @@ export const createCaseRepository = (dbClient) => ({
                 email: row.email,
                 staffRole: row.staff_role
             }
+        }));
+    },
+
+    async getAccountModerationContext(userId, currentCaseId) {
+        const [[accountRows], [restrictionRows], [relatedRows]] = await Promise.all([
+            dbClient.query(
+                `SELECT id, email, account_status, created_at
+                 FROM users
+                 WHERE id = ?
+                 LIMIT 1`,
+                [userId]
+            ),
+            dbClient.query(
+                `SELECT
+                    SUM(CASE WHEN action_status = 'active' AND (ends_at IS NULL OR ends_at > NOW()) THEN 1 ELSE 0 END) AS active_restrictions,
+                    SUM(CASE WHEN action_status IN ('reversed', 'expired') OR (ends_at IS NOT NULL AND ends_at <= NOW()) THEN 1 ELSE 0 END) AS completed_actions
+                 FROM moderation_actions
+                 WHERE target_type = 'account' AND target_id = ?`,
+                [userId]
+            ),
+            dbClient.query(
+                `SELECT COUNT(DISTINCT c.id) AS related_open_cases
+                 FROM cases c
+                 INNER JOIN case_subjects subject ON subject.case_id = c.id
+                 WHERE subject.subject_type = 'account'
+                   AND subject.subject_id = ?
+                   AND c.id <> ?
+                   AND c.internal_status NOT IN ('resolved', 'closed', 'withdrawn')`,
+                [userId, currentCaseId]
+            )
+        ]);
+        const account = accountRows[0];
+        if (!account) return null;
+        return {
+            userId: account.id,
+            verificationStatus: String(account.email || '').toLowerCase().endsWith('.edu') ? 'Campus email verified' : 'Account verified',
+            accountStatus: account.account_status,
+            createdAt: account.created_at,
+            activeRestrictions: Number(restrictionRows[0]?.active_restrictions || 0),
+            completedActions: Number(restrictionRows[0]?.completed_actions || 0),
+            relatedOpenCases: Number(relatedRows[0]?.related_open_cases || 0)
+        };
+    },
+
+    async listRelatedCasesForSubjects(caseId, subjects) {
+        const accountIds = subjects
+            .filter((subject) => subject.subjectType === 'account')
+            .map((subject) => subject.subjectId);
+        if (!accountIds.length) return [];
+        const [rows] = await dbClient.query(
+            `SELECT DISTINCT c.id, c.case_reference, c.case_type, c.internal_status, c.subject, c.created_at
+             FROM cases c
+             INNER JOIN case_subjects subject ON subject.case_id = c.id
+             WHERE c.id <> ?
+               AND subject.subject_type = 'account'
+               AND subject.subject_id IN (${accountIds.map(() => '?').join(', ')})
+             ORDER BY c.created_at DESC
+             LIMIT 10`,
+            [caseId, ...accountIds]
+        );
+        return rows.map((row) => ({
+            id: row.id,
+            reference: row.case_reference,
+            caseType: row.case_type,
+            internalStatus: row.internal_status,
+            subject: row.subject,
+            createdAt: row.created_at
         }));
     },
 

@@ -22,16 +22,11 @@
         </form>
     </li>
     <li>
-        <button type="button"
-                class="dropdown-item thread-report-action"
-                data-bs-toggle="modal"
-                data-bs-target="#reportThreadModal"
-                data-report-url="/dashboard/messages/<%= thread.id %>/report"
-                data-peer-name="<%= peer.firstName %> <%= peer.lastName %>"
-                data-listing-title="<%= thread.listing.title %>">
+        <a href="/support/report?targetType=conversation&amp;targetId=<%= thread.id %>"
+                class="dropdown-item thread-report-action">
             <i class="bi bi-flag" aria-hidden="true"></i>
-            Report to Admin
-        </button>
+            Report conversation
+        </a>
     </li>
     <li>
         <form action="/support/blocks/<%= peer.id %>" method="POST" onsubmit="return confirm('Block this student from starting or continuing marketplace messages with you?');">

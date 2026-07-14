@@ -919,3 +919,194 @@
         transition: none;
     }
 }
+}
+
+/* Connect Trust & Support New UI elements */
+.support-columns-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(18rem, 0.65fr);
+    gap: clamp(2rem, 5vw, 5rem);
+    align-items: start;
+    padding-bottom: clamp(4rem, 7vw, 7rem);
+}
+
+.support-sub-section {
+    margin-bottom: var(--UC-SPACE-5);
+}
+
+.support-sub-heading {
+    font-family: var(--UC-FONT-DISPLAY);
+    font-size: clamp(1.6rem, 2.5vw, 2.25rem);
+    font-weight: var(--UC-FONT-WEIGHT-BOLD);
+    margin-bottom: var(--UC-SPACE-4);
+    letter-spacing: -0.025em;
+}
+
+.support-category-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: var(--UC-SPACE-3);
+}
+
+.support-category-pill {
+    background: var(--UC-BG-CARD);
+    border: 0.5px solid var(--UC-BORDER);
+    border-radius: var(--UC-RADIUS-SM);
+    padding: var(--UC-SPACE-4);
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    gap: var(--UC-SPACE-1);
+    transition: all var(--UC-MOTION-FAST) var(--UC-EASE-OUT);
+}
+
+.support-category-pill:hover,
+.support-category-pill:focus-visible {
+    background: var(--UC-SURFACE);
+    border-color: var(--UC-PRIMARY);
+    color: inherit;
+    outline: none;
+}
+
+.support-category-pill strong {
+    font-size: var(--UC-TYPE-COMPONENT);
+}
+
+.support-category-pill span {
+    font-size: var(--UC-TYPE-SUPPORT);
+    line-height: 1.4;
+}
+
+.support-sidebar-col {
+    display: grid;
+    gap: var(--UC-SPACE-4);
+}
+
+.support-sidebar-panel {
+    background: var(--UC-BG-CARD);
+    border: 0.5px solid var(--UC-BORDER-STRONG);
+    border-radius: var(--UC-RADIUS-SM);
+    padding: var(--UC-SPACE-5);
+}
+
+.support-sidebar-panel h3 {
+    font-family: var(--UC-FONT-DISPLAY);
+    font-size: 1.25rem;
+    font-weight: var(--UC-FONT-WEIGHT-BOLD);
+    margin-bottom: var(--UC-SPACE-3);
+}
+
+.support-sidebar-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: var(--UC-SPACE-3);
+}
+
+.support-sidebar-list li {
+    display: grid;
+    grid-template-columns: 1.5rem minmax(0, 1fr);
+    gap: var(--UC-SPACE-3);
+    align-items: start;
+    font-size: var(--UC-TYPE-SUPPORT);
+    line-height: 1.45;
+}
+
+.support-sidebar-list i {
+    color: var(--UC-PRIMARY);
+    font-size: 1.1rem;
+    margin-top: 1px;
+}
+
+.support-quick-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--UC-SPACE-4);
+    margin-bottom: clamp(3rem, 6vw, 6rem);
+}
+
+.support-quick-card {
+    background: var(--UC-BG-CARD);
+    border: 0.5px solid var(--UC-BORDER-STRONG);
+    border-radius: var(--UC-RADIUS-SM);
+    padding: var(--UC-SPACE-5);
+    display: flex;
+    flex-direction: column;
+    gap: var(--UC-SPACE-3);
+    color: var(--UC-TEXT-MAIN);
+    text-decoration: none;
+    transition: all var(--UC-MOTION-FAST) var(--UC-EASE-OUT);
+}
+
+.support-quick-card:hover,
+.support-quick-card:focus-visible {
+    background: var(--UC-SURFACE);
+    border-color: var(--UC-PRIMARY);
+    color: var(--UC-TEXT-MAIN);
+    outline: none;
+}
+
+.support-quick-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.support-quick-card-head i.bi-arrow-right {
+    font-size: 1rem;
+    color: var(--UC-TEXT-MUTED);
+    transition: transform var(--UC-MOTION-FAST) var(--UC-EASE-OUT);
+}
+
+.support-quick-card:hover i.bi-arrow-right {
+    transform: translateX(3px);
+    color: var(--UC-PRIMARY);
+}
+
+.support-quick-card i.bi-quick-icon {
+    font-size: 1.75rem;
+    color: var(--UC-PRIMARY);
+}
+
+.support-quick-card strong {
+    font-size: 1.15rem;
+    font-weight: var(--UC-FONT-WEIGHT-BOLD);
+}
+
+.support-quick-card p {
+    margin: 0;
+    color: var(--UC-TEXT-MUTED);
+    font-size: var(--UC-TYPE-SUPPORT);
+    line-height: 1.45;
+}
+
+.support-campus-contact {
+    background: var(--UC-BG-CARD);
+    border: 1px solid currentColor;
+    color: inherit;
+    margin-top: var(--UC-SPACE-3);
+    padding: var(--UC-SPACE-3);
+}
+
+.support-campus-contact a {
+    color: inherit;
+    font-weight: var(--UC-FONT-WEIGHT-BOLD);
+}
+
+@media (max-width: 991.98px) {
+    .support-columns-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .support-quick-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 575.98px) {
+    .support-quick-grid {
+        grid-template-columns: 1fr;
+    }
+}

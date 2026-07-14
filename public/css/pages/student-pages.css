@@ -1002,6 +1002,28 @@
     font-size: 0.9rem;
 }
 
+.profile-security-support {
+    align-items: center;
+    background: var(--UC-BG-CARD);
+    border: 0.5px solid var(--UC-BORDER-STRONG);
+    display: flex;
+    gap: var(--UC-SPACE-4);
+    justify-content: space-between;
+    margin-top: var(--UC-SPACE-4);
+    padding: var(--UC-SPACE-4);
+}
+
+.profile-security-support h2 {
+    font-family: var(--UC-FONT-DISPLAY);
+    font-size: 1.2rem;
+    margin: var(--UC-SPACE-1) 0;
+}
+
+.profile-security-support p {
+    color: var(--UC-TEXT-MUTED);
+    margin: 0;
+}
+
 .profile-listings-panel {
     padding: 0;
     overflow: hidden;

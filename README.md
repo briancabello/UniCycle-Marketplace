@@ -64,6 +64,7 @@ npm install
 npm run db:migrate                # schema + sessions table
 npm run db:seed:admin             # first admin account
 npm run db:seed:demo              # optional: realistic demo data (idempotent)
+npm run db:seed:trust-support     # role accounts + Trust & Support cases
 npm run dev                       # nodemon, http://localhost:3002
 ```
 
@@ -77,12 +78,36 @@ npm run dev                       # nodemon, http://localhost:3002
 | `npm run db:migrate` | Run schema migrations |
 | `npm run db:seed:admin` | Seed the first admin |
 | `npm run db:seed:demo` | Seed demo students, categories, listings |
+| `npm run db:seed:trust-support` | Recreate isolated Trust & Support role accounts and case fixtures |
 | `npm run trust:health` | Read-only Trust & Support integrity and operations check |
 | `npm run trust:notifications` | Process neutral case-email outbox deliveries |
 | `npm run trust:scan-evidence` | Scan quarantined PDF evidence through ClamAV |
 | `npm run trust:retention` | Preview retention/expiry work; add `-- --apply` only after backup review |
 
 ## Testing
+
+### Trust & Support browser fixtures
+
+Run `npm run db:migrate`, `npm run db:seed:demo`, then
+`npm run db:seed:trust-support`. The Trust seeder manages only isolated
+`@unicycle.test` accounts and fixed `UC-2026-90xxxx` cases. All accounts use
+`TrustDemo123!` unless `SEED_TRUST_SUPPORT_PASSWORD` overrides it:
+
+| Role | Development email |
+|---|---|
+| Student | `trust.student@unicycle.test` |
+| Student with eligible appeal | `reported.student@unicycle.test` |
+| Support agent | `support.agent@unicycle.test` |
+| Moderator | `moderator@unicycle.test` |
+| Senior moderator | `senior.moderator@unicycle.test` |
+| Administrator | `administrator@unicycle.test` |
+
+The seed includes open and waiting support requests, listing/account/message
+reports, an urgent safety report, a resolved report, an eligible appeal,
+moderation history, internal/public communication, and a private attachment
+placeholder. The command prints the contextual listing, conversation, received
+message, and eligible appeal routes after seeding. These are development
+fixtures, never production credentials.
 
 Use cases are tested with in-memory repository stubs — no database needed
 (`test/application/`). Covered: auth flows, listing lifecycle (including

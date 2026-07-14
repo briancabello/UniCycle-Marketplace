@@ -163,6 +163,13 @@ const hydrateAdminCase = async (caseRepository, supportCase) => {
         caseRepository.listModerationActions(supportCase.id),
         caseRepository.listAttachments(supportCase.id)
     ]);
+    const reportedParticipant = participants.find((participant) => participant.participantRole === 'reported_student');
+    const [accountContext, relatedCases] = await Promise.all([
+        reportedParticipant
+            ? caseRepository.getAccountModerationContext(reportedParticipant.userId, supportCase.id)
+            : null,
+        caseRepository.listRelatedCasesForSubjects(supportCase.id, subjects)
+    ]);
     return {
         ...supportCase,
         messages,
@@ -172,7 +179,9 @@ const hydrateAdminCase = async (caseRepository, supportCase) => {
         evidence,
         events,
         moderationActions,
-        attachments
+        attachments,
+        accountContext,
+        relatedCases
     };
 };
 
@@ -188,12 +197,124 @@ const findActionTargetUserId = async ({ action, listingRepository }) => {
 export const createCaseUseCases = ({
     caseRepository,
     listingRepository,
+    marketplaceReadRepository,
     messagingRepository,
     notificationRepository,
     userRepository,
     caseEvidenceStorage,
     unitOfWork
 }) => ({
+    async getReportOptions(currentUser) {
+        if (!currentUser?.id) return fail('Authentication is required.', 'AUTHENTICATION_REQUIRED');
+
+        const [allListings, threads] = await Promise.all([
+            marketplaceReadRepository.getActiveListings(),
+            messagingRepository.listThreadsForUser(currentUser.id)
+        ]);
+        const listings = allListings
+            .filter((listing) => String(listing.ownerId) !== String(currentUser.id))
+            .slice(0, 50)
+            .map((listing) => ({
+                type: CASE_SUBJECT_TYPES.LISTING,
+                id: listing.id,
+                label: listing.title,
+                description: `Listing by ${listing.owner?.firstName || 'another student'}`
+            }));
+
+        const accountsById = new Map();
+        const conversations = [];
+        const messages = [];
+        for (const thread of threads.slice(0, 30)) {
+            const peer = String(thread.buyerId) === String(currentUser.id) ? thread.seller : thread.buyer;
+            if (peer?.id && String(peer.id) !== String(currentUser.id)) {
+                accountsById.set(String(peer.id), {
+                    type: CASE_SUBJECT_TYPES.ACCOUNT,
+                    id: peer.id,
+                    label: `${peer.firstName} ${peer.lastName}`.trim(),
+                    description: `Student in conversation about ${thread.listing?.title || `listing #${thread.listingId}`}`
+                });
+            }
+            conversations.push({
+                type: CASE_SUBJECT_TYPES.CONVERSATION,
+                id: thread.id,
+                label: thread.listing?.title || `Conversation #${thread.id}`,
+                description: peer ? `Conversation with ${peer.firstName} ${peer.lastName}` : `Conversation #${thread.id}`
+            });
+            const threadMessages = await messagingRepository.listMessagesForThread(thread.id);
+            threadMessages
+                .filter((message) => String(message.recipientId) === String(currentUser.id))
+                .slice(-10)
+                .forEach((message) => messages.push({
+                    type: CASE_SUBJECT_TYPES.MESSAGE,
+                    id: message.id,
+                    conversationId: thread.id,
+                    label: `${message.sender?.firstName || 'Student'}: ${String(message.body || '').slice(0, 72)}`,
+                    description: thread.listing?.title || `Conversation #${thread.id}`
+                }));
+        }
+
+        return ok({
+            listings,
+            accounts: [...accountsById.values()],
+            conversations,
+            messages
+        });
+    },
+
+    async getReportContext(input, currentUser) {
+        if (!currentUser?.id) return fail('Authentication is required.', 'AUTHENTICATION_REQUIRED');
+        const targetType = normalizeText(input?.targetType);
+        const targetId = Number.parseInt(input?.targetId, 10);
+        if (!Object.values(CASE_SUBJECT_TYPES).includes(targetType) || !Number.isInteger(targetId)) {
+            return fail('Choose a valid marketplace object to report.', 'INVALID_REPORT_TARGET');
+        }
+
+        if (targetType === CASE_SUBJECT_TYPES.LISTING) {
+            const listing = await listingRepository.findById(targetId);
+            if (!listing || String(listing.ownerId) === String(currentUser.id)) {
+                return fail('That listing is not available to report.', 'INVALID_REPORT_TARGET');
+            }
+            return ok({ type: targetType, id: listing.id, label: listing.title, description: 'Listing details will be preserved when submitted.' });
+        }
+        if (targetType === CASE_SUBJECT_TYPES.CONVERSATION) {
+            const thread = await messagingRepository.findThreadForUser(targetId, currentUser.id);
+            if (!thread) return fail('That conversation is not available to report.', 'INVALID_REPORT_TARGET');
+            return ok({ type: targetType, id: thread.id, label: thread.listing?.title || `Conversation #${thread.id}`, description: 'Relevant conversation context will be preserved.' });
+        }
+        if (targetType === CASE_SUBJECT_TYPES.MESSAGE) {
+            const message = await messagingRepository.findReceivedMessageForUser(targetId, currentUser.id);
+            if (!message || (input.conversationId && String(message.threadId) !== String(input.conversationId))) {
+                return fail('Only a message you received can be reported.', 'INVALID_REPORT_TARGET');
+            }
+            const thread = await messagingRepository.findThreadForUser(message.threadId, currentUser.id);
+            if (!thread) return fail('That message is not available to report.', 'INVALID_REPORT_TARGET');
+            return ok({
+                type: targetType,
+                id: message.id,
+                conversationId: message.threadId,
+                label: `${message.sender?.firstName || 'Student'}: ${String(message.body || '').slice(0, 72)}`,
+                description: thread.listing?.title || `Conversation #${message.threadId}`
+            });
+        }
+        if (targetType === CASE_SUBJECT_TYPES.ACCOUNT) {
+            const account = await userRepository.findById(targetId);
+            const isCompromisedSelfReport = String(account?.id) === String(currentUser.id)
+                && input.context === 'compromised_account';
+            if (!account || account.role !== 'student'
+                || (String(account.id) === String(currentUser.id) && !isCompromisedSelfReport)) {
+                return fail('That account is not available to report.', 'INVALID_REPORT_TARGET');
+            }
+            return ok({
+                type: targetType,
+                id: account.id,
+                context: isCompromisedSelfReport ? 'compromised_account' : '',
+                label: isCompromisedSelfReport ? 'My account security' : `${account.firstName} ${account.lastName}`,
+                description: isCompromisedSelfReport ? 'Report signs that someone else accessed your account.' : 'Account details will be preserved when submitted.'
+            });
+        }
+        return fail('Choose a supported report target.', 'INVALID_REPORT_TARGET');
+    },
+
     async submitSupport(input, currentUser) {
         if (!currentUser?.id) return fail('Authentication is required.', 'AUTHENTICATION_REQUIRED');
         const submission = await resolveSubmission({ input, currentUser, caseRepository });
@@ -374,7 +495,9 @@ export const createCaseUseCases = ({
         const targetId = Number.parseInt(accountId, 10);
         const reason = normalizeText(input.reason) || REPORT_REASONS.OTHER;
         const body = normalizeText(input.body || input.message);
-        if (!Number.isInteger(targetId) || String(targetId) === String(currentUser.id)) {
+        const compromisedAccount = Boolean(input.incidentAnswers?.compromisedAccount);
+        if (!Number.isInteger(targetId)
+            || (String(targetId) === String(currentUser.id) && !compromisedAccount)) {
             return fail('Please choose a valid account to report.', 'INVALID_REPORT_TARGET');
         }
         if (!isValidReportReason(reason)) return fail('Please choose a valid report reason.', 'INVALID_REPORT_REASON');
@@ -391,7 +514,9 @@ export const createCaseUseCases = ({
             notificationRepository: transactionalNotificationRepository,
             userRepository: transactionalUserRepository
         }) => {
-            const subject = `Report: ${targetUser.firstName} ${targetUser.lastName}`
+            const subject = (compromisedAccount
+                ? 'Compromised account concern'
+                : `Report: ${targetUser.firstName} ${targetUser.lastName}`)
                 .slice(0, CASE_MESSAGE_LIMITS.SUBJECT_MAX_LENGTH);
             const createdCase = await transactionalCaseRepository.createCase({
                 caseType: CASE_TYPES.REPORT,
@@ -414,17 +539,19 @@ export const createCaseUseCases = ({
                 userId: currentUser.id,
                 participantRole: 'reporter'
             });
-            await transactionalCaseRepository.addParticipant({
-                caseId: createdCase.id,
-                userId: targetId,
-                participantRole: 'reported_student',
-                canViewPublicMessages: false
-            });
+            if (String(targetId) !== String(currentUser.id)) {
+                await transactionalCaseRepository.addParticipant({
+                    caseId: createdCase.id,
+                    userId: targetId,
+                    participantRole: 'reported_student',
+                    canViewPublicMessages: false
+                });
+            }
             await transactionalCaseRepository.addSubject({
                 caseId: createdCase.id,
                 subjectType: CASE_SUBJECT_TYPES.ACCOUNT,
                 subjectId: targetId,
-                label: `${targetUser.firstName} ${targetUser.lastName}`
+                label: compromisedAccount ? 'Requesting student account' : `${targetUser.firstName} ${targetUser.lastName}`
             });
             await transactionalCaseRepository.addMessage({
                 caseId: createdCase.id,
@@ -487,6 +614,14 @@ export const createCaseUseCases = ({
         const thread = await messagingRepository.findThreadForUser(threadId, currentUser.id);
         if (!thread) return fail('Message thread not found.', 'THREAD_NOT_FOUND');
         const messages = await messagingRepository.listMessagesForThread(thread.id);
+        const isMessageReport = input.targetType === CASE_SUBJECT_TYPES.MESSAGE;
+        const selectedMessage = isMessageReport
+            ? messages.find((message) => String(message.id) === String(input.selectedMessageId))
+            : null;
+        if (isMessageReport && (!selectedMessage
+            || String(selectedMessage.recipientId) !== String(currentUser.id))) {
+            return fail('Only a message you received can be reported.', 'INVALID_REPORT_TARGET');
+        }
         const otherParticipantId = String(thread.buyerId) === String(currentUser.id)
             ? thread.sellerId
             : thread.buyerId;
@@ -497,7 +632,7 @@ export const createCaseUseCases = ({
             messages,
             selectedMessageId: input.selectedMessageId
         });
-        const subject = `Reported conversation: ${thread.listing?.title || `Thread #${thread.id}`}`
+        const subject = `${isMessageReport ? 'Reported message' : 'Reported conversation'}: ${thread.listing?.title || `Thread #${thread.id}`}`
             .slice(0, CASE_MESSAGE_LIMITS.SUBJECT_MAX_LENGTH);
 
         const reportCase = await unitOfWork.run(async ({
@@ -538,6 +673,14 @@ export const createCaseUseCases = ({
                 subjectId: thread.id,
                 label: `Conversation #${thread.id}`
             });
+            if (selectedMessage) {
+                await transactionalCaseRepository.addSubject({
+                    caseId: createdCase.id,
+                    subjectType: CASE_SUBJECT_TYPES.MESSAGE,
+                    subjectId: selectedMessage.id,
+                    label: `Message from ${selectedMessage.sender?.firstName || 'student'}`
+                });
+            }
             await transactionalCaseRepository.addSubject({
                 caseId: createdCase.id,
                 subjectType: CASE_SUBJECT_TYPES.LISTING,
@@ -559,8 +702,8 @@ export const createCaseUseCases = ({
             });
             await transactionalCaseRepository.addEvidence({
                 caseId: createdCase.id,
-                subjectType: CASE_SUBJECT_TYPES.CONVERSATION,
-                subjectId: thread.id,
+                subjectType: isMessageReport ? CASE_SUBJECT_TYPES.MESSAGE : CASE_SUBJECT_TYPES.CONVERSATION,
+                subjectId: selectedMessage?.id || thread.id,
                 evidenceType: 'message_context',
                 snapshot: evidenceSnapshot,
                 capturedBy: currentUser.id
@@ -569,8 +712,8 @@ export const createCaseUseCases = ({
                 caseId: createdCase.id,
                 actorId: currentUser.id,
                 eventType: 'report_created',
-                targetType: CASE_SUBJECT_TYPES.CONVERSATION,
-                targetId: thread.id,
+                targetType: isMessageReport ? CASE_SUBJECT_TYPES.MESSAGE : CASE_SUBJECT_TYPES.CONVERSATION,
+                targetId: selectedMessage?.id || thread.id,
                 afterData: {
                     reason,
                     selectedMessageId: evidenceSnapshot.selectedMessageId,
@@ -585,7 +728,7 @@ export const createCaseUseCases = ({
                 actorId: currentUser.id,
                 targetType: NOTIFICATION_TARGET_TYPES.CASE,
                 targetId: createdCase.id,
-                message: `New conversation report ${createdCase.reference}.`
+                message: `New ${isMessageReport ? 'message' : 'conversation'} report ${createdCase.reference}.`
             });
             return createdCase;
         });
@@ -925,17 +1068,45 @@ export const createCaseUseCases = ({
         if (filters.priority && !isValidCasePriority(filters.priority)) {
             return fail('Invalid priority filter.', 'INVALID_CASE_PRIORITY');
         }
+        if (filters.reason && !isValidReportReason(filters.reason)) {
+            return fail('Invalid report reason filter.', 'INVALID_REPORT_REASON');
+        }
+        if (filters.subjectType && !['listing', 'account', 'messages'].includes(filters.subjectType)) {
+            return fail('Invalid report type filter.', 'INVALID_REPORT_TYPE');
+        }
+        if (filters.context && !['transactions', 'safety'].includes(filters.context)) {
+            return fail('Invalid report context filter.', 'INVALID_REPORT_CONTEXT');
+        }
+        if (filters.attention && !['needs_review', 'waiting', 'resolved_week'].includes(filters.attention)) {
+            return fail('Invalid attention filter.', 'INVALID_ATTENTION_FILTER');
+        }
+        if ((filters.dateFrom && !/^\d{4}-\d{2}-\d{2}$/.test(filters.dateFrom))
+            || (filters.dateTo && !/^\d{4}-\d{2}-\d{2}$/.test(filters.dateTo))) {
+            return fail('Invalid date filter.', 'INVALID_DATE_FILTER');
+        }
 
-        const cases = await caseRepository.listForAdmin({ ...filters, caseTypes });
-        const [staff, counts] = await Promise.all([
+        const [cases, allCases, staff, counts] = await Promise.all([
+            caseRepository.listForAdmin({ ...filters, caseTypes }),
+            caseRepository.listForAdmin({ caseTypes }),
             caseRepository.listActiveAdminUsers(),
             caseRepository.countOpenByType()
         ]);
+        const now = Date.now();
+        const terminal = new Set([CASE_STATUSES.RESOLVED, CASE_STATUSES.CLOSED, CASE_STATUSES.WITHDRAWN]);
+        const metrics = {
+            needsReview: allCases.filter((item) => [CASE_STATUSES.NEW, CASE_STATUSES.TRIAGED].includes(item.internalStatus)).length,
+            urgent: allCases.filter((item) => item.priority === CASE_PRIORITIES.URGENT).length,
+            unassigned: allCases.filter((item) => !item.assignedToId).length,
+            waitingOnStudent: allCases.filter((item) => [CASE_STATUSES.WAITING_ON_REQUESTER, CASE_STATUSES.WAITING_ON_REPORTED_STUDENT].includes(item.internalStatus)).length,
+            overdue: allCases.filter((item) => item.dueAt && new Date(item.dueAt).getTime() < now && !terminal.has(item.internalStatus)).length,
+            resolvedThisWeek: allCases.filter((item) => item.resolvedAt && now - new Date(item.resolvedAt).getTime() <= 7 * 24 * 60 * 60 * 1000).length
+        };
         return ok({
             cases: await Promise.all(cases.map((item) => hydrateAdminCase(caseRepository, item))),
             filters,
             staff,
-            counts
+            counts,
+            metrics
         });
     },
 

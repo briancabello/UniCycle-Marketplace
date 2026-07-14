@@ -27,8 +27,17 @@ export const createHomeController = ({ homeUseCases }) => ({
 
     getSafetyTips(req, res) {
         const result = homeUseCases.getSafetyCentrePage();
+        const campusSecurity = process.env.CAMPUS_SECURITY_PHONE
+            ? {
+                name: process.env.CAMPUS_SECURITY_NAME || 'Campus security',
+                phone: process.env.CAMPUS_SECURITY_PHONE,
+                office: process.env.CAMPUS_SECURITY_OFFICE || '',
+                hours: process.env.CAMPUS_SECURITY_HOURS || ''
+            }
+            : null;
         res.render('public/support/safety', {
             ...result.value,
+            campusSecurity,
             user: req.user,
             forcePublicLayout: true
         });
