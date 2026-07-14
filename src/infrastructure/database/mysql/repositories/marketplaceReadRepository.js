@@ -50,7 +50,8 @@ const mapListing = (row) => ({
             _id: row.sold_to_user_id,
             id: row.sold_to_user_id,
             firstName: row.sold_buyer_first_name,
-            lastName: row.sold_buyer_last_name
+            lastName: row.sold_buyer_last_name,
+            avatar: row.sold_buyer_avatar
         } : null,
         threadId: row.sold_thread_id || null,
         paymentStatus: row.payment_status || null,
@@ -96,6 +97,7 @@ const listingSelect = `
     u.created_at AS owner_created_at,
     sold_buyer.first_name AS sold_buyer_first_name,
     sold_buyer.last_name AS sold_buyer_last_name,
+    sold_buyer.avatar AS sold_buyer_avatar,
     sold_thread.id AS sold_thread_id,
     img.path AS image_path,
     img.filename AS image_filename

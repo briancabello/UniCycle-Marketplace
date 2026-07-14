@@ -255,7 +255,14 @@
                 <h5 id="recentTransactionsTitle">Recent Transactions</h5>
                 <p>Your latest completed sales with recorded handoff details.</p>
             </div>
-            <a href="/listings/my-listings?status=Sold" class="board-link">View all sold items</a>
+            <a href="/listings/my-listings?status=Sold" class="board-link">View all</a>
+        </div>
+        <div class="recent-transactions-columns" aria-hidden="true">
+            <span class="rt-col-item"></span>
+            <span class="rt-col-buyer">Buyer</span>
+            <span class="rt-col-handoff">Handoff Method</span>
+            <span class="rt-col-payout">Total Payout</span>
+            <span class="rt-col-menu"></span>
         </div>
         <ol class="recent-transactions-list">
             <% recentTransactions.forEach(transaction => { %>
@@ -282,24 +289,31 @@
                             </span>
                         </div>
 
-                        <div class="recent-transaction-details">
-                            <span class="recent-transaction-buyer">
-                                <i class="bi bi-person" aria-hidden="true"></i>
-                                <span><%= transaction.buyerName %></span>
-                            </span>
+                        <div class="recent-transaction-buyer">
+                            <%- include('../partials/user-avatar', {
+                                avatar: transaction.buyer ? transaction.buyer.avatar : '',
+                                name: transaction.buyer ? transaction.buyerName : '',
+                                userId: transaction.buyer ? transaction.buyer.id : null,
+                                avatarClass: 'recent-transaction-buyer-avatar',
+                                alt: ''
+                            }) %>
+                            <span class="recent-transaction-buyer-name"><%= transaction.buyerName %></span>
+                        </div>
+
+                        <div class="recent-transaction-handoff">
                             <span class="recent-transaction-payment <%= transaction.paymentStatus === 'Paid' ? 'is-paid' : (transaction.paymentStatus === 'Pending' ? 'is-pending' : 'is-unrecorded') %>">
                                 <i class="bi bi-wallet2" aria-hidden="true"></i>
                                 <span><%= transaction.paymentSummary %></span>
                             </span>
                         </div>
 
-                        <div class="recent-transaction-end">
-                            <span class="recent-transaction-payout">
-                                <small>Total Payout</small>
-                                <strong class="recent-transaction-price">
-                                    $<%= transaction.salePrice.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %>
-                                </strong>
-                            </span>
+                        <div class="recent-transaction-payout">
+                            <strong class="recent-transaction-price">
+                                $<%= transaction.salePrice.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %>
+                            </strong>
+                        </div>
+
+                        <div class="recent-transaction-menu-cell">
                             <div class="dropdown">
                                 <button type="button"
                                         class="btn btn-sm recent-transaction-menu"

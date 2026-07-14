@@ -722,10 +722,40 @@
 }
 
 .recent-transactions-panel {
+    /* Shared column template so the header row and every data row stay aligned:
+       Item · Buyer · Handoff Method · Total Payout · ⋮ */
+    --rt-grid:
+        minmax(11rem, 3fr)
+        minmax(7.5rem, 1fr)
+        minmax(7.5rem, 0.85fr)
+        minmax(6rem, 0.55fr)
+        2.75rem;
     display: grid;
-    gap: 0.9rem;
+    gap: 0;
     margin-bottom: 0;
     padding: 1.15rem;
+}
+
+/* Column header row — labels use the exact "Total Payout" caption style. */
+.recent-transactions-columns {
+    display: grid;
+    grid-template-columns: var(--rt-grid);
+    align-items: center;
+    gap: 1.25rem;
+    padding-bottom: 0.55rem;
+    border-bottom: 0.5px solid var(--UC-BORDER);
+}
+
+.recent-transactions-columns span {
+    color: var(--UC-TEXT-SOFT);
+    font-size: 0.68rem;
+    font-weight: var(--UC-FONT-WEIGHT-BOLD);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.recent-transactions-columns .rt-col-payout {
+    text-align: right;
 }
 
 .dashboard-attention {
@@ -738,6 +768,7 @@
     align-items: start;
     justify-content: space-between;
     gap: 1rem;
+    margin-bottom: 0.9rem;
 }
 
 .recent-transactions-list {
@@ -753,12 +784,19 @@
 
 .recent-transaction-row {
     display: grid;
-    grid-template-columns: minmax(14rem, 1.35fr) minmax(11rem, 1fr) auto;
+    grid-template-columns: var(--rt-grid);
+    grid-template-areas: "primary buyer handoff payout menu";
     align-items: center;
     gap: 1.25rem;
     padding: 0.9rem 0;
     color: var(--UC-TEXT-MAIN);
 }
+
+.recent-transaction-primary { grid-area: primary; }
+.recent-transaction-buyer { grid-area: buyer; }
+.recent-transaction-handoff { grid-area: handoff; }
+.recent-transaction-payout { grid-area: payout; }
+.recent-transaction-menu-cell { grid-area: menu; }
 
 .recent-transaction-primary {
     display: grid;
@@ -794,48 +832,65 @@
     font-size: 0.75rem;
 }
 
-.recent-transaction-details {
-    display: grid;
-    gap: 0.35rem;
+/* Buyer column: avatar + name on one horizontal line. */
+.recent-transaction-buyer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0.6rem;
     min-width: 0;
 }
 
-.recent-transaction-buyer,
-.recent-transaction-payment {
-    display: flex;
-    align-items: center;
-    gap: 0.45rem;
-    max-width: 100%;
+.recent-transaction-buyer-avatar {
+    flex-shrink: 0;
+    font-size: 0.78rem; /* initials fallback size */
+}
+
+.recent-transaction-buyer-name {
     min-width: 0;
     overflow: hidden;
     color: var(--UC-TEXT-MAIN);
-    font-size: 0.82rem;
+    font-size: 0.9rem;
+    font-weight: var(--UC-FONT-WEIGHT-SEMIBOLD);
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
-.recent-transaction-buyer i,
-.recent-transaction-payment i {
-    width: 1rem;
-    color: var(--UC-GLAUCOUS);
-    text-align: center;
+/* Handoff column: the payment method status chip. */
+.recent-transaction-handoff {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    min-width: 0;
 }
 
-.recent-transaction-buyer span,
+.recent-transaction-payment {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    border-radius: var(--UC-RADIUS-SM);
+    padding: 0.22rem 0.55rem;
+    font-size: 0.75rem;
+    font-weight: var(--UC-FONT-WEIGHT-SEMIBOLD);
+    color: var(--UC-TEXT-MUTED);
+    background: var(--UC-SURFACE-2);
+}
+
 .recent-transaction-payment span {
-    display: block;
-    flex: 1 1 auto;
     overflow: hidden;
     min-width: 0;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
-.recent-transaction-payment {
-    justify-self: start;
-    width: fit-content;
-    border-radius: var(--UC-RADIUS-SM);
-    padding: 0.2rem 0.45rem;
-    color: var(--UC-TEXT-MUTED);
-    background: var(--UC-SURFACE-2);
+/* Glyph always matches the chip's text colour, whatever the state. */
+.recent-transaction-payment i {
+    flex-shrink: 0;
+    color: currentColor;
+    font-size: 0.8rem;
 }
 
 .recent-transaction-payment.is-paid {
@@ -843,42 +898,22 @@
     background: var(--UC-STATE-SUCCESS-BG);
 }
 
-.recent-transaction-payment.is-paid i {
-    color: var(--UC-SUCCESS);
-}
-
-.recent-transaction-payment.is-pending i {
-    color: var(--UC-WARNING);
-}
-
 .recent-transaction-payment.is-pending {
-    color: var(--UC-TEXT-MAIN);
+    color: var(--UC-PRIMARY-DARK);
     background: var(--UC-STATE-WARNING-BG);
 }
 
-.recent-transaction-end,
+/* Total Payout stays right-aligned within its compact metadata column. */
 .recent-transaction-payout {
     display: flex;
     align-items: center;
+    justify-content: flex-end;
 }
 
-.recent-transaction-end {
-    justify-content: end;
-    gap: 0.55rem;
-}
-
-.recent-transaction-payout {
-    align-items: end;
-    flex-direction: column;
-    gap: 0.05rem;
-}
-
-.recent-transaction-payout small {
-    color: var(--UC-TEXT-SOFT);
-    font-size: 0.68rem;
-    font-weight: var(--UC-FONT-WEIGHT-BOLD);
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
+.recent-transaction-menu-cell {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
 }
 
 .recent-transaction-price {
@@ -886,6 +921,7 @@
     font-family: var(--UC-FONT-DISPLAY);
     font-size: 1rem;
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
 }
 
 .recent-transaction-menu {
@@ -1216,18 +1252,26 @@
         width: 100%;
     }
 
+    /* Stacked card layout: item + price on top, buyer/handoff indented below,
+       ⋮ trailing. The column header row is hidden since columns collapse. */
+    .recent-transactions-columns {
+        display: none;
+    }
+
     .recent-transaction-row {
         grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas:
+            "primary payout"
+            "buyer   menu"
+            "handoff menu";
+        align-items: center;
+        row-gap: 0.55rem;
+        column-gap: 1rem;
     }
 
-    .recent-transaction-details {
-        grid-column: 1;
-        padding-left: 3.75rem;
-    }
-
-    .recent-transaction-end {
-        grid-column: 2;
-        grid-row: 1 / span 2;
+    .recent-transaction-buyer,
+    .recent-transaction-handoff {
+        padding-left: 3.6rem;
     }
 }
 
@@ -1237,16 +1281,12 @@
     }
 
     .recent-transaction-row {
-        grid-template-columns: minmax(0, 1fr) auto;
-        gap: 0.85rem;
+        column-gap: 0.85rem;
     }
 
-    .recent-transaction-details {
+    .recent-transaction-buyer,
+    .recent-transaction-handoff {
         padding-left: 0;
-    }
-
-    .recent-transaction-payout small {
-        display: none;
     }
 
     .saved-listing-actions {
