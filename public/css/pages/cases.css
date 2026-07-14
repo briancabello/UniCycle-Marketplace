@@ -1182,3 +1182,30 @@
         right: 0;
     }
 }
+
+/* Student Case Details Layout Optimization */
+.case-metadata-banner {
+    background-color: var(--UC-BG-SURFACE-SHIFT, #f8f9fa);
+    border-bottom: 0.5px solid var(--UC-BORDER);
+}
+
+.case-metadata-banner .collapse {
+    transition: height var(--UC-MOTION-NORMAL, 0.2s) ease;
+}
+
+.student-case-thread {
+    display: flex;
+    flex-direction: column;
+    gap: var(--UC-SPACE-4);
+    min-height: 0;
+}
+
+.student-case-thread .case-conversation-stream {
+    flex: 1;
+}
+
+.case-metadata-banner .card-body {
+    border: 0.5px solid var(--UC-BORDER) !important;
+    border-radius: var(--UC-RADIUS-SM);
+    background: var(--UC-SURFACE) !important;
+}

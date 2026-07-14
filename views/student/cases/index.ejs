@@ -98,107 +98,118 @@
                     </header>
 
                     <div class="case-detail-scroll">
-                        <div class="case-detail-thread">
-                            <div class="case-detail-left">
-                                <section class="case-conversation-stream" aria-labelledby="case-conversation-title">
-                                    <h3 id="case-conversation-title" class="case-section-label mb-3">Case conversation</h3>
-                                    <div class="case-message-list">
-                                        <% selectedCase.messages.forEach((message) => { %>
-                                            <article class="case-message <%= message.authorType === 'staff' ? 'case-message--staff' : '' %> <%= String(message.senderId) === String(user.id) ? 'case-message--mine' : '' %>">
-                                                <div class="case-message-meta">
-                                                    <strong><%= message.authorType === 'staff' ? 'UniCycle Support' : 'You' %></strong>
-                                                    <time class="case-meta" datetime="<%= new Date(message.createdAt).toISOString() %>" title="<%= formatDateTime(message.createdAt) %>"><%= timeAgo(message.createdAt) %></time>
-                                                </div>
-                                                <p><%= message.body %></p>
-                                            </article>
-                                        <% }) %>
+                        <!-- Collapsible Case Metadata Banners -->
+                        <div class="case-metadata-banner px-4 pt-3 pb-2 border-bottom bg-light">
+                            <div class="d-flex flex-wrap align-items-center gap-3">
+                                <% if (selectedCase.subjects?.length) { %>
+                                    <div class="d-flex align-items-center gap-1">
+                                        <span class="badge bg-white border text-dark p-2 rounded" style="font-size: 0.8rem; font-weight: 500;">
+                                            <i class="bi bi-link-45deg text-primary me-1" aria-hidden="true"></i>
+                                            Linked Context:
+                                            <% selectedCase.subjects.forEach((subject, idx) => { %>
+                                                <% if (idx > 0) { %>, <% } %>
+                                                <span class="text-secondary fw-semibold"><%= subject.label || `${subject.subjectType} #${subject.subjectId}` %></span>
+                                            <% }) %>
+                                        </span>
                                     </div>
-                                </section>
-
-                                <% if (canWithdraw(selectedCase)) { %>
-                                    <form id="withdrawCaseForm" action="/support/cases/<%= selectedCase.id %>/withdraw" method="POST"></form>
                                 <% } %>
 
-                                <form action="/support/cases/<%= selectedCase.id %>/reply" method="POST" enctype="multipart/form-data" class="case-compose case-reply-composer">
-                                    <div class="case-reply-heading">
-                                        <label for="caseReply" class="form-label">Add a reply</label>
-                                        <span class="case-meta">Visible to case participants</span>
-                                    </div>
-                                    <textarea id="caseReply" name="body" class="form-control" rows="3" placeholder="Type your reply here..." maxlength="2000" required></textarea>
+                                <button class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1" type="button" data-bs-toggle="collapse" data-bs-target="#attachmentsCollapse" aria-expanded="false" aria-controls="attachmentsCollapse" style="font-size: 0.78rem;">
+                                    <i class="bi bi-paperclip" aria-hidden="true"></i>
+                                    <span>Private Evidence (<%= selectedCase.attachments.length %>)</span>
+                                    <i class="bi bi-chevron-down ms-1" style="font-size: 0.7rem;" aria-hidden="true"></i>
+                                </button>
 
-                                    <div class="case-evidence-row" aria-labelledby="case-evidence-title">
-                                        <div class="case-evidence-heading">
-                                            <span id="case-evidence-title"><i class="bi bi-paperclip" aria-hidden="true"></i>Private evidence <span class="case-evidence-optional">(optional)</span></span>
-                                            <span class="case-meta"><%= selectedCase.attachments.length %> of 5 files</span>
-                                        </div>
+                                <button class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1" type="button" data-bs-toggle="collapse" data-bs-target="#safetyCollapse" aria-expanded="false" aria-controls="safetyCollapse" style="font-size: 0.78rem;">
+                                    <i class="bi bi-shield-check" aria-hidden="true"></i>
+                                    <span>Safety Guidance</span>
+                                    <i class="bi bi-chevron-down ms-1" style="font-size: 0.7rem;" aria-hidden="true"></i>
+                                </button>
+                            </div>
 
-                                        <% if (selectedCase.attachments.length < 5) { %>
-                                            <label class="visually-hidden" for="caseEvidence">Attach private evidence</label>
-                                            <input id="caseEvidence" name="evidence" type="file" class="form-control form-control-sm" accept="image/jpeg,image/png,image/webp,application/pdf">
-                                            <div class="form-text">JPG, PNG, WebP, or PDF; max 5 MB. Only authorized case participants and staff can access it.</div>
-                                        <% } else { %>
-                                            <p class="case-evidence-empty">This case has reached the five-file attachment limit.</p>
-                                        <% } %>
-                                    </div>
-
+                            <!-- Attachments Collapse Panel -->
+                            <div class="collapse mt-2" id="attachmentsCollapse">
+                                <div class="card card-body border-0 p-3 bg-white shadow-none">
+                                    <h4 class="h6 font-weight-bold mb-2">Attached Evidence</h4>
                                     <% if (selectedCase.attachments.length) { %>
-                                        <ul class="case-attachment-list">
+                                        <ul class="case-attachment-list mb-3" style="display: grid; gap: 0.5rem; list-style: none; padding: 0;">
                                             <% selectedCase.attachments.forEach((attachment) => { %>
-                                                <li>
-                                                    <% if (attachment.storageStatus === 'active') { %>
-                                                        <a href="/support/evidence/<%= attachment.id %>">
-                                                            <i class="bi bi-paperclip me-1" aria-hidden="true"></i><%= attachment.originalFilename %>
-                                                        </a>
-                                                    <% } else { %>
-                                                        <span class="text-muted">
-                                                            <i class="bi bi-hourglass-split me-1" aria-hidden="true"></i><%= attachment.originalFilename %>
-                                                        </span>
-                                                    <% } %>
-                                                    <span class="case-meta"><%= Math.ceil(attachment.byteSize / 1024) %> KB</span>
+                                                <li class="bg-light border rounded p-2 d-flex justify-content-between align-items-center">
+                                                    <span class="text-truncate">
+                                                        <% if (attachment.storageStatus === 'active') { %>
+                                                            <a href="/support/evidence/<%= attachment.id %>" target="_blank" class="fw-medium text-decoration-none">
+                                                                <i class="bi bi-file-earmark-check me-1 text-success" aria-hidden="true"></i><%= attachment.originalFilename %>
+                                                            </a>
+                                                        <% } else { %>
+                                                            <span class="text-muted">
+                                                                <i class="bi bi-hourglass-split me-1" aria-hidden="true"></i><%= attachment.originalFilename %>
+                                                            </span>
+                                                        <% } %>
+                                                        <span class="text-muted small ms-2">(<%= Math.ceil(attachment.byteSize / 1024) %> KB)</span>
+                                                    </span>
                                                 </li>
                                             <% }) %>
                                         </ul>
+                                    <% } else { %>
+                                        <p class="text-muted small mb-3">No files attached to this case yet.</p>
                                     <% } %>
 
-                                    <div class="case-reply-actions">
-                                        <% if (canWithdraw(selectedCase)) { %>
-                                            <button type="submit" form="withdrawCaseForm" class="btn btn-uc-subtle" onclick="return confirm('Withdraw this report? Admin staff will stop active reviews.');">Withdraw report</button>
-                                        <% } else { %><span></span><% } %>
-                                        <button type="submit" class="btn btn-uc-main px-4"><i class="bi bi-send me-2" aria-hidden="true"></i>Send reply</button>
-                                    </div>
-                                </form>
-
-                                <div class="case-detail-disclosures">
-                                    <% if (selectedCase.subjects?.length) { %>
-                                        <details class="case-detail-disclosure">
-                                            <summary>
-                                                <span><i class="bi bi-link-45deg" aria-hidden="true"></i>Linked context</span>
-                                                <i class="bi bi-chevron-down case-disclosure-chevron" aria-hidden="true"></i>
-                                            </summary>
-                                            <div class="case-disclosure-body">
-                                                <div class="case-context-grid case-context-grid--compact">
-                                                    <% selectedCase.subjects.forEach((subject) => { %>
-                                                        <div class="case-context-item">
-                                                            <div class="case-meta"><%= subject.subjectType %></div>
-                                                            <strong><%= subject.label || `#${subject.subjectId}` %></strong>
-                                                        </div>
-                                                    <% }) %>
-                                                </div>
-                                            </div>
-                                        </details>
+                                    <!-- Upload direct form -->
+                                    <% if (selectedCase.attachments.length < 5) { %>
+                                        <form action="/support/cases/<%= selectedCase.id %>/evidence" method="POST" enctype="multipart/form-data" class="d-flex align-items-center gap-2 mt-2">
+                                            <input id="evidenceUploadInput" name="evidence" type="file" class="form-control form-control-sm" accept="image/jpeg,image/png,image/webp,application/pdf" required style="max-width: 300px;">
+                                            <button type="submit" class="btn btn-sm btn-uc-main">Upload File</button>
+                                        </form>
+                                        <div class="form-text mt-1 text-muted x-small">JPG, PNG, WebP, or PDF; max 5 MB. Authorized case participants and staff only.</div>
+                                    <% } else { %>
+                                        <p class="text-danger small mb-0">You have reached the maximum limit of 5 file attachments.</p>
                                     <% } %>
-
-                                    <details class="case-detail-disclosure">
-                                        <summary>
-                                            <span><i class="bi bi-shield-check" aria-hidden="true"></i>Safety guidance</span>
-                                            <i class="bi bi-chevron-down case-disclosure-chevron" aria-hidden="true"></i>
-                                        </summary>
-                                        <div class="case-disclosure-body">
-                                            <p>Campus safety reviews are conducted by authorized student life administrators. Reports are kept confidential. If this case concerns dangerous activity and there is an immediate threat, contact 911.</p>
-                                        </div>
-                                    </details>
                                 </div>
                             </div>
+
+                            <!-- Safety Collapse Panel -->
+                            <div class="collapse mt-2" id="safetyCollapse">
+                                <div class="card card-body border-0 p-3 bg-white shadow-none">
+                                    <h4 class="h6 font-weight-bold mb-2">Safety Guidance</h4>
+                                    <p class="text-muted small mb-0">Campus safety reviews are conducted by authorized student life administrators. Reports are kept confidential. If this case concerns dangerous activity and there is an immediate threat, contact 911 or Campus Security.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="case-detail-thread student-case-thread" style="padding: var(--UC-SPACE-4);">
+                            <section class="case-conversation-stream" aria-labelledby="case-conversation-title">
+                                <h3 id="case-conversation-title" class="case-section-label mb-3">Case conversation</h3>
+                                <div class="case-message-list">
+                                    <% selectedCase.messages.forEach((message) => { %>
+                                        <article class="case-message <%= message.authorType === 'staff' ? 'case-message--staff' : '' %> <%= String(message.senderId) === String(user.id) ? 'case-message--mine' : '' %>">
+                                            <div class="case-message-meta">
+                                                <strong><%= message.authorType === 'staff' ? 'UniCycle Support' : 'You' %></strong>
+                                                <time class="case-meta" datetime="<%= new Date(message.createdAt).toISOString() %>" title="<%= formatDateTime(message.createdAt) %>"><%= timeAgo(message.createdAt) %></time>
+                                            </div>
+                                            <p><%= message.body %></p>
+                                        </article>
+                                    <% }) %>
+                                </div>
+                            </section>
+
+                            <% if (canWithdraw(selectedCase)) { %>
+                                <form id="withdrawCaseForm" action="/support/cases/<%= selectedCase.id %>/withdraw" method="POST"></form>
+                            <% } %>
+
+                            <form action="/support/cases/<%= selectedCase.id %>/reply" method="POST" class="case-compose case-reply-composer">
+                                <div class="case-reply-heading">
+                                    <label for="caseReply" class="form-label">Add a reply</label>
+                                    <span class="case-meta">Visible to case participants</span>
+                                </div>
+                                <textarea id="caseReply" name="body" class="form-control" rows="3" placeholder="Type your reply here..." maxlength="2000" required></textarea>
+
+                                <div class="case-reply-actions d-flex justify-content-between align-items-center">
+                                    <% if (canWithdraw(selectedCase)) { %>
+                                        <button type="submit" form="withdrawCaseForm" class="btn btn-uc-subtle" onclick="return confirm('Withdraw this report? Admin staff will stop active reviews.');">Withdraw report</button>
+                                    <% } else { %><span></span><% } %>
+                                    <button type="submit" class="btn btn-uc-main px-4"><i class="bi bi-send me-2" aria-hidden="true"></i>Send reply</button>
+                                </div>
+                            </form>
                         </div>
                     </div>
                 <% } else { %>
