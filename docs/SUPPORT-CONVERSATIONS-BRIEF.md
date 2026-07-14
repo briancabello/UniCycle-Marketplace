@@ -1,6 +1,11 @@
-# Brief: Listing-Linked Reports + Support Conversations
+# Implemented Baseline: Listing-Linked Reports + Support Conversations
 
-Date: 2026-07-10. Status: **awaiting approval — both parts change the schema.**
+Date: 2026-07-10. Status: **implemented baseline.**
+
+Both parts of this brief were implemented in migration 005 and the related
+messaging/support vertical slice. This file is retained as historical context.
+Future Support, Reports, evidence, moderation, and Appeals work must follow the
+canonical [`TRUST-SUPPORT-ROADMAP.md`](TRUST-SUPPORT-ROADMAP.md).
 
 These answer two product gaps Brian raised while reviewing the Support rebuild:
 
@@ -8,22 +13,21 @@ These answer two product gaps Brian raised while reviewing the Support rebuild:
 2. *"How can a user send a message to the admin? What if they want to follow up
    on an item they submitted? Admin has no Messages, only Support."*
 
-## Current reality (why these are gaps, not bugs)
+## Original gaps addressed by this implementation
 
-- `inquiries` has **no listing linkage** — the contact form only offers
-  General / Technical types. "Reports" today are free-text emails-with-a-form.
-  There is no "report this listing" concept anywhere in the schema.
-- Support is **one-way**: the admin can change status + write an internal note.
-  The requester gets a notification on status change (if they have a linked
-  account) but there is no channel for an actual reply, and no page where a
-  student can see their own inquiries. Marketplace Messages can't host this:
-  threads require a `listing_id` and a buyer/seller pair.
+- Before migration 005, `inquiries` had **no listing linkage** — the contact
+  form offered only General / Technical types, and reports were free-text
+  submissions without a "report this listing" schema contract.
+- Before the two-way workflow, Support was **one-way**: an admin could change
+  status and write an internal note, but the requester had no in-app reply
+  channel or personal inquiry history. Marketplace Messages could not host this
+  because threads require a `listing_id` and a buyer/seller pair.
 
 ## Part A — Listing-linked reports
 
 **Schema:** `ALTER TABLE inquiries ADD COLUMN listing_id INT NULL,
 ADD CONSTRAINT fk_inquiries_listing FOREIGN KEY (listing_id) REFERENCES
-listings(id) ON DELETE SET NULL;` plus a new inquiry type value `report`.
+listings(id) ON DELETE SET NULL;` plus the `Listing Report` inquiry type.
 
 **Flow:** a "Report listing" action on the listing detail page (auth required)
 opens a small form (reason category + message) that posts a `report`-type
@@ -36,12 +40,13 @@ The admin can jump straight from ticket → listing → moderation action.
 ## Part B — Support conversations (two-way)
 
 **Schema:** new table `inquiry_replies` (id, inquiry_id FK, sender_id FK,
-is_admin BOOL, body TEXT, created_at). No change to `inquiries` beyond Part A.
+is_admin BOOL, body VARCHAR(2000), created_at). No change to `inquiries` beyond
+Part A.
 
 **Student side:** a "My Support Requests" page (`/dashboard/support`) listing
-the logged-in user's inquiries with status + reply thread + reply box while the
-ticket is open. Anonymous (email-only) inquiries remain one-way by design —
-replying by email needs a mail provider, which stays out of scope.
+the logged-in user's inquiries with status, reply thread, and reply box.
+Replying to a resolved ticket reopens it. Anonymous (email-only) inquiries
+remain one-way by design.
 
 **Admin side:** the ticket body gains a REPLY panel (visible to requester)
 alongside the existing INTERNAL NOTE (admins only). Replying notifies the
@@ -59,4 +64,5 @@ and reopen Resolved tickets to In Progress.
    use case + tests → controller/routes → views) and the notification hooks
    already in place from Session 9t.
 
-**Approve Part A, Part B, or both, and the next session builds them.**
+Both parts are implemented. Existing databases require the normal approved
+`npm run db:migrate` step to apply migration 005 before using the workflow.

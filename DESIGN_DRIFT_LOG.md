@@ -1077,3 +1077,37 @@ Compact Student Support uses its breadcrumb as the visible locator and exposes o
 
 Files affected:
 `views/student/support.ejs`, `views/partials/portal-header.ejs`, `src/interfaces/web/controllers/messageController.js`, `views/listings/details.ejs`, `.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
+
+## Student Support request-and-conversation board (2026-07-13)
+
+Date: 2026-07-13
+Component/page: Student Support request history and expanded conversation.
+
+Observed inconsistency:
+The populated Support page presented requests as plain expandable cards with disconnected Request, Reported Listing, and Conversation blocks. Important identifiers, reply activity, and latest-update context were unavailable until expansion, while replies read like unstructured paragraphs rather than a conversation.
+
+Correction:
+Rebuilt the populated state as one bordered request-history surface with Open and Resolved summary counts. Each request row now exposes its subject, semantic status, preview, stable `SUP-####` reference, type, reply count, and latest activity date. Expanded requests use a chronological message layout for the original request and every reply, preserve related-listing context, show a calm waiting state, and keep the accessible icon-and-label reply composer attached to the conversation. The existing backend contract, request routes, status meanings, and zero-request empty state remain unchanged.
+
+Rule updated:
+Student support history uses recognizable ticket rows for scanning and message-style conversations for detail. Student messages use the soft Tuscan Sun message treatment, support replies use elevated neutral surfaces, status chips remain borderless, and all colors, spacing, radii, focus, and motion values come from the existing UniCycle tokens.
+
+Files affected:
+`views/student/support.ejs`, `public/css/pages/messaging.css`, `.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
+
+## Student and Admin Support split-pane workspace redesign (2026-07-14)
+
+Date: 2026-07-14
+Component/page: Student Support and Admin Support views.
+
+Observed inconsistency:
+The support views on both student and admin sides relied on clunky details/summary accordion elements. This resulted in cramped message thread views, jarring layout shifts when toggling accordion rows, and an inconsistent layout compared to the high-quality split-pane design of the Inbox/Messaging workspace.
+
+Correction:
+Upgraded both the student support page (`views/student/support.ejs`) and the admin support page (`views/admin/messages/support.ejs`) to a clean, premium split-pane workspace layout. Built a ticket list on the left with search/status filters and a responsive conversation layout on the right with custom message streams and composers. Added client-side state routing using URL hashes for bookmarkable/redirectable active ticket views, session storage to persist active ticket selections across page refreshes, and responsive column toggles for a native mobile application experience.
+
+Rule updated:
+Student Support and Admin Support use a split-pane workspace layout. The left column lists support requests under search and status filtering tools, displaying ticket status, subject, reference, type, reply count, and latest activity date. The right column renders the active selected conversation thread, including related-listing context and the reply composer. Student messages utilize the soft Tuscan Sun treatment, while support replies use an elevated neutral surface. The active selection persists across page reloads using session storage, and on mobile, viewports switch dynamically between the list and active details using window location hashes. Keep status chips borderless and preserve the shared student Support empty state when no requests exist.
+
+Files affected:
+`public/css/pages/messaging.css`, `views/student/support.ejs`, `views/admin/messages/support.ejs`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.

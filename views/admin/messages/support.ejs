@@ -5,6 +5,11 @@
         if (status === 'In Progress') return 'status-pending';
         return 'status-rejected';
     };
+    const statusIcon = (status) => {
+        if (status === 'Resolved') return 'bi-check-circle';
+        if (status === 'In Progress') return 'bi-clock-history';
+        return 'bi-exclamation-circle';
+    };
     const counts = (typeof statusCounts !== 'undefined' && statusCounts) ? statusCounts : { 'Unresolved': 0, 'In Progress': 0, 'Resolved': 0 };
     const totalCount = counts['Unresolved'] + counts['In Progress'] + counts['Resolved'];
     const tabBadge = (status) => {
@@ -20,17 +25,7 @@
         return '/admin/support' + (qs ? '?' + qs : '');
     };
     const hasActiveFilters = Boolean(filters.search || filters.status);
-    // Triage focus: auto-open the first Unresolved ticket (or the first row
-    // when a specific status/search is applied). Everything else stays folded.
-    let autoOpened = false;
-    const shouldOpen = (inquiry) => {
-        if (autoOpened) return false;
-        if (filters.status || filters.search || inquiry.status === 'Unresolved') {
-            autoOpened = true;
-            return true;
-        }
-        return false;
-    };
+    const requestReference = (id) => `SUP-${String(id).padStart(4, '0')}`;
 %>
 
 <div class="uc-page-header">
@@ -46,216 +41,374 @@
     </div>
 </div>
 
-<!-- Status tabs (segmented, matches Listing Approvals) -->
-<ul class="nav nav-tabs mb-3" role="tablist" aria-label="Filter reports by status">
-    <li class="nav-item" role="presentation">
-        <a class="nav-link <%= !filters.status ? 'active' : '' %> px-4" href="<%= tabUrl('') %>">
-            All
-            <span class="badge-pill badge-soft-info ms-2"><%= totalCount %></span>
-        </a>
-    </li>
-    <% statusOptions.forEach(option => { %>
-        <li class="nav-item" role="presentation">
-            <a class="nav-link <%= filters.status === option ? 'active' : '' %> px-4" href="<%= tabUrl(option) %>">
-                <%= option %>
-                <span class="badge-pill <%= tabBadge(option) %> ms-2"><%= counts[option] %></span>
-            </a>
-        </li>
-    <% }) %>
-</ul>
-
-<!-- Search toolbar -->
-<div class="ux-card mb-4 py-3">
-    <form action="/admin/support" method="GET" class="row g-2 align-items-end">
-        <% if (filters.status) { %>
-            <input type="hidden" name="status" value="<%= filters.status %>">
-        <% } %>
-        <div class="col-md-4">
-            <label class="form-label small fw-bold" for="supportSearch">Search</label>
-            <input id="supportSearch"
-                   type="search"
-                   name="search"
-                   class="form-control"
-                   value="<%= filters.search || '' %>"
-                   placeholder="Email, subject, or message">
-        </div>
-        <div class="col-md-2 d-flex gap-2">
-            <button type="submit" class="btn btn-uc-main flex-grow-1">Apply</button>
-            <% if (hasActiveFilters) { %>
-                <a href="/admin/support" class="btn btn-uc-subtle" title="Clear filters" aria-label="Clear filters">
-                    <i class="bi bi-x-lg" aria-hidden="true"></i>
-                </a>
-            <% } %>
-        </div>
-    </form>
-</div>
-
-<div class="support-board">
+<div id="supportWorkspace" class="support-board support-workspace admin-support-board <%= inquiries.length === 0 ? 'is-empty' : '' %>">
     <% if (inquiries.length > 0) { %>
-        <% inquiries.forEach(inquiry => { %>
-            <details id="inquiry-<%= inquiry.id %>" class="support-ticket" <%= shouldOpen(inquiry) ? 'open' : '' %>>
-                <summary>
-                    <span class="support-ticket-main">
-                        <span class="status-chip <%= statusClass(inquiry.status) %>"><%= inquiry.status %></span>
-                        <strong><%= inquiry.subject %></strong>
-                        <small>
-                            <%= inquiry.user ? (inquiry.user.firstName + ' ' + inquiry.user.lastName) : inquiry.email %>
-                        </small>
-                    </span>
-                    <span class="support-ticket-meta">
-                        <span class="status-chip badge-soft-info"><%= inquiry.inquiryType %></span>
-                        <time datetime="<%= new Date(inquiry.createdAt).toISOString() %>"><%= formatDate(inquiry.createdAt) %></time>
-                    </span>
-                </summary>
 
-                <div class="support-ticket-body">
-                    <div class="support-message">
-                        <span class="uc-font-mono small text-muted">REQUEST</span>
-                        <p class="support-message-text"><%= inquiry.message %></p>
-                        <small class="text-muted d-block">
-                            From <%= inquiry.email %>
-                            <% if (inquiry.user) { %>
-                                <span class="mx-1">&bull;</span>Linked account: <%= inquiry.user.firstName %> <%= inquiry.user.lastName %>
-                            <% } else { %>
-                                <span class="mx-1">&bull;</span>No linked account (email only)
-                            <% } %>
-                        </small>
+        <!-- Left Panel: Search, tabs, and inquiries list -->
+        <aside class="thread-list-panel admin-support-list-panel">
+
+            <!-- Search bar -->
+            <div class="thread-tools flex-column align-items-stretch gap-2 border-bottom">
+                <form action="/admin/support" method="GET" class="w-100 m-0">
+                    <% if (filters.status) { %>
+                        <input type="hidden" name="status" value="<%= filters.status %>">
+                    <% } %>
+                    <div class="input-group admin-user-search-control">
+                        <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
+                        <input type="search" name="search" class="form-control"
+                               value="<%= filters.search || '' %>" placeholder="Search inquiries...">
+                        <% if (hasActiveFilters) { %>
+                            <a href="/admin/support" class="btn btn-outline-secondary d-flex align-items-center" title="Clear filters">
+                                <i class="bi bi-x-lg" aria-hidden="true"></i>
+                            </a>
+                        <% } %>
                     </div>
+                </form>
 
-                    <% if (inquiry.listing) { %>
-                        <div class="support-message">
-                            <span class="uc-font-mono small text-muted">REPORTED LISTING</span>
-                            <div class="d-flex align-items-center gap-3 mt-2">
-                                <span class="listing-thumb--queue-wrap <%= inquiry.listing.image ? '' : 'is-empty' %>">
-                                    <span class="listing-thumb--queue-fallback" aria-hidden="true"><i class="bi bi-image" aria-hidden="true"></i></span>
-                                    <% if (inquiry.listing.image) { %>
-                                        <img src="<%= inquiry.listing.image %>" class="listing-thumb listing-thumb--queue" alt=""
-                                             onerror="this.closest('.listing-thumb--queue-wrap').classList.add('is-empty');">
-                                    <% } %>
+                <!-- Status sub-tabs -->
+                <ul class="nav nav-tabs border-0 flex-row gap-1 mt-1 justify-content-between" role="tablist" style="font-size: 0.8rem;">
+                    <li class="nav-item flex-grow-1 text-center" role="presentation">
+                        <a class="nav-link py-1 px-2 border-0 <%= !filters.status ? 'active fw-bold' : 'text-muted' %>" href="<%= tabUrl('') %>" style="border-radius: var(--UC-RADIUS-SM);">
+                            All <span class="badge rounded-pill bg-secondary ms-1"><%= totalCount %></span>
+                        </a>
+                    </li>
+                    <% statusOptions.forEach(option => { %>
+                        <li class="nav-item flex-grow-1 text-center" role="presentation">
+                            <a class="nav-link py-1 px-2 border-0 <%= filters.status === option ? 'active fw-bold' : 'text-muted' %>" href="<%= tabUrl(option) %>" style="border-radius: var(--UC-RADIUS-SM);">
+                                <%= option.split(' ')[0] %>
+                                <span class="badge rounded-pill <%= filters.status === option ? 'bg-primary text-dark' : 'bg-secondary' %> ms-1">
+                                    <%= counts[option] %>
                                 </span>
+                            </a>
+                        </li>
+                    <% }) %>
+                </ul>
+            </div>
+
+            <!-- Inquiries List -->
+            <div class="thread-list uc-scrollbar">
+                <% inquiries.forEach(inquiry => { %>
+                    <div class="thread-item support-thread-item admin-support-thread-item"
+                         data-inquiry-id="<%= inquiry.id %>"
+                         data-status="<%= inquiry.status %>">
+                        <a href="#inquiry-<%= inquiry.id %>" class="thread-item-link">
+                            <span class="student-support-ticket-icon <%= statusClass(inquiry.status) %>" aria-hidden="true">
+                                <i class="bi <%= statusIcon(inquiry.status) %>" aria-hidden="true"></i>
+                            </span>
+                            <span class="thread-item-copy">
+                                <span class="thread-item-topline">
+                                    <strong><%= inquiry.subject %></strong>
+                                    <time class="thread-date"><%= formatDate(inquiry.createdAt) %></time>
+                                </span>
+                                <span class="thread-item-title">
+                                    <%= inquiry.user ? (inquiry.user.firstName + ' ' + inquiry.user.lastName) : inquiry.email %>
+                                </span>
+                                <span class="thread-item-preview flex-row gap-2 align-items-center">
+                                    <span class="uc-font-mono text-muted x-small"><%= requestReference(inquiry.id) %></span>
+                                    <span class="status-chip <%= statusClass(inquiry.status) %>"><%= inquiry.status %></span>
+                                </span>
+                            </span>
+                        </a>
+                    </div>
+                <% }) %>
+            </div>
+        </aside>
+
+        <!-- Right Panel: Conversation Details & Admin Actions -->
+        <section class="conversation-panel admin-support-conversation-panel">
+            <% inquiries.forEach(inquiry => { %>
+                <% const replies = inquiry.replies || []; %>
+                <div class="support-conversation-container admin-support-conversation" id="conversation-<%= inquiry.id %>" style="display: none;">
+
+                    <!-- Header -->
+                    <header class="conversation-header border-bottom">
+                        <div class="d-flex align-items-center gap-2">
+                            <button type="button" class="btn btn-uc-subtle btn-sm d-lg-none back-to-list-btn" aria-label="Back to inquiries list">
+                                <i class="bi bi-arrow-left" aria-hidden="true"></i>
+                            </button>
+                            <div>
+                                <span class="student-support-kicker">REQUEST <%= requestReference(inquiry.id) %></span>
+                                <h3 class="mb-0 fs-6 fw-bold"><%= inquiry.subject %></h3>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="status-chip <%= statusClass(inquiry.status) %>"><%= inquiry.status %></span>
+                            <span class="status-chip badge-soft-info"><%= inquiry.inquiryType %></span>
+                        </div>
+                    </header>
+
+                    <!-- Scrollable Details & Reply Stream -->
+                    <div class="admin-support-body uc-scrollbar flex-grow-1 p-3 d-flex flex-column gap-3">
+
+                        <!-- Requester Info Details -->
+                        <div class="support-message border-0 p-0 bg-transparent">
+                            <span class="uc-font-mono small text-muted">REQUESTER DETAILS</span>
+                            <div class="d-flex align-items-center gap-2 mt-2 px-3 py-2 border rounded bg-light">
+                                <i class="bi bi-person-circle fs-4 text-muted" aria-hidden="true"></i>
                                 <div class="min-w-0">
-                                    <a href="<%= listingUrl(inquiry.listing) %>" class="fw-bold text-decoration-none d-block text-truncate">
-                                        <%= inquiry.listing.title %>
-                                    </a>
-                                    <small class="text-muted">
-                                        <%= inquiry.listing.status %>
-                                        <% if (inquiry.listing.owner) { %>
-                                            <span class="mx-1">&bull;</span>Owner: <%= inquiry.listing.owner.firstName %> <%= inquiry.listing.owner.lastName %>
-                                        <% } %>
-                                        <% if (inquiry.user) { %>
-                                            <span class="mx-1">&bull;</span>Reported by <%= inquiry.user.firstName %> <%= inquiry.user.lastName %>
-                                        <% } %>
-                                    </small>
+                                    <strong><%= inquiry.user ? (inquiry.user.firstName + ' ' + inquiry.user.lastName) : 'Unregistered User' %></strong>
+                                    <span class="text-muted small d-block"><%= inquiry.email %></span>
                                 </div>
                             </div>
                         </div>
-                    <% } %>
 
-                    <div class="support-message">
-                        <span class="uc-font-mono small text-muted">CONVERSATION</span>
-                        <% if (inquiry.replies && inquiry.replies.length > 0) { %>
-                            <div class="d-flex flex-column gap-2 mt-2">
-                                <% inquiry.replies.forEach(reply => { %>
-                                    <div>
-                                        <small class="uc-font-mono text-muted d-block">
-                                            <%= reply.isAdmin ? 'ADMIN' : 'REQUESTER' %> &bull;
-                                            <%= reply.sender.firstName %> <%= reply.sender.lastName %> &bull;
-                                            <%= formatDate(reply.createdAt) %>
+                        <!-- Inquiry Original message -->
+                        <div class="support-message">
+                            <span class="uc-font-mono small text-muted">ORIGINAL MESSAGE</span>
+                            <p class="support-message-text mt-2"><%= inquiry.message %></p>
+                            <small class="text-muted d-block mt-2">
+                                Submitted <%= formatDate(inquiry.createdAt) %>
+                            </small>
+                        </div>
+
+                        <!-- Listing Context (if present) -->
+                        <% if (inquiry.listing) { %>
+                            <div class="support-message">
+                                <span class="uc-font-mono small text-muted">REPORTED LISTING</span>
+                                <div class="d-flex align-items-center gap-3 mt-2">
+                                    <span class="listing-thumb--queue-wrap <%= inquiry.listing.image ? '' : 'is-empty' %>">
+                                        <span class="listing-thumb--queue-fallback" aria-hidden="true"><i class="bi bi-image" aria-hidden="true"></i></span>
+                                        <% if (inquiry.listing.image) { %>
+                                            <img src="<%= inquiry.listing.image %>" class="listing-thumb listing-thumb--queue" alt="">
+                                        <% } %>
+                                    </span>
+                                    <div class="min-w-0">
+                                        <a href="<%= listingUrl(inquiry.listing) %>" class="fw-bold text-decoration-none d-block text-truncate" target="_blank" rel="noopener">
+                                            <%= inquiry.listing.title %>
+                                        </a>
+                                        <small class="text-muted">
+                                            Status: <%= inquiry.listing.status %>
+                                            <% if (inquiry.listing.owner) { %>
+                                                &bull; Owner: <%= inquiry.listing.owner.firstName %> <%= inquiry.listing.owner.lastName %>
+                                            <% } %>
                                         </small>
-                                        <p class="mb-0"><%= reply.body %></p>
                                     </div>
-                                <% }) %>
+                                </div>
                             </div>
-                        <% } else { %>
-                            <p class="text-muted small mb-0 mt-2">No replies yet.</p>
                         <% } %>
 
+                        <!-- Replies Thread -->
+                        <div class="support-message">
+                            <span class="uc-font-mono small text-muted">CONVERSATION THREAD</span>
+                            <% if (replies.length > 0) { %>
+                                <div class="d-flex flex-column gap-3 mt-2">
+                                    <% replies.forEach(reply => { %>
+                                        <div class="p-2 border rounded <%= reply.isAdmin ? 'bg-light border-light-subtle' : 'bg-warning-subtle border-warning-subtle' %>">
+                                            <div class="d-flex justify-content-between mb-1" style="font-size: 0.72rem;">
+                                                <span class="fw-bold text-uppercase <%= reply.isAdmin ? 'text-primary' : 'text-warning-emphasis' %>">
+                                                    <%= reply.isAdmin ? 'Campus Support (Admin)' : 'Requester (Student)' %>
+                                                </span>
+                                                <time class="text-muted"><%= formatDate(reply.createdAt) %></time>
+                                            </div>
+                                            <p class="mb-0 text-break" style="font-size: 0.9rem;"><%= reply.body %></p>
+                                        </div>
+                                    <% }) %>
+                                </div>
+                            <% } else { %>
+                                <p class="text-muted small mb-0 mt-2">No replies yet.</p>
+                            <% } %>
+                        </div>
+                    </div>
+
+                    <!-- Footer Action Workspace: Reply & Note forms -->
+                    <div class="admin-support-actions p-3 border-top bg-light">
+                        <!-- Reply composer if user linked -->
                         <% if (inquiry.user) { %>
-                            <form action="/admin/support/<%= inquiry.id %>/reply" method="POST" class="mt-3">
-                                <label class="form-label" for="reply-<%= inquiry.id %>">Reply <span class="text-muted">(visible to requester)</span></label>
-                                <textarea id="reply-<%= inquiry.id %>" name="body" class="form-control" rows="3"
-                                          maxlength="2000" required
-                                          placeholder="Write a reply the requester will see."></textarea>
-                                <div class="d-flex justify-content-end mt-2">
-                                    <button type="submit" class="btn btn-uc-main">
-                                        <i class="bi bi-send me-1" aria-hidden="true"></i>Send Reply
+                            <form action="/admin/reply-redirect-handler" method="POST" class="mb-3 admin-support-reply-form" data-inquiry-id="<%= inquiry.id %>">
+                                <label class="form-label fw-bold small mb-1" for="reply-<%= inquiry.id %>">Reply to Requester <span class="text-muted fw-normal">(visible to student)</span></label>
+                                <div class="input-group">
+                                    <textarea id="reply-<%= inquiry.id %>" name="body" class="form-control" rows="2"
+                                              maxlength="2000" required placeholder="Write a reply..."></textarea>
+                                    <button type="submit" class="btn btn-uc-main px-3" title="Send Reply">
+                                        <i class="bi bi-send" aria-hidden="true"></i>
                                     </button>
                                 </div>
                             </form>
                         <% } else { %>
-                            <p class="text-muted small mb-0 mt-2">Email-only inquiry &mdash; in-app replies are unavailable.</p>
-                        <% } %>
-                    </div>
-
-                    <form action="/admin/support/<%= inquiry.id %>" method="POST" class="support-resolution">
-                        <div>
-                            <label class="form-label" for="note-<%= inquiry.id %>">Internal Note</label>
-                            <textarea id="note-<%= inquiry.id %>"
-                                      name="adminNote"
-                                      class="form-control"
-                                      rows="4"
-                                      maxlength="1000"
-                                      placeholder="Add resolution context for admins."><%= inquiry.adminNote || '' %></textarea>
-                        </div>
-
-                        <%# Explicit workflow actions instead of a status dropdown:
-                            each button posts the same contract (status + adminNote).
-                            "Start Progress" is the visible signal that a report is
-                            being worked on. %>
-                        <div class="support-resolution-actions">
-                            <% if (inquiry.resolvedByUser) { %>
-                                <span class="uc-font-mono small text-muted">
-                                    RESOLVED BY <%= inquiry.resolvedByUser.firstName %> <%= inquiry.resolvedByUser.lastName %>
-                                </span>
-                            <% } else { %>
-                                <span class="uc-font-mono small text-muted">INTERNAL ONLY</span>
-                            <% } %>
-                            <div class="d-flex gap-2 flex-wrap">
-                                <button type="submit" name="status" value="<%= inquiry.status %>" class="btn btn-uc-subtle">
-                                    Save Note
-                                </button>
-                                <% if (inquiry.status === 'Unresolved') { %>
-                                    <button type="submit" name="status" value="In Progress" class="btn btn-uc-subtle">
-                                        <i class="bi bi-play me-1" aria-hidden="true"></i>Start Progress
-                                    </button>
-                                    <button type="submit" name="status" value="Resolved" class="btn btn-uc-main">
-                                        <i class="bi bi-check2 me-1" aria-hidden="true"></i>Resolve
-                                    </button>
-                                <% } else if (inquiry.status === 'In Progress') { %>
-                                    <button type="submit" name="status" value="Unresolved" class="btn btn-uc-subtle">
-                                        Mark Unresolved
-                                    </button>
-                                    <button type="submit" name="status" value="Resolved" class="btn btn-uc-main">
-                                        <i class="bi bi-check2 me-1" aria-hidden="true"></i>Resolve
-                                    </button>
-                                <% } else { %>
-                                    <button type="submit" name="status" value="Unresolved" class="btn btn-uc-main">
-                                        <i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i>Reopen
-                                    </button>
-                                <% } %>
+                            <div class="alert alert-info py-2 px-3 mb-3" style="font-size: 0.8rem;">
+                                <i class="bi bi-info-circle me-1" aria-hidden="true"></i> Email-only inquiry &mdash; in-app replies are unavailable.
                             </div>
-                        </div>
-                    </form>
+                        <% } %>
+
+                        <!-- Resolution Notes & Actions -->
+                        <form action="/admin/support/<%= inquiry.id %>" method="POST" class="support-resolution border-0 p-0 bg-transparent gap-2">
+                            <div>
+                                <label class="form-label fw-bold small mb-1" for="note-<%= inquiry.id %>">Internal Note <span class="text-muted fw-normal">(visible to admins only)</span></label>
+                                <textarea id="note-<%= inquiry.id %>" name="adminNote" class="form-control" rows="2"
+                                          maxlength="1000" placeholder="Add resolution context for admins..."><%= inquiry.adminNote || '' %></textarea>
+                            </div>
+
+                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-2">
+                                <div>
+                                    <% if (inquiry.resolvedByUser) { %>
+                                        <span class="uc-font-mono x-small text-muted">
+                                            RESOLVED BY <%= inquiry.resolvedByUser.firstName.toUpperCase() %>
+                                        </span>
+                                    <% } else { %>
+                                        <span class="uc-font-mono x-small text-muted">INTERNAL ONLY</span>
+                                    <% } %>
+                                </div>
+                                <div class="d-flex gap-2">
+                                    <button type="submit" name="status" value="<%= inquiry.status %>" class="btn btn-uc-subtle btn-sm">
+                                        Save Note
+                                    </button>
+                                    <% if (inquiry.status === 'Unresolved') { %>
+                                        <button type="submit" name="status" value="In Progress" class="btn btn-uc-subtle btn-sm">
+                                            <i class="bi bi-play me-1" aria-hidden="true"></i>Start Progress
+                                        </button>
+                                        <button type="submit" name="status" value="Resolved" class="btn btn-uc-main btn-sm">
+                                            <i class="bi bi-check2 me-1" aria-hidden="true"></i>Resolve
+                                        </button>
+                                    <% } else if (inquiry.status === 'In Progress') { %>
+                                        <button type="submit" name="status" value="Unresolved" class="btn btn-uc-subtle btn-sm">
+                                            Mark Unresolved
+                                        </button>
+                                        <button type="submit" name="status" value="Resolved" class="btn btn-uc-main btn-sm">
+                                            <i class="bi bi-check2 me-1" aria-hidden="true"></i>Resolve
+                                        </button>
+                                    <% } else { %>
+                                        <button type="submit" name="status" value="Unresolved" class="btn btn-uc-main btn-sm">
+                                            <i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i>Reopen
+                                        </button>
+                                    <% } %>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
                 </div>
-            </details>
-        <% }) %>
+            <% }) %>
+        </section>
+
     <% } else { %>
-    <div class="ux-card--empty">
-        <div class="empty-icon">
-            <i class="bi bi-question-circle" aria-hidden="true"></i>
+        <!-- Zero inquiries state -->
+        <div class="ux-card--empty w-100 m-3">
+            <div class="empty-icon">
+                <i class="bi bi-question-circle" aria-hidden="true"></i>
+            </div>
+            <h5>No support inquiries<%= hasActiveFilters ? ' match these filters' : '' %></h5>
+            <% if (hasActiveFilters) { %>
+                <p>Try a different search or status.</p>
+                <a href="/admin/support" class="btn btn-uc-subtle px-4">
+                    <i class="bi bi-x-circle me-2" aria-hidden="true"></i>Clear Filters
+                </a>
+            <% } else { %>
+                <p>New contact-form submissions will appear here.</p>
+                <a href="/dashboard" class="btn btn-uc-subtle px-4">
+                    <i class="bi bi-speedometer2 me-2" aria-hidden="true"></i>Return to Dashboard
+                </a>
+            <% } %>
         </div>
-        <h5>No support inquiries<%= hasActiveFilters ? ' match these filters' : '' %></h5>
-        <% if (hasActiveFilters) { %>
-            <p>Try a different search or status.</p>
-            <a href="/admin/support" class="btn btn-uc-subtle px-4">
-                <i class="bi bi-x-circle me-2" aria-hidden="true"></i>Clear Filters
-            </a>
-        <% } else { %>
-            <p>New contact-form submissions will appear here.</p>
-            <a href="/dashboard" class="btn btn-uc-subtle px-4">
-                <i class="bi bi-speedometer2 me-2" aria-hidden="true"></i>Return to Dashboard
-            </a>
-        <% } %>
-    </div>
     <% } %>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const threadItems = document.querySelectorAll('.support-thread-item');
+    const containers = document.querySelectorAll('.support-conversation-container');
+    const workspace = document.getElementById('supportWorkspace');
+
+    // Switch ticket helper
+    const setActiveTicket = (inquiryId) => {
+        let found = false;
+        threadItems.forEach(item => {
+            if (item.dataset.inquiryId === String(inquiryId)) {
+                item.classList.add('is-active');
+                found = true;
+            } else {
+                item.classList.remove('is-active');
+            }
+        });
+
+        containers.forEach(container => {
+            if (container.id === `conversation-${inquiryId}`) {
+                container.style.display = 'flex';
+                // Scroll scrollable container to bottom
+                const bodyContainer = container.querySelector('.admin-support-body');
+                if (bodyContainer) {
+                    bodyContainer.scrollTop = bodyContainer.scrollHeight;
+                }
+            } else {
+                container.style.display = 'none';
+            }
+        });
+
+        if (found) {
+            sessionStorage.setItem('lastActiveAdminTicket', inquiryId);
+            if (workspace) workspace.classList.add('has-active-ticket');
+        }
+    };
+
+    // Clear active ticket
+    const clearActiveTicket = () => {
+        threadItems.forEach(item => item.classList.remove('is-active'));
+        containers.forEach(c => c.style.display = 'none');
+        if (workspace) workspace.classList.remove('has-active-ticket');
+    };
+
+    // Routing by Hash
+    const handleHash = () => {
+        const hash = window.location.hash;
+        if (hash.startsWith('#inquiry-')) {
+            const id = hash.replace('#inquiry-', '');
+            setActiveTicket(id);
+        } else {
+            // Check session storage
+            const savedId = sessionStorage.getItem('lastActiveAdminTicket');
+            const savedItemExists = savedId && Array.from(threadItems).some(item => item.dataset.inquiryId === String(savedId));
+
+            if (savedItemExists) {
+                // Restore session active ticket
+                window.location.hash = `#inquiry-${savedId}`;
+            } else if (window.innerWidth >= 992) {
+                // Auto-open first item on desktop
+                const firstVisible = Array.from(threadItems).find(item => item.style.display !== 'none');
+                if (firstVisible) {
+                    setActiveTicket(firstVisible.dataset.inquiryId);
+                } else {
+                    clearActiveTicket();
+                }
+            } else {
+                clearActiveTicket();
+            }
+        }
+    };
+
+    // Intercept reply forms to submit correctly to /admin/support/:id/reply
+    // but preserving hash on redirection.
+    document.querySelectorAll('.admin-support-reply-form').forEach(form => {
+        const inquiryId = form.dataset.inquiryId;
+        form.action = `/admin/support/${inquiryId}/reply`;
+    });
+
+    // Click list listeners
+    threadItems.forEach(item => {
+        item.addEventListener('click', () => {
+            const id = item.dataset.inquiryId;
+            window.location.hash = `#inquiry-${id}`;
+        });
+    });
+
+    // Back to list button (mobile)
+    document.querySelectorAll('.back-to-list-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            window.location.hash = '';
+            sessionStorage.removeItem('lastActiveAdminTicket');
+        });
+    });
+
+    // Setup initial boot routing
+    handleHash();
+
+    window.addEventListener('hashchange', handleHash);
+
+    window.addEventListener('resize', () => {
+        if (window.innerWidth >= 992 && !document.querySelector('.support-thread-item.is-active')) {
+            const firstVisible = Array.from(threadItems).find(item => item.style.display !== 'none');
+            if (firstVisible) {
+                setActiveTicket(firstVisible.dataset.inquiryId);
+            }
+        }
+    });
+});
+</script>

@@ -26,6 +26,7 @@ Read these documents before related work:
 - Design drift log: `DESIGN_DRIFT_LOG.md`
 - Theme overview: `docs/THEME-SYSTEM.md`
 - Icon and SVG system: `docs/ICON-SYSTEM.md`
+- Trust, Support, Reports, and Appeals roadmap: `docs/TRUST-SUPPORT-ROADMAP.md`
 
 ## Working Rules
 

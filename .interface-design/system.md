@@ -40,6 +40,7 @@ UniCycle v2 uses a flat campus-market workspace language: practical, student-foc
 - Support actions are internal-only unless an email provider is intentionally added later.
 - Status chips use existing badge/status styles: unresolved as urgent, in-progress as pending, resolved as active.
 - Student Support uses the workspace breadcrumb as its visible page locator and the ticket board or shared zero-request state as its first surface on the global portal content ceiling. Do not repeat a large title, request-count subtitle, or local action block. Its single icon-and-label New Request action links to `/contact` from the portal header; the zero-request empty state retains its contextual Contact Admins action.
+- The populated Student Support board is one bordered request-history surface with a compact Open / Resolved summary and expandable request rows. Every row exposes subject, status, message preview, `SUP-####` reference, inquiry type, reply count, and latest activity date before expansion. Expanded content reads as a chronological message thread: the original request and student replies use the established soft Tuscan Sun message treatment on the inline end, campus-support replies use the elevated neutral treatment on the inline start, and any related listing appears as a compact context link above the thread. Keep the reply composer attached below the conversation; do not split these requests into disconnected cards or introduce a modal-only detail view.
 
 ## Public Contact Patterns
 
