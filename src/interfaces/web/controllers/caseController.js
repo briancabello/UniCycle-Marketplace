@@ -161,7 +161,29 @@ export const createCaseController = ({ caseUseCases }) => ({
     async postReply(req, res) {
         try {
             const result = await caseUseCases.replyToCase(req.params.caseId, { body: req.body.body, messageKind: req.body.messageKind }, req.user);
-            req.flash(result.ok ? 'success_msg' : 'error_msg', result.ok ? 'Reply sent.' : result.error.message);
+            if (!result.ok) {
+                req.flash('error_msg', result.error.message);
+            } else if (!req.file) {
+                req.flash('success_msg', 'Reply sent.');
+            } else {
+                try {
+                    const attachmentResult = await caseUseCases.addAttachment(req.params.caseId, req.file, req.user);
+                    if (attachmentResult.ok) {
+                        req.flash('success_msg', attachmentResult.value.attachment.storageStatus === 'quarantined'
+                            ? 'Reply sent. The attached PDF is quarantined until malware scanning passes.'
+                            : 'Reply sent with private evidence.');
+                    } else {
+                        req.flash('success_msg', 'Reply sent.');
+                        req.flash('error_msg', `The evidence file was not added: ${attachmentResult.error.message}`);
+                    }
+                } catch (attachmentError) {
+                    console.error('Case Reply Evidence Upload Error:', attachmentError);
+                    req.flash('success_msg', 'Reply sent.');
+                    req.flash('error_msg', attachmentError.code === 'INVALID_EVIDENCE_SIGNATURE'
+                        ? attachmentError.message
+                        : 'The reply was sent, but the evidence file could not be added.');
+                }
+            }
         } catch (error) {
             console.error('Case Reply Error:', error);
             req.flash('error_msg', 'Unable to send your reply.');

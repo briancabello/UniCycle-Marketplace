@@ -68,7 +68,7 @@ export const createCaseRoutes = ({ caseController, authMiddleware }) => {
     );
     router.get('/support/cases', ...student, caseController.getMyCases);
     router.get('/support/cases/:caseId', ...student, caseController.getMyCases);
-    router.post('/support/cases/:caseId/reply', ...student, caseController.postReply);
+    router.post('/support/cases/:caseId/reply', ...student, evidenceUpload, caseController.postReply);
     router.post('/support/cases/:caseId/evidence', ...student, evidenceUpload, caseController.postAttachment);
     router.get('/support/evidence/:attachmentId', authMiddleware.isAuthenticated, caseController.getAttachment);
     router.post('/support/cases/:caseId/withdraw', ...student, caseController.postWithdraw);

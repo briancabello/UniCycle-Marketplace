@@ -337,7 +337,8 @@
     gap: var(--UC-SPACE-3);
 }
 
-.portal-header-primary-action {
+.portal-header-primary-action,
+.portal-header-secondary-action {
     display: inline-flex;
     align-items: center;
     flex-shrink: 0;
@@ -345,6 +346,10 @@
     min-height: var(--UC-CONTROL-HEIGHT);
     padding-inline: var(--UC-SPACE-4);
     white-space: nowrap;
+}
+
+.portal-header-secondary-action {
+    color: var(--UC-TEXT-MUTED);
 }
 
 @media (max-width: 575.98px) {
@@ -356,8 +361,15 @@
         display: none !important;
     }
 
-    .portal-header-primary-action {
+    .portal-header-primary-action,
+    .portal-header-secondary-action {
+        min-width: var(--UC-TOUCH-TARGET);
         padding-inline: var(--UC-SPACE-3);
+    }
+
+    .portal-header-primary-action span,
+    .portal-header-secondary-action span {
+        display: none;
     }
 }
 

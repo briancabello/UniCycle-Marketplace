@@ -29,10 +29,21 @@
             label: 'New Request'
         }
     };
+    const isStudentCaseWorkspace = typeof currentPath === 'string'
+        && (currentPath === '/support/cases' || currentPath.startsWith('/support/cases/'));
     const studentHeaderAction = typeof userRole !== 'undefined'
         && userRole === 'student'
         && typeof currentPath === 'string'
-        ? studentHeaderActions[currentPath]
+        ? (isStudentCaseWorkspace ? studentHeaderActions['/support/cases'] : studentHeaderActions[currentPath])
+        : null;
+    const studentHeaderSecondaryAction = typeof userRole !== 'undefined'
+        && userRole === 'student'
+        && isStudentCaseWorkspace
+        ? {
+            href: '/support/report',
+            icon: 'bi-flag',
+            label: 'Report concern'
+        }
         : null;
 %>
 <header class="portal-header <%= studentHeaderAction ? 'portal-header--with-primary-action' : '' %>">
@@ -52,9 +63,16 @@
 
     <div class="d-flex align-items-center gap-2">
         <% if (studentHeaderAction) { %>
-            <a href="<%= studentHeaderAction.href %>" class="btn btn-uc-main portal-header-primary-action">
+            <a href="<%= studentHeaderAction.href %>" class="btn btn-uc-main portal-header-primary-action" aria-label="<%= studentHeaderAction.label %>">
                 <i class="bi <%= studentHeaderAction.icon %>" aria-hidden="true"></i>
                 <span><%= studentHeaderAction.label %></span>
+            </a>
+        <% } %>
+
+        <% if (studentHeaderSecondaryAction) { %>
+            <a href="<%= studentHeaderSecondaryAction.href %>" class="btn btn-uc-subtle portal-header-secondary-action" aria-label="<%= studentHeaderSecondaryAction.label %>">
+                <i class="bi <%= studentHeaderSecondaryAction.icon %>" aria-hidden="true"></i>
+                <span><%= studentHeaderSecondaryAction.label %></span>
             </a>
         <% } %>
 
