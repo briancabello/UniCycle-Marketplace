@@ -221,11 +221,11 @@ export const createCaseController = ({ caseUseCases }) => ({
                 req.user
             );
             req.flash(result.ok ? 'success_msg' : 'error_msg', result.ok
-                ? (result.value.alreadyConfirmed ? 'Evidence receipt was already confirmed.' : 'Evidence receipt confirmed.')
+                ? (result.value.alreadyConfirmed ? 'Evidence was already approved.' : 'Evidence approved.')
                 : result.error.message);
         } catch (error) {
-            console.error('Confirm Case Evidence Receipt Error:', error);
-            req.flash('error_msg', 'Unable to confirm this evidence receipt.');
+            console.error('Approve Case Evidence Error:', error);
+            req.flash('error_msg', 'Unable to approve this evidence.');
         }
         res.redirect(`${queuePath(queue)}?case=${req.params.caseId}`);
     },

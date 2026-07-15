@@ -18,7 +18,8 @@ const createHarness = ({
     messages = [],
     caseEvents = [],
     receiptRecorded = true,
-    pendingUnconfirmed = true
+    pendingUnconfirmed = true,
+    unconfirmedAttachmentCount = 0
 } = {}) => {
     const calls = [];
     let nextId = 40;
@@ -51,6 +52,10 @@ const createHarness = ({
         async recordAttachmentReceipt(data) { calls.push(['recordAttachmentReceipt', data]); return receiptRecorded; },
         async restoreAttachmentStorageStatus(id, storageStatus) { calls.push(['restoreAttachmentStorageStatus', { id, storageStatus }]); return true; },
         async markAttachmentDeleted(id) { calls.push(['markAttachmentDeleted', { id }]); return true; },
+        async countUnconfirmedAttachments(caseId) {
+            calls.push(['countUnconfirmedAttachments', { caseId }]);
+            return unconfirmedAttachmentCount;
+        },
         async listActiveAdminUsers() { return activeStaff; },
         async findBySubmissionKeyForUser() { return existingSubmission; },
         async listMessages() { return []; },
@@ -279,7 +284,7 @@ test('private evidence access is audited for authorized participants', async () 
     const storedAttachment = { id: 4, caseId: 77, storageKey: 'evidence.jpg' };
     const { useCases, calls } = createHarness({
         storedAttachment,
-        participantCase: { id: 77, caseType: CASE_TYPES.SUPPORT }
+        participantCase: { id: 77, caseType: CASE_TYPES.SUPPORT, internalStatus: 'in_progress' }
     });
 
     const result = await useCases.getAttachment(4, { id: 3, role: 'student' });
@@ -399,7 +404,7 @@ test('students can remove their own evidence before Support confirms receipt', a
     };
     const { useCases, calls } = createHarness({
         storedAttachment,
-        participantCase: { id: 77, caseType: CASE_TYPES.SUPPORT }
+        participantCase: { id: 77, caseType: CASE_TYPES.SUPPORT, internalStatus: 'in_progress' }
     });
 
     const result = await useCases.deleteAttachment(77, 4, { id: 3, role: 'student' });
@@ -420,7 +425,7 @@ test('students cannot remove evidence after Support confirms receipt', async () 
     };
     const { useCases, calls } = createHarness({
         storedAttachment,
-        participantCase: { id: 77, caseType: CASE_TYPES.SUPPORT },
+        participantCase: { id: 77, caseType: CASE_TYPES.SUPPORT, internalStatus: 'in_progress' },
         pendingUnconfirmed: false
     });
 
@@ -429,6 +434,53 @@ test('students cannot remove evidence after Support confirms receipt', async () 
     assert.equal(result.ok, false);
     assert.equal(result.error.code, 'ATTACHMENT_RECEIPT_CONFIRMED');
     assert.equal(calls.some(([name]) => name === 'removeEvidenceFile'), false);
+});
+
+test('students cannot upload or remove private evidence from a resolved case', async () => {
+    const storedAttachment = {
+        id: 4,
+        caseId: 77,
+        uploadedBy: 3,
+        storageKey: 'evidence.jpg',
+        storageStatus: 'active'
+    };
+    const { useCases, calls } = createHarness({
+        storedAttachment,
+        participantCase: { id: 77, caseType: CASE_TYPES.SUPPORT, internalStatus: 'resolved' }
+    });
+
+    const uploadResult = await useCases.addAttachment(77, { buffer: Buffer.from('file') }, { id: 3, role: 'student' });
+    const removeResult = await useCases.deleteAttachment(77, 4, { id: 3, role: 'student' });
+
+    assert.equal(uploadResult.ok, false);
+    assert.equal(removeResult.ok, false);
+    assert.equal(uploadResult.error.code, 'CASE_EVIDENCE_LOCKED');
+    assert.equal(removeResult.error.code, 'CASE_EVIDENCE_LOCKED');
+    assert.equal(calls.some(([name]) => ['markAttachmentPendingDeletionIfUnconfirmed', 'removeEvidenceFile'].includes(name)), false);
+});
+
+test('staff cannot resolve a case while private evidence awaits approval', async () => {
+    const { useCases, calls } = createHarness({
+        storedCase: {
+            id: 77,
+            caseType: CASE_TYPES.REPORT,
+            internalStatus: 'assigned',
+            suggestedPriority: CASE_PRIORITIES.NORMAL,
+            finalPriority: CASE_PRIORITIES.NORMAL
+        },
+        unconfirmedAttachmentCount: 1
+    });
+
+    const result = await useCases.updateCase(77, {
+        status: 'resolved',
+        priority: CASE_PRIORITIES.NORMAL,
+        assignedTo: ''
+    }, { id: 9, role: 'admin', staffRole: STAFF_ROLES.MODERATOR });
+
+    assert.equal(result.ok, false);
+    assert.equal(result.error.code, 'EVIDENCE_CONFIRMATION_REQUIRED');
+    assert.deepEqual(findCall(calls, 'countUnconfirmedAttachments'), { caseId: 77 });
+    assert.equal(calls.some(([name]) => name === 'updateStatus'), false);
 });
 
 test('report cases cannot be assigned to support-only staff', async () => {

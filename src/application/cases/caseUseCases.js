@@ -13,6 +13,7 @@ import {
     canTransitionCaseStatus,
     canWithdrawReport,
     isAppealableModerationAction,
+    isCaseOpenForEvidence,
     isPermanentModerationAction,
     isReversibleModerationAction,
     isValidCasePriority,
@@ -908,6 +909,9 @@ export const createCaseUseCases = ({
             ? await caseRepository.findById(caseId)
             : await caseRepository.findForParticipant(caseId, currentUser?.id);
         if (!supportCase) return fail('Case not found.', 'CASE_NOT_FOUND');
+        if (!isCaseOpenForEvidence(supportCase.internalStatus)) {
+            return fail('Reopen this case before uploading private evidence.', 'CASE_EVIDENCE_LOCKED');
+        }
         if (isStaff) {
             const mayAddSupportEvidence = [CASE_TYPES.SUPPORT, CASE_TYPES.TECHNICAL_ISSUE, CASE_TYPES.FEEDBACK]
                 .includes(supportCase.caseType) && hasStaffPermission(currentUser, STAFF_PERMISSIONS.MANAGE_SUPPORT);
@@ -1027,6 +1031,9 @@ export const createCaseUseCases = ({
             ? await caseRepository.findById(caseId)
             : await caseRepository.findForParticipant(caseId, currentUser?.id);
         if (!supportCase) return fail('Case not found.', 'CASE_NOT_FOUND');
+        if (!isStaff && !isCaseOpenForEvidence(supportCase.internalStatus)) {
+            return fail('Reopen this case before removing private evidence.', 'CASE_EVIDENCE_LOCKED');
+        }
         if (isStaff && !mayManagePrivateEvidence(supportCase, currentUser)) {
             return fail('You do not have permission to manage private evidence.', 'STAFF_PERMISSION_REQUIRED');
         }
@@ -1328,6 +1335,12 @@ export const createCaseUseCases = ({
             { caseType: supportCase.caseType }
         )) {
             return fail(`Cannot move this case from ${supportCase.internalStatus} to ${nextStatus}.`, 'INVALID_CASE_TRANSITION');
+        }
+        if (nextStatus === CASE_STATUSES.RESOLVED && supportCase.internalStatus !== CASE_STATUSES.RESOLVED) {
+            const unconfirmedEvidenceCount = await caseRepository.countUnconfirmedAttachments(caseId);
+            if (unconfirmedEvidenceCount > 0) {
+                return fail('Confirm all private evidence before resolving this case.', 'EVIDENCE_CONFIRMATION_REQUIRED');
+            }
         }
 
         const updatedCase = await unitOfWork.run(async ({
@@ -1726,6 +1739,10 @@ export const createCaseUseCases = ({
         }
         const reason = normalizeText(input.reason);
         if (!reason) return fail('An appeal decision reason is required.', 'APPEAL_REASON_REQUIRED');
+        const unconfirmedEvidenceCount = await caseRepository.countUnconfirmedAttachments(caseId);
+        if (unconfirmedEvidenceCount > 0) {
+            return fail('Confirm all private evidence before resolving this appeal.', 'EVIDENCE_CONFIRMATION_REQUIRED');
+        }
 
         await unitOfWork.run(async ({
             caseRepository: transactionalCaseRepository,

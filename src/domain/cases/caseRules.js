@@ -245,6 +245,12 @@ export const isValidCaseSubjectType = (subjectType) => VALID_CASE_SUBJECT_TYPES.
 
 export const isValidCaseStatus = (status) => VALID_CASE_STATUSES.includes(status);
 
+export const isCaseOpenForEvidence = (status) => isValidCaseStatus(status) && ![
+    CASE_STATUSES.RESOLVED,
+    CASE_STATUSES.CLOSED,
+    CASE_STATUSES.WITHDRAWN
+].includes(status);
+
 export const isValidCasePriority = (priority) => VALID_CASE_PRIORITIES.includes(priority);
 
 export const isValidSupportTopic = (topic) => VALID_SUPPORT_TOPICS.includes(topic);

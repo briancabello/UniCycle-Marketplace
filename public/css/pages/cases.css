@@ -2057,7 +2057,7 @@
 }
 
 .case-attachment-list li.has-remove-action {
-    padding-inline-end: calc(var(--UC-TOUCH-TARGET) + var(--UC-SPACE-3));
+    padding-inline-end: calc(var(--UC-TOUCH-TARGET) + var(--UC-SPACE-3) + var(--UC-SPACE-3));
     position: relative;
 }
 
@@ -2114,7 +2114,7 @@
     display: inline-flex;
     justify-content: center;
     inset-block: 0;
-    inset-inline-end: var(--UC-SPACE-1);
+    inset-inline-end: var(--UC-SPACE-3);
     min-height: var(--UC-TOUCH-TARGET);
     min-width: var(--UC-TOUCH-TARGET);
     padding: 0;
@@ -2129,6 +2129,25 @@
 .case-evidence-remove:focus-visible {
     outline: 3px solid var(--UC-FOCUS-RING);
     outline-offset: -3px;
+}
+
+.case-evidence-locked,
+.case-evidence-readiness {
+    align-items: center;
+    color: var(--UC-TEXT-MUTED);
+    display: flex;
+    font-size: var(--UC-TYPE-SUPPORT);
+    gap: var(--UC-SPACE-2);
+    line-height: 1.5;
+    margin: var(--UC-SPACE-3) 0 0;
+}
+
+.case-evidence-readiness {
+    font-size: var(--UC-TYPE-CAPTION);
+}
+
+.case-evidence-readiness > .bi-exclamation-circle {
+    color: var(--UC-WARNING);
 }
 
 .case-evidence-empty-state {

@@ -10,6 +10,8 @@
             : ['senior_moderator', 'administrator'];
     const assignableStaff = staff.filter((member) => eligibleStaffRoles.includes(member.staffRole || 'administrator'));
     const permanentApprovers = staff.filter((member) => ['senior_moderator', 'administrator'].includes(member.staffRole || 'administrator'));
+    const selectedCaseIsOpen = selectedCase && !['resolved', 'closed', 'withdrawn'].includes(selectedCase.internalStatus);
+    const unconfirmedEvidenceCount = selectedCase?.attachments?.filter((attachment) => !attachment.receivedAt).length || 0;
     const queueStatuses = queue === 'support'
         ? statuses.filter((status) => ['new', 'triaged', 'assigned', 'in_progress', 'waiting_on_requester', 'reopened', 'resolved', 'closed'].includes(status))
         : queue === 'appeals'
@@ -313,10 +315,10 @@
                                                     </span>
                                                     <span class="case-admin-attachment-actions">
                                                         <% if (attachment.receivedAt) { %>
-                                                            <span class="case-admin-evidence-received" title="Receipt confirmed" aria-label="Receipt confirmed"><i class="bi bi-check-lg" aria-hidden="true"></i></span>
+                                                            <span class="case-admin-evidence-received" title="Evidence Approved" aria-label="Evidence approved"><i class="bi bi-check-lg" aria-hidden="true"></i></span>
                                                         <% } else { %>
                                                             <form action="/admin/<%= queue %>/<%= selectedCase.id %>/evidence/<%= attachment.id %>/confirm" method="POST">
-                                                                <button type="submit" class="case-admin-evidence-action is-confirm" aria-label="Confirm receipt of <%= attachment.originalFilename %>" title="Confirm Receipt"><i class="bi bi-check-lg" aria-hidden="true"></i></button>
+                                                                <button type="submit" class="case-admin-evidence-action is-confirm" aria-label="Approve receipt of <%= attachment.originalFilename %>" title="Approve Evidence"><i class="bi bi-check-lg" aria-hidden="true"></i></button>
                                                             </form>
                                                         <% } %>
                                                         <button type="button" class="case-admin-evidence-action is-delete" data-bs-toggle="modal" data-bs-target="#deleteEvidenceModal<%= attachment.id %>" aria-label="Delete <%= attachment.originalFilename %>" title="Delete Evidence"><i class="bi bi-trash" aria-hidden="true"></i></button>
@@ -327,11 +329,16 @@
                                     <% } else { %>
                                         <p class="text-muted small">No private evidence.</p>
                                     <% } %>
-                                    <% if (selectedCase.attachments.length < 5) { %>
+                                    <% if (unconfirmedEvidenceCount > 0) { %>
+                                        <p class="case-evidence-readiness"><i class="bi bi-exclamation-circle" aria-hidden="true"></i><span>Approve all private evidence before resolving this case.</span></p>
+                                    <% } %>
+                                    <% if (selectedCaseIsOpen && selectedCase.attachments.length < 5) { %>
                                         <form action="/admin/<%= queue %>/<%= selectedCase.id %>/evidence" method="POST" enctype="multipart/form-data" class="d-flex flex-column gap-2 mt-2">
                                             <input name="evidence" type="file" class="form-control form-control-sm" accept="image/jpeg,image/png,image/webp,application/pdf" aria-label="Evidence file" required>
                                             <button class="btn btn-sm btn-uc-subtle w-100" type="submit">Add Evidence</button>
                                         </form>
+                                    <% } else if (!selectedCaseIsOpen) { %>
+                                        <p class="case-evidence-readiness"><i class="bi bi-lock" aria-hidden="true"></i><span>Reopen this case before adding private evidence.</span></p>
                                     <% } %>
                                 </div>
 
@@ -419,7 +426,7 @@
                                         <% } %>
                                         <% if (!['resolved', 'closed', 'withdrawn'].includes(selectedCase.internalStatus)) { %>
                                             <button type="button" class="btn btn-sm btn-outline-warning text-dark" onclick="triggerWorkflow('waiting_on_requester')"><i class="bi bi-question-circle me-1" aria-hidden="true"></i> Request Student Info</button>
-                                            <button type="button" class="btn btn-sm btn-outline-success" onclick="triggerWorkflow('resolved')"><i class="bi bi-check2-all me-1" aria-hidden="true"></i> Mark Resolved</button>
+                                            <button type="button" class="btn btn-sm btn-outline-success" onclick="triggerWorkflow('resolved')" <%= unconfirmedEvidenceCount > 0 ? 'disabled title="Approve all private evidence before resolving"' : '' %>><i class="bi bi-check2-all me-1" aria-hidden="true"></i> Mark Resolved</button>
                                         <% } %>
                                         <% if (selectedCase.internalStatus === 'resolved') { %>
                                             <button type="button" class="btn btn-sm btn-outline-secondary" onclick="triggerWorkflow('closed')"><i class="bi bi-lock me-1" aria-hidden="true"></i> Close Ticket</button>
@@ -435,7 +442,7 @@
                                         <label class="form-label" for="caseStatus">Manual Status Override</label>
                                         <select id="caseStatus" name="status" class="form-select">
                                             <% queueStatuses.forEach((status) => { %>
-                                                <option value="<%= status %>" <%= selectedCase.internalStatus === status ? 'selected' : '' %>><%= status.replaceAll('_', ' ') %></option>
+                                                <option value="<%= status %>" <%= selectedCase.internalStatus === status ? 'selected' : '' %> <%= status === 'resolved' && selectedCase.internalStatus !== 'resolved' && unconfirmedEvidenceCount > 0 ? 'disabled' : '' %>><%= status.replaceAll('_', ' ') %></option>
                                             <% }) %>
                                         </select>
                                     </div>
@@ -573,7 +580,7 @@
                                             <input id="appealReason" name="reason" class="form-control" placeholder="Provide rationale..." maxlength="255" required>
                                         </div>
                                     </div>
-                                    <div class="case-action-row justify-content-end mt-3"><button class="btn btn-uc-main px-4" type="submit"><i class="bi bi-arrow-counterclockwise me-2" aria-hidden="true"></i>Record appeal decision</button></div>
+                                    <div class="case-action-row justify-content-end mt-3"><button class="btn btn-uc-main px-4" type="submit" <%= unconfirmedEvidenceCount > 0 ? 'disabled title="Approve all private evidence before deciding this appeal"' : '' %>><i class="bi bi-arrow-counterclockwise me-2" aria-hidden="true"></i>Record appeal decision</button></div>
                                 </form>
                             <% } %>
                         </div>

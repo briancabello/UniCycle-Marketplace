@@ -17,6 +17,7 @@ import {
     derivePublicCaseStatus,
     formatCaseReference,
     isAppealableModerationAction,
+    isCaseOpenForEvidence,
     isPermanentModerationAction,
     isReversibleModerationAction,
     isValidCasePriority,
@@ -61,6 +62,14 @@ test('case vocabulary exposes only the roadmap-approved values', () => {
     assert.equal(isValidSupportTopic('billing'), false);
     assert.equal(isValidReportReason(REPORT_REASONS.PHISHING), true);
     assert.equal(isValidReportReason('popular_vote'), false);
+});
+
+test('private evidence is editable only while a case is open', () => {
+    assert.equal(isCaseOpenForEvidence(CASE_STATUSES.NEW), true);
+    assert.equal(isCaseOpenForEvidence(CASE_STATUSES.REOPENED), true);
+    assert.equal(isCaseOpenForEvidence(CASE_STATUSES.RESOLVED), false);
+    assert.equal(isCaseOpenForEvidence(CASE_STATUSES.CLOSED), false);
+    assert.equal(isCaseOpenForEvidence(CASE_STATUSES.WITHDRAWN), false);
 });
 
 test('priority suggestions are advisory and based on structured safety context', () => {

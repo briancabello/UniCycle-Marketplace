@@ -349,15 +349,19 @@ preserved without manufacturing a trusted relationship.
 
 ### 5.5 Attachments
 
-Releases A and B support at most five JPG/JPEG, PNG, or WebP files per case,
-with a 5 MB limit per file. Reuse the existing metadata and binary-signature
-validation approach, but store evidence outside `public/` under randomized
-storage keys. Every preview and download performs case authorization and logs
-sensitive evidence access.
+Cases support at most five JPG/JPEG, PNG, WebP, or PDF files, with a 5 MB limit
+per file. Reuse the existing metadata and binary-signature validation approach,
+but store evidence outside `public/` under randomized storage keys. PDFs remain
+quarantined until the malware-scanning worker approves them. Every preview and
+download performs case authorization and logs sensitive evidence access.
 
-PDF and other document uploads are excluded until Release C provides quarantine,
-malware scanning, protected rendering, retry/failure states, and explicit
-retention handling.
+Evidence can be uploaded only while the case is open. The uploader may remove
+their own unconfirmed attachment only while the case remains open; resolved,
+closed, and withdrawn cases must be reopened first. Authorized staff records the
+receipt/approval event for each attachment. A case cannot transition to resolved,
+including through an appeal decision, while any current attachment remains
+unapproved. These checks belong in application use cases and are not satisfied by
+hiding controls in the view.
 
 ## 6. Clean Architecture placement
 

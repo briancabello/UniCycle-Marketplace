@@ -1273,6 +1273,14 @@ locks that action against concurrent removal. Staff deletion must remove the pri
 file, update its lifecycle status, and record the audit event without adding a new
 database column or table.
 
+Follow-up rule:
+The attachment filename inset, Download-to-trash gap, and trash-to-right inset
+all use `--UC-SPACE-3`. Upload and student removal exist only while the case is
+open; resolved, closed, and withdrawn cases require reopening first. Resolution
+and appeal decisions are blocked until every current attachment has the audited
+staff approval event. The application layer enforces every rule independently of
+the visible controls.
+
 Files affected:
 `src/application/cases/caseUseCases.js`,
 `src/infrastructure/database/mysql/repositories/caseRepository.js`,

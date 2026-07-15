@@ -791,6 +791,24 @@ export const createCaseRepository = (dbClient) => ({
         return Number(rows[0].total || 0);
     },
 
+    async countUnconfirmedAttachments(caseId) {
+        const [rows] = await dbClient.query(
+            `SELECT COUNT(*) AS total
+             FROM case_attachments attachment
+             WHERE attachment.case_id = ?
+               AND attachment.storage_status IN ('active', 'quarantined')
+               AND NOT EXISTS (
+                   SELECT 1
+                   FROM case_events receipt
+                   WHERE receipt.event_type = 'private_attachment_received'
+                     AND receipt.target_type = 'case_attachment'
+                     AND receipt.target_id = attachment.id
+               )`,
+            [caseId]
+        );
+        return Number(rows[0].total || 0);
+    },
+
     async markAttachmentPendingDeletion(attachmentId) {
         const [result] = await dbClient.query(
             `UPDATE case_attachments

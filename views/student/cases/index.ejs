@@ -197,6 +197,7 @@
         { label: finalStageLabel, date: finalStageDate }
     ] : [];
     const isResolvedCase = selectedCase && ['resolved', 'closed'].includes(selectedCase.internalStatus);
+    const isEvidenceOpen = selectedCase && !['resolved', 'closed', 'withdrawn'].includes(selectedCase.internalStatus);
 %>
 
 <section class="case-page case-page--student" aria-labelledby="my-cases-title">
@@ -530,7 +531,7 @@
                             <% if (selectedAttachments.length) { %>
                                 <ul class="case-attachment-list">
                                     <% selectedAttachments.forEach((attachment) => { %>
-                                        <li class="<%= !attachment.receivedAt && String(attachment.uploadedBy) === String(user.id) ? 'has-remove-action' : '' %>">
+                                        <li class="<%= isEvidenceOpen && !attachment.receivedAt && String(attachment.uploadedBy) === String(user.id) ? 'has-remove-action' : '' %>">
                                             <span class="case-evidence-file"><i class="bi <%= attachment.receivedAt ? 'bi-check-circle-fill' : 'bi-file-earmark' %>" aria-hidden="true"></i><span><%= attachment.originalFilename %></span></span>
                                             <span class="case-evidence-item-actions">
                                                 <span class="case-evidence-receipt <%= attachment.receivedAt ? 'is-received' : '' %>">
@@ -542,14 +543,14 @@
                                                 <% } else { %>
                                                     <span class="case-meta">Scanning</span>
                                                 <% } %>
-                                                <% if (!attachment.receivedAt && String(attachment.uploadedBy) === String(user.id)) { %>
+                                                <% if (isEvidenceOpen && !attachment.receivedAt && String(attachment.uploadedBy) === String(user.id)) { %>
                                                     <button type="button" class="case-evidence-remove" data-bs-toggle="modal" data-bs-target="#removeEvidenceModal<%= attachment.id %>" aria-label="Remove <%= attachment.originalFilename %>" title="Remove Evidence"><i class="bi bi-trash" aria-hidden="true"></i></button>
                                                 <% } %>
                                             </span>
                                         </li>
                                     <% }) %>
                                 </ul>
-                                <% selectedAttachments.filter((attachment) => !attachment.receivedAt && String(attachment.uploadedBy) === String(user.id)).forEach((attachment) => { %>
+                                <% selectedAttachments.filter((attachment) => isEvidenceOpen && !attachment.receivedAt && String(attachment.uploadedBy) === String(user.id)).forEach((attachment) => { %>
                                     <div class="modal fade" id="removeEvidenceModal<%= attachment.id %>" tabindex="-1" aria-labelledby="removeEvidenceModalLabel<%= attachment.id %>" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
                                         <div class="modal-dialog modal-dialog-centered">
                                             <div class="modal-content">
@@ -579,7 +580,9 @@
                             <% } else { %>
                                 <div class="case-evidence-empty-state"><i class="bi bi-lock" aria-hidden="true"></i><p>No private evidence has been added yet.</p></div>
                             <% } %>
-                            <% if (selectedAttachments.length < 5) { %>
+                            <% if (!isEvidenceOpen) { %>
+                                <p class="case-evidence-locked"><i class="bi bi-lock" aria-hidden="true"></i><span>Reopen this case to upload or remove private evidence.</span></p>
+                            <% } else if (selectedAttachments.length < 5) { %>
                                 <form action="/support/cases/<%= selectedCase.id %>/evidence" method="POST" enctype="multipart/form-data" class="case-evidence-upload">
                                     <label for="evidenceUploadInput" class="visually-hidden">Choose Private Evidence File</label>
                                     <div class="case-evidence-upload-controls">
