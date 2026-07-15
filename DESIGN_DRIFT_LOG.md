@@ -1237,9 +1237,12 @@ the row axes feel inconsistent and reduced the value hierarchy.
 Correction:
 Each metadata row now uses a fixed 6.75rem label group and a flexible value column.
 The label group contains a 1.25rem icon track that centers the glyph against the
-first label line. Labels remain muted at the label scale; every `dd` value uses
-the 0.9rem support scale and consistent 1.4 line-height. Case ID remains monospaced
-at the same value scale, while dates inherit it.
+first label line. Labels remain muted at the label scale; ordinary `dd` values use
+the 0.9rem support scale and consistent 1.4 line-height. Case ID and timestamps
+remain monospaced at the 0.78rem label scale with zero tracking so operational
+metadata does not visually compete with descriptive values. Summary timestamps
+render the abbreviated date and non-leading-zero clock as separate non-breaking
+units, preventing the meridiem from wrapping away from its time.
 
 Rule updated:
 Keep Case Summary icons and labels on stable axes. Values own wrapping and visual

@@ -1294,14 +1294,21 @@
 }
 
 .case-summary-list dd.case-reference {
-    font-size: var(--UC-TYPE-SUPPORT);
+    font-size: var(--UC-TYPE-LABEL);
     letter-spacing: 0;
     text-transform: none;
 }
 
 .case-summary-time {
-    font-size: inherit;
-    line-height: inherit;
+    column-gap: var(--UC-SPACE-2);
+    display: flex;
+    flex-wrap: wrap;
+    font-size: var(--UC-TYPE-LABEL);
+    line-height: 1.45;
+}
+
+.case-summary-time span {
+    white-space: nowrap;
 }
 
 .case-summary-list a {
