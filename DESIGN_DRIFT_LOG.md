@@ -1191,6 +1191,9 @@ it only for hover/focus; reduced the link from semibold to regular body weight;
 moved Priority out of the case thread and into the
 labelled Case Summary metadata while preserving priority sorting through the
 thread row's data attribute;
+limited case-thread activity labels to relative time through six days, then an
+abbreviated full date, and changed that metadata from widely tracked uppercase
+to muted, regular-weight mono sentence case;
 restored case status badges to the standard 8px soft rectangle instead of the
 restricted pill radius;
 removed the duplicate resolved/reopen wording;

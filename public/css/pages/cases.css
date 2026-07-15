@@ -1124,6 +1124,14 @@
     width: auto;
 }
 
+.case-page--student .case-list-activity .case-meta {
+    color: var(--UC-TEXT-MUTED);
+    font-weight: var(--UC-FONT-WEIGHT-REGULAR);
+    letter-spacing: 0;
+    text-transform: none;
+    white-space: nowrap;
+}
+
 .case-page--student .case-status {
     border: 0;
     border-radius: var(--UC-RADIUS-SM);

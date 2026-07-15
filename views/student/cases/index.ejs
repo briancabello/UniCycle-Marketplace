@@ -38,6 +38,24 @@
             year: 'numeric'
         });
     };
+    const formatCaseActivity = (dateInput) => {
+        if (!dateInput) return 'Unknown';
+        const date = new Date(dateInput);
+        if (Number.isNaN(date.getTime())) return 'Unknown';
+
+        const ageInMilliseconds = Date.now() - date.getTime();
+        const sevenDaysInMilliseconds = 7 * 24 * 60 * 60 * 1000;
+
+        if (ageInMilliseconds >= 0 && ageInMilliseconds < sevenDaysInMilliseconds) {
+            return timeAgo(date);
+        }
+
+        return date.toLocaleDateString('en-US', {
+            month: 'short',
+            day: 'numeric',
+            year: 'numeric'
+        });
+    };
     const formatConversationMessageTime = (dateInput) => {
         if (!dateInput) return 'Unknown time';
         const date = new Date(dateInput);
@@ -235,7 +253,7 @@
                                 <span class="case-list-status-stack">
                                     <span class="case-status <%= getStatusTone(item) %>"><%= item.publicStatus %></span>
                                     <span class="case-list-activity">
-                                        <time class="case-meta" datetime="<%= new Date(item.updatedAt).toISOString() %>" title="<%= formatDateTime(item.updatedAt) %>"><%= timeAgo(item.updatedAt) %></time>
+                                        <time class="case-meta" datetime="<%= new Date(item.updatedAt).toISOString() %>" title="<%= formatDateTime(item.updatedAt) %>"><%= formatCaseActivity(item.updatedAt) %></time>
                                     </span>
                                 </span>
                             </a>
