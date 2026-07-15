@@ -796,7 +796,7 @@
 
 .message-bubble--mine {
     border-color: color-mix(in srgb, var(--UC-TUSCAN-SUN) 46%, transparent);
-    background: color-mix(in srgb, var(--UC-TUSCAN-SUN) 11%, transparent);
+    background: var(--UC-MESSAGE-MINE-BG);
 }
 
 .message-bubble--theirs {
@@ -840,12 +840,22 @@
 }
 
 .message-bubble-actions {
-    bottom: calc(100% + var(--UC-SPACE-1));
+    --message-action-visual-inset: calc((var(--UC-TOUCH-TARGET) - 1.75rem) / 2);
+    bottom: auto;
     opacity: 0;
     pointer-events: none;
     position: absolute;
-    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
     z-index: 10;
+}
+
+.message-bubble-row--mine .message-bubble-actions {
+    right: calc(100% + var(--UC-SPACE-1));
+}
+
+.message-bubble-row--theirs .message-bubble-actions {
+    left: calc(100% + var(--UC-SPACE-1));
 }
 
 .message-bubble-row:hover .message-bubble-actions,
@@ -857,20 +867,34 @@
 
 .message-action-toggle {
     align-items: center;
-    background: transparent;
+    background: var(--UC-BG-ELEVATED);
     border: 0;
     border-radius: var(--UC-RADIUS-SM);
     color: var(--UC-TEXT-MUTED);
     display: inline-flex;
+    height: 1.75rem;
     justify-content: center;
-    min-height: var(--UC-TOUCH-TARGET);
-    min-width: var(--UC-TOUCH-TARGET);
+    min-height: 1.75rem;
+    min-width: 1.75rem;
     padding: 0;
+    position: relative;
+    width: 1.75rem;
+}
+
+.message-action-toggle::before {
+    content: '';
+    inset: calc(0rem - var(--message-action-visual-inset));
+    position: absolute;
+}
+
+.message-action-toggle i {
+    position: relative;
+    z-index: 1;
 }
 
 .message-action-toggle:hover,
 .message-action-toggle.show {
-    background: transparent;
+    background: var(--UC-BG-ELEVATED);
     color: var(--UC-TEXT-MAIN);
 }
 
@@ -884,8 +908,9 @@
     border: 0.5px solid var(--UC-BORDER);
     border-radius: var(--UC-RADIUS-SM);
     box-shadow: none;
-    min-width: 12.5rem;
+    min-width: max-content;
     padding: var(--UC-SPACE-1);
+    width: max-content;
 }
 
 .message-bubble-action-menu form {

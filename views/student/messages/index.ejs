@@ -423,19 +423,20 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!canMarkConversationUnread) return null;
 
         const actions = document.createElement('div');
-        actions.className = 'dropdown message-bubble-actions';
+        actions.className = 'dropup message-bubble-actions';
 
         const toggle = document.createElement('button');
         toggle.type = 'button';
         toggle.className = 'message-action-toggle';
         toggle.dataset.bsToggle = 'dropdown';
         toggle.dataset.bsBoundary = 'viewport';
+        toggle.dataset.bsOffset = '0,4';
         toggle.setAttribute('aria-expanded', 'false');
         toggle.setAttribute('aria-label', 'More options for your message');
         toggle.innerHTML = '<i class="bi bi-three-dots" aria-hidden="true"></i>';
 
         const menu = document.createElement('ul');
-        menu.className = 'dropdown-menu dropdown-menu-end message-bubble-action-menu';
+        menu.className = 'dropdown-menu dropdown-menu-start message-bubble-action-menu';
         const item = document.createElement('li');
         const form = document.createElement('form');
         form.action = '/dashboard/messages/<%= activeThread?.id || '' %>/unread';

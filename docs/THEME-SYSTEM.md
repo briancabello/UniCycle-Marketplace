@@ -67,6 +67,11 @@ Do not write raw hex colors inside EJS templates or stylesheets. Always utilize 
   Use `var(--UC-WARNING)` (Tuscan Sun).
 * **Errors & destructive** (Rejected, Suspended, delete):
   Use `var(--UC-DANGER)` (`#b65b54` Light, `#e07a72` Dark).
+* **Current-user message bubbles**:
+  Use `var(--UC-MESSAGE-MINE-BG)`. It is an opaque Tuscan Sun surface blend.
+  Overlaid message action triggers use `var(--UC-BG-ELEVATED)` for the theme's
+  opaque frosted off-white or charcoal treatment. Keep those triggers outside
+  the message bubble rather than covering timestamp text.
 
 Soft status fills are derived once in `:root` via `color-mix()` from these
 semantic tokens (e.g. `--UC-STATE-SUCCESS-BG: color-mix(in srgb, var(--UC-SUCCESS) 14%, transparent)`),

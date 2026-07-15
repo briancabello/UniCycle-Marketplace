@@ -51,6 +51,7 @@
     --UC-BG-SIDEBAR: var(--UC-BG-CARD); /* Light: same as card (preserve current look) */
     --UC-BG-CARD: rgba(255, 255, 250, 0.92);
     --UC-BG-ELEVATED: #fbfcf7;
+    --UC-MESSAGE-MINE-BG: color-mix(in srgb, var(--UC-TUSCAN-SUN) 11%, var(--UC-BG-ELEVATED));
     --UC-SURFACE: rgba(205, 209, 196, 0.38);
     --UC-SURFACE-2: rgba(205, 209, 196, 0.58);
     --UC-TEXT-MAIN: var(--UC-INK);
@@ -175,6 +176,7 @@
     --UC-BG-BODY: #252730;                /* Level 0: page / workspace */
     --UC-BG-CARD: #30333e;                /* Level 1: cards / panels */
     --UC-BG-ELEVATED: #3a3e4a;            /* Level 2: dropdowns / modals / active */
+    --UC-MESSAGE-MINE-BG: color-mix(in srgb, var(--UC-TUSCAN-SUN) 11%, var(--UC-BG-CARD));
 
     --UC-SURFACE: rgba(205, 209, 196, 0.08);
     --UC-SURFACE-2: rgba(205, 209, 196, 0.16);

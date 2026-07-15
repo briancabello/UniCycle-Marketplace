@@ -77,6 +77,7 @@ The palette must be documented by semantic role, not only by visual labels.
 | `--UC-BG-BODY` | Light `#f4f3ee`, dark `#252730` | Page background | Body canvas, portal workspace base | Individual badges or CTA fills |
 | `--UC-BG-CARD` | Light `rgba(255, 255, 250, 0.92)`, dark `#30333e` | Main panel surface | Cards, panels, form containers, portal surfaces | Decorative overlays without content |
 | `--UC-BG-ELEVATED` | Light `#fbfcf7`, dark `#3a3e4a` | Elevated or inset surface | Inputs, dropdowns, modal surfaces, selected nav fill | Page backgrounds |
+| `--UC-MESSAGE-MINE-BG` | Theme-derived opaque Tuscan Sun blend | Current-user message surface | Current-user message bubbles | Unrelated controls, status fills, or page surfaces |
 | `--UC-TEXT-MAIN` | Light `#30323d`, dark `#f2f3ee` | Primary text | Headings, body, labels where high contrast is needed | Muted metadata |
 | `--UC-TEXT-MUTED` | Light `rgba(77, 80, 97, 0.76)`, dark `#b9bdc3` | Secondary text | Help text, descriptions, metadata | Error messages or primary action labels |
 | `--UC-TEXT-SOFT` | Light `rgba(77, 80, 97, 0.58)`, dark `#8f949f` | Low-emphasis text | Timestamps, placeholders, disabled hints | Required content |

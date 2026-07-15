@@ -1,14 +1,15 @@
 <% if (!isMine || canMarkConversationUnread) { %>
-    <div class="dropdown message-bubble-actions">
+    <div class="dropup message-bubble-actions">
         <button type="button"
                 class="message-action-toggle"
                 data-bs-toggle="dropdown"
                 data-bs-boundary="viewport"
+                data-bs-offset="0,4"
                 aria-expanded="false"
                 aria-label="<%= isMine ? 'More options for your message' : `More options for message from ${message.sender.firstName}` %>">
             <i class="bi bi-three-dots" aria-hidden="true"></i>
         </button>
-        <ul class="dropdown-menu <%= isMine ? 'dropdown-menu-end' : 'dropdown-menu-start' %> message-bubble-action-menu">
+        <ul class="dropdown-menu dropdown-menu-start message-bubble-action-menu">
             <% if (canMarkConversationUnread) { %>
                 <li>
                     <form action="/dashboard/messages/<%= activeThread.id %>/unread"

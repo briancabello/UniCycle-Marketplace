@@ -1282,10 +1282,26 @@ no equivalent keyboard, hover, and touch disclosure pattern.
 
 Correction:
 Moved secondary message actions into a horizontal-ellipsis dropdown positioned
-above the bubble's inline-end edge. Precision pointers reveal the background-free
-trigger on row hover or keyboard focus; touch input keeps it visible; and an open
-dropdown stays available. Hover/open feedback changes only the icon color, while
-keyboard focus retains the standard focus ring. Received-message menus contain
+above the bubble's inline-end edge. Precision pointers reveal the trigger on row
+hover or keyboard focus; touch input keeps it visible; and an open dropdown stays
+available. Hover, open, and keyboard-focus backgrounds reuse the associated
+message-bubble fill in both themes: soft Tuscan Sun for the current user and the
+elevated neutral surface for the other user. The icon also moves from muted to
+main text color, while keyboard focus retains the standard focus ring.
+The control keeps its 44px hit target, but the visible highlight is limited to a
+compact 1.75rem square around the ellipsis so its apparent padding stays quiet.
+That background appears immediately with the disclosed trigger, not only after a
+second direct icon hover. All bubble triggers use opaque `--UC-BG-ELEVATED`,
+providing a frosted off-white surface in light mode and a frosted charcoal
+surface in dark mode. No backdrop blur, glass effect, or shadow is introduced.
+The action rail now sits outside the bubble instead of covering timestamp text:
+current-user actions are left of the bubble, other-user actions are right, and
+the compact visible surface is vertically centered with one `--UC-SPACE-1` gap.
+The menu's start edge aligns with the visible trigger's padding edge and keeps
+one `--UC-SPACE-1` menu gap. It uses Bootstrap dropup placement so Popper prefers
+the top, flips to the bottom, and shifts horizontally only when viewport space
+requires it.
+Received-message menus contain
 Mark as unread and Report this message,
 while current-user menus contain Mark as unread only. The implementation reuses
 the existing message-report URL and conversation-level unread POST route, omits
