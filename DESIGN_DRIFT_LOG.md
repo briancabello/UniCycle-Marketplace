@@ -1191,6 +1191,7 @@ label and reduced its top inset to 2px so its icon aligns with the case-count la
 removed the extra 12px collapsed-rail gap so the chevron and Summary label read as one control group while retaining the 44px target;
 removed the desktop toggle's grey hover fill, limited hover emphasis to the chevron, and moved the vertical Summary label inside the toggle so the full collapsed group is clickable;
 removed the first metadata row's 8px top padding so Case ID aligns with the first case card's top line without moving the shared pane headers;
+removed the expanded Case Summary layout icon, kept the collapse/expand chevrons as the only spatial controls, and raised the collapsed Summary label to semibold while preserving desktop Collapse/Expand and drawer Open/Close wording;
 kept the disclosure chevron for Issue Still Ongoing? but removed it from Block
 This User because the latter opens a confirmation modal; remapped the safety link from Tuscan Sun to the Glaucous
 information accent and made the download control neutral until hover/focus;

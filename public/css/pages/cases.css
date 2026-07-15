@@ -1202,7 +1202,6 @@
 .case-summary-head h2 {
     align-items: center;
     display: inline-flex;
-    gap: var(--UC-SPACE-2);
     line-height: 1.5;
     margin: 0;
 }
@@ -2024,6 +2023,7 @@
         display: block;
         font-family: var(--UC-FONT-MONO);
         font-size: var(--UC-TYPE-META);
+        font-weight: var(--UC-FONT-WEIGHT-SEMIBOLD);
         letter-spacing: 0.07em;
         text-transform: uppercase;
         writing-mode: vertical-rl;
