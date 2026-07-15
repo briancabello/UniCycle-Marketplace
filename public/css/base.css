@@ -44,6 +44,29 @@ h3, h4, h5, h6,
     font-family: var(--UC-FONT-MONO) !important;
 }
 
+/* Temporal data is one cross-project typography role. Semantic <time> elements
+   and the utility below always use the shared mono family with stable numerals,
+   regardless of the surrounding page or component typography. */
+time,
+.uc-temporal,
+.uc-temporal-meta,
+.uc-temporal-group {
+    font-family: var(--UC-FONT-MONO) !important;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+}
+
+.uc-temporal-meta {
+    font-size: var(--UC-TYPE-META);
+    font-weight: var(--UC-FONT-WEIGHT-REGULAR);
+}
+
+.uc-temporal-group {
+    font-size: var(--UC-TYPE-META);
+    font-weight: var(--UC-FONT-WEIGHT-MEDIUM);
+}
+
 main,
 .app-main {
     display: flex !important;

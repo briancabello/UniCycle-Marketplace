@@ -101,7 +101,7 @@
                                                 <%= item.owner ? item.owner.email : '' %>
                                                 <% if (item.createdAt) { %>
                                                     <span class="mx-1">&bull;</span>
-                                                    <%= isEditRequest ? 'Edit requested' : 'Listed' %> <%= new Date(item.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) %>
+                                                    <%= isEditRequest ? 'Edit requested' : 'Listed' %> <time datetime="<%= new Date(item.createdAt).toISOString() %>"><%= new Date(item.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) %></time>
                                                 <% } %>
                                             </div>
                                         </div>
@@ -261,7 +261,7 @@
                                                         </div>
                                                         <% if (item.owner && item.owner.createdAt) { %>
                                                             <div class="approval-seller-since">
-                                                                Member since <%= new Date(item.owner.createdAt).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) %>
+                                                                Member since <time datetime="<%= new Date(item.owner.createdAt).toISOString() %>"><%= new Date(item.owner.createdAt).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) %></time>
                                                                 <% if (hasCampusEmail) { %>
                                                                     <span class="approval-seller-campus-email">&middot; <i class="bi bi-envelope" aria-hidden="true"></i> Campus email</span>
                                                                 <% } %>
@@ -340,7 +340,7 @@
                                         <% } %>
                                     </div>
                                     <div class="small text-muted text-truncate">
-                                        <i class="bi bi-person me-1" aria-hidden="true"></i>Submitted by <%= cat.createdBy ? cat.createdBy.firstName + ' ' + cat.createdBy.lastName : 'Unknown' %><% if (cat.createdAt) { %> &bull; <%= new Date(cat.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) %><% } %>
+                                        <i class="bi bi-person me-1" aria-hidden="true"></i>Submitted by <%= cat.createdBy ? cat.createdBy.firstName + ' ' + cat.createdBy.lastName : 'Unknown' %><% if (cat.createdAt) { %> &bull; <time datetime="<%= new Date(cat.createdAt).toISOString() %>"><%= new Date(cat.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) %></time><% } %>
                                     </div>
                                 </div>
                             </div>

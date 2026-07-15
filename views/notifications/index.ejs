@@ -35,7 +35,7 @@
                         <span class="notification-row-copy">
                             <span class="notification-row-message"><%= notification.message %></span>
                             <span class="notification-row-meta">
-                                <%= timeAgo(notification.createdAt) %>
+                                <time class="uc-temporal-meta" datetime="<%= new Date(notification.createdAt).toISOString() %>"><%= timeAgo(notification.createdAt) %></time>
                                 <% if (notification.actor) { %>
                                     · <%= notification.actor.firstName %> <%= notification.actor.lastName %>
                                 <% } %>

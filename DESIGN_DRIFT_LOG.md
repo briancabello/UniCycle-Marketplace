@@ -1223,3 +1223,45 @@ tabs, truthful dates and outcomes, and zero horizontal page overflow.
 Files affected:
 `views/student/cases/index.ejs`, `public/css/pages/cases.css`,
 `.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
+
+## Project-wide temporal typography ownership (2026-07-15)
+
+Date: 2026-07-15
+Component/page: Public, student, and admin temporal metadata.
+
+Observed inconsistency:
+Dates and times were rendered through several unrelated patterns. Some templates
+used semantic `time` elements, while others emitted ordinary text; page styles
+then mixed DM Sans, inherited display styles, monospace, uppercase transforms,
+and different tracking for the same data role. Weekday dividers, notification
+ages, profile dates, listing dates, support read times, seller date ranges, and
+admin lifecycle timestamps could therefore look unrelated.
+
+Correction:
+Added one base temporal primitive. Semantic `time` and `.uc-temporal` now own the
+shared mono family, tabular numerals, normal tracking, and sentence case;
+`.uc-temporal-meta` owns compact regular timestamps and `.uc-temporal-group`
+owns medium-weight conversation date separators. Migrated visible public,
+student, admin, Messages, Support, listing, profile, notification, category,
+dashboard, approval, and case timestamps to semantic `time` elements where a
+machine-readable source value exists. Formatted strings and durations use the
+temporal utility. Removed page-level copies of the same family rules and stopped
+uppercasing Seller Activity date ranges.
+Added `npm run check:temporal-typography` to guard semantic `datetime`
+attributes, common temporal render helpers, the base primitive, and the
+sentence-case Seller Activity range rule.
+
+Rule updated:
+Temporal data is a cross-project typography role, not a page-level decoration.
+New dates, clock times, relative times, durations, weekday/date separators, date
+ranges, and lifecycle timestamps must use semantic `time` or the documented
+temporal utilities. Context may change size, weight, or color for hierarchy, but
+must not change the mono family, tabular numerals, normal tracking, or sentence
+case.
+
+Files affected:
+`public/css/base.css`, `public/css/pages/messaging.css`,
+`public/css/pages/cases.css`, temporal templates under `views/`,
+`scripts/checkTemporalTypography.js`, `package.json`, `AGENTS.md`,
+`BrandGuidelines.md`, `DESIGN.md`, `.interface-design/system.md`, and
+`DESIGN_DRIFT_LOG.md`.

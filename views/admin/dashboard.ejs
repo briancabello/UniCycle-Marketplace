@@ -173,7 +173,7 @@
                                 </h6>
                                 <small class="text-muted text-truncate mb-0">
                                     By <%= cat.createdBy ? cat.createdBy.firstName : 'Unknown' %><% if (cat.createdAt) { %>
-                                    <span class="mx-1">&bull;</span><%= new Date(cat.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) %><% } %>
+                                    <span class="mx-1">&bull;</span><time datetime="<%= new Date(cat.createdAt).toISOString() %>"><%= new Date(cat.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) %></time><% } %>
                                 </small>
                             </div>
 

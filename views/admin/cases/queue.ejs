@@ -123,7 +123,7 @@
                                 <span class="case-list-subject <%= isNew ? 'fw-bold text-dark' : '' %>"><%= item.subject %></span>
                                 <span class="case-list-bottom">
                                     <span class="case-status text-capitalize"><%= item.internalStatus.replaceAll('_', ' ') %></span>
-                                    <span class="case-meta">Age <%= timeAgo(item.createdAt) %><% if (item.dueAt) { %> · due <%= formatDateTime(item.dueAt) %><% } %></span>
+                                    <span class="case-meta">Age <time class="uc-temporal-meta" datetime="<%= new Date(item.createdAt).toISOString() %>"><%= timeAgo(item.createdAt) %></time><% if (item.dueAt) { %> · due <time class="uc-temporal-meta" datetime="<%= new Date(item.dueAt).toISOString() %>"><%= formatDateTime(item.dueAt) %></time><% } %></span>
                                 </span>
                             </a>
                         </li>
@@ -148,8 +148,8 @@
                                 <span class="case-status text-capitalize font-weight-bold" style="background: var(--UC-SURFACE);"><%= selectedCase.internalStatus.replaceAll('_', ' ') %></span>
                             </div>
                             <dl class="case-service-summary">
-                                <div><dt>Age</dt><dd><%= timeAgo(selectedCase.createdAt) %></dd></div>
-                                <div><dt>Service deadline</dt><dd><%= selectedCase.dueAt ? formatDateTime(selectedCase.dueAt) : 'Not configured' %></dd></div>
+                                <div><dt>Age</dt><dd><time datetime="<%= new Date(selectedCase.createdAt).toISOString() %>"><%= timeAgo(selectedCase.createdAt) %></time></dd></div>
+                                <div><dt>Service deadline</dt><dd><% if (selectedCase.dueAt) { %><time datetime="<%= new Date(selectedCase.dueAt).toISOString() %>"><%= formatDateTime(selectedCase.dueAt) %></time><% } else { %>Not configured<% } %></dd></div>
                                 <div><dt>Deadline status</dt><dd><%= selectedCase.dueAt && new Date(selectedCase.dueAt).getTime() < Date.now() && !['resolved', 'closed', 'withdrawn'].includes(selectedCase.internalStatus) ? 'Overdue' : 'On track' %></dd></div>
                                 <div><dt>Priority</dt><dd><%= selectedCase.priority %></dd></div>
                             </dl>
@@ -181,7 +181,7 @@
                                     <div class="case-message-list">
                                         <% selectedCase.messages.forEach((message) => { %>
                                             <article class="case-message <%= message.authorType === 'staff' ? 'case-message--staff' : '' %>">
-                                                <div class="case-message-meta"><strong><%= message.authorType === 'staff' ? 'Staff Response' : 'Requester' %></strong><time class="case-meta"><%= formatDateTime(message.createdAt) %></time></div>
+                                                <div class="case-message-meta"><strong><%= message.authorType === 'staff' ? 'Staff Response' : 'Requester' %></strong><time class="case-meta uc-temporal-meta" datetime="<%= new Date(message.createdAt).toISOString() %>"><%= formatDateTime(message.createdAt) %></time></div>
                                                 <p><%= message.body %></p>
                                             </article>
                                         <% }) %>
@@ -205,7 +205,7 @@
                                         <h3 class="case-section-label mb-3">Immutable Evidence Snapshots</h3>
                                         <% selectedCase.evidence.forEach((ev) => { %>
                                             <div class="card border-0 bg-light p-3 mb-3">
-                                                <span class="case-reference text-uppercase font-monospace" style="font-size: 0.72rem;"><%= ev.evidenceType.replaceAll('_', ' ') %> · Captured <%= formatDateTime(ev.createdAt) %></span>
+                                                <span class="case-reference text-uppercase font-monospace" style="font-size: 0.72rem;"><%= ev.evidenceType.replaceAll('_', ' ') %> · Captured <time datetime="<%= new Date(ev.createdAt).toISOString() %>"><%= formatDateTime(ev.createdAt) %></time></span>
 
                                                 <% if (ev.evidenceType === 'listing_snapshot' && ev.snapshot) { %>
                                                     <% const currentListing = selectedCase.subjects.find((subject) => subject.subjectType === 'listing' && String(subject.subjectId) === String(ev.subjectId))?.listing; %>
@@ -237,7 +237,7 @@
                                                                 <div class="p-2 rounded <%= isReported ? 'bg-danger-subtle border-start border-danger border-3' : 'bg-light' %>" style="font-size: 0.85rem;">
                                                                     <div class="d-flex justify-content-between font-monospace" style="font-size: 0.72rem;">
                                                                         <strong>Sender #<%= msg.senderId %></strong>
-                                                                        <span><%= timeAgo(msg.createdAt) %></span>
+                                                                        <time class="uc-temporal-meta" datetime="<%= new Date(msg.createdAt).toISOString() %>"><%= timeAgo(msg.createdAt) %></time>
                                                                     </div>
                                                                     <p class="mb-0 mt-1 text-dark"><%= msg.body %></p>
                                                                     <% if (isReported) { %>
@@ -263,7 +263,7 @@
                                         <h3 class="case-section-label">Timeline</h3>
                                         <ol class="case-timeline">
                                             <% selectedCase.events.forEach((event) => { %>
-                                                <li><span><%= event.eventType.replaceAll('_', ' ') %></span><time datetime="<%= new Date(event.createdAt).toISOString() %>"><%= formatDateTime(event.createdAt) %></time></li>
+                                                <li><span><%= event.eventType.replaceAll('_', ' ') %></span><time class="uc-temporal-meta" datetime="<%= new Date(event.createdAt).toISOString() %>"><%= formatDateTime(event.createdAt) %></time></li>
                                             <% }) %>
                                         </ol>
                                     </section>
@@ -276,7 +276,7 @@
                                         <h3 id="account-context-title" class="case-section-label">Account and Moderation Context</h3>
                                         <dl class="case-account-context">
                                             <div><dt>Verification</dt><dd><%= selectedCase.accountContext.verificationStatus %></dd></div>
-                                            <div><dt>Account age</dt><dd><%= timeAgo(selectedCase.accountContext.createdAt) %></dd></div>
+                                            <div><dt>Account age</dt><dd><time datetime="<%= new Date(selectedCase.accountContext.createdAt).toISOString() %>"><%= timeAgo(selectedCase.accountContext.createdAt) %></time></dd></div>
                                             <div><dt>Active restrictions</dt><dd><%= selectedCase.accountContext.activeRestrictions %></dd></div>
                                             <div><dt>Completed moderation actions</dt><dd><%= selectedCase.accountContext.completedActions %></dd></div>
                                             <div><dt>Related open cases</dt><dd><%= selectedCase.accountContext.relatedOpenCases %></dd></div>
@@ -363,7 +363,7 @@
                                 <% if (selectedCase.internalNotes.length) { %>
                                     <div class="case-internal-note-list" aria-label="Existing internal notes">
                                         <% selectedCase.internalNotes.forEach((note) => { %>
-                                            <article><strong><%= note.author ? `${note.author.firstName} ${note.author.lastName}` : 'Staff member' %></strong><time><%= formatDateTime(note.createdAt) %></time><p><%= note.body %></p></article>
+                                            <article><strong><%= note.author ? `${note.author.firstName} ${note.author.lastName}` : 'Staff member' %></strong><time class="uc-temporal-meta" datetime="<%= new Date(note.createdAt).toISOString() %>"><%= formatDateTime(note.createdAt) %></time><p><%= note.body %></p></article>
                                         <% }) %>
                                     </div>
                                 <% } %>

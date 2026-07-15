@@ -105,7 +105,7 @@
         <div class="col-6 col-lg-2"><div class="fs-4 fw-bold"><%= stats.trustSupport.openReports %></div><small class="text-muted">Reports</small></div>
         <div class="col-6 col-lg-2"><div class="fs-4 fw-bold"><%= stats.trustSupport.openAppeals %></div><small class="text-muted">Appeals</small></div>
         <div class="col-6 col-lg-2"><div class="fs-4 fw-bold"><%= stats.trustSupport.overdue %></div><small class="text-muted">Overdue</small></div>
-        <div class="col-6 col-lg-2"><div class="fs-4 fw-bold"><%= stats.trustSupport.averageFirstResponseMinutes %>m</div><small class="text-muted">Avg first reply</small></div>
+        <div class="col-6 col-lg-2"><div class="fs-4 fw-bold uc-temporal"><%= stats.trustSupport.averageFirstResponseMinutes %>m</div><small class="text-muted">Avg first reply</small></div>
         <div class="col-6 col-lg-2"><div class="fs-4 fw-bold"><%= stats.trustSupport.reversals %></div><small class="text-muted">Reversals</small></div>
     </div>
 </section>
@@ -123,7 +123,7 @@
         <div class="ux-card h-100">
             <div class="d-flex justify-content-between align-items-baseline mb-3">
                 <h6 class="fw-bold text-muted mb-0">New Signups</h6>
-                <span class="text-muted x-small uc-font-mono">8 weeks</span>
+                <span class="text-muted x-small uc-temporal">8 weeks</span>
             </div>
             <% if (trends.weeklySignups.length > 0) { %>
                 <% const maxSignups = maxOf(trends.weeklySignups); %>
@@ -131,7 +131,7 @@
                     <% trends.weeklySignups.forEach(week => { %>
                         <div class="trend-bar" title="Week of <%= renderWeekLabel(week.weekStart) %>: <%= week.total %>">
                             <div class="trend-bar__fill" style="height: <%= Math.round((week.total / maxSignups) * 100) %>%"></div>
-                            <div class="trend-bar__label"><%= renderWeekLabel(week.weekStart) %></div>
+                            <div class="trend-bar__label"><time datetime="<%= new Date(week.weekStart).toISOString() %>"><%= renderWeekLabel(week.weekStart) %></time></div>
                         </div>
                     <% }) %>
                 </div>
@@ -144,7 +144,7 @@
         <div class="ux-card h-100">
             <div class="d-flex justify-content-between align-items-baseline mb-3">
                 <h6 class="fw-bold text-muted mb-0">New Listings</h6>
-                <span class="text-muted x-small uc-font-mono">8 weeks</span>
+                <span class="text-muted x-small uc-temporal">8 weeks</span>
             </div>
             <% if (trends.weeklyNewListings.length > 0) { %>
                 <% const maxListings = maxOf(trends.weeklyNewListings); %>
@@ -152,7 +152,7 @@
                     <% trends.weeklyNewListings.forEach(week => { %>
                         <div class="trend-bar" title="Week of <%= renderWeekLabel(week.weekStart) %>: <%= week.total %>">
                             <div class="trend-bar__fill" style="height: <%= Math.round((week.total / maxListings) * 100) %>%"></div>
-                            <div class="trend-bar__label"><%= renderWeekLabel(week.weekStart) %></div>
+                            <div class="trend-bar__label"><time datetime="<%= new Date(week.weekStart).toISOString() %>"><%= renderWeekLabel(week.weekStart) %></time></div>
                         </div>
                     <% }) %>
                 </div>
@@ -243,9 +243,7 @@
                                     <small class="text-muted"><%= u.email %></small>
                                 </div>
                             </div>
-                            <small class="text-muted">
-                                <%= new Date(u.createdAt).toLocaleDateString() %>
-                            </small>
+                            <time class="text-muted small" datetime="<%= new Date(u.createdAt).toISOString() %>"><%= new Date(u.createdAt).toLocaleDateString() %></time>
                         </div>
                     <% }) %>
                 </div>

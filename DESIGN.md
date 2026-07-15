@@ -166,17 +166,25 @@ Developers and agents must not introduce arbitrary color values inside component
 - Supporting text: `--UC-TYPE-SUPPORT`, DM Sans 400–500.
 - Label text: `--UC-TYPE-LABEL`, DM Sans 600–700; uppercase only for compact labels.
 - Navigation links: `--UC-TYPE-BUTTON` / 0.95rem, DM Sans 600.
-- Metadata: `--UC-TYPE-META`, `--UC-FONT-MONO` 400–700 for timestamps, identifiers, table headers, and operational labels.
+- Metadata: `--UC-TYPE-META`, `--UC-FONT-MONO` 400–700 for temporal data, identifiers, table headers, and operational labels.
 - Captions: `--UC-TYPE-CAPTION`.
 - Button text: `--UC-TYPE-BUTTON`, 700 weight.
 - Input text: normal body scale with 500 weight.
 - Error messages: small, 700, danger color.
 - Code/monospaced: `--UC-FONT-MONO`.
 
+Temporal typography:
+
+- Dates, clock times, relative times, durations, weekday/date separators, date ranges, and lifecycle timestamps are one cross-project role. They use `--UC-FONT-MONO`, tabular numerals, normal tracking, sentence case, and no forced uppercase on public, student, and admin surfaces.
+- Use semantic `<time datetime="…">` whenever the underlying value can provide a valid machine-readable date or time. Use `.uc-temporal` for formatted date strings or durations that cannot carry a valid `datetime` value.
+- Use `.uc-temporal-meta` for compact 12px timestamps and `.uc-temporal-group` for 12px medium-weight Today / Yesterday / weekday / full-date group labels. Detail views may retain a larger contextual size, but they do not change family, tracking, or case.
+- Do not combine a date or time with a parent’s uppercase operational-label treatment. Wrap the temporal value separately so only the non-temporal label may remain uppercase.
+- Run `npm run check:temporal-typography` after changing visible dates, times, durations, relative-time labels, date ranges, temporal utilities, or their templates.
+
 Family ownership:
 
 - `tokens.css` owns `--UC-FONT-BODY`, `--UC-FONT-DISPLAY`, `--UC-FONT-MONO`, the supported weight tokens, and the matching Bootstrap aliases.
-- `base.css` owns the default element mapping: `h1`/`h2` use display; `h3`–`h6` use body; `.uc-font-mono` (and legacy `.font-monospace`) maps to the UniCycle mono token.
+- `base.css` owns the default element mapping: `h1`/`h2` use display; `h3`–`h6` use body; `.uc-font-mono` (and legacy `.font-monospace`) maps to the UniCycle mono token; semantic `time`, `.uc-temporal`, `.uc-temporal-meta`, and `.uc-temporal-group` enforce the temporal role.
 - Portal navigation links use `var(--UC-FONT-BODY)` to match other workspace elements; only the brand wordmark uses `var(--UC-FONT-DISPLAY)`.
 - Space Grotesk is loaded at 500, 600, and 700 only. Never request 800, 850, or another synthetic display weight.
 - DM Sans is loaded at 400, 500, 600, 700, and 800. Use only those declared values; do not invent 750 or 850.
@@ -548,7 +556,7 @@ Dashboard stat cards / KPIs (added 2026-07-10):
   four use Glaucous blue and one selected-period maximum, so identical totals
   produce identical widths. Each inline label/total sits 0.75rem from a shared
   track capped at 28rem. The intrinsic-width period dropdown shows concrete
-  uppercase date ranges for windows of up to 7, 14, and 28 days. Available
+  sentence-case mono date ranges for windows of up to 7, 14, and 28 days. Available
   history begins at the seller's first listing and date ranges include the year;
   do not repeat the range below the control. Do not move these charts into cards.
 - A completed sale records the actual agreed price, Paid/Pending state, and

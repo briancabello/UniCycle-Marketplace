@@ -145,7 +145,7 @@
                                             <span class="visually-hidden">Pinned conversation</span>
                                         <% } %>
                                         <% if (thread.lastMessage) { %>
-                                            <time class="thread-date"><%= formatThreadDate(thread.lastMessage.createdAt) %></time>
+                                            <time class="thread-date uc-temporal-meta" datetime="<%= new Date(thread.lastMessage.createdAt).toISOString() %>"><%= formatThreadDate(thread.lastMessage.createdAt) %></time>
                                         <% } %>
                                     </span>
                                 </span>
@@ -249,7 +249,7 @@
                                 lastDateKey = dateKey;
                     %>
                                 <div class="message-stream-divider" aria-hidden="true">
-                                    <span><%= formatCenterDividerDate(message.createdAt) %></span>
+                                    <span class="uc-temporal-group"><%= formatCenterDividerDate(message.createdAt) %></span>
                                 </div>
                     <%
                             }
@@ -266,7 +266,7 @@
                                     }) %>
                                     <div class="message-bubble-header">
                                         <span class="sender-name"><%= message.sender.firstName %></span>
-                                        <time class="message-time" datetime="<%= new Date(message.createdAt).toISOString() %>"><%= formatMessageTime(message.createdAt) %></time>
+                                        <time class="message-time uc-temporal-meta" datetime="<%= new Date(message.createdAt).toISOString() %>"><%= formatMessageTime(message.createdAt) %></time>
                                     </div>
                                     <div class="message-bubble message-bubble--theirs">
                                         <p><%= message.body %></p>
@@ -276,7 +276,7 @@
                                     </a>
                                 <% } else { %>
                                     <div class="message-bubble-header">
-                                        <time class="message-time" datetime="<%= new Date(message.createdAt).toISOString() %>"><%= formatMessageTime(message.createdAt) %></time>
+                                        <time class="message-time uc-temporal-meta" datetime="<%= new Date(message.createdAt).toISOString() %>"><%= formatMessageTime(message.createdAt) %></time>
                                     </div>
                                     <div class="message-bubble message-bubble--mine">
                                         <p><%= message.body %></p>
@@ -462,6 +462,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     divider.className = 'message-stream-divider';
                     divider.setAttribute('aria-hidden', 'true');
                     const dividerLabel = document.createElement('span');
+                    dividerLabel.className = 'uc-temporal-group';
                     dividerLabel.textContent = 'Today';
                     divider.appendChild(dividerLabel);
                     messageStream.appendChild(divider);
@@ -474,7 +475,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const header = document.createElement('div');
                 header.className = 'message-bubble-header';
                 const time = document.createElement('time');
-                time.className = 'message-time';
+                time.className = 'message-time uc-temporal-meta';
                 time.dateTime = sentAt.toISOString();
                 time.textContent = sentAt.toLocaleTimeString('en-US', {
                     hour: 'numeric',

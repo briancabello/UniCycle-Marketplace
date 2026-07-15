@@ -102,13 +102,13 @@
         <% if (sellerActivity.currentPeriod) { %>
             <div class="seller-activity-controls">
                 <label class="visually-hidden" for="sellerActivityPeriod">Activity period</label>
-                <select class="form-select form-select-sm" id="sellerActivityPeriod"
+                <select class="form-select form-select-sm uc-temporal" id="sellerActivityPeriod"
                         <%= sellerActivity.periods.length === 1 ? 'disabled' : '' %>>
                     <% sellerActivity.periods.forEach((period, index) => { %>
                         <option value="<%= period.days %>"
                                 data-range-label="<%= period.rangeLabel %>"
                                 <%= index === sellerActivity.periods.length - 1 ? 'selected' : '' %>>
-                            <%= period.rangeLabel.toUpperCase() %>
+                            <%= period.rangeLabel %>
                         </option>
                     <% }) %>
                 </select>
@@ -283,7 +283,7 @@
                             </span>
                             <span class="recent-transaction-copy">
                                 <a href="<%= listingUrl(transaction) %>"><%= transaction.title %></a>
-                                <time datetime="<%= new Date(transaction.soldAt).toISOString() %>">
+                                <time class="uc-temporal-meta" datetime="<%= new Date(transaction.soldAt).toISOString() %>">
                                     Sold <%= new Date(transaction.soldAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) %>
                                 </time>
                             </span>

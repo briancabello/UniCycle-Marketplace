@@ -121,7 +121,7 @@
                     <a href="/support/articles/<%= article.slug %>" class="support-article-row">
                         <span class="support-index-number"><%= String(index + 1).padStart(2, '0') %></span>
                         <span class="support-article-row-copy">
-                            <small><%= article.categoryDetails.label %> · <%= article.readTime %></small>
+                            <small><%= article.categoryDetails.label %> · <span class="uc-temporal"><%= article.readTime %></span></small>
                             <strong><%= article.title %></strong>
                             <span><%= article.summary %></span>
                         </span>

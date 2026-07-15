@@ -111,7 +111,7 @@
                                             <span class="portal-notify-icon"><i class="bi <%= notification.icon %>" aria-hidden="true"></i></span>
                                             <span class="portal-notify-copy">
                                                 <span class="portal-notify-line"><%= notification.message %></span>
-                                                <span class="portal-notify-sub"><%= timeAgo(notification.createdAt) %></span>
+                                                <time class="portal-notify-sub uc-temporal-meta" datetime="<%= new Date(notification.createdAt).toISOString() %>"><%= timeAgo(notification.createdAt) %></time>
                                             </span>
                                         </button>
                                     </form>
@@ -120,7 +120,7 @@
                                         <span class="portal-notify-icon"><i class="bi <%= notification.icon %>" aria-hidden="true"></i></span>
                                         <span class="portal-notify-copy">
                                             <span class="portal-notify-line"><%= notification.message %></span>
-                                            <span class="portal-notify-sub"><%= timeAgo(notification.createdAt) %></span>
+                                            <time class="portal-notify-sub uc-temporal-meta" datetime="<%= new Date(notification.createdAt).toISOString() %>"><%= timeAgo(notification.createdAt) %></time>
                                         </span>
                                     </a>
                                 <% } %>

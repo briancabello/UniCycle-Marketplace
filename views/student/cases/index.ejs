@@ -258,11 +258,11 @@
                             <a href="/support/cases/<%= item.id %>" class="case-list-link <%= isSelected(item) ? 'is-active' : '' %>" <%= isSelected(item) ? 'aria-current="page"' : '' %>>
                                 <span class="case-reference"><%= item.reference %></span>
                                 <span class="case-list-subject"><%= item.subject %></span>
-                                <span class="case-list-status-stack">
-                                    <span class="case-status <%= getStatusTone(item) %>"><%= item.publicStatus %></span>
-                                    <span class="case-list-activity">
-                                        <time class="case-meta" datetime="<%= new Date(item.updatedAt).toISOString() %>" title="<%= formatDateTime(item.updatedAt) %>"><%= formatCaseActivity(item.updatedAt) %></time>
-                                    </span>
+                                    <span class="case-list-status-stack">
+                                        <span class="case-status <%= getStatusTone(item) %>"><%= item.publicStatus %></span>
+                                        <span class="case-list-activity">
+                                        <time class="case-meta uc-temporal-meta" datetime="<%= new Date(item.updatedAt).toISOString() %>" title="<%= formatDateTime(item.updatedAt) %>"><%= formatCaseActivity(item.updatedAt) %></time>
+                                        </span>
                                 </span>
                             </a>
                         </li>
@@ -437,7 +437,7 @@
                                 <span class="case-status-step-copy">
                                     <strong><%= stage.label %></strong>
                                     <% if (stage.date && index <= selectedStatusStage) { %>
-                                        <time datetime="<%= new Date(stage.date).toISOString() %>"><%= formatDateTime(stage.date) %></time>
+                                        <time class="uc-temporal-meta" datetime="<%= new Date(stage.date).toISOString() %>"><%= formatDateTime(stage.date) %></time>
                                     <% } %>
                                 </span>
                             </li>
@@ -465,7 +465,7 @@
                                 %>
                                     <% if (startsNewDateGroup) { %>
                                         <div class="message-stream-divider" aria-hidden="true">
-                                            <span><%= formatConversationDividerDate(message.createdAt) %></span>
+                                            <span class="uc-temporal-group"><%= formatConversationDividerDate(message.createdAt) %></span>
                                         </div>
                                     <% } %>
                                     <article class="message-bubble-row <%= isStaffMessage ? 'message-bubble-row--theirs' : 'message-bubble-row--mine' %>">
@@ -474,14 +474,14 @@
                                                 <span class="message-avatar case-support-avatar" aria-hidden="true">U.</span>
                                                 <div class="message-bubble-header">
                                                     <span class="sender-name">UniCycle Support</span>
-                                                    <time class="message-time" datetime="<%= new Date(message.createdAt).toISOString() %>" title="<%= formatDateTime(message.createdAt) %>"><%= formatConversationMessageTime(message.createdAt) %></time>
+                                                    <time class="message-time uc-temporal-meta" datetime="<%= new Date(message.createdAt).toISOString() %>" title="<%= formatDateTime(message.createdAt) %>"><%= formatConversationMessageTime(message.createdAt) %></time>
                                                 </div>
                                                 <div class="message-bubble message-bubble--theirs">
                                                     <p><%= message.body %></p>
                                                 </div>
                                             <% } else { %>
                                                 <div class="message-bubble-header">
-                                                    <time class="message-time" datetime="<%= new Date(message.createdAt).toISOString() %>" title="<%= formatDateTime(message.createdAt) %>"><%= formatConversationMessageTime(message.createdAt) %></time>
+                                                    <time class="message-time uc-temporal-meta" datetime="<%= new Date(message.createdAt).toISOString() %>" title="<%= formatDateTime(message.createdAt) %>"><%= formatConversationMessageTime(message.createdAt) %></time>
                                                 </div>
                                                 <div class="message-bubble message-bubble--mine">
                                                     <p><%= message.body %></p>

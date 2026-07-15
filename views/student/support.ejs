@@ -74,7 +74,7 @@
                                 <span class="thread-item-copy">
                                     <span class="thread-item-topline">
                                         <strong><%= inquiry.subject %></strong>
-                                        <time class="thread-date"><%= formatDate(latestActivityAt) %></time>
+                                        <time class="thread-date uc-temporal-meta" datetime="<%= new Date(latestActivityAt).toISOString() %>"><%= formatDate(latestActivityAt) %></time>
                                     </span>
                                     <span class="thread-item-title flex-row gap-2 align-items-center">
                                         <span class="uc-font-mono text-muted x-small"><%= requestReference(inquiry.id) %></span>
@@ -141,7 +141,7 @@
                                 <div class="student-support-message-bubble message-bubble message-bubble--mine">
                                     <header>
                                         <strong>You</strong>
-                                        <time datetime="<%= new Date(inquiry.createdAt).toISOString() %>">
+                                        <time class="uc-temporal-meta" datetime="<%= new Date(inquiry.createdAt).toISOString() %>">
                                             <%= formatDate(inquiry.createdAt) %>
                                         </time>
                                     </header>
@@ -154,7 +154,7 @@
                                     <div class="student-support-message-bubble message-bubble <%= reply.isAdmin ? 'message-bubble--theirs' : 'message-bubble--mine' %>">
                                         <header>
                                             <strong><%= reply.isAdmin ? 'Campus Support' : 'You' %></strong>
-                                            <time datetime="<%= new Date(reply.createdAt).toISOString() %>">
+                                            <time class="uc-temporal-meta" datetime="<%= new Date(reply.createdAt).toISOString() %>">
                                                 <%= formatDate(reply.createdAt) %>
                                             </time>
                                         </header>

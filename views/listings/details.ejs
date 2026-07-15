@@ -86,9 +86,9 @@
             </div>
             <div class="text-muted small text-end pb-1">
                 <div class="mb-1"><i class="bi bi-eye me-1" aria-hidden="true"></i><%= listing.views || 0 %> views</div>
-                <div><i class="bi bi-calendar me-1" aria-hidden="true"></i>Listed <%= new Date(listing.createdAt).toLocaleDateString() %></div>
+                <div><i class="bi bi-calendar me-1" aria-hidden="true"></i>Listed <time datetime="<%= new Date(listing.createdAt).toISOString() %>"><%= new Date(listing.createdAt).toLocaleDateString() %></time></div>
                 <% if (listing.soldAt) { %>
-                    <div><i class="bi bi-check-circle me-1" aria-hidden="true"></i>Sold <%= new Date(listing.soldAt).toLocaleDateString() %></div>
+                    <div><i class="bi bi-check-circle me-1" aria-hidden="true"></i>Sold <time datetime="<%= new Date(listing.soldAt).toISOString() %>"><%= new Date(listing.soldAt).toLocaleDateString() %></time></div>
                 <% } %>
             </div>
         </div>
@@ -132,7 +132,7 @@
                         <%= listing.owner.firstName %> <%= listing.owner.lastName %>
                     </div>
                     <small class="approval-seller-since d-block">
-                        Member since <%= new Date(listing.owner.createdAt).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) %>
+                        Member since <time datetime="<%= new Date(listing.owner.createdAt).toISOString() %>"><%= new Date(listing.owner.createdAt).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) %></time>
                     </small>
                 </div>
                 <span class="approval-seller-tag flex-shrink-0">Seller</span>

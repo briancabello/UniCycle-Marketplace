@@ -184,7 +184,7 @@
                             <span class="admin-user-listing-count"><%= u.listingCount || 0 %></span>
                         </td>
                         <td class="admin-user-joined uc-font-mono">
-                            <%= formatDate(u.createdAt) %>
+                            <time datetime="<%= new Date(u.createdAt).toISOString() %>"><%= formatDate(u.createdAt) %></time>
                         </td>
                         <td class="text-end pe-4">
                             <div class="dropdown">

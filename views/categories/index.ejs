@@ -148,7 +148,7 @@
                             </td>
 
                             <td class="uc-cat-date text-nowrap">
-                                <%= formatDate(cat.createdAt) %>
+                                <time datetime="<%= new Date(cat.createdAt).toISOString() %>"><%= formatDate(cat.createdAt) %></time>
                             </td>
 
                             <td class="text-end pe-4" onclick="event.stopPropagation();">

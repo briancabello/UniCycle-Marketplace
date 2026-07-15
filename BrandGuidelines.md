@@ -110,6 +110,7 @@ Font families:
 - Body, controls, navigation links, and portal component headings: `DM Sans`, system-ui, sans-serif.
 - Display, brand, route titles, and page-level section headings: `Space Grotesk`, `DM Sans`, sans-serif.
 - Metadata and data: `ui-monospace`, `SFMono-Regular`, `Menlo`, `Consolas`, monospace.
+- Temporal data is always metadata: dates, clock times, relative times, durations, weekday/date separators, date ranges, and lifecycle timestamps use `--UC-FONT-MONO` with tabular numerals. Use semantic `<time datetime="…">` when a machine-readable source date exists; use `.uc-temporal` for formatted strings or duration labels that cannot carry a valid `datetime` value.
 
 Heading scale:
 
@@ -130,13 +131,14 @@ Font weights:
 - Labels and buttons: 600 or 700.
 - Space Grotesk headings, brand identity, and display metrics: 500 to 700 only.
 - DM Sans component headings, labels, and navigation links: 600 to 800.
-- Metadata: 400 or 700; use tabular numbers when alignment matters.
+- Metadata: 400, 500, or 700; temporal values default to 400, while temporal group labels may use 500. Use tabular numbers for temporal and aligned numeric data.
 - Do not request 750 or 850. Do not request Space Grotesk 800 because that weight is not loaded.
 
 Letter spacing:
 
 - Default is `0`.
 - Small uppercase metadata may use `0.08em` to `0.22em`.
+- Temporal metadata never uses forced uppercase or wide tracking; preserve sentence case with `letter-spacing: 0`.
 - Do not use negative letter spacing.
 
 Readable line length:
