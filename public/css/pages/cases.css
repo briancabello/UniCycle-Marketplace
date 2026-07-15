@@ -1711,7 +1711,14 @@
 }
 
 .case-status-marker i {
+    display: block;
     font-size: 0.72rem;
+    line-height: 1;
+}
+
+.case-status-marker i::before {
+    display: block;
+    vertical-align: 0;
 }
 
 .case-status-step-copy {

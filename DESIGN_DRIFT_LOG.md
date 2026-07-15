@@ -1293,7 +1293,8 @@ Correction:
 The rail now has the concise Case Status label. Completed stages, including every
 terminal state, use filled green checks. Active unfinished stages use a green ring
 with a center dot and `aria-current="step"`; future stages remain grey rings.
-Milestone names use Title Case consistently.
+Milestone names use Title Case consistently. Marker checks remove the Bootstrap
+Icons baseline offset so the glyph centers inside its circular flex track.
 
 Rule updated:
 Marker shape communicates lifecycle semantics consistently, while visible copy
