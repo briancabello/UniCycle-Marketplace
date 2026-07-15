@@ -574,16 +574,6 @@
     line-height: 1.35;
 }
 
-.case-list-status-stack {
-    align-items: flex-start;
-    display: grid;
-    gap: var(--UC-SPACE-2);
-}
-
-.case-list-status-stack .case-status {
-    justify-self: start;
-}
-
 .case-list-activity {
     width: 100%;
 }
@@ -1120,10 +1110,30 @@
     color: var(--UC-TEXT-MUTED);
 }
 
-.case-page--student .case-list-status-stack {
+.case-page--student .case-list-topline,
+.case-page--student .case-list-bottomline {
     align-items: center;
     display: flex;
+    gap: var(--UC-SPACE-2);
     justify-content: space-between;
+}
+
+.case-page--student .case-list-topline .case-reference,
+.case-page--student .case-list-type {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.case-page--student .case-list-topline .case-status {
+    flex: 0 0 auto;
+}
+
+.case-page--student .case-list-type {
+    color: var(--UC-TEXT-MUTED);
+    font-size: var(--UC-TYPE-CAPTION);
+    font-weight: var(--UC-FONT-WEIGHT-MEDIUM);
 }
 
 .case-page--student .case-list-activity {

@@ -256,13 +256,16 @@
                             data-updated="<%= new Date(item.updatedAt).getTime() %>"
                             data-priority="<%= priorityRank[item.priority] || 0 %>">
                             <a href="/support/cases/<%= item.id %>" class="case-list-link <%= isSelected(item) ? 'is-active' : '' %>" <%= isSelected(item) ? 'aria-current="page"' : '' %>>
-                                <span class="case-reference"><%= item.reference %></span>
+                                <span class="case-list-topline">
+                                    <span class="case-reference"><%= item.reference %></span>
+                                    <span class="case-status <%= getStatusTone(item) %>"><%= item.publicStatus %></span>
+                                </span>
                                 <span class="case-list-subject"><%= item.subject %></span>
-                                    <span class="case-list-status-stack">
-                                        <span class="case-status <%= getStatusTone(item) %>"><%= item.publicStatus %></span>
-                                        <span class="case-list-activity">
+                                <span class="case-list-bottomline">
+                                    <span class="case-list-type"><%= caseTypeLabel(item) %></span>
+                                    <span class="case-list-activity">
                                         <time class="case-meta uc-temporal-meta" datetime="<%= new Date(item.updatedAt).toISOString() %>" title="<%= formatDateTime(item.updatedAt) %>"><%= formatCaseActivity(item.updatedAt) %></time>
-                                        </span>
+                                    </span>
                                 </span>
                             </a>
                         </li>

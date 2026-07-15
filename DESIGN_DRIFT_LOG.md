@@ -1196,6 +1196,9 @@ abbreviated full date, and changed that metadata from widely tracked uppercase
 to muted, regular-weight mono sentence case;
 aligned Messages thread and Support case item typography around a shared DM Sans
 content hierarchy while reserving mono for references and timestamps;
+recomposed each student case item so the public status aligns with the UC
+reference on the top line, the subject remains primary, and the Title Case type
+aligns bottom-left with latest activity bottom-right;
 normalized relative times, clock times, dates, and conversation day/date
 separators across Messages and Student Support to the shared mono metadata
 family with normal tracking and sentence case, while retaining a readable label
