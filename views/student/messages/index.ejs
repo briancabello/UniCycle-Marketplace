@@ -8,6 +8,8 @@
     const firstMessageStarter = 'Hi, is this item still available?';
     const initialMessageBody = activeThread && messages.length === 0 ? firstMessageStarter : '';
     const initialMessageCharactersRemaining = 1500 - initialMessageBody.length;
+    const hasReceivedMessages = messages.some(message => String(message.senderId) !== String(userId));
+    const canMarkConversationUnread = hasReceivedMessages && Number(activeThreadState?.unreadCount || 0) === 0;
 
     const formatMessageTime = (dateInput) => {
         if (!dateInput) return 'N/A';
@@ -268,18 +270,31 @@
                                         <span class="sender-name"><%= message.sender.firstName %></span>
                                         <time class="message-time uc-temporal-meta" datetime="<%= new Date(message.createdAt).toISOString() %>"><%= formatMessageTime(message.createdAt) %></time>
                                     </div>
-                                    <div class="message-bubble message-bubble--theirs">
-                                        <p><%= message.body %></p>
+                                    <div class="message-bubble-shell">
+                                        <div class="message-bubble message-bubble--theirs">
+                                            <p><%= message.body %></p>
+                                        </div>
+                                        <%- include('_message-action-menu', {
+                                            message,
+                                            activeThread,
+                                            isMine,
+                                            canMarkConversationUnread
+                                        }) %>
                                     </div>
-                                    <a class="message-report-link" href="/support/report?targetType=message&amp;targetId=<%= message.id %>&amp;conversationId=<%= activeThread.id %>" aria-label="Report message from <%= message.sender.firstName %>">
-                                        <i class="bi bi-flag" aria-hidden="true"></i> Report message
-                                    </a>
                                 <% } else { %>
                                     <div class="message-bubble-header">
                                         <time class="message-time uc-temporal-meta" datetime="<%= new Date(message.createdAt).toISOString() %>"><%= formatMessageTime(message.createdAt) %></time>
                                     </div>
-                                    <div class="message-bubble message-bubble--mine">
-                                        <p><%= message.body %></p>
+                                    <div class="message-bubble-shell">
+                                        <div class="message-bubble message-bubble--mine">
+                                            <p><%= message.body %></p>
+                                        </div>
+                                        <%- include('_message-action-menu', {
+                                            message,
+                                            activeThread,
+                                            isMine,
+                                            canMarkConversationUnread
+                                        }) %>
                                     </div>
                                     <span class="message-status-icon">
                                         <% if (message.readAt) { %>
@@ -402,6 +417,42 @@ document.addEventListener('DOMContentLoaded', () => {
     const messageComposeError = document.getElementById('messageComposeError');
     const messageSendButton = document.getElementById('messageSendButton');
     const messageStream = document.querySelector('.message-stream');
+    const canMarkConversationUnread = <%- JSON.stringify(canMarkConversationUnread) %>;
+
+    const createMessageMarkUnreadMenu = () => {
+        if (!canMarkConversationUnread) return null;
+
+        const actions = document.createElement('div');
+        actions.className = 'dropdown message-bubble-actions';
+
+        const toggle = document.createElement('button');
+        toggle.type = 'button';
+        toggle.className = 'message-action-toggle';
+        toggle.dataset.bsToggle = 'dropdown';
+        toggle.dataset.bsBoundary = 'viewport';
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.setAttribute('aria-label', 'More options for your message');
+        toggle.innerHTML = '<i class="bi bi-three-dots" aria-hidden="true"></i>';
+
+        const menu = document.createElement('ul');
+        menu.className = 'dropdown-menu dropdown-menu-end message-bubble-action-menu';
+        const item = document.createElement('li');
+        const form = document.createElement('form');
+        form.action = '/dashboard/messages/<%= activeThread?.id || '' %>/unread';
+        form.method = 'POST';
+        form.className = 'mark-unread-form message-mark-unread-form';
+        form.dataset.threadId = '<%= activeThread?.id || '' %>';
+        const button = document.createElement('button');
+        button.type = 'submit';
+        button.className = 'dropdown-item';
+        button.innerHTML = '<i class="bi bi-envelope" aria-hidden="true"></i><span>Mark as unread</span>';
+
+        form.appendChild(button);
+        item.appendChild(form);
+        menu.appendChild(item);
+        actions.append(toggle, menu);
+        return actions;
+    };
 
     const scrollMessageStreamToBottom = (behavior = 'auto') => {
         if (!messageStream) return;
@@ -494,7 +545,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 status.className = 'message-status-icon';
                 status.innerHTML = '<i class="bi bi-check-circle text-muted" style="font-size: 0.8rem;" aria-hidden="true"></i><span class="visually-hidden">Sent</span>';
 
-                bodyRow.append(header, bubble, status);
+                const bubbleShell = document.createElement('div');
+                bubbleShell.className = 'message-bubble-shell';
+                bubbleShell.appendChild(bubble);
+                const messageActions = createMessageMarkUnreadMenu();
+                if (messageActions) bubbleShell.appendChild(messageActions);
+
+                bodyRow.append(header, bubbleShell, status);
                 row.appendChild(bodyRow);
                 messageStream.appendChild(row);
 
@@ -537,35 +594,39 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    document.querySelectorAll('.mark-unread-form').forEach((form) => {
-        form.addEventListener('submit', async (event) => {
-            event.preventDefault();
-            const button = form.querySelector('button[type="submit"]');
-            const threadId = form.dataset.threadId || '';
-            const threadItem = threadItems.find(item => item.dataset.threadId === threadId);
-            if (!button) return;
+    document.addEventListener('submit', async (event) => {
+        const form = event.target.closest('.mark-unread-form');
+        if (!form) return;
 
-            button.disabled = true;
+        event.preventDefault();
+        const button = form.querySelector('button[type="submit"]');
+        const threadId = form.dataset.threadId || '';
+        const threadItem = threadItems.find(item => item.dataset.threadId === threadId);
+        if (!button) return;
 
-            try {
-                const response = await fetch(form.action, {
-                    method: 'POST',
-                    headers: { Accept: 'application/json' }
-                });
-                const result = await response.json();
-                if (!response.ok || !result.ok) throw new Error(result.message || 'Unable to mark this conversation as unread.');
+        button.disabled = true;
 
-                threadItem?.classList.add('is-unread');
+        try {
+            const response = await fetch(form.action, {
+                method: 'POST',
+                headers: { Accept: 'application/json' }
+            });
+            const result = await response.json();
+            if (!response.ok || !result.ok) throw new Error(result.message || 'Unable to mark this conversation as unread.');
 
-                document.querySelectorAll('.mark-unread-form').forEach((candidate) => {
-                    if (candidate.dataset.threadId === threadId) candidate.closest('li')?.remove();
-                });
-                if (threadActionStatus) threadActionStatus.textContent = 'Conversation marked as unread.';
-            } catch (error) {
-                if (threadActionStatus) threadActionStatus.textContent = error.message;
-                form.submit();
-            }
-        });
+            threadItem?.classList.add('is-unread');
+
+            document.querySelectorAll('.mark-unread-form').forEach((candidate) => {
+                if (candidate.dataset.threadId === threadId) candidate.closest('li')?.remove();
+            });
+            document.querySelectorAll('.message-bubble-action-menu').forEach((menu) => {
+                if (!menu.querySelector('li')) menu.closest('.message-bubble-actions')?.remove();
+            });
+            if (threadActionStatus) threadActionStatus.textContent = 'Conversation marked as unread.';
+        } catch (error) {
+            if (threadActionStatus) threadActionStatus.textContent = error.message;
+            form.submit();
+        }
     });
 
     const sortRecentBtn = document.getElementById('sortRecentBtn');

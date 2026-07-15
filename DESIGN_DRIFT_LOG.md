@@ -1268,3 +1268,36 @@ Files affected:
 `scripts/checkTemporalTypography.js`, `package.json`, `AGENTS.md`,
 `BrandGuidelines.md`, `DESIGN.md`, `.interface-design/system.md`, and
 `DESIGN_DRIFT_LOG.md`.
+
+## Message bubble secondary actions (2026-07-15)
+
+Date: 2026-07-15
+Component/page: Student Messages conversation panel.
+
+Observed inconsistency:
+Received messages rendered a persistent Report Message link beneath every bubble,
+which added repeated visual noise and left the existing conversation-level Mark
+as unread action disconnected from the message stream. Message actions also had
+no equivalent keyboard, hover, and touch disclosure pattern.
+
+Correction:
+Moved secondary message actions into a horizontal-ellipsis dropdown positioned
+at the bubble's outer top edge. Precision pointers reveal the trigger on row
+hover or keyboard focus; touch input keeps it visible; and an open dropdown stays
+available. Received-message menus contain Mark as unread and Report this message,
+while current-user menus contain Mark as unread only. The implementation reuses
+the existing message-report URL and conversation-level unread POST route, omits
+Mark as unread when no received message is eligible, and uses the semantic
+elevated surface, border, focus ring, and sentence-case labels.
+
+Rule updated:
+Keep destructive or secondary message actions out of the resting stream. Use the
+documented ellipsis disclosure pattern without decorative animation, preserve
+message-specific reporting, and do not imply that unread state belongs to a
+single message when the backend contract applies it to the conversation.
+
+Files affected:
+`views/student/messages/index.ejs`,
+`views/student/messages/_message-action-menu.ejs`,
+`public/css/pages/messaging.css`, `.interface-design/system.md`, `DESIGN.md`,
+and `DESIGN_DRIFT_LOG.md`.

@@ -1,0 +1,36 @@
+<% if (!isMine || canMarkConversationUnread) { %>
+    <div class="dropdown message-bubble-actions">
+        <button type="button"
+                class="message-action-toggle"
+                data-bs-toggle="dropdown"
+                data-bs-boundary="viewport"
+                aria-expanded="false"
+                aria-label="<%= isMine ? 'More options for your message' : `More options for message from ${message.sender.firstName}` %>">
+            <i class="bi bi-three-dots" aria-hidden="true"></i>
+        </button>
+        <ul class="dropdown-menu <%= isMine ? 'dropdown-menu-end' : 'dropdown-menu-start' %> message-bubble-action-menu">
+            <% if (canMarkConversationUnread) { %>
+                <li>
+                    <form action="/dashboard/messages/<%= activeThread.id %>/unread"
+                          method="POST"
+                          class="mark-unread-form message-mark-unread-form"
+                          data-thread-id="<%= activeThread.id %>">
+                        <button type="submit" class="dropdown-item">
+                            <i class="bi bi-envelope" aria-hidden="true"></i>
+                            <span>Mark as unread</span>
+                        </button>
+                    </form>
+                </li>
+            <% } %>
+            <% if (!isMine) { %>
+                <li>
+                    <a class="dropdown-item message-report-action"
+                       href="/support/report?targetType=message&amp;targetId=<%= message.id %>&amp;conversationId=<%= activeThread.id %>">
+                        <i class="bi bi-flag" aria-hidden="true"></i>
+                        <span>Report this message</span>
+                    </a>
+                </li>
+            <% } %>
+        </ul>
+    </div>
+<% } %>
