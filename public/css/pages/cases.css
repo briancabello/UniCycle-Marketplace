@@ -2052,7 +2052,13 @@
     gap: var(--UC-SPACE-3);
     justify-content: space-between;
     min-width: 0;
-    padding: var(--UC-SPACE-3);
+    padding-block: var(--UC-SPACE-3);
+    padding-inline: var(--UC-SPACE-3);
+}
+
+.case-attachment-list li.has-remove-action {
+    padding-inline-end: calc(var(--UC-TOUCH-TARGET) + var(--UC-SPACE-3));
+    position: relative;
 }
 
 .case-evidence-file {
@@ -2107,9 +2113,12 @@
     color: var(--UC-DANGER);
     display: inline-flex;
     justify-content: center;
+    inset-block: 0;
+    inset-inline-end: var(--UC-SPACE-1);
     min-height: var(--UC-TOUCH-TARGET);
     min-width: var(--UC-TOUCH-TARGET);
     padding: 0;
+    position: absolute;
 }
 
 .case-evidence-remove:hover,

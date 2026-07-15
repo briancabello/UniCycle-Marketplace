@@ -1261,7 +1261,10 @@ After confirmation, the action disappears and the attachment shows Received by
 Support with a success check. Download follows the quiet Glaucous link pattern
 without an underline. Authorized staff retain icon-only confirm and delete actions;
 both removal paths follow the existing pending-deletion/deleted storage lifecycle
-before the attachment leaves active views.
+before the attachment leaves active views. Attachment rows reuse the same
+`--UC-SPACE-3` outer inset on every edge; the full 44px remove target sits in a
+reserved trailing rail so it no longer makes the visible top and bottom padding
+look larger than the left inset.
 
 Rule updated:
 Evidence receipt is an audited staff action, not an inference from file scanning.
