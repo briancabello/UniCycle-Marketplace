@@ -1148,3 +1148,44 @@ Files affected:
 `views/partials/landing-footer.ejs`, `public/css/pages/support-pages.css`,
 `public/js/support-search.js`, `DESIGN.md`, `DESIGN_DRIFT_LOG.md`, and
 `docs/TRUST-SUPPORT-ROADMAP.md`.
+
+## Student tracked-case workspace composition (2026-07-14)
+
+Date: 2026-07-14
+Component/page: Student `/support/cases` workspace.
+
+Observed inconsistency:
+The canonical tracked-case page had inherited a two-pane implementation after
+the legacy inquiry view was superseded. Case metadata, evidence, safety help,
+status progression, and conversation history competed inside one scrolling
+detail column, while type tabs, search, and status controls were split across
+different surfaces. The result did not match the newer UC case model or the
+requested case-workspace hierarchy.
+
+Correction:
+Recomposed the live student page as a coordinated case thread, collapsible Case
+Summary, and active case. Combined case-type tabs with search, status, and sort;
+added a truthful public-status timeline; kept Conversation and Evidence as the
+only detail tabs; moved Last Activity into Case Summary; removed its duplicate
+status badge and aligned the Case Details status with its case reference;
+identified the Reported participant for report cases; reduced Safety Guidance
+to one card linking to the dedicated Safety
+Centre; aligned the case conversation with the Student Messages stream pattern,
+without its marketplace-only Report message or sent/read controls, and grouped
+messages by Today, Yesterday, weekday, and abbreviated full-date separators;
+moved the conversation canvas from the grey inset surface to the card surface;
+attached reply evidence to the existing reply form; and
+kept current routes, field names, access rules, status meanings, blocking,
+withdrawal, and reply-driven reopening intact. Case-summary export is generated
+as a client-side text file and does not imply a server PDF contract.
+
+Rule updated:
+Student tracked cases use three rails only when the viewport can support them.
+Intermediate layouts expose Case Summary as an overlay, and mobile stacks the
+case thread above the active case with a bounded summary drawer. Preserve
+semantic tokens, border/surface-shift depth, 44px controls, keyboard-operable
+tabs, truthful dates and outcomes, and zero horizontal page overflow.
+
+Files affected:
+`views/student/cases/index.ejs`, `public/css/pages/cases.css`,
+`.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
