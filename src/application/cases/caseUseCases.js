@@ -143,13 +143,42 @@ const messageEvidenceSnapshot = ({ thread, messages, selectedMessageId }) => {
     };
 };
 
+const publicCaseMilestones = (events) => {
+    const actionTakenEvent = events.find((event) => {
+        if (event.eventType === 'moderation_action_applied') return true;
+        if (event.eventType !== 'status_changed') return false;
+
+        const afterData = typeof event.afterData === 'string'
+            ? (() => {
+                try {
+                    return JSON.parse(event.afterData);
+                } catch {
+                    return null;
+                }
+            })()
+            : event.afterData;
+        return afterData?.status === CASE_STATUSES.ACTION_TAKEN;
+    });
+
+    return {
+        actionTakenAt: actionTakenEvent?.createdAt || null
+    };
+};
+
 const hydrateStudentCase = async (caseRepository, supportCase) => {
-    const [messages, subjects, attachments] = await Promise.all([
+    const [messages, subjects, attachments, events] = await Promise.all([
         caseRepository.listMessages(supportCase.id),
         caseRepository.listSubjects(supportCase.id),
-        caseRepository.listAttachments(supportCase.id)
+        caseRepository.listAttachments(supportCase.id),
+        caseRepository.listEvents(supportCase.id)
     ]);
-    return { ...supportCase, messages, subjects, attachments };
+    return {
+        ...supportCase,
+        messages,
+        subjects,
+        attachments,
+        publicMilestones: publicCaseMilestones(events)
+    };
 };
 
 const hydrateAdminCase = async (caseRepository, supportCase) => {

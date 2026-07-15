@@ -1093,6 +1093,7 @@
 }
 
 .case-page--student .case-list-link {
+    font-family: var(--UC-FONT-BODY);
     gap: var(--UC-SPACE-2);
     padding: var(--UC-SPACE-4);
 }
@@ -1109,8 +1110,14 @@
 }
 
 .case-page--student .case-list-subject {
+    font-family: var(--UC-FONT-BODY);
     font-size: 1rem;
+    font-weight: var(--UC-FONT-WEIGHT-SEMIBOLD);
     -webkit-line-clamp: 2;
+}
+
+.case-page--student .case-list-link .case-reference {
+    color: var(--UC-TEXT-MUTED);
 }
 
 .case-page--student .case-list-status-stack {

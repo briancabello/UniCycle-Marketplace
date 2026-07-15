@@ -15,7 +15,8 @@ const createHarness = ({
     duplicateOnCreate = false,
     account = null,
     thread = null,
-    messages = []
+    messages = [],
+    caseEvents = []
 } = {}) => {
     const calls = [];
     let nextId = 40;
@@ -40,7 +41,11 @@ const createHarness = ({
         async findForParticipant() { return participantCase; },
         async findAttachmentById() { return storedAttachment; },
         async listActiveAdminUsers() { return activeStaff; },
-        async findBySubmissionKeyForUser() { return existingSubmission; }
+        async findBySubmissionKeyForUser() { return existingSubmission; },
+        async listMessages() { return []; },
+        async listSubjects() { return []; },
+        async listAttachments() { return []; },
+        async listEvents() { return caseEvents; }
     };
     const messagingRepository = {
         async createInquiry(data) { calls.push(['createInquiry', data]); return { id: 12, ...data }; },
@@ -268,6 +273,31 @@ test('private evidence access is audited for authorized participants', async () 
     assert.equal(result.ok, true);
     assert.equal(result.value.absolutePath, '/private/case-evidence/evidence.jpg');
     assert.equal(findCall(calls, 'addEvent').eventType, 'private_attachment_accessed');
+});
+
+test('student case hydration exposes a filtered action-taken milestone without raw events', async () => {
+    const actionTakenAt = new Date('2026-07-13T12:30:00.000Z');
+    const { useCases } = createHarness({
+        participantCase: { id: 77, caseType: CASE_TYPES.REPORT },
+        caseEvents: [
+            {
+                eventType: 'internal_note_added',
+                reason: 'Private staff context',
+                createdAt: new Date('2026-07-13T12:00:00.000Z')
+            },
+            {
+                eventType: 'status_changed',
+                afterData: { status: 'action_taken' },
+                createdAt: actionTakenAt
+            }
+        ]
+    });
+
+    const result = await useCases.getMyCase(77, { id: 3, role: 'student' });
+
+    assert.equal(result.ok, true);
+    assert.equal(result.value.case.publicMilestones.actionTakenAt, actionTakenAt);
+    assert.equal(result.value.case.events, undefined);
 });
 
 test('denied private evidence access is audited without exposing the attachment', async () => {

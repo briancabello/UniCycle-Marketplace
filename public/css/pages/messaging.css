@@ -265,6 +265,7 @@
 
 .thread-item-link {
     display: grid;
+    font-family: var(--UC-FONT-BODY);
     grid-template-columns: 3.25rem minmax(0, 1fr);
     gap: 0.8rem;
     min-width: 0;
@@ -498,6 +499,12 @@
     min-width: 0;
 }
 
+.thread-item-topline strong {
+    font-family: var(--UC-FONT-BODY);
+    font-size: var(--UC-TYPE-BODY);
+    font-weight: var(--UC-FONT-WEIGHT-SEMIBOLD);
+}
+
 .thread-item-topline {
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 0.5rem;
@@ -513,13 +520,16 @@
 
 .thread-item-title {
     color: var(--UC-TEXT-MUTED);
-    font-family: var(--UC-FONT-MONO, monospace);
-    font-size: 0.78rem;
+    font-family: var(--UC-FONT-BODY);
+    font-size: var(--UC-TYPE-SUPPORT);
+    font-weight: var(--UC-FONT-WEIGHT-MEDIUM);
 }
 
 .thread-item-preview {
     color: var(--UC-TEXT-SOFT);
-    font-size: 0.86rem;
+    font-family: var(--UC-FONT-BODY);
+    font-size: var(--UC-TYPE-SUPPORT);
+    font-weight: var(--UC-FONT-WEIGHT-REGULAR);
 }
 
 .thread-item-meta {

@@ -1194,6 +1194,11 @@ thread row's data attribute;
 limited case-thread activity labels to relative time through six days, then an
 abbreviated full date, and changed that metadata from widely tracked uppercase
 to muted, regular-weight mono sentence case;
+aligned Messages thread and Support case item typography around a shared DM Sans
+content hierarchy while reserving mono for references and timestamps;
+added the existing appeal outcome to decided appeal summaries; replaced mutable
+case update timestamps with filtered action events and the stored closed,
+resolved, or withdrawn timestamp for public status milestones;
 restored case status badges to the standard 8px soft rectangle instead of the
 restricted pill radius;
 removed the duplicate resolved/reopen wording;

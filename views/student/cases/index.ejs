@@ -131,6 +131,7 @@
         ? (reportReasonLabels[caseReason] || titleCase(caseReason))
         : titleCase(caseReason);
     const lastStaffMessage = [...selectedMessages].reverse().find((message) => message.authorType === 'staff');
+    const actionTakenAt = selectedCase?.publicMilestones?.actionTakenAt || null;
     const statusStageByInternalStatus = {
         new: 0,
         triaged: 0,
@@ -154,7 +155,7 @@
             : Boolean(lastStaffMessage);
     const selectedStatusStage = hasThirdStage && baseStatusStage < 3 ? Math.max(baseStatusStage, 2) : baseStatusStage;
     const thirdStageLabel = selectedCase?.caseType === 'report'
-        ? (selectedCase.internalStatus === 'action_taken' ? 'Action taken' : 'Review complete')
+        ? (actionTakenAt ? 'Action taken' : 'Review complete')
         : selectedCase?.caseType === 'appeal'
             ? (selectedCase.appealDetails?.outcome ? 'Decision made' : 'Review complete')
             : (lastStaffMessage ? 'Response sent' : 'Review complete');
@@ -163,18 +164,25 @@
         : selectedCase?.internalStatus === 'withdrawn'
             ? 'Withdrawn'
             : 'Resolved';
+    const finalStageDate = selectedCase?.internalStatus === 'closed'
+        ? selectedCase.closedAt
+        : selectedCase?.internalStatus === 'withdrawn'
+            ? selectedCase.reportDetails?.withdrawnAt
+            : selectedCase?.internalStatus === 'resolved'
+                ? selectedCase.resolvedAt
+                : null;
     const statusStages = selectedCase ? [
         { label: 'Submitted', date: selectedCase.createdAt },
         { label: 'Under review', date: selectedCase.firstResponseAt },
         {
             label: thirdStageLabel,
             date: selectedCase.caseType === 'report'
-                ? (selectedCase.internalStatus === 'action_taken' ? selectedCase.updatedAt : selectedCase.resolvedAt)
+                ? (actionTakenAt || selectedCase.resolvedAt)
                 : selectedCase.caseType === 'appeal'
                     ? (selectedCase.appealDetails?.decidedAt || selectedCase.resolvedAt)
                     : (lastStaffMessage?.createdAt || selectedCase.resolvedAt)
         },
-        { label: finalStageLabel, date: selectedCase.resolvedAt || selectedCase.closedAt || (selectedStatusStage === 3 ? selectedCase.updatedAt : null) }
+        { label: finalStageLabel, date: finalStageDate }
     ] : [];
     const isResolvedCase = selectedCase && ['resolved', 'closed'].includes(selectedCase.internalStatus);
 %>
@@ -294,6 +302,12 @@
                                 <dt><i class="bi bi-question-circle" aria-hidden="true"></i><%= selectedCase.caseType === 'report' ? 'Reason' : 'Topic' %></dt>
                                 <dd><%= caseReasonLabel %></dd>
                             </div>
+                            <% if (selectedCase.caseType === 'appeal' && selectedCase.appealDetails?.outcome) { %>
+                                <div>
+                                    <dt><i class="bi bi-check-circle" aria-hidden="true"></i>Appeal Outcome</dt>
+                                    <dd><%= titleCase(selectedCase.appealDetails.outcome) %></dd>
+                                </div>
+                            <% } %>
                             <% if (listingSubject?.listing) { %>
                                 <div>
                                     <dt><i class="bi bi-shop" aria-hidden="true"></i>Listing</dt>
