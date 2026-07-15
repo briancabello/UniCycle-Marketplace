@@ -1282,13 +1282,18 @@ no equivalent keyboard, hover, and touch disclosure pattern.
 
 Correction:
 Moved secondary message actions into a horizontal-ellipsis dropdown positioned
-at the bubble's outer top edge. Precision pointers reveal the trigger on row
-hover or keyboard focus; touch input keeps it visible; and an open dropdown stays
-available. Received-message menus contain Mark as unread and Report this message,
+above the bubble's inline-end edge. Precision pointers reveal the background-free
+trigger on row hover or keyboard focus; touch input keeps it visible; and an open
+dropdown stays available. Hover/open feedback changes only the icon color, while
+keyboard focus retains the standard focus ring. Received-message menus contain
+Mark as unread and Report this message,
 while current-user menus contain Mark as unread only. The implementation reuses
 the existing message-report URL and conversation-level unread POST route, omits
 Mark as unread when no received message is eligible, and uses the semantic
 elevated surface, border, focus ring, and sentence-case labels.
+
+All commands in the Messages three-dot menus follow that same sentence-case
+rule, including Pin conversation and Unpin conversation.
 
 Rule updated:
 Keep destructive or secondary message actions out of the resting stream. Use the

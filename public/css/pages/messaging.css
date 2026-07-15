@@ -840,19 +840,12 @@
 }
 
 .message-bubble-actions {
+    bottom: calc(100% + var(--UC-SPACE-1));
     opacity: 0;
     pointer-events: none;
     position: absolute;
-    top: -0.35rem;
+    right: 0;
     z-index: 10;
-}
-
-.message-bubble-row--mine .message-bubble-actions {
-    right: calc(100% + var(--UC-SPACE-1));
-}
-
-.message-bubble-row--theirs .message-bubble-actions {
-    left: calc(100% + var(--UC-SPACE-1));
 }
 
 .message-bubble-row:hover .message-bubble-actions,
@@ -877,7 +870,7 @@
 
 .message-action-toggle:hover,
 .message-action-toggle.show {
-    background: var(--UC-SURFACE-2);
+    background: transparent;
     color: var(--UC-TEXT-MAIN);
 }
 
