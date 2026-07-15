@@ -1104,6 +1104,7 @@
     font-size: 1rem;
     font-weight: var(--UC-FONT-WEIGHT-SEMIBOLD);
     -webkit-line-clamp: 2;
+    min-width: 0;
 }
 
 .case-page--student .case-list-link .case-reference {
@@ -1113,9 +1114,9 @@
 .case-page--student .case-list-topline,
 .case-page--student .case-list-bottomline {
     align-items: center;
-    display: flex;
+    display: grid;
     gap: var(--UC-SPACE-2);
-    justify-content: space-between;
+    grid-template-columns: minmax(0, 1fr) max-content;
 }
 
 .case-page--student .case-list-topline .case-reference,
@@ -1138,11 +1139,14 @@
 
 .case-page--student .case-list-activity {
     justify-content: flex-end;
+    min-width: 0;
     width: auto;
 }
 
 .case-page--student .case-list-activity .case-meta {
     color: var(--UC-TEXT-MUTED);
+    font-size: var(--UC-TYPE-CAPTION);
+    line-height: 1.25;
     white-space: nowrap;
 }
 

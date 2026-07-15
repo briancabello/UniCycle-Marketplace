@@ -87,6 +87,13 @@
         report: 'Report',
         appeal: 'Appeal'
     }[item.caseType] || titleCase(item.caseType));
+    const caseListSubject = (item) => {
+        const subject = String(item.subject || '').trim();
+        if (item.caseType !== 'report') return subject;
+
+        const conciseSubject = subject.replace(/^(?:Reported (?:message|conversation)|Report):\s*/i, '').trim();
+        return conciseSubject || subject;
+    };
     const getFilterType = (item) => ['support', 'technical_issue', 'feedback'].includes(item.caseType)
         ? 'support'
         : item.caseType;
@@ -260,7 +267,7 @@
                                     <span class="case-reference"><%= item.reference %></span>
                                     <span class="case-status <%= getStatusTone(item) %>"><%= item.publicStatus %></span>
                                 </span>
-                                <span class="case-list-subject"><%= item.subject %></span>
+                                <span class="case-list-subject" title="<%= item.subject %>"><%= caseListSubject(item) %></span>
                                 <span class="case-list-bottomline">
                                     <span class="case-list-type"><%= caseTypeLabel(item) %></span>
                                     <span class="case-list-activity">

@@ -1322,3 +1322,26 @@ Files affected:
 `views/student/messages/_message-action-menu.ejs`,
 `public/css/pages/messaging.css`, `.interface-design/system.md`, `DESIGN.md`,
 and `DESIGN_DRIFT_LOG.md`.
+
+### Student case-list subject and metadata balance (July 15, 2026)
+
+Drift observed:
+Generated report prefixes consumed the narrow case-list subject field even though
+the bottom metadata already identified the row as a Report. The activity timestamp
+also used a larger type scale than the case type, giving the right column too much
+visual weight.
+
+Correction:
+The list presentation removes only the known generated `Report:`, `Reported message:`,
+and `Reported conversation:` prefixes while preserving custom and stored subjects.
+Subjects remain capped at two lines. Top and bottom metadata use stable
+`minmax(0, 1fr) max-content` columns, and latest activity now matches the case type's
+caption scale. Case Details continues to show the complete stored subject.
+
+Rule updated:
+Do not let generated context labels compete with the meaningful case subject. Keep
+fixed metadata natural-width and allow only the primary text column to flex.
+
+Files affected:
+`views/student/cases/index.ejs`, `public/css/pages/cases.css`,
+`.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
