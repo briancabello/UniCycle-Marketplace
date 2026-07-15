@@ -1267,13 +1267,57 @@ milestone text and appeared as an underline. Milestone names also used the
 caption scale instead of the canonical label scale.
 
 Correction:
-Milestone names now use `--UC-TYPE-LABEL`. Each horizontal label masks the
-connector with the card surface and leaves a deliberate gap before the visible
-line resumes; the vertical narrow-pane timeline keeps its existing geometry.
+Milestone names now use `--UC-TYPE-LABEL` and the marker's 1.5rem alignment box.
+Horizontal connectors are explicit segments beginning after each label, so no
+line sits beneath translucent text. Each segment also stops 8px before the next
+marker instead of extending beneath the circle. The vertical state uses a separate
+left rail, and the compact breakpoint holds through 36rem to prevent wrapping.
 
 Rule updated:
 Status milestone names use the label token, and lifecycle connectors must remain
-visually separate from readable text at every pane width.
+geometrically separate from readable text while sharing one vertical center at
+every pane width.
+
+Files affected:
+`public/css/pages/cases.css`, `.interface-design/system.md`, `DESIGN.md`, and
+`DESIGN_DRIFT_LOG.md`.
+
+### Student Case Status label and terminal marker semantics (July 15, 2026)
+
+Drift observed:
+The lifecycle rail had no visible section label, and its terminal Closed,
+Resolved, or Withdrawn stage used the same hollow marker as an active unfinished
+stage. The ring could make a completed case appear pending.
+
+Correction:
+The rail now has the concise Case Status label. Completed stages, including every
+terminal state, use filled green checks. Active unfinished stages use a green ring
+with a center dot and `aria-current="step"`; future stages remain grey rings.
+Milestone names use Title Case consistently.
+
+Rule updated:
+Marker shape communicates lifecycle semantics consistently, while visible copy
+names the section without describing its UI implementation.
+
+Files affected:
+`views/student/cases/index.ejs`, `public/css/pages/cases.css`,
+`.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
+
+### Student Case tab-indicator spacing and alignment (July 15, 2026)
+
+Drift observed:
+Case Type and Case Detail tab labels were vertically centered inside their 44px
+targets, leaving an oversized visual gap above the active Tuscan Sun indicator.
+
+Correction:
+Both tab groups remain left-aligned. Their labels now bottom-align with an 8px
+gap above the 2px active indicator while preserving the full interaction target.
+The indicator stays on the row boundary with no decorative space beneath it. The
+Case Type rail also hides its native scrollbar while retaining overflow scrolling.
+
+Rule updated:
+Tab spacing distinguishes the visible label rhythm from the accessible target
+size without detaching the active indicator from its content boundary.
 
 Files affected:
 `public/css/pages/cases.css`, `.interface-design/system.md`, `DESIGN.md`, and
@@ -1316,6 +1360,46 @@ they do not introduce a separate hover surface or heavier font weight.
 Files affected:
 `public/css/pages/cases.css`, `.interface-design/system.md`, `DESIGN.md`, and
 `DESIGN_DRIFT_LOG.md`.
+
+### Student Case Reply composer copy and evidence ownership (July 15, 2026)
+
+Drift observed:
+The case composer used “Add a reply” and “Type your reply here...” while the
+Messages composer already used the clearer Reply / “Write your reply.” language.
+It also duplicated private-evidence upload inside Conversation even though the
+Evidence tab owns that workflow.
+
+Correction:
+The composer now uses Reply and “Write your reply.” Resolved cases keep Reply but
+state that sending reopens the case. The inline private-evidence control and its
+unused styles were removed; evidence upload remains available in Evidence.
+
+Rule updated:
+Use one reply vocabulary across Messages and Support, and keep private-evidence
+management in the dedicated Evidence tab.
+
+Files affected:
+`views/student/cases/index.ejs`, `public/css/pages/cases.css`,
+`.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
+
+### Student Case Reply remaining-character counter (July 15, 2026)
+
+Drift observed:
+Case Reply enforced a 2,000-character maximum but provided no visible indication
+of the remaining allowance while the student typed.
+
+Correction:
+The textarea now reserves space for an inset red monospace counter initialized as
+`2000 LEFT`. Client-side input handling updates it live through `0 LEFT`, and the
+textarea references the counter as descriptive text.
+
+Rule updated:
+Case Reply mirrors the established Messages remaining-count pattern while keeping
+its existing 2,000-character contract.
+
+Files affected:
+`views/student/cases/index.ejs`, `public/css/pages/cases.css`,
+`.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
 
 ### Generated report-prefix cleanup in Case Details (July 15, 2026)
 

@@ -167,10 +167,10 @@
             : Boolean(lastStaffMessage);
     const selectedStatusStage = hasThirdStage && baseStatusStage < 3 ? Math.max(baseStatusStage, 2) : baseStatusStage;
     const thirdStageLabel = selectedCase?.caseType === 'report'
-        ? (actionTakenAt ? 'Action taken' : 'Review complete')
+        ? (actionTakenAt ? 'Action Taken' : 'Review Complete')
         : selectedCase?.caseType === 'appeal'
-            ? (selectedCase.appealDetails?.outcome ? 'Decision made' : 'Review complete')
-            : (lastStaffMessage ? 'Response sent' : 'Review complete');
+            ? (selectedCase.appealDetails?.outcome ? 'Decision Made' : 'Review Complete')
+            : (lastStaffMessage ? 'Response Sent' : 'Review Complete');
     const finalStageLabel = selectedCase?.internalStatus === 'closed'
         ? 'Closed'
         : selectedCase?.internalStatus === 'withdrawn'
@@ -185,7 +185,7 @@
                 : null;
     const statusStages = selectedCase ? [
         { label: 'Submitted', date: selectedCase.createdAt },
-        { label: 'Under review', date: selectedCase.firstResponseAt },
+        { label: 'Under Review', date: selectedCase.firstResponseAt },
         {
             label: thirdStageLabel,
             date: selectedCase.caseType === 'report'
@@ -432,19 +432,31 @@
                         </div>
                     </header>
 
-                    <ol class="case-status-timeline" aria-label="Case status progress">
-                        <% statusStages.forEach((stage, index) => { %>
-                            <li class="<%= index < selectedStatusStage ? 'is-complete' : index === selectedStatusStage ? 'is-current' : '' %>">
-                                <span class="case-status-marker" aria-hidden="true"><i class="bi <%= index < selectedStatusStage ? 'bi-check-lg' : '' %>" aria-hidden="true"></i></span>
-                                <span class="case-status-step-copy">
-                                    <strong><%= stage.label %></strong>
-                                    <% if (stage.date && index <= selectedStatusStage) { %>
-                                        <time class="uc-temporal-meta" datetime="<%= new Date(stage.date).toISOString() %>"><%= formatDateTime(stage.date) %></time>
-                                    <% } %>
-                                </span>
-                            </li>
-                        <% }) %>
-                    </ol>
+                    <section class="case-status-section" aria-labelledby="caseStatusHeading">
+                        <h3 id="caseStatusHeading" class="case-section-label case-status-section-heading">Case Status</h3>
+                        <ol class="case-status-timeline">
+                            <% statusStages.forEach((stage, index) => {
+                                const isTerminalComplete = index === statusStages.length - 1 && index === selectedStatusStage;
+                                const isCompleteStage = index < selectedStatusStage || isTerminalComplete;
+                                const isCurrentStage = index === selectedStatusStage && !isTerminalComplete;
+                            %>
+                                <li class="<%= isCompleteStage ? 'is-complete' : isCurrentStage ? 'is-current' : '' %>"<% if (isCurrentStage) { %> aria-current="step"<% } %>>
+                                    <span class="case-status-marker" aria-hidden="true"><i class="bi <%= isCompleteStage ? 'bi-check-lg' : '' %>" aria-hidden="true"></i></span>
+                                    <span class="case-status-step-copy">
+                                        <span class="case-status-step-heading">
+                                            <strong><%= stage.label %></strong>
+                                            <% if (index < statusStages.length - 1) { %>
+                                                <span class="case-status-connector" aria-hidden="true"></span>
+                                            <% } %>
+                                        </span>
+                                        <% if (stage.date && index <= selectedStatusStage) { %>
+                                            <time class="uc-temporal-meta" datetime="<%= new Date(stage.date).toISOString() %>"><%= formatDateTime(stage.date) %></time>
+                                        <% } %>
+                                    </span>
+                                </li>
+                            <% }) %>
+                        </ol>
+                    </section>
 
                     <div class="case-detail-tabs-row">
                         <div class="case-detail-tabs" role="tablist" aria-label="Case detail sections">
@@ -500,16 +512,14 @@
 
                             <form id="caseReplyComposer" action="/support/cases/<%= selectedCase.id %>/reply" method="POST" enctype="multipart/form-data" class="case-compose case-reply-composer">
                                 <div class="case-reply-heading">
-                                    <label for="caseReply" class="form-label"><%= isResolvedCase ? 'Reopen with a reply' : 'Add a reply' %></label>
-                                    <span class="case-meta">Visible to case participants</span>
+                                    <label for="caseReply" class="form-label">Reply</label>
+                                    <span class="case-meta"><%= isResolvedCase ? 'Sending a reply reopens this case' : 'Visible to case participants' %></span>
                                 </div>
-                                <textarea id="caseReply" name="body" class="form-control" rows="3" placeholder="Type your reply here..." maxlength="2000" required></textarea>
+                                <div class="case-reply-field">
+                                    <textarea id="caseReply" name="body" class="form-control" rows="3" placeholder="Write your reply." maxlength="2000" aria-describedby="caseReplyCharacterCount" required></textarea>
+                                    <span id="caseReplyCharacterCount" class="case-reply-character-count">2000 LEFT</span>
+                                </div>
                                 <div class="case-reply-actions">
-                                    <label class="case-reply-attachment" for="caseReplyEvidence">
-                                        <i class="bi bi-paperclip" aria-hidden="true"></i>
-                                        <span>Add private evidence</span>
-                                        <input id="caseReplyEvidence" name="evidence" type="file" accept="image/jpeg,image/png,image/webp,application/pdf">
-                                    </label>
                                     <button type="submit" class="btn btn-uc-main px-4"><i class="bi bi-send" aria-hidden="true"></i><span>Send reply</span></button>
                                 </div>
                             </form>
@@ -614,6 +624,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const workspace = document.getElementById('studentCaseWorkspace');
     const caseTabButtons = Array.from(document.querySelectorAll('[data-case-tab]'));
     const caseTabPanels = Array.from(document.querySelectorAll('[data-case-panel]'));
+    const caseReply = document.getElementById('caseReply');
+    const caseReplyCharacterCount = document.getElementById('caseReplyCharacterCount');
     let activeType = 'all';
     let activeStatus = 'all';
     let searchTerm = '';
@@ -713,6 +725,17 @@ document.addEventListener('DOMContentLoaded', () => {
             selectCaseTab(caseTabButtons[targetIndex].dataset.caseTab, true);
         });
     });
+
+    if (caseReply && caseReplyCharacterCount) {
+        const updateCaseReplyCharacterCount = () => {
+            const maximumLength = caseReply.maxLength > 0 ? caseReply.maxLength : 2000;
+            const remainingCharacters = Math.max(0, maximumLength - caseReply.value.length);
+            caseReplyCharacterCount.textContent = `${remainingCharacters} LEFT`;
+        };
+
+        caseReply.addEventListener('input', updateCaseReplyCharacterCount);
+        updateCaseReplyCharacterCount();
+    }
 
     document.querySelectorAll('[data-case-summary-toggle]').forEach((button) => {
         button.addEventListener('click', () => {
