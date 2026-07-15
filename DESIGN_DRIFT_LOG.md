@@ -1227,6 +1227,28 @@ Files affected:
 `views/student/cases/index.ejs`, `public/css/pages/cases.css`,
 `.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
 
+### Case Summary definition-row alignment (July 15, 2026)
+
+Drift observed:
+Case Summary icons relied on individual glyph width and a small top margin, while
+labels and values shared the same small type size. Multi-line labels and values made
+the row axes feel inconsistent and reduced the value hierarchy.
+
+Correction:
+Each metadata row now uses a fixed 6.75rem label group and a flexible value column.
+The label group contains a 1.25rem icon track that centers the glyph against the
+first label line. Labels remain muted at the label scale; every `dd` value uses
+the 0.9rem support scale and consistent 1.4 line-height. Case ID remains monospaced
+at the same value scale, while dates inherit it.
+
+Rule updated:
+Keep Case Summary icons and labels on stable axes. Values own wrapping and visual
+priority; glyph-specific dimensions must not move the text column.
+
+Files affected:
+`views/student/cases/index.ejs`, `public/css/pages/cases.css`,
+`.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
+
 ## Project-wide temporal typography ownership (2026-07-15)
 
 Date: 2026-07-15
