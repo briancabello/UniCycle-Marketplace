@@ -2027,19 +2027,12 @@
     gap: var(--UC-SPACE-2);
 }
 
-.case-panel-heading {
-    margin-bottom: var(--UC-SPACE-4);
-}
-
-.case-panel-heading h3 {
-    color: var(--UC-TEXT-MAIN);
-    font-size: 1.2rem;
-    margin: var(--UC-SPACE-1) 0 var(--UC-SPACE-2);
-}
-
-.case-panel-heading p {
+.case-panel-intro {
     color: var(--UC-TEXT-MUTED);
-    margin: 0;
+    font-size: var(--UC-TYPE-SUPPORT);
+    line-height: 1.55;
+    margin-bottom: var(--UC-SPACE-4);
+    margin-top: 0;
 }
 
 .case-attachment-list {

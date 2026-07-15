@@ -461,7 +461,7 @@
                     <div class="case-detail-tabs-row">
                         <div class="case-detail-tabs" role="tablist" aria-label="Case detail sections">
                             <button type="button" role="tab" class="is-active" id="case-tab-conversation" aria-controls="case-tab-panel-conversation" aria-selected="true" data-case-tab="conversation">Conversation</button>
-                            <button type="button" role="tab" id="case-tab-evidence" aria-controls="case-tab-panel-evidence" aria-selected="false" data-case-tab="evidence">Evidence (<%= selectedAttachments.length %>)</button>
+                            <button type="button" role="tab" id="case-tab-evidence" aria-controls="case-tab-panel-evidence" aria-selected="false" data-case-tab="evidence">Private Evidence (<%= selectedAttachments.length %>)</button>
                         </div>
                     </div>
 
@@ -526,10 +526,7 @@
                         </section>
 
                         <section id="case-tab-panel-evidence" class="case-tab-panel" role="tabpanel" aria-labelledby="case-tab-evidence" data-case-panel="evidence" hidden>
-                            <div class="case-panel-heading">
-                                <h3>Private Evidence</h3>
-                                <p>Files attached to this case are visible only to authorized case participants and staff.</p>
-                            </div>
+                            <p class="case-panel-intro">Files attached to this case are visible only to authorized case participants and staff.</p>
                             <% if (selectedAttachments.length) { %>
                                 <ul class="case-attachment-list">
                                     <% selectedAttachments.forEach((attachment) => { %>

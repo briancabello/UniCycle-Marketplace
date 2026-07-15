@@ -1250,9 +1250,11 @@ looked like staff confirmation even though no receipt action existed. Staff coul
 view or add attachments but had no explicit receipt or deletion controls.
 
 Correction:
-Student uploads now return to the Evidence tab. The panel keeps one Private
-Evidence heading, removes its internal dividers and visible add heading, and uses
-the standard aligned file-control row. Attachments show Awaiting Confirmation
+The detail tab is now Private Evidence and owns the section title. Its panel
+begins directly with the access explanation at the shared support-text size,
+removing both the repeated Private Evidence heading and the visible add heading.
+Student uploads return to that tab and use the standard aligned file-control row.
+Attachments show Awaiting Confirmation
 until staff records an audited receipt event. During that pending state, the
 uploader can remove their own file through an icon action and destructive modal.
 After confirmation, the action disappears and the attachment shows Received by
