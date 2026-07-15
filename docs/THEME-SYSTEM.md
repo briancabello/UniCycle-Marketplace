@@ -61,6 +61,8 @@ Do not write raw hex colors inside EJS templates or stylesheets. Always utilize 
 * **Links & informational context** (welcome messages, guidance, info badges):
   Use `var(--UC-INFO)` / `var(--UC-ACCENT)` (Glaucous `#5c80bc` Light, `#7da2db` Dark).
   Glaucous is reserved for links/info — it no longer doubles as the success colour.
+  Use `var(--UC-ACCENT-STRONG)` for the hover/focus emphasis of quiet text actions
+  that intentionally omit underlines.
 * **Success states** (Active, Available, Approved, Completed, successful ops):
   Use `var(--UC-SUCCESS)` — a distinct green (`#2f7350` Light, `#69ad87` Dark).
 * **Warning / caution** (New, Pending, Awaiting Review):

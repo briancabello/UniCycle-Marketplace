@@ -40,6 +40,7 @@
     --UC-TEXT-PRIMARY: var(--tuscan-ink); /* Deep gold ink for light theme contrast compliance */
     --UC-ACCENT: var(--UC-GREEN);
     --UC-ACCENT-DARK: var(--UC-GREEN-DARK);
+    --UC-ACCENT-STRONG: color-mix(in srgb, var(--UC-ACCENT-DARK) 84%, var(--UC-TEXT-MAIN));
     /* Success is its own editorial green — glaucous is reserved for links/info.
        Light value chosen for AA on the soft-success tint (~4.7:1). */
     --UC-SUCCESS: #2f7350;

@@ -86,6 +86,7 @@ The palette must be documented by semantic role, not only by visual labels.
 | `--UC-PRIMARY` | `#e8c547` | Primary brand accent | Primary CTA fills, selected state, pins/tape accents | Large background washes without purpose |
 | `--UC-PRIMARY-DARK` | Light `#b8951f`, dark `#fcd85c` | Accent text | Price marks, section numbers, small brand emphasis | Body text paragraphs |
 | `--UC-ACCENT` | Light `#5c80bc`, dark `#7da2db` | Secondary information accent | Info states, links, category/image accents | Competing primary CTA color |
+| `--UC-ACCENT-STRONG` | Theme-derived Glaucous/primary-text blend | High-emphasis information accent | Hover/focus emphasis for quiet blue text actions without underlines | Primary CTA fills or status meaning |
 | `--UC-SUCCESS` | Light `#2f7350`, dark `#69ad87` (green) | Positive status | Active/Available/Approved/Completed, success alerts | Links or informational context (that is glaucous) |
 | `--UC-WARNING` | Tuscan Sun family | Pending or caution status | Pending status, warnings | Primary text on light backgrounds without contrast check |
 | `--UC-DANGER` | Light `#b65b54`, dark `#e07a72` | Error or destructive state | Validation errors, reject/delete actions | Non-destructive emphasis |

@@ -1240,6 +1240,30 @@ Files affected:
 `views/student/cases/index.ejs`, `public/css/pages/cases.css`,
 `.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
 
+### Case Summary download-action consistency (July 15, 2026)
+
+Drift observed:
+Download Case Summary used a full-width subtle button while the adjacent safety
+utility used a quiet text action, giving two secondary Case Summary utilities
+different visual weight.
+
+Correction:
+The download remains a semantic button and keeps its existing client-side text
+export, but now matches View Safety Guidelines' quiet text styling: regular-weight
+Glaucous text at rest, a stronger blue on hover/focus, and no underline in any
+state. Its meaningful download icon remains, and the complete icon-and-label
+control is centered in the Case Summary pane.
+
+Rule updated:
+Use the shared quiet text-action treatment for these Case Summary utilities while
+preserving link semantics for navigation and button semantics for commands. When
+underlines are intentionally omitted, use the theme-aware strong accent token for
+hover/focus feedback.
+
+Files affected:
+`views/student/cases/index.ejs`, `public/css/pages/cases.css`,
+`.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
+
 ### Case Summary definition-row alignment (July 15, 2026)
 
 Drift observed:
