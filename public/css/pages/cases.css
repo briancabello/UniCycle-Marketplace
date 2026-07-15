@@ -609,7 +609,7 @@
 .case-status,
 .case-priority {
     border: 0.5px solid var(--UC-BORDER-STRONG);
-    border-radius: var(--UC-RADIUS-PILL);
+    border-radius: var(--UC-RADIUS-SM);
     color: var(--UC-TEXT-MUTED);
     display: inline-flex;
     font-size: var(--UC-TYPE-CAPTION);
@@ -1124,26 +1124,17 @@
     width: auto;
 }
 
-.case-sidebar-badge {
-    background: var(--UC-SURFACE);
-    border: 0.5px solid var(--UC-BORDER-STRONG);
-    border-radius: var(--UC-RADIUS-SM);
-    color: var(--UC-TEXT-MUTED);
-    font-family: var(--UC-FONT-MONO);
-    font-size: var(--UC-TYPE-META);
-    letter-spacing: 0.04em;
-    padding: 0.22rem 0.42rem;
-    text-transform: uppercase;
-}
-
-.case-sidebar-badge--urgent {
-    background: var(--UC-STATE-DANGER-BG);
-    border-color: color-mix(in srgb, var(--UC-DANGER) 42%, transparent);
-    color: var(--UC-DANGER);
-}
-
 .case-page--student .case-status {
     border: 0;
+    border-radius: var(--UC-RADIUS-SM);
+    font-family: var(--UC-FONT-BODY);
+    font-size: var(--UC-TYPE-CAPTION);
+    letter-spacing: 0;
+    line-height: 1;
+    min-height: 1.45rem;
+    padding: 0.38rem 0.58rem;
+    text-transform: none;
+    white-space: nowrap;
 }
 
 .case-page--student .case-status.is-resolved {
@@ -1321,7 +1312,7 @@
 .case-summary-safety a {
     color: var(--UC-ACCENT-DARK);
     font-size: var(--UC-TYPE-SUPPORT);
-    font-weight: var(--UC-FONT-WEIGHT-SEMIBOLD);
+    font-weight: var(--UC-FONT-WEIGHT-REGULAR);
     text-decoration: none;
     text-underline-offset: 0.18em;
 }

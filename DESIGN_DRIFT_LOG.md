@@ -1187,7 +1187,12 @@ removed the safety-link arrow, centered the action chevrons, and moved their
 Tuscan Sun hover/focus rail from the side to the bottom; removed the rail and
 chevron transitions so the state appears immediately like the other simple
 hover lines; removed the resting underline from View Safety Guidelines and kept
-it only for hover/focus;
+it only for hover/focus; reduced the link from semibold to regular body weight;
+moved Priority out of the case thread and into the
+labelled Case Summary metadata while preserving priority sorting through the
+thread row's data attribute;
+restored case status badges to the standard 8px soft rectangle instead of the
+restricted pill radius;
 removed the duplicate resolved/reopen wording;
 moved blocking behind the shared
 destructive-confirmation modal; attached reply evidence to the existing reply
