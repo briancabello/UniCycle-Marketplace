@@ -322,11 +322,11 @@
                             <% } %>
                             <div>
                                 <dt><i class="bi bi-clock" aria-hidden="true"></i>Submitted</dt>
-                                <dd><%= formatDateTime(selectedCase.createdAt) %></dd>
+                                <dd><time class="case-summary-time" datetime="<%= new Date(selectedCase.createdAt).toISOString() %>"><%= formatDateTime(selectedCase.createdAt) %></time></dd>
                             </div>
                             <div>
                                 <dt><i class="bi bi-activity" aria-hidden="true"></i>Last Activity</dt>
-                                <dd><%= formatDateTime(selectedCase.lastPublicActivityAt || selectedCase.updatedAt) %></dd>
+                                <dd><time class="case-summary-time" datetime="<%= new Date(selectedCase.lastPublicActivityAt || selectedCase.updatedAt).toISOString() %>"><%= formatDateTime(selectedCase.lastPublicActivityAt || selectedCase.updatedAt) %></time></dd>
                             </div>
                             <div>
                                 <dt><i class="bi bi-lock" aria-hidden="true"></i>Private Evidence</dt>

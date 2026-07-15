@@ -575,8 +575,11 @@
 
 .thread-date {
     color: var(--UC-TEXT-SOFT);
-    font-size: 0.75rem;
-    font-family: var(--UC-FONT-MONO, monospace);
+    font-family: var(--UC-FONT-MONO);
+    font-size: var(--UC-TYPE-META);
+    font-weight: var(--UC-FONT-WEIGHT-REGULAR);
+    letter-spacing: 0;
+    text-transform: none;
 }
 
 .conversation-panel {
@@ -802,6 +805,11 @@
 
 .message-bubble-header .message-time {
     color: var(--UC-TEXT-MUTED);
+    font-family: var(--UC-FONT-MONO);
+    font-size: var(--UC-TYPE-META);
+    font-weight: var(--UC-FONT-WEIGHT-REGULAR);
+    letter-spacing: 0;
+    text-transform: none;
 }
 
 .message-status-icon {
@@ -821,8 +829,11 @@
 
 .message-stream-divider span {
     color: var(--UC-TEXT-MUTED);
-    font-size: 0.75rem;
-    font-weight: var(--UC-FONT-WEIGHT-EXTRABOLD);
+    font-family: var(--UC-FONT-MONO);
+    font-size: var(--UC-TYPE-META);
+    font-weight: var(--UC-FONT-WEIGHT-MEDIUM);
+    letter-spacing: 0;
+    text-transform: none;
 }
 
 .message-report-link {

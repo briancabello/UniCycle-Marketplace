@@ -1274,6 +1274,14 @@
     font-size: var(--UC-TYPE-META);
 }
 
+.case-summary-time {
+    font-family: var(--UC-FONT-MONO);
+    font-size: var(--UC-TYPE-LABEL);
+    font-weight: var(--UC-FONT-WEIGHT-REGULAR);
+    letter-spacing: 0;
+    text-transform: none;
+}
+
 .case-summary-list a {
     color: var(--UC-TEXT-PRIMARY);
 }
@@ -1709,7 +1717,10 @@
     color: var(--UC-TEXT-SOFT);
     font-family: var(--UC-FONT-MONO);
     font-size: var(--UC-TYPE-META);
+    font-weight: var(--UC-FONT-WEIGHT-REGULAR);
+    letter-spacing: 0;
     line-height: 1.35;
+    text-transform: none;
 }
 
 .case-detail-tabs-row {

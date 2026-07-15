@@ -1196,6 +1196,10 @@ abbreviated full date, and changed that metadata from widely tracked uppercase
 to muted, regular-weight mono sentence case;
 aligned Messages thread and Support case item typography around a shared DM Sans
 content hierarchy while reserving mono for references and timestamps;
+normalized relative times, clock times, dates, and conversation day/date
+separators across Messages and Student Support to the shared mono metadata
+family with normal tracking and sentence case, while retaining a readable label
+size for Case Summary dates;
 added the existing appeal outcome to decided appeal summaries; replaced mutable
 case update timestamps with filtered action events and the stored closed,
 resolved, or withdrawn timestamp for public status milestones;
