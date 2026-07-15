@@ -1240,6 +1240,131 @@ Files affected:
 `views/student/cases/index.ejs`, `public/css/pages/cases.css`,
 `.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
 
+### Student Case Detail linked context placement (July 15, 2026)
+
+Drift observed:
+The linked conversation or listing occupied a separate bordered context-action
+rail, adding another horizontal section between the case title and status history.
+
+Correction:
+Linked context now appears as a quiet icon-and-link control directly below the
+case subject. Eligible Withdraw Report remains available in the same title
+metadata line, and the standalone context-action rail has been removed.
+
+Rule updated:
+Treat linked case context as supporting title metadata rather than a separate
+toolbar. Preserve 44px targets and keep destructive withdrawal visually distinct.
+
+Files affected:
+`views/student/cases/index.ejs`, `public/css/pages/cases.css`,
+`.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
+
+### Student Case Status label and connector correction (July 15, 2026)
+
+Drift observed:
+At full detail-pane width, the horizontal status connector passed behind the
+milestone text and appeared as an underline. Milestone names also used the
+caption scale instead of the canonical label scale.
+
+Correction:
+Milestone names now use `--UC-TYPE-LABEL`. Each horizontal label masks the
+connector with the card surface and leaves a deliberate gap before the visible
+line resumes; the vertical narrow-pane timeline keeps its existing geometry.
+
+Rule updated:
+Status milestone names use the label token, and lifecycle connectors must remain
+visually separate from readable text at every pane width.
+
+Files affected:
+`public/css/pages/cases.css`, `.interface-design/system.md`, `DESIGN.md`, and
+`DESIGN_DRIFT_LOG.md`.
+
+### Student Case Detail title-metadata density (July 15, 2026)
+
+Drift observed:
+The linked-context row used the full 44px control height plus an additional top
+margin, creating noticeably larger spacing above and below the metadata than
+between the case identity and subject.
+
+Correction:
+The title metadata now uses the same plain, unpadded alignment as the case
+identity, with the same 4px relationship used between identity and subject.
+
+Rule updated:
+Secondary title metadata follows the compact identity-and-subject rhythm without
+adding a separate control-style padding treatment.
+
+Files affected:
+`public/css/pages/cases.css`, `.interface-design/system.md`, `DESIGN.md`, and
+`DESIGN_DRIFT_LOG.md`.
+
+### Student Case Detail withdrawal emphasis (July 15, 2026)
+
+Drift observed:
+Withdraw Report introduced a soft danger background on hover even though the
+inline action already communicated its destructive role through color.
+
+Correction:
+The action now remains transparent in every interaction state. Its danger-colored
+icon and label match the linked-context sizing and use the same regular weight as
+Download Case Summary instead of a filled hover.
+
+Rule updated:
+Inline destructive title actions use semantic color and typography for emphasis;
+they do not introduce a separate hover surface or heavier font weight.
+
+Files affected:
+`public/css/pages/cases.css`, `.interface-design/system.md`, `DESIGN.md`, and
+`DESIGN_DRIFT_LOG.md`.
+
+### Generated report-prefix cleanup in Case Details (July 15, 2026)
+
+Drift observed:
+Case Details repeated generated prefixes such as `Report:` and
+`Reported conversation:` even though the identity row already displayed the
+Report case type. The prefix competed with the meaningful subject and consumed
+limited title space.
+
+Correction:
+The same presentation helper now removes only known generated report prefixes in
+both the case list and Case Details. Custom report subjects remain unchanged, and
+the stored database subject is not rewritten.
+
+Rule updated:
+When the nearby case identity already communicates the Report type, show the
+meaningful subject without repeating a generated type prefix.
+
+Files affected:
+`views/student/cases/index.ejs`, `.interface-design/system.md`, `DESIGN.md`, and
+`DESIGN_DRIFT_LOG.md`.
+
+### Student Case Detail Pane cleanup (July 15, 2026)
+
+Drift observed:
+The Case Detail header repeated Evidence, Safety Guidance, and Download Summary
+controls that already existed in their canonical locations. The overflow menu
+often contained only one action, the four-stage timeline became unreadable when
+the Summary pane was open, and the Evidence panel repeated three section labels.
+
+Correction:
+The context rail now keeps only linked case context and a direct Withdraw Report
+action when withdrawal is allowed. Redundant Evidence, Safety Guidance, and
+download controls plus the one-item ellipsis menu and its dead JavaScript/CSS were
+removed. Context controls now meet the 44px touch target. A container query turns
+the timeline vertical below a 34rem detail-pane width and preserves the horizontal
+rail when space returns. The Evidence panel now uses one heading, one access note,
+and consistent private-evidence wording.
+
+Rule updated:
+Keep Case Detail focused on case-specific context, lifecycle, conversation, and
+evidence. Do not duplicate controls from Case Summary or hide a single action in
+an overflow menu; responsive status history follows the pane width, not only the
+viewport width.
+
+Files affected:
+`views/student/cases/index.ejs`, `public/css/pages/cases.css`,
+`.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
+
 ### Case Summary download-action consistency (July 15, 2026)
 
 Drift observed:

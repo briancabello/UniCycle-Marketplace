@@ -92,7 +92,7 @@
         report: 'Report',
         appeal: 'Appeal'
     }[item.caseType] || titleCase(item.caseType));
-    const caseListSubject = (item) => {
+    const caseDisplaySubject = (item) => {
         const subject = String(item.subject || '').trim();
         if (item.caseType !== 'report') return subject;
 
@@ -272,7 +272,7 @@
                                     <span class="case-reference"><%= item.reference %></span>
                                     <span class="case-status <%= getStatusTone(item) %>"><%= item.publicStatus %></span>
                                 </span>
-                                <span class="case-list-subject" title="<%= item.subject %>"><%= caseListSubject(item) %></span>
+                                <span class="case-list-subject" title="<%= item.subject %>"><%= caseDisplaySubject(item) %></span>
                                 <span class="case-list-bottomline">
                                     <span class="case-list-type"><%= caseTypeLabel(item) %></span>
                                     <span class="case-list-activity">
@@ -406,42 +406,31 @@
                                 <span class="case-reference"><%= selectedCase.reference %> · <%= caseTypeLabel(selectedCase) %></span>
                                 <span class="case-status <%= getStatusTone(selectedCase) %>"><%= selectedCase.publicStatus %></span>
                             </div>
-                            <h2><%= selectedCase.subject %></h2>
+                            <h2><%= caseDisplaySubject(selectedCase) %></h2>
+                            <% if (conversationSubject?.conversation || listingSubject?.listing || canWithdraw(selectedCase)) { %>
+                                <div class="case-detail-title-meta">
+                                    <% if (conversationSubject?.conversation) { %>
+                                        <a href="/dashboard/messages?thread=<%= conversationSubject.conversation.id %>" class="case-detail-linked-context">
+                                            <i class="bi bi-link-45deg" aria-hidden="true"></i>
+                                            <span>Linked Conversation #<%= conversationSubject.conversation.id %></span>
+                                        </a>
+                                    <% } else if (listingSubject?.listing) { %>
+                                        <a href="<%= listingUrl(listingSubject.listing) %>" class="case-detail-linked-context" target="_blank" rel="noopener">
+                                            <i class="bi bi-link-45deg" aria-hidden="true"></i>
+                                            <span>Linked Listing: <%= listingSubject.listing.title %></span>
+                                            <span class="visually-hidden"> (opens in a new tab)</span>
+                                        </a>
+                                    <% } %>
+                                    <% if (canWithdraw(selectedCase)) { %>
+                                        <button type="submit" form="withdrawCaseForm" class="case-detail-withdraw-action">
+                                            <i class="bi bi-x-circle" aria-hidden="true"></i>
+                                            <span>Withdraw Report</span>
+                                        </button>
+                                    <% } %>
+                                </div>
+                            <% } %>
                         </div>
                     </header>
-
-                    <div class="case-context-actions" aria-label="Case context and actions">
-                        <% if (conversationSubject?.conversation) { %>
-                            <a href="/dashboard/messages?thread=<%= conversationSubject.conversation.id %>" class="case-context-action">
-                                <i class="bi bi-link-45deg" aria-hidden="true"></i>
-                                <span>Linked: conversation #<%= conversationSubject.conversation.id %></span>
-                            </a>
-                        <% } else if (listingSubject?.listing) { %>
-                            <a href="<%= listingUrl(listingSubject.listing) %>" class="case-context-action" target="_blank" rel="noopener">
-                                <i class="bi bi-link-45deg" aria-hidden="true"></i>
-                                <span>Linked: <%= listingSubject.listing.title %></span>
-                                <span class="visually-hidden"> (opens in a new tab)</span>
-                            </a>
-                        <% } %>
-                        <button type="button" class="case-context-action" data-open-case-tab="evidence">
-                            <i class="bi bi-lock" aria-hidden="true"></i>
-                            <span>Private evidence (<%= selectedAttachments.length %>)</span>
-                        </button>
-                        <a href="/support/safety" class="case-context-action" target="_blank" rel="noopener">
-                            <i class="bi bi-shield-check" aria-hidden="true"></i>
-                            <span>Safety guidance</span>
-                            <span class="visually-hidden"> (opens in a new tab)</span>
-                        </a>
-                        <details class="case-more-menu">
-                            <summary aria-label="More case actions"><i class="bi bi-three-dots" aria-hidden="true"></i></summary>
-                            <div class="case-more-menu-panel">
-                                <button type="button" data-download-case-summary data-case-reference="<%= selectedCase.reference %>"><i class="bi bi-download" aria-hidden="true"></i>Download summary</button>
-                                <% if (canWithdraw(selectedCase)) { %>
-                                    <button type="submit" form="withdrawCaseForm"><i class="bi bi-x-circle" aria-hidden="true"></i>Withdraw report</button>
-                                <% } %>
-                            </div>
-                        </details>
-                    </div>
 
                     <ol class="case-status-timeline" aria-label="Case status progress">
                         <% statusStages.forEach((stage, index) => { %>
@@ -528,9 +517,8 @@
 
                         <section id="case-tab-panel-evidence" class="case-tab-panel" role="tabpanel" aria-labelledby="case-tab-evidence" data-case-panel="evidence" hidden>
                             <div class="case-panel-heading">
-                                <span class="case-section-label">Private evidence</span>
-                                <h3>Files attached to this case</h3>
-                                <p>Only authorized case participants and staff can access these files.</p>
+                                <h3>Private evidence</h3>
+                                <p>Files attached to this case are visible only to authorized case participants and staff.</p>
                             </div>
                             <% if (selectedAttachments.length) { %>
                                 <ul class="case-attachment-list">
@@ -550,7 +538,7 @@
                             <% } %>
                             <% if (selectedAttachments.length < 5) { %>
                                 <form action="/support/cases/<%= selectedCase.id %>/evidence" method="POST" enctype="multipart/form-data" class="case-evidence-upload">
-                                    <label for="evidenceUploadInput" class="form-label">Add evidence</label>
+                                    <label for="evidenceUploadInput" class="form-label">Add private evidence</label>
                                     <div>
                                         <input id="evidenceUploadInput" name="evidence" type="file" class="form-control" accept="image/jpeg,image/png,image/webp,application/pdf" required>
                                         <button type="submit" class="btn btn-uc-main"><i class="bi bi-upload" aria-hidden="true"></i><span>Upload file</span></button>
@@ -724,10 +712,6 @@ document.addEventListener('DOMContentLoaded', () => {
             if (event.key === 'End') targetIndex = caseTabButtons.length - 1;
             selectCaseTab(caseTabButtons[targetIndex].dataset.caseTab, true);
         });
-    });
-
-    document.querySelectorAll('[data-open-case-tab]').forEach((button) => {
-        button.addEventListener('click', () => selectCaseTab(button.dataset.openCaseTab, true));
     });
 
     document.querySelectorAll('[data-case-summary-toggle]').forEach((button) => {

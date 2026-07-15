@@ -1534,6 +1534,7 @@
 }
 
 .case-page--student .case-detail-pane {
+    container-type: inline-size;
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -1575,113 +1576,68 @@
     overflow-wrap: anywhere;
 }
 
-.case-context-actions {
+.case-detail-title-meta {
     align-items: center;
-    border-bottom: 0.5px solid var(--UC-BORDER);
     display: flex;
-    flex: 0 0 auto;
     flex-wrap: wrap;
     gap: var(--UC-SPACE-2);
-    min-height: 3.5rem;
-    padding: var(--UC-SPACE-2) var(--UC-SPACE-4);
+    justify-content: space-between;
+    margin-top: var(--UC-SPACE-1);
 }
 
-.case-context-action {
+.case-detail-linked-context,
+.case-detail-withdraw-action {
     align-items: center;
     background: transparent;
-    border: 0.5px solid var(--UC-BORDER);
+    border: 0;
     border-radius: var(--UC-RADIUS-SM);
-    color: var(--UC-TEXT-MUTED);
     display: inline-flex;
-    font-size: var(--UC-TYPE-CAPTION);
+    font-family: inherit;
+    font-size: var(--UC-TYPE-LABEL);
+    font-weight: var(--UC-FONT-WEIGHT-REGULAR);
     gap: var(--UC-SPACE-2);
-    min-height: 2.35rem;
     max-width: 22rem;
-    padding: 0 var(--UC-SPACE-3);
+    min-height: 1.5rem;
+    padding: 0;
     text-decoration: none;
 }
 
-.case-context-action span {
+.case-detail-linked-context i,
+.case-detail-withdraw-action i {
+    font-size: var(--UC-TYPE-SUPPORT);
+}
+
+.case-detail-linked-context {
+    color: var(--UC-ACCENT-DARK);
+}
+
+.case-detail-linked-context span:not(.visually-hidden) {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
-.case-context-action:hover,
-.case-context-action:focus-visible {
-    background: var(--UC-SURFACE);
-    border-color: var(--UC-BORDER-STRONG);
-    color: var(--UC-TEXT-MAIN);
+.case-detail-linked-context:hover,
+.case-detail-linked-context:focus-visible {
+    color: var(--UC-ACCENT-STRONG);
+    text-decoration: none;
 }
 
-.case-context-action:focus-visible {
+.case-detail-linked-context:focus-visible,
+.case-detail-withdraw-action:focus-visible {
     outline: 3px solid var(--UC-FOCUS-RING);
     outline-offset: 2px;
 }
 
-.case-more-menu {
+.case-detail-withdraw-action {
+    color: var(--UC-DANGER);
     margin-inline-start: auto;
-    position: relative;
 }
 
-.case-more-menu > summary {
-    align-items: center;
-    border: 0.5px solid var(--UC-BORDER);
-    border-radius: var(--UC-RADIUS-SM);
-    color: var(--UC-TEXT-MUTED);
-    cursor: pointer;
-    display: flex;
-    justify-content: center;
-    list-style: none;
-    min-height: 2.35rem;
-    min-width: 2.35rem;
-}
-
-.case-more-menu > summary::-webkit-details-marker {
-    display: none;
-}
-
-.case-more-menu > summary:hover,
-.case-more-menu > summary:focus-visible {
-    background: var(--UC-SURFACE);
-    color: var(--UC-TEXT-MAIN);
-}
-
-.case-more-menu > summary:focus-visible {
-    outline: 3px solid var(--UC-FOCUS-RING);
-    outline-offset: 2px;
-}
-
-.case-more-menu-panel {
-    background: var(--UC-BG-ELEVATED);
-    border: 0.5px solid var(--UC-BORDER-STRONG);
-    border-radius: var(--UC-RADIUS-SM);
-    display: grid;
-    min-width: 13rem;
-    padding: var(--UC-SPACE-1);
-    position: absolute;
-    right: 0;
-    top: calc(100% + var(--UC-SPACE-1));
-    z-index: 20;
-}
-
-.case-more-menu-panel button {
-    align-items: center;
+.case-detail-withdraw-action:hover,
+.case-detail-withdraw-action:focus-visible {
     background: transparent;
-    border: 0;
-    border-radius: var(--UC-RADIUS-SM);
-    color: var(--UC-TEXT-MAIN);
-    display: flex;
-    font-size: var(--UC-TYPE-CAPTION);
-    gap: var(--UC-SPACE-2);
-    min-height: var(--UC-TOUCH-TARGET);
-    padding: 0 var(--UC-SPACE-3);
-    text-align: start;
-}
-
-.case-more-menu-panel button:hover,
-.case-more-menu-panel button:focus-visible {
-    background: var(--UC-SURFACE);
+    color: var(--UC-DANGER);
 }
 
 .case-status-timeline {
@@ -1756,13 +1712,49 @@
 }
 
 .case-status-step-copy strong {
+    background: var(--UC-BG-CARD);
     color: var(--UC-TEXT-MAIN);
-    font-size: var(--UC-TYPE-CAPTION);
+    font-size: var(--UC-TYPE-LABEL);
+    font-weight: var(--UC-FONT-WEIGHT-SEMIBOLD);
+    justify-self: start;
+    padding-right: var(--UC-SPACE-2);
+    position: relative;
+    z-index: 1;
 }
 
 .case-status-step-copy time {
     color: var(--UC-TEXT-SOFT);
     line-height: 1.35;
+}
+
+@container (max-width: 34rem) {
+    .case-status-timeline {
+        gap: 0;
+        grid-template-columns: minmax(0, 1fr);
+        padding-block: var(--UC-SPACE-3);
+    }
+
+    .case-status-timeline li {
+        grid-template-columns: 1.5rem minmax(0, 1fr);
+        min-height: 3rem;
+    }
+
+    .case-status-timeline li:not(:last-child)::after {
+        bottom: 0;
+        height: auto;
+        left: 0.72rem;
+        right: auto;
+        top: 1.5rem;
+        width: 1px;
+    }
+
+    .case-status-step-copy time {
+        white-space: nowrap;
+    }
+
+    .case-status-step-copy strong {
+        padding-right: 0;
+    }
 }
 
 .case-detail-tabs-row {
@@ -2138,42 +2130,6 @@
         width: 100%;
     }
 
-    .case-status-timeline {
-        gap: var(--UC-SPACE-3);
-        grid-template-columns: 1fr;
-    }
-
-    .case-status-timeline li {
-        grid-template-columns: 1.5rem minmax(0, 1fr);
-        min-height: 3rem;
-    }
-
-    .case-status-timeline li:not(:last-child)::after {
-        bottom: 0;
-        height: auto;
-        left: 0.72rem;
-        right: auto;
-        top: 1.5rem;
-        width: 1px;
-    }
-
-    .case-status-step-copy time {
-        white-space: normal;
-    }
-
-    .case-context-actions {
-        align-items: stretch;
-    }
-
-    .case-context-action {
-        flex: 1 1 calc(50% - var(--UC-SPACE-2));
-        max-width: none;
-    }
-
-    .case-more-menu {
-        margin-inline-start: 0;
-    }
-
     .case-detail-tabs-row {
         padding-inline: 0;
     }
@@ -2207,8 +2163,14 @@
         border: 0.5px solid var(--UC-BORDER);
     }
 
-    .case-context-action {
-        flex-basis: 100%;
+    .case-detail-title-meta {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .case-detail-linked-context,
+    .case-detail-withdraw-action {
+        max-width: 100%;
     }
 
     .case-reply-actions {
