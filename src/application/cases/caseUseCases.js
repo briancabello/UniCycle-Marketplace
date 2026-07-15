@@ -165,6 +165,38 @@ const publicCaseMilestones = (events) => {
     };
 };
 
+const withAttachmentReceipts = (attachments, events) => {
+    const receiptEvents = new Map();
+    events.forEach((event) => {
+        if (event.eventType !== 'private_attachment_received' || event.targetType !== 'case_attachment') return;
+        receiptEvents.set(String(event.targetId), event);
+    });
+    return attachments.map((attachment) => {
+        const receipt = receiptEvents.get(String(attachment.id));
+        return {
+            ...attachment,
+            receivedAt: receipt?.createdAt || null,
+            receivedBy: receipt?.actor || null
+        };
+    });
+};
+
+const mayManagePrivateEvidence = (supportCase, currentUser) => {
+    if (currentUser?.role !== 'admin') return false;
+    if ([CASE_TYPES.SUPPORT, CASE_TYPES.TECHNICAL_ISSUE, CASE_TYPES.FEEDBACK].includes(supportCase.caseType)) {
+        return hasStaffPermission(currentUser, STAFF_PERMISSIONS.MANAGE_SUPPORT);
+    }
+    if (supportCase.caseType === CASE_TYPES.REPORT) {
+        return hasStaffPermission(currentUser, STAFF_PERMISSIONS.MANAGE_REPORTS) &&
+            hasStaffPermission(currentUser, STAFF_PERMISSIONS.VIEW_SENSITIVE_EVIDENCE);
+    }
+    if (supportCase.caseType === CASE_TYPES.APPEAL) {
+        return hasStaffPermission(currentUser, STAFF_PERMISSIONS.REVIEW_APPEALS) &&
+            hasStaffPermission(currentUser, STAFF_PERMISSIONS.VIEW_SENSITIVE_EVIDENCE);
+    }
+    return false;
+};
+
 const hydrateStudentCase = async (caseRepository, supportCase) => {
     const [messages, subjects, attachments, events] = await Promise.all([
         caseRepository.listMessages(supportCase.id),
@@ -176,7 +208,7 @@ const hydrateStudentCase = async (caseRepository, supportCase) => {
         ...supportCase,
         messages,
         subjects,
-        attachments,
+        attachments: withAttachmentReceipts(attachments, events),
         publicMilestones: publicCaseMilestones(events)
     };
 };
@@ -208,7 +240,7 @@ const hydrateAdminCase = async (caseRepository, supportCase) => {
         evidence,
         events,
         moderationActions,
-        attachments,
+        attachments: withAttachmentReceipts(attachments, events),
         accountContext,
         relatedCases
     };
@@ -961,6 +993,84 @@ export const createCaseUseCases = ({
             reason: isStaff ? 'Authorized staff evidence access.' : 'Authorized participant evidence access.'
         });
         return ok({ attachment, absolutePath });
+    },
+
+    async confirmAttachmentReceipt(caseId, attachmentId, currentUser) {
+        const supportCase = await caseRepository.findById(caseId);
+        if (!supportCase) return fail('Case not found.', 'CASE_NOT_FOUND');
+        if (!mayManagePrivateEvidence(supportCase, currentUser)) {
+            return fail('You do not have permission to manage private evidence.', 'STAFF_PERMISSION_REQUIRED');
+        }
+        const attachment = await caseRepository.findAttachmentRecordById(attachmentId);
+        if (!attachment || String(attachment.caseId) !== String(caseId) ||
+            !['active', 'quarantined'].includes(attachment.storageStatus)) {
+            return fail('Evidence not found.', 'ATTACHMENT_NOT_FOUND');
+        }
+        const receiptRecorded = await caseRepository.recordAttachmentReceipt({
+            caseId: supportCase.id,
+            attachmentId: attachment.id,
+            actorId: currentUser.id
+        });
+        if (receiptRecorded) return ok({ attachment, alreadyConfirmed: false });
+
+        const events = await caseRepository.listEvents(caseId);
+        const existingReceipt = events.find((event) => event.eventType === 'private_attachment_received' &&
+            event.targetType === 'case_attachment' && String(event.targetId) === String(attachment.id));
+        return existingReceipt
+            ? ok({ attachment, alreadyConfirmed: true })
+            : fail('Evidence not found.', 'ATTACHMENT_NOT_FOUND');
+    },
+
+    async deleteAttachment(caseId, attachmentId, currentUser) {
+        const isStaff = currentUser?.role === 'admin';
+        const supportCase = isStaff
+            ? await caseRepository.findById(caseId)
+            : await caseRepository.findForParticipant(caseId, currentUser?.id);
+        if (!supportCase) return fail('Case not found.', 'CASE_NOT_FOUND');
+        if (isStaff && !mayManagePrivateEvidence(supportCase, currentUser)) {
+            return fail('You do not have permission to manage private evidence.', 'STAFF_PERMISSION_REQUIRED');
+        }
+        const attachment = await caseRepository.findAttachmentRecordById(attachmentId);
+        if (!attachment || String(attachment.caseId) !== String(caseId) ||
+            !['active', 'quarantined'].includes(attachment.storageStatus)) {
+            return fail('Evidence not found.', 'ATTACHMENT_NOT_FOUND');
+        }
+        if (!isStaff && String(attachment.uploadedBy) !== String(currentUser?.id)) {
+            return fail('You can remove only evidence that you uploaded.', 'ATTACHMENT_NOT_OWNED');
+        }
+
+        const markedPending = isStaff
+            ? await caseRepository.markAttachmentPendingDeletion(attachment.id)
+            : await caseRepository.markAttachmentPendingDeletionIfUnconfirmed(attachment.id, currentUser.id);
+        if (!markedPending) {
+            return isStaff
+                ? fail('Evidence not found.', 'ATTACHMENT_NOT_FOUND')
+                : fail('Support has already confirmed this evidence, so it can no longer be removed.', 'ATTACHMENT_RECEIPT_CONFIRMED');
+        }
+        try {
+            await caseEvidenceStorage.remove(attachment.storageKey);
+        } catch (error) {
+            await caseRepository.restoreAttachmentStorageStatus(attachment.id, attachment.storageStatus);
+            throw error;
+        }
+
+        await unitOfWork.run(async ({ caseRepository: transactionalCaseRepository }) => {
+            await transactionalCaseRepository.markAttachmentDeleted(attachment.id);
+            await transactionalCaseRepository.addEvent({
+                caseId: supportCase.id,
+                actorId: currentUser.id,
+                eventType: isStaff ? 'private_attachment_deleted' : 'private_attachment_removed_by_uploader',
+                targetType: 'case_attachment',
+                targetId: attachment.id,
+                beforeData: {
+                    originalFilename: attachment.originalFilename,
+                    storageStatus: attachment.storageStatus
+                },
+                afterData: { storageStatus: 'deleted' },
+                reason: isStaff ? 'Staff deleted private evidence.' : 'The uploader removed unconfirmed private evidence.'
+            });
+        });
+        return ok({ attachment });
     },
 
     async convertSupportToReport(caseId, input, currentUser) {

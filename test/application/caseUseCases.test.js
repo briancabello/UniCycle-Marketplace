@@ -16,7 +16,9 @@ const createHarness = ({
     account = null,
     thread = null,
     messages = [],
-    caseEvents = []
+    caseEvents = [],
+    receiptRecorded = true,
+    pendingUnconfirmed = true
 } = {}) => {
     const calls = [];
     let nextId = 40;
@@ -40,6 +42,15 @@ const createHarness = ({
         async findById() { return storedCase; },
         async findForParticipant() { return participantCase; },
         async findAttachmentById() { return storedAttachment; },
+        async findAttachmentRecordById() { return storedAttachment; },
+        async markAttachmentPendingDeletion(id) { calls.push(['markAttachmentPendingDeletion', { id }]); return true; },
+        async markAttachmentPendingDeletionIfUnconfirmed(id, uploadedBy) {
+            calls.push(['markAttachmentPendingDeletionIfUnconfirmed', { id, uploadedBy }]);
+            return pendingUnconfirmed;
+        },
+        async recordAttachmentReceipt(data) { calls.push(['recordAttachmentReceipt', data]); return receiptRecorded; },
+        async restoreAttachmentStorageStatus(id, storageStatus) { calls.push(['restoreAttachmentStorageStatus', { id, storageStatus }]); return true; },
+        async markAttachmentDeleted(id) { calls.push(['markAttachmentDeleted', { id }]); return true; },
         async listActiveAdminUsers() { return activeStaff; },
         async findBySubmissionKeyForUser() { return existingSubmission; },
         async listMessages() { return []; },
@@ -80,7 +91,10 @@ const createHarness = ({
         marketplaceReadRepository: { async getActiveListings() { return listing ? [listing] : []; } },
         messagingRepository,
         unitOfWork,
-        caseEvidenceStorage: { resolve: () => evidencePath }
+        caseEvidenceStorage: {
+            resolve: () => evidencePath,
+            async remove(storageKey) { calls.push(['removeEvidenceFile', { storageKey }]); }
+        }
     });
     return { useCases, calls };
 };
@@ -310,6 +324,111 @@ test('denied private evidence access is audited without exposing the attachment'
     assert.equal(result.ok, false);
     assert.equal(result.error.code, 'ATTACHMENT_NOT_FOUND');
     assert.equal(findCall(calls, 'addEvent').eventType, 'evidence_access_denied');
+});
+
+test('support staff can confirm receipt of private evidence once', async () => {
+    const storedAttachment = {
+        id: 4,
+        caseId: 77,
+        storageKey: 'evidence.jpg',
+        storageStatus: 'active'
+    };
+    const { useCases, calls } = createHarness({
+        storedAttachment,
+        storedCase: { id: 77, caseType: CASE_TYPES.SUPPORT }
+    });
+
+    const result = await useCases.confirmAttachmentReceipt(77, 4, {
+        id: 8,
+        role: 'admin',
+        staffRole: STAFF_ROLES.SUPPORT_AGENT
+    });
+
+    assert.equal(result.ok, true);
+    assert.deepEqual(findCall(calls, 'recordAttachmentReceipt'), { caseId: 77, attachmentId: 4, actorId: 8 });
+});
+
+test('authorized moderators can delete private evidence through the audited storage lifecycle', async () => {
+    const storedAttachment = {
+        id: 4,
+        caseId: 77,
+        storageKey: 'evidence.jpg',
+        originalFilename: 'evidence.jpg',
+        storageStatus: 'active'
+    };
+    const { useCases, calls } = createHarness({
+        storedAttachment,
+        storedCase: { id: 77, caseType: CASE_TYPES.REPORT }
+    });
+
+    const result = await useCases.deleteAttachment(77, 4, {
+        id: 9,
+        role: 'admin',
+        staffRole: STAFF_ROLES.MODERATOR
+    });
+
+    assert.equal(result.ok, true);
+    assert.deepEqual(findCall(calls, 'markAttachmentPendingDeletion'), { id: 4 });
+    assert.deepEqual(findCall(calls, 'removeEvidenceFile'), { storageKey: 'evidence.jpg' });
+    assert.deepEqual(findCall(calls, 'markAttachmentDeleted'), { id: 4 });
+    assert.equal(calls.filter(([name]) => name === 'addEvent').at(-1)[1].eventType, 'private_attachment_deleted');
+});
+
+test('students cannot confirm receipt of private evidence', async () => {
+    const storedAttachment = { id: 4, caseId: 77, uploadedBy: 3, storageKey: 'evidence.jpg', storageStatus: 'active' };
+    const { useCases, calls } = createHarness({
+        storedAttachment,
+        storedCase: { id: 77, caseType: CASE_TYPES.SUPPORT }
+    });
+
+    const confirmResult = await useCases.confirmAttachmentReceipt(77, 4, { id: 3, role: 'student' });
+
+    assert.equal(confirmResult.ok, false);
+    assert.equal(confirmResult.error.code, 'STAFF_PERMISSION_REQUIRED');
+    assert.equal(calls.some(([name]) => name === 'recordAttachmentReceipt'), false);
+});
+
+test('students can remove their own evidence before Support confirms receipt', async () => {
+    const storedAttachment = {
+        id: 4,
+        caseId: 77,
+        uploadedBy: 3,
+        storageKey: 'evidence.jpg',
+        originalFilename: 'evidence.jpg',
+        storageStatus: 'active'
+    };
+    const { useCases, calls } = createHarness({
+        storedAttachment,
+        participantCase: { id: 77, caseType: CASE_TYPES.SUPPORT }
+    });
+
+    const result = await useCases.deleteAttachment(77, 4, { id: 3, role: 'student' });
+
+    assert.equal(result.ok, true);
+    assert.deepEqual(findCall(calls, 'markAttachmentPendingDeletionIfUnconfirmed'), { id: 4, uploadedBy: 3 });
+    assert.deepEqual(findCall(calls, 'removeEvidenceFile'), { storageKey: 'evidence.jpg' });
+    assert.equal(calls.filter(([name]) => name === 'addEvent').at(-1)[1].eventType, 'private_attachment_removed_by_uploader');
+});
+
+test('students cannot remove evidence after Support confirms receipt', async () => {
+    const storedAttachment = {
+        id: 4,
+        caseId: 77,
+        uploadedBy: 3,
+        storageKey: 'evidence.jpg',
+        storageStatus: 'active'
+    };
+    const { useCases, calls } = createHarness({
+        storedAttachment,
+        participantCase: { id: 77, caseType: CASE_TYPES.SUPPORT },
+        pendingUnconfirmed: false
+    });
+
+    const result = await useCases.deleteAttachment(77, 4, { id: 3, role: 'student' });
+
+    assert.equal(result.ok, false);
+    assert.equal(result.error.code, 'ATTACHMENT_RECEIPT_CONFIRMED');
+    assert.equal(calls.some(([name]) => name === 'removeEvidenceFile'), false);
 });
 
 test('report cases cannot be assigned to support-only staff', async () => {

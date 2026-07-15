@@ -1240,6 +1240,43 @@ Files affected:
 `views/student/cases/index.ejs`, `public/css/pages/cases.css`,
 `.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
 
+### Private evidence receipt and ownership controls (July 15, 2026)
+
+Drift observed:
+The student Evidence upload returned to the default Conversation tab, repeated an
+Add Private Evidence heading, separated the file control with another divider,
+and used a default underlined Download link. An active malware-scan status also
+looked like staff confirmation even though no receipt action existed. Staff could
+view or add attachments but had no explicit receipt or deletion controls.
+
+Correction:
+Student uploads now return to the Evidence tab. The panel keeps one Private
+Evidence heading, removes its internal dividers and visible add heading, and uses
+the standard aligned file-control row. Attachments show Awaiting Confirmation
+until staff records an audited receipt event. During that pending state, the
+uploader can remove their own file through an icon action and destructive modal.
+After confirmation, the action disappears and the attachment shows Received by
+Support with a success check. Download follows the quiet Glaucous link pattern
+without an underline. Authorized staff retain icon-only confirm and delete actions;
+both removal paths follow the existing pending-deletion/deleted storage lifecycle
+before the attachment leaves active views.
+
+Rule updated:
+Evidence receipt is an audited staff action, not an inference from file scanning.
+Students may remove only their own unconfirmed uploads; confirmation atomically
+locks that action against concurrent removal. Staff deletion must remove the private
+file, update its lifecycle status, and record the audit event without adding a new
+database column or table.
+
+Files affected:
+`src/application/cases/caseUseCases.js`,
+`src/infrastructure/database/mysql/repositories/caseRepository.js`,
+`src/interfaces/web/controllers/caseController.js`,
+`src/interfaces/web/routes/caseRoutes.js`, `views/student/cases/index.ejs`,
+`views/admin/cases/queue.ejs`, `public/css/pages/cases.css`,
+`test/application/caseUseCases.test.js`, `.interface-design/system.md`,
+`DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
+
 ### Student Case Detail linked context placement (July 15, 2026)
 
 Drift observed:

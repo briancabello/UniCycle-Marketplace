@@ -297,31 +297,70 @@
                                 <% } %>
 
                                 <!-- Case Attachments -->
-                                <div class="card border-0 bg-light p-3 mb-4">
-                                    <span class="case-section-label mb-2">Private attachments</span>
+                                <div class="case-admin-evidence-card card border-0 bg-light p-3 mb-4">
+                                    <span class="case-section-label mb-2">Private Evidence</span>
                                     <% if (selectedCase.attachments.length) { %>
-                                        <ul class="list-unstyled mb-3" style="font-size: 0.85rem;">
+                                        <ul class="case-admin-attachment-list">
                                             <% selectedCase.attachments.forEach((attachment) => { %>
-                                                <li class="mb-2">
-                                                    <% if (attachment.storageStatus === 'active') { %>
-                                                        <a href="/support/evidence/<%= attachment.id %>"><i class="bi bi-paperclip me-1" aria-hidden="true"></i><%= attachment.originalFilename %></a>
-                                                    <% } else { %>
-                                                        <span><i class="bi bi-hourglass-split me-1" aria-hidden="true"></i><%= attachment.originalFilename %> · quarantined</span>
-                                                    <% } %>
-                                                    <span class="case-meta">(<%= Math.ceil(attachment.byteSize / 1024) %> KB)</span>
+                                                <li>
+                                                    <span class="case-admin-attachment-file">
+                                                        <% if (attachment.storageStatus === 'active') { %>
+                                                            <a href="/support/evidence/<%= attachment.id %>"><i class="bi bi-paperclip" aria-hidden="true"></i><span><%= attachment.originalFilename %></span></a>
+                                                        <% } else { %>
+                                                            <span><i class="bi bi-hourglass-split" aria-hidden="true"></i><span><%= attachment.originalFilename %> · Quarantined</span></span>
+                                                        <% } %>
+                                                        <span class="case-meta"><%= Math.ceil(attachment.byteSize / 1024) %> KB</span>
+                                                    </span>
+                                                    <span class="case-admin-attachment-actions">
+                                                        <% if (attachment.receivedAt) { %>
+                                                            <span class="case-admin-evidence-received" title="Receipt confirmed" aria-label="Receipt confirmed"><i class="bi bi-check-lg" aria-hidden="true"></i></span>
+                                                        <% } else { %>
+                                                            <form action="/admin/<%= queue %>/<%= selectedCase.id %>/evidence/<%= attachment.id %>/confirm" method="POST">
+                                                                <button type="submit" class="case-admin-evidence-action is-confirm" aria-label="Confirm receipt of <%= attachment.originalFilename %>" title="Confirm Receipt"><i class="bi bi-check-lg" aria-hidden="true"></i></button>
+                                                            </form>
+                                                        <% } %>
+                                                        <button type="button" class="case-admin-evidence-action is-delete" data-bs-toggle="modal" data-bs-target="#deleteEvidenceModal<%= attachment.id %>" aria-label="Delete <%= attachment.originalFilename %>" title="Delete Evidence"><i class="bi bi-trash" aria-hidden="true"></i></button>
+                                                    </span>
                                                 </li>
                                             <% }) %>
                                         </ul>
                                     <% } else { %>
-                                        <p class="text-muted small">No private attachments.</p>
+                                        <p class="text-muted small">No private evidence.</p>
                                     <% } %>
                                     <% if (selectedCase.attachments.length < 5) { %>
                                         <form action="/admin/<%= queue %>/<%= selectedCase.id %>/evidence" method="POST" enctype="multipart/form-data" class="d-flex flex-column gap-2 mt-2">
                                             <input name="evidence" type="file" class="form-control form-control-sm" accept="image/jpeg,image/png,image/webp,application/pdf" aria-label="Evidence file" required>
-                                            <button class="btn btn-sm btn-uc-subtle w-100" type="submit">Add evidence</button>
+                                            <button class="btn btn-sm btn-uc-subtle w-100" type="submit">Add Evidence</button>
                                         </form>
                                     <% } %>
                                 </div>
+
+                                <% selectedCase.attachments.forEach((attachment) => { %>
+                                    <div class="modal fade" id="deleteEvidenceModal<%= attachment.id %>" tabindex="-1" aria-labelledby="deleteEvidenceModalLabel<%= attachment.id %>" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+                                        <div class="modal-dialog modal-dialog-centered">
+                                            <div class="modal-content">
+                                                <div class="modal-header border-0 pb-3 d-flex align-items-center gap-3">
+                                                    <div class="modal-alert-icon flex-shrink-0"><i class="bi bi-exclamation-triangle fs-5" aria-hidden="true"></i></div>
+                                                    <div>
+                                                        <h5 class="modal-title fw-bold" id="deleteEvidenceModalLabel<%= attachment.id %>">Delete Private Evidence</h5>
+                                                        <p class="text-muted small mb-0">The student cannot restore this file.</p>
+                                                    </div>
+                                                </div>
+                                                <div class="modal-divider"></div>
+                                                <div class="modal-body py-4">
+                                                    <p class="mb-0">Delete <strong><%= attachment.originalFilename %></strong> from this case?</p>
+                                                </div>
+                                                <div class="modal-divider"></div>
+                                                <div class="modal-footer border-0 pt-4 pb-3 d-flex justify-content-end align-items-center gap-2">
+                                                    <button type="button" class="btn btn-uc-subtle px-4" data-bs-dismiss="modal">Cancel</button>
+                                                    <form action="/admin/<%= queue %>/<%= selectedCase.id %>/evidence/<%= attachment.id %>/delete" method="POST" class="m-0">
+                                                        <button type="submit" class="btn btn-danger px-4"><i class="bi bi-trash me-2" aria-hidden="true"></i>Delete Evidence</button>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                <% }) %>
                             </div>
                         </div>
 

@@ -195,19 +195,58 @@ export const createCaseController = ({ caseUseCases }) => ({
         const isAdminRoute = req.originalUrl.startsWith('/admin/');
         const redirectTo = isAdminRoute
             ? `/admin/${req.params.queue}?case=${req.params.caseId}`
-            : `/support/cases/${req.params.caseId}`;
+            : `/support/cases/${req.params.caseId}?tab=evidence`;
         try {
             const result = await caseUseCases.addAttachment(req.params.caseId, req.file, req.user);
             req.flash(result.ok ? 'success_msg' : 'error_msg', result.ok
                 ? (result.value.attachment.storageStatus === 'quarantined'
                     ? 'PDF received and quarantined until malware scanning passes.'
-                    : 'Private evidence added.')
+                    : (isAdminRoute ? 'Private evidence added.' : 'Private evidence uploaded. Awaiting Support confirmation.'))
                 : result.error.message);
         } catch (error) {
             console.error('Case Evidence Upload Error:', error);
             req.flash('error_msg', error.code === 'INVALID_EVIDENCE_SIGNATURE'
                 ? error.message
                 : 'Unable to upload this evidence file.');
+        }
+        res.redirect(redirectTo);
+    },
+
+    async postConfirmAttachmentReceipt(req, res) {
+        const queue = req.params.queue;
+        try {
+            const result = await caseUseCases.confirmAttachmentReceipt(
+                req.params.caseId,
+                req.params.attachmentId,
+                req.user
+            );
+            req.flash(result.ok ? 'success_msg' : 'error_msg', result.ok
+                ? (result.value.alreadyConfirmed ? 'Evidence receipt was already confirmed.' : 'Evidence receipt confirmed.')
+                : result.error.message);
+        } catch (error) {
+            console.error('Confirm Case Evidence Receipt Error:', error);
+            req.flash('error_msg', 'Unable to confirm this evidence receipt.');
+        }
+        res.redirect(`${queuePath(queue)}?case=${req.params.caseId}`);
+    },
+
+    async postDeleteAttachment(req, res) {
+        const isAdminRoute = req.originalUrl.startsWith('/admin/');
+        const redirectTo = isAdminRoute
+            ? `${queuePath(req.params.queue)}?case=${req.params.caseId}`
+            : `/support/cases/${req.params.caseId}?tab=evidence`;
+        try {
+            const result = await caseUseCases.deleteAttachment(
+                req.params.caseId,
+                req.params.attachmentId,
+                req.user
+            );
+            req.flash(result.ok ? 'success_msg' : 'error_msg', result.ok
+                ? (isAdminRoute ? 'Private evidence deleted.' : 'Private evidence removed.')
+                : result.error.message);
+        } catch (error) {
+            console.error('Delete Case Evidence Error:', error);
+            req.flash('error_msg', 'Unable to delete this private evidence.');
         }
         res.redirect(redirectTo);
     },

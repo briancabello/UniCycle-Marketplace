@@ -35,7 +35,7 @@ export const createCaseRoutes = ({ caseController, authMiddleware }) => {
             : 'Evidence must be a JPG, PNG, WebP, or PDF file.');
         const redirectTo = req.originalUrl.startsWith('/admin/')
             ? `/admin/${req.params.queue}?case=${req.params.caseId}`
-            : `/support/cases/${req.params.caseId}`;
+            : `/support/cases/${req.params.caseId}?tab=evidence`;
         return res.redirect(redirectTo);
     });
 
@@ -70,6 +70,7 @@ export const createCaseRoutes = ({ caseController, authMiddleware }) => {
     router.get('/support/cases/:caseId', ...student, caseController.getMyCases);
     router.post('/support/cases/:caseId/reply', ...student, evidenceUpload, caseController.postReply);
     router.post('/support/cases/:caseId/evidence', ...student, evidenceUpload, caseController.postAttachment);
+    router.post('/support/cases/:caseId/evidence/:attachmentId/delete', ...student, caseController.postDeleteAttachment);
     router.get('/support/evidence/:attachmentId', authMiddleware.isAuthenticated, caseController.getAttachment);
     router.post('/support/cases/:caseId/withdraw', ...student, caseController.postWithdraw);
     router.post('/support/blocks/:userId', ...student, caseController.postBlock);
@@ -128,6 +129,8 @@ export const createCaseRoutes = ({ caseController, authMiddleware }) => {
     );
     router.post('/admin/:queue/:caseId/reply', authMiddleware.isAuthenticated, requireQueuePermission, caseController.postAdminReply);
     router.post('/admin/:queue/:caseId/evidence', authMiddleware.isAuthenticated, requireQueuePermission, evidenceUpload, caseController.postAttachment);
+    router.post('/admin/:queue/:caseId/evidence/:attachmentId/confirm', authMiddleware.isAuthenticated, requireQueuePermission, caseController.postConfirmAttachmentReceipt);
+    router.post('/admin/:queue/:caseId/evidence/:attachmentId/delete', authMiddleware.isAuthenticated, requireQueuePermission, caseController.postDeleteAttachment);
     router.post('/admin/:queue/:caseId/update', authMiddleware.isAuthenticated, requireQueuePermission, caseController.postAdminUpdate);
     router.post(
         '/admin/reports/:caseId/actions',

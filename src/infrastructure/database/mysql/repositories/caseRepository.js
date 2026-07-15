@@ -135,6 +135,20 @@ const mapEvidence = (row) => ({
     createdAt: row.created_at
 });
 
+const mapAttachment = (row) => ({
+    id: row.id,
+    caseId: row.case_id,
+    messageId: row.message_id,
+    uploadedBy: row.uploaded_by,
+    storageKey: row.storage_key,
+    originalFilename: row.original_filename,
+    mimeType: row.mime_type,
+    byteSize: row.byte_size,
+    signatureType: row.signature_type,
+    storageStatus: row.storage_status,
+    createdAt: row.created_at
+});
+
 const mapModerationAction = (row) => ({
     id: row.id,
     caseId: row.case_id,
@@ -745,19 +759,17 @@ export const createCaseRepository = (dbClient) => ({
             [attachmentId]
         );
         const row = rows[0];
-        return row ? {
-            id: row.id,
-            caseId: row.case_id,
-            messageId: row.message_id,
-            uploadedBy: row.uploaded_by,
-            storageKey: row.storage_key,
-            originalFilename: row.original_filename,
-            mimeType: row.mime_type,
-            byteSize: row.byte_size,
-            signatureType: row.signature_type,
-            storageStatus: row.storage_status,
-            createdAt: row.created_at
-        } : null;
+        return row ? mapAttachment(row) : null;
+    },
+
+    async findAttachmentRecordById(attachmentId) {
+        const [rows] = await dbClient.query(
+            `SELECT * FROM case_attachments
+             WHERE id = ? AND storage_status IN ('active', 'quarantined')
+             LIMIT 1`,
+            [attachmentId]
+        );
+        return rows[0] ? mapAttachment(rows[0]) : null;
     },
 
     async listAttachments(caseId) {
@@ -767,16 +779,7 @@ export const createCaseRepository = (dbClient) => ({
              ORDER BY created_at ASC, id ASC`,
             [caseId]
         );
-        return rows.map((row) => ({
-            id: row.id,
-            caseId: row.case_id,
-            uploadedBy: row.uploaded_by,
-            originalFilename: row.original_filename,
-            mimeType: row.mime_type,
-            byteSize: row.byte_size,
-            storageStatus: row.storage_status,
-            createdAt: row.created_at
-        }));
+        return rows.map(mapAttachment);
     },
 
     async countAttachments(caseId) {
@@ -786,6 +789,81 @@ export const createCaseRepository = (dbClient) => ({
             [caseId]
         );
         return Number(rows[0].total || 0);
+    },
+
+    async markAttachmentPendingDeletion(attachmentId) {
+        const [result] = await dbClient.query(
+            `UPDATE case_attachments
+             SET storage_status = 'pending_deletion', scan_next_attempt_at = NULL
+             WHERE id = ? AND storage_status IN ('active', 'quarantined')`,
+            [attachmentId]
+        );
+        return result.affectedRows === 1;
+    },
+
+    async markAttachmentPendingDeletionIfUnconfirmed(attachmentId, uploadedBy) {
+        const [result] = await dbClient.query(
+            `UPDATE case_attachments attachment
+             SET storage_status = 'pending_deletion',
+                 scan_next_attempt_at = NULL
+             WHERE attachment.id = ?
+               AND attachment.uploaded_by = ?
+               AND attachment.storage_status IN ('active', 'quarantined')
+               AND NOT EXISTS (
+                   SELECT 1
+                   FROM case_events receipt
+                   WHERE receipt.event_type = 'private_attachment_received'
+                     AND receipt.target_type = 'case_attachment'
+                     AND receipt.target_id = attachment.id
+               )`,
+            [attachmentId, uploadedBy]
+        );
+        return result.affectedRows === 1;
+    },
+
+    async recordAttachmentReceipt({ caseId, attachmentId, actorId }) {
+        const [result] = await dbClient.query(
+            `INSERT INTO case_events (
+                case_id, actor_id, event_type, target_type, target_id, reason
+             )
+             SELECT attachment.case_id, ?, 'private_attachment_received',
+                    'case_attachment', attachment.id,
+                    'Staff confirmed receipt of private evidence.'
+             FROM case_attachments attachment
+             WHERE attachment.id = ?
+               AND attachment.case_id = ?
+               AND attachment.storage_status IN ('active', 'quarantined')
+               AND NOT EXISTS (
+                   SELECT 1
+                   FROM case_events receipt
+                   WHERE receipt.event_type = 'private_attachment_received'
+                     AND receipt.target_type = 'case_attachment'
+                     AND receipt.target_id = attachment.id
+               )`,
+            [actorId, attachmentId, caseId]
+        );
+        return result.affectedRows === 1;
+    },
+
+    async restoreAttachmentStorageStatus(attachmentId, storageStatus) {
+        if (!['active', 'quarantined'].includes(storageStatus)) return false;
+        const [result] = await dbClient.query(
+            `UPDATE case_attachments
+             SET storage_status = ?
+             WHERE id = ? AND storage_status = 'pending_deletion'`,
+            [storageStatus, attachmentId]
+        );
+        return result.affectedRows === 1;
+    },
+
+    async markAttachmentDeleted(attachmentId) {
+        const [result] = await dbClient.query(
+            `UPDATE case_attachments
+             SET storage_status = 'deleted', deleted_at = NOW()
+             WHERE id = ? AND storage_status = 'pending_deletion'`,
+            [attachmentId]
+        );
+        return result.affectedRows === 1;
     },
 
     async addEvent({
