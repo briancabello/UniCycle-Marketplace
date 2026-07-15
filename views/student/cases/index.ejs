@@ -293,9 +293,9 @@
                             <i class="bi bi-layout-sidebar-inset" aria-hidden="true"></i>
                             <span>Case Summary</span>
                         </h2>
-                        <span class="case-summary-collapsed-label" aria-hidden="true">Summary</span>
                         <button type="button" class="case-summary-toggle" data-case-summary-toggle aria-controls="caseSummaryPane" aria-expanded="true" aria-label="Collapse case summary">
                             <i class="bi bi-chevron-left" aria-hidden="true"></i>
+                            <span class="case-summary-collapsed-label" aria-hidden="true">Summary</span>
                         </button>
                     </header>
 
@@ -381,7 +381,6 @@
                                         <button type="button" class="case-summary-action" data-bs-toggle="modal" data-bs-target="#blockCaseParticipantModal" aria-haspopup="dialog">
                                             <i class="bi bi-ban" aria-hidden="true"></i>
                                             <span><strong>Block This User</strong><small>Prevent future marketplace contact.</small></span>
-                                            <span class="case-summary-action-cue" aria-hidden="true"><i class="bi bi-chevron-right" aria-hidden="true"></i></span>
                                         </button>
                                     <% } %>
                                 </div>
@@ -738,9 +737,11 @@ document.addEventListener('DOMContentLoaded', () => {
             if (window.matchMedia('(max-width: 1279.98px)').matches) {
                 const isOpen = workspace.classList.toggle('is-summary-open');
                 document.querySelectorAll('[data-case-summary-toggle]').forEach((candidate) => candidate.setAttribute('aria-expanded', String(isOpen)));
+                document.querySelector('.case-summary-toggle')?.setAttribute('aria-label', isOpen ? 'Close case summary' : 'Open case summary');
             } else {
                 const isCollapsed = workspace.classList.toggle('is-summary-collapsed');
                 document.querySelectorAll('[data-case-summary-toggle]').forEach((candidate) => candidate.setAttribute('aria-expanded', String(!isCollapsed)));
+                document.querySelector('.case-summary-toggle')?.setAttribute('aria-label', isCollapsed ? 'Expand case summary' : 'Collapse case summary');
             }
         });
     });
