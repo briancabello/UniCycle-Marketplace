@@ -6,22 +6,18 @@
     const titleCase = (value) => String(value || '')
         .replaceAll('_', ' ')
         .replace(/\b\w/g, (letter) => letter.toUpperCase());
-    const sentenceCase = (value) => {
-        const normalized = String(value || '').replaceAll('_', ' ').trim().toLowerCase();
-        return normalized ? `${normalized.charAt(0).toUpperCase()}${normalized.slice(1)}` : '';
-    };
     const reportReasonLabels = {
-        harassment: 'Harassment or abusive language',
-        spam_or_scam: 'Spam, scam, or fraud',
+        harassment: 'Harassment or Abusive Language',
+        spam_or_scam: 'Spam, Scam, or Fraud',
         phishing: 'Phishing',
-        unsafe_meetup: 'Unsafe meetup or behaviour',
-        prohibited_item: 'Prohibited item',
-        misleading_listing: 'Misleading listing',
+        unsafe_meetup: 'Unsafe Meetup or Behaviour',
+        prohibited_item: 'Prohibited Item',
+        misleading_listing: 'Misleading Listing',
         impersonation: 'Impersonation',
-        privacy_or_security: 'Privacy or security',
-        wrong_category: 'Wrong category',
-        unavailable_item: 'Unavailable item',
-        other: 'Something else'
+        privacy_or_security: 'Privacy or Security',
+        wrong_category: 'Wrong Category',
+        unavailable_item: 'Unavailable Item',
+        other: 'Something Else'
     };
     const formatConversationDividerDate = (dateInput) => {
         if (!dateInput) return 'Unknown date';
@@ -67,8 +63,8 @@
         })} ${time}`;
     };
     const caseTypeLabel = (item) => ({
-        support: 'Support request',
-        technical_issue: 'Technical issue',
+        support: 'Support Request',
+        technical_issue: 'Technical Issue',
         feedback: 'Feedback',
         report: 'Report',
         appeal: 'Appeal'
@@ -114,8 +110,8 @@
         || selectedCase?.supportDetails?.topic
         || (selectedCase?.appealDetails ? 'Moderation action appeal' : 'General');
     const caseReasonLabel = selectedCase?.caseType === 'report'
-        ? (reportReasonLabels[caseReason] || sentenceCase(caseReason))
-        : sentenceCase(caseReason);
+        ? (reportReasonLabels[caseReason] || titleCase(caseReason))
+        : titleCase(caseReason);
     const lastStaffMessage = [...selectedMessages].reverse().find((message) => message.authorType === 'staff');
     const statusStageByInternalStatus = {
         new: 0,
@@ -255,7 +251,7 @@
                     <header class="case-summary-head">
                         <h2 id="case-summary-title" class="case-section-label">
                             <i class="bi bi-layout-sidebar-inset" aria-hidden="true"></i>
-                            <span>Case summary</span>
+                            <span>Case Summary</span>
                         </h2>
                         <span class="case-summary-collapsed-label" aria-hidden="true">Summary</span>
                         <button type="button" class="case-summary-toggle" data-case-summary-toggle aria-controls="caseSummaryPane" aria-expanded="true" aria-label="Collapse case summary">
@@ -285,7 +281,7 @@
                             <% } %>
                             <% if (otherParticipantLabel) { %>
                                 <div>
-                                    <dt><i class="bi bi-person" aria-hidden="true"></i><%= selectedCase.caseType === 'report' ? 'Reported participant' : 'Other participant' %></dt>
+                                    <dt><i class="bi bi-person" aria-hidden="true"></i><%= selectedCase.caseType === 'report' ? 'Reported Participant' : 'Other Participant' %></dt>
                                     <dd><%= otherParticipantLabel %></dd>
                                 </div>
                             <% } %>
@@ -294,28 +290,31 @@
                                 <dd><%= formatDateTime(selectedCase.createdAt) %></dd>
                             </div>
                             <div>
-                                <dt><i class="bi bi-activity" aria-hidden="true"></i>Last activity</dt>
+                                <dt><i class="bi bi-activity" aria-hidden="true"></i>Last Activity</dt>
                                 <dd><%= formatDateTime(selectedCase.lastPublicActivityAt || selectedCase.updatedAt) %></dd>
                             </div>
                             <div>
-                                <dt><i class="bi bi-lock" aria-hidden="true"></i>Private evidence</dt>
+                                <dt><i class="bi bi-lock" aria-hidden="true"></i>Private Evidence</dt>
                                 <dd><%= selectedAttachments.length %> item<%= selectedAttachments.length === 1 ? '' : 's' %></dd>
                             </div>
                         </dl>
 
                         <section class="case-summary-safety" aria-labelledby="case-summary-safety-title">
-                            <h3 id="case-summary-safety-title"><i class="bi bi-shield-check" aria-hidden="true"></i>Safety guidance</h3>
-                            <p>If this conversation involves an unsafe situation or possible policy violation, follow UniCycle's safety steps.</p>
-                            <a href="/support/safety" target="_blank" rel="noopener">View safety guidelines <i class="bi bi-arrow-up-right" aria-hidden="true"></i><span class="visually-hidden"> (opens in a new tab)</span></a>
+                            <i class="bi bi-shield-check" aria-hidden="true"></i>
+                            <div class="case-summary-safety-content">
+                                <h3 id="case-summary-safety-title" class="case-summary-subheading">Safety Guidance</h3>
+                                <p>If this conversation involves an unsafe situation or possible policy violation, follow UniCycle's safety steps.</p>
+                                <a href="/support/safety" target="_blank" rel="noopener">View Safety Guidelines<span class="visually-hidden"> (opens in a new tab)</span></a>
+                            </div>
                         </section>
 
                         <section class="case-next-steps" aria-labelledby="case-next-steps-title">
-                            <h3 id="case-next-steps-title" class="case-section-label">What happens next</h3>
+                            <h3 id="case-next-steps-title" class="case-summary-subheading">What Happens Next</h3>
                             <div class="case-resolution-note <%= isResolvedCase ? 'is-resolved' : '' %>">
                                 <i class="bi <%= isResolvedCase ? 'bi-check-circle' : 'bi-clock-history' %>" aria-hidden="true"></i>
                                 <div>
-                                    <strong><%= isResolvedCase ? 'This case is resolved' : selectedCase.publicStatus %></strong>
-                                    <p><%= isResolvedCase ? 'We have completed our review. Reply if the issue continues and the case will reopen.' : 'Campus Support will post updates in this case. We will ask here if more information is needed.' %></p>
+                                    <strong><%= isResolvedCase ? 'Review Complete' : selectedCase.publicStatus %></strong>
+                                    <p><%= isResolvedCase ? 'No further action is needed unless the issue continues.' : 'Campus Support will post updates in this case. We will ask here if more information is needed.' %></p>
                                 </div>
                             </div>
 
@@ -324,27 +323,24 @@
                                     <% if (isResolvedCase) { %>
                                         <button type="button" class="case-summary-action" data-reopen-case>
                                             <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
-                                            <span><strong>Reopen this case</strong><small>Reply with new details if the issue continues.</small></span>
-                                            <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                                            <span><strong>Issue Still Ongoing?</strong><small>Reply with new details to reopen this case.</small></span>
+                                            <span class="case-summary-action-cue" aria-hidden="true"><i class="bi bi-chevron-right" aria-hidden="true"></i></span>
                                         </button>
                                     <% } %>
                                     <% if (selectedCase.caseType === 'report' && blockTargetId) { %>
-                                        <form action="/support/blocks/<%= blockTargetId %>" method="POST">
-                                            <input type="hidden" name="isBlocked" value="true">
-                                            <button type="submit" class="case-summary-action" onclick="return confirm('Block this student from contacting you on UniCycle?');">
-                                                <i class="bi bi-ban" aria-hidden="true"></i>
-                                                <span><strong>Block this user</strong><small>Prevent future marketplace contact.</small></span>
-                                                <i class="bi bi-chevron-right" aria-hidden="true"></i>
-                                            </button>
-                                        </form>
+                                        <button type="button" class="case-summary-action" data-bs-toggle="modal" data-bs-target="#blockCaseParticipantModal" aria-haspopup="dialog">
+                                            <i class="bi bi-ban" aria-hidden="true"></i>
+                                            <span><strong>Block This User</strong><small>Prevent future marketplace contact.</small></span>
+                                            <span class="case-summary-action-cue" aria-hidden="true"><i class="bi bi-chevron-right" aria-hidden="true"></i></span>
+                                        </button>
                                     <% } %>
                                 </div>
                             <% } %>
                         </section>
 
-                        <button type="button" class="case-summary-download" data-download-case-summary data-case-reference="<%= selectedCase.reference %>">
+                        <button type="button" class="btn btn-uc-subtle case-summary-download" data-download-case-summary data-case-reference="<%= selectedCase.reference %>">
                             <i class="bi bi-download" aria-hidden="true"></i>
-                            <span>Download case summary</span>
+                            <span>Download Case Summary</span>
                         </button>
                     </div>
                 </aside>
@@ -355,7 +351,7 @@
                     <header class="case-detail-head">
                         <button type="button" class="case-summary-mobile-toggle" data-case-summary-toggle aria-controls="caseSummaryPane" aria-expanded="false">
                             <i class="bi bi-layout-sidebar-inset" aria-hidden="true"></i>
-                            <span>Case summary</span>
+                            <span>Case Summary</span>
                         </button>
                         <div class="case-detail-title">
                             <div class="case-detail-identity">
@@ -392,9 +388,6 @@
                             <summary aria-label="More case actions"><i class="bi bi-three-dots" aria-hidden="true"></i></summary>
                             <div class="case-more-menu-panel">
                                 <button type="button" data-download-case-summary data-case-reference="<%= selectedCase.reference %>"><i class="bi bi-download" aria-hidden="true"></i>Download summary</button>
-                                <% if (isResolvedCase) { %>
-                                    <button type="button" data-reopen-case><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>Reopen with a reply</button>
-                                <% } %>
                                 <% if (canWithdraw(selectedCase)) { %>
                                     <button type="submit" form="withdrawCaseForm"><i class="bi bi-x-circle" aria-hidden="true"></i>Withdraw report</button>
                                 <% } %>
@@ -532,6 +525,41 @@
         </div>
     <% } %>
 </section>
+
+<% if (selectedCase?.caseType === 'report' && blockTargetId) { %>
+    <div class="modal fade" id="blockCaseParticipantModal" tabindex="-1"
+         aria-labelledby="blockCaseParticipantModalLabel" aria-hidden="true"
+         data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header border-0 pb-3 d-flex align-items-center gap-3">
+                    <div class="modal-alert-icon flex-shrink-0">
+                        <i class="bi bi-exclamation-triangle fs-5" aria-hidden="true"></i>
+                    </div>
+                    <div>
+                        <h5 class="modal-title fw-bold" id="blockCaseParticipantModalLabel">Block This User?</h5>
+                        <p class="text-muted small mb-0">This affects future marketplace messaging.</p>
+                    </div>
+                </div>
+                <div class="modal-divider"></div>
+                <div class="modal-body py-4">
+                    <p class="mb-2">Block <strong><%= otherParticipantLabel || 'this user' %></strong> from messaging you on UniCycle?</p>
+                    <p class="text-muted small mb-0">You and this user will no longer be able to start or continue marketplace messages with each other. This case and its history will remain available.</p>
+                </div>
+                <div class="modal-divider"></div>
+                <div class="modal-footer border-0 pt-4 pb-3 d-flex justify-content-end align-items-center gap-2">
+                    <button type="button" class="btn btn-uc-subtle px-4" data-bs-dismiss="modal">Cancel</button>
+                    <form action="/support/blocks/<%= blockTargetId %>" method="POST" class="m-0">
+                        <input type="hidden" name="isBlocked" value="true">
+                        <button type="submit" class="btn btn-danger px-4">
+                            <i class="bi bi-ban me-2" aria-hidden="true"></i>Block User
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+<% } %>
 
 <script>
 document.addEventListener('DOMContentLoaded', () => {

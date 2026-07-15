@@ -1174,7 +1174,24 @@ Centre; aligned the case conversation with the Student Messages stream pattern,
 without its marketplace-only Report message or sent/read controls, and grouped
 messages by Today, Yesterday, weekday, and abbreviated full-date separators;
 moved the conversation canvas from the grey inset surface to the card surface;
-attached reply evidence to the existing reply form; and
+removed Case Summary header, metadata, and action dividers; applied Title Case to its labels
+and actions; replaced ambiguous right chevrons with Reply/Review cues; replaced
+the full yellow action fill with a 3px Tuscan Sun hover/focus rail; top-aligned
+the action icon/title/cue columns; raised Case Summary subheadings and supporting
+copy to the readable support-text size; aligned Safety Guidance to the same
+icon/text grid; restored right disclosure chevrons now that both actions reveal
+a defined next step; remapped the safety link from Tuscan Sun to the Glaucous
+information accent and made the download control neutral until hover/focus;
+then moved Download Case Summary onto the canonical `btn btn-uc-subtle` role,
+removed the safety-link arrow, centered the action chevrons, and moved their
+Tuscan Sun hover/focus rail from the side to the bottom; removed the rail and
+chevron transitions so the state appears immediately like the other simple
+hover lines; removed the resting underline from View Safety Guidelines and kept
+it only for hover/focus;
+removed the duplicate resolved/reopen wording;
+moved blocking behind the shared
+destructive-confirmation modal; attached reply evidence to the existing reply
+form; and
 kept current routes, field names, access rules, status meanings, blocking,
 withdrawal, and reply-driven reopening intact. Case-summary export is generated
 as a client-side text file and does not imply a server PDF contract.
