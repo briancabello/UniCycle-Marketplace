@@ -1381,14 +1381,21 @@ Private Evidence upload now uses the same JSON-first progressive enhancement,
 including file-size and file-type failures from the Multer boundary. Successful
 uploads insert reusable server-rendered row and removal-modal fragments, reset the
 file input, and update counts and limits in place. Success and error alerts live
-inside the disclosure with equal 12px padding on all four sides; both have a close
-control, success fades after six seconds, and errors remain until
+inside the disclosure with optical 8px vertical and 12px outer horizontal
+padding. The 16px close control is absolutely centered at the 12px right inset,
+with message clearance reserved separately so its 44px hit target cannot inflate
+the alert height. Both tones have a close control; success fades after six seconds, and errors remain until
 dismissed. The desktop Case Summary collapsed preference is stored per browser
 session so fallback refreshes do not reopen it; the mobile drawer remains transient.
 Removed the remaining tab-oriented markup and CSS names, added one semantic
 divider between Case Status and the continuous Case Details body, and made an
 opened case begin at the bottom of that body without forcing textarea focus.
 Reduced the shared Messages and Support date-divider margin to `--UC-SPACE-2`.
+Compact evidence rows remain a single operational row through the 36rem
+container range: file at left, status at the exact center, and Download/X at
+right, with an 8px column gap and filename truncation absorbing width pressure.
+Only at 22rem and below do filename and actions share the first row while status
+stays centered across the second, preventing overlap on genuinely narrow panes.
 
 Rule updated:
 Case Details must present one lifecycle truth, keep the message stream as the

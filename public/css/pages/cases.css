@@ -2123,9 +2123,13 @@
     display: flex;
     font-size: var(--UC-TYPE-SUPPORT);
     gap: var(--UC-SPACE-2);
+    line-height: 1.4;
     margin-bottom: var(--UC-SPACE-3);
     opacity: 1;
-    padding: var(--UC-SPACE-3);
+    padding-block: var(--UC-SPACE-2);
+    padding-inline-end: calc(var(--UC-SPACE-3) + 1rem + var(--UC-SPACE-2));
+    padding-inline-start: var(--UC-SPACE-3);
+    position: relative;
     transform: translateY(0);
     transition:
         opacity var(--UC-MOTION-FAST) var(--UC-EASE-OUT),
@@ -2163,11 +2167,13 @@
     display: inline-flex;
     flex: 0 0 auto;
     height: 1rem;
+    inset-inline-end: var(--UC-SPACE-3);
     justify-content: center;
     line-height: 1;
-    margin-inline-start: auto;
     padding: 0;
-    position: relative;
+    position: absolute;
+    top: 50%;
+    translate: 0 -50%;
     width: 1rem;
 }
 
@@ -2279,7 +2285,7 @@
     font-size: var(--UC-TYPE-CAPTION);
     gap: var(--UC-SPACE-1);
     grid-area: status;
-    justify-self: center;
+    place-self: center;
     white-space: nowrap;
 }
 
@@ -2422,17 +2428,16 @@
 
 @container (max-width: 36rem) {
     .case-attachment-list li {
-        align-items: center;
         gap: var(--UC-SPACE-2);
-        grid-template-areas:
-            "file"
-            "status"
-            "actions";
-        grid-template-columns: minmax(0, 1fr);
     }
+}
 
-    .case-evidence-item-actions {
-        justify-self: end;
+@container (max-width: 22rem) {
+    .case-attachment-list li {
+        grid-template-areas:
+            "file actions"
+            "status status";
+        grid-template-columns: minmax(0, 1fr) auto;
     }
 }
 
