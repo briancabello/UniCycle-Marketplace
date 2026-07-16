@@ -322,7 +322,7 @@
                                         aria-label="Actions for <%= transaction.title %>">
                                     <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
                                 </button>
-                                <ul class="dropdown-menu dropdown-menu-end">
+                                <ul class="dropdown-menu dropdown-menu-end admin-action-menu">
                                     <% if (transaction.buyerThreadId) { %>
                                         <li>
                                             <a class="dropdown-item" href="/dashboard/messages?thread=<%= transaction.buyerThreadId %>">

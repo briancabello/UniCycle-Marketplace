@@ -777,7 +777,7 @@
     list-style: none;
 }
 
-.recent-transactions-list li + li {
+.recent-transactions-list > li + li {
     border-top: 0.5px solid var(--UC-BORDER);
 }
 
