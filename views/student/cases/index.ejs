@@ -196,6 +196,13 @@
         },
         { label: finalStageLabel, date: finalStageDate }
     ] : [];
+    const activeStatusStage = statusStages[selectedStatusStage] || null;
+    const detailStatusLabel = activeStatusStage?.label || selectedCase?.publicStatus || 'Submitted';
+    const detailStatusTone = selectedStatusStage === statusStages.length - 1
+        ? getStatusTone(selectedCase)
+        : selectedCase?.internalStatus === 'waiting_on_requester'
+            ? 'is-waiting'
+            : 'is-open';
     const isResolvedCase = selectedCase && ['resolved', 'closed'].includes(selectedCase.internalStatus);
     const isEvidenceOpen = selectedCase && !['resolved', 'closed', 'withdrawn'].includes(selectedCase.internalStatus);
 %>
@@ -387,10 +394,20 @@
                             <% } %>
                         </section>
 
-                        <button type="button" class="case-summary-download" data-download-case-summary data-case-reference="<%= selectedCase.reference %>">
-                            <i class="bi bi-download" aria-hidden="true"></i>
-                            <span>Download Case Summary</span>
-                        </button>
+                        <div class="case-summary-utilities" aria-label="Case summary utilities">
+                            <button type="button" class="case-summary-download" data-download-case-summary data-case-reference="<%= selectedCase.reference %>">
+                                <i class="bi bi-download" aria-hidden="true"></i>
+                                <span>Download Case Summary</span>
+                            </button>
+                            <% if (canWithdraw(selectedCase)) { %>
+                                <form id="withdrawCaseForm" action="/support/cases/<%= selectedCase.id %>/withdraw" method="POST" data-confirm-withdraw>
+                                    <button type="submit" class="case-summary-withdraw">
+                                        <i class="bi bi-x-circle" aria-hidden="true"></i>
+                                        <span>Withdraw Report</span>
+                                    </button>
+                                </form>
+                            <% } %>
+                        </div>
                     </div>
                 </aside>
             <% } %>
@@ -405,10 +422,10 @@
                         <div class="case-detail-title">
                             <div class="case-detail-identity">
                                 <span class="case-reference"><%= selectedCase.reference %> · <%= caseTypeLabel(selectedCase) %></span>
-                                <span class="case-status <%= getStatusTone(selectedCase) %>"><%= selectedCase.publicStatus %></span>
+                                <span class="case-status <%= detailStatusTone %>"><%= detailStatusLabel %></span>
                             </div>
                             <h2><%= caseDisplaySubject(selectedCase) %></h2>
-                            <% if (conversationSubject?.conversation || listingSubject?.listing || canWithdraw(selectedCase)) { %>
+                            <% if (conversationSubject?.conversation || listingSubject?.listing) { %>
                                 <div class="case-detail-title-meta">
                                     <% if (conversationSubject?.conversation) { %>
                                         <a href="/dashboard/messages?thread=<%= conversationSubject.conversation.id %>" class="case-detail-linked-context">
@@ -421,12 +438,6 @@
                                             <span>Linked Listing: <%= listingSubject.listing.title %></span>
                                             <span class="visually-hidden"> (opens in a new tab)</span>
                                         </a>
-                                    <% } %>
-                                    <% if (canWithdraw(selectedCase)) { %>
-                                        <button type="submit" form="withdrawCaseForm" class="case-detail-withdraw-action">
-                                            <i class="bi bi-x-circle" aria-hidden="true"></i>
-                                            <span>Withdraw Report</span>
-                                        </button>
                                     <% } %>
                                 </div>
                             <% } %>
@@ -459,15 +470,8 @@
                         </ol>
                     </section>
 
-                    <div class="case-detail-tabs-row">
-                        <div class="case-detail-tabs" role="tablist" aria-label="Case detail sections">
-                            <button type="button" role="tab" class="is-active" id="case-tab-conversation" aria-controls="case-tab-panel-conversation" aria-selected="true" data-case-tab="conversation">Conversation</button>
-                            <button type="button" role="tab" id="case-tab-evidence" aria-controls="case-tab-panel-evidence" aria-selected="false" data-case-tab="evidence">Private Evidence (<%= selectedAttachments.length %>)</button>
-                        </div>
-                    </div>
-
-                    <div class="case-tab-panels">
-                        <section id="case-tab-panel-conversation" class="case-tab-panel case-tab-panel--conversation" role="tabpanel" aria-labelledby="case-tab-conversation" data-case-panel="conversation">
+                    <div class="case-detail-body" data-case-detail-body>
+                        <section class="case-conversation-section" aria-label="Case conversation">
                             <div class="message-stream case-message-stream" aria-live="polite">
                                 <%
                                 let previousMessageDateKey = null;
@@ -507,41 +511,36 @@
                                 <% }) %>
                             </div>
 
-                            <% if (canWithdraw(selectedCase)) { %>
-                                <form id="withdrawCaseForm" action="/support/cases/<%= selectedCase.id %>/withdraw" method="POST" data-confirm-withdraw></form>
-                            <% } %>
-
-                            <form id="caseReplyComposer" action="/support/cases/<%= selectedCase.id %>/reply" method="POST" enctype="multipart/form-data" class="case-compose case-reply-composer">
-                                <div class="case-reply-heading">
-                                    <label for="caseReply" class="form-label">Reply</label>
-                                    <span class="case-meta"><%= isResolvedCase ? 'Sending a reply reopens this case' : 'Visible to case participants' %></span>
-                                </div>
-                                <div class="case-reply-field">
-                                    <textarea id="caseReply" name="body" class="form-control" rows="3" placeholder="Write your reply." maxlength="2000" aria-describedby="caseReplyCharacterCount" required></textarea>
-                                    <span id="caseReplyCharacterCount" class="case-reply-character-count">2000 LEFT</span>
-                                </div>
-                                <div class="case-reply-actions">
-                                    <button type="submit" class="btn btn-uc-main px-4"><i class="bi bi-send" aria-hidden="true"></i><span>Send reply</span></button>
-                                </div>
-                            </form>
-                        </section>
-
-                        <section id="case-tab-panel-evidence" class="case-tab-panel" role="tabpanel" aria-labelledby="case-tab-evidence" data-case-panel="evidence" hidden>
+                            <details id="case-private-evidence" class="case-evidence-disclosure" <%= openEvidence ? 'open' : '' %>>
+                                <summary>
+                                    <span class="case-evidence-disclosure-heading">
+                                        <i class="bi bi-lock" aria-hidden="true"></i>
+                                        <span>Private Evidence</span>
+                                    </span>
+                                    <span class="case-evidence-disclosure-meta">
+                                        <span><%= selectedAttachments.length %> file<%= selectedAttachments.length === 1 ? '' : 's' %></span>
+                                        <i class="bi bi-chevron-down" aria-hidden="true"></i>
+                                    </span>
+                                </summary>
+                                <div class="case-evidence-disclosure-body">
                             <p class="case-panel-intro">Files attached to this case are visible only to authorized case participants and staff.</p>
                             <% if (selectedAttachments.length) { %>
                                 <ul class="case-attachment-list">
                                     <% selectedAttachments.forEach((attachment) => { %>
-                                        <li class="<%= isEvidenceOpen && !attachment.receivedAt && String(attachment.uploadedBy) === String(user.id) ? 'has-remove-action' : '' %>">
-                                            <span class="case-evidence-file"><i class="bi <%= attachment.receivedAt ? 'bi-check-circle-fill' : 'bi-file-earmark' %>" aria-hidden="true"></i><span><%= attachment.originalFilename %></span></span>
-                                            <span class="case-evidence-item-actions">
-                                                <span class="case-evidence-receipt <%= attachment.receivedAt ? 'is-received' : '' %>">
-                                                    <% if (attachment.receivedAt) { %><i class="bi bi-check-lg" aria-hidden="true"></i><% } %>
-                                                    <span><%= attachment.receivedAt ? 'Received by Support' : 'Awaiting Confirmation' %></span>
+                                        <li>
+                                            <span class="case-evidence-file">
+                                                <i class="bi bi-file-earmark" aria-hidden="true"></i>
+                                                <span class="case-evidence-file-copy">
+                                                    <span class="case-evidence-filename"><%= attachment.originalFilename %></span>
+                                                    <span class="case-evidence-receipt <%= attachment.receivedAt ? 'is-received' : '' %>">
+                                                        <% if (attachment.receivedAt) { %><i class="bi bi-check-lg" aria-hidden="true"></i><% } %>
+                                                        <span><%= attachment.storageStatus !== 'active' ? 'Scanning' : attachment.receivedAt ? 'Received by Support' : 'Awaiting Confirmation' %></span>
+                                                    </span>
                                                 </span>
+                                            </span>
+                                            <span class="case-evidence-item-actions">
                                                 <% if (attachment.storageStatus === 'active') { %>
                                                     <a class="case-evidence-download" href="/support/evidence/<%= attachment.id %>" target="_blank" rel="noopener">Download<span class="visually-hidden"> <%= attachment.originalFilename %></span></a>
-                                                <% } else { %>
-                                                    <span class="case-meta">Scanning</span>
                                                 <% } %>
                                                 <% if (isEvidenceOpen && !attachment.receivedAt && String(attachment.uploadedBy) === String(user.id)) { %>
                                                     <button type="button" class="case-evidence-remove" data-bs-toggle="modal" data-bs-target="#removeEvidenceModal<%= attachment.id %>" aria-label="Remove <%= attachment.originalFilename %>" title="Remove Evidence"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
@@ -594,6 +593,22 @@
                             <% } else { %>
                                 <p class="case-evidence-limit">You have reached the limit of five private evidence files.</p>
                             <% } %>
+                                </div>
+                            </details>
+
+                            <form id="caseReplyComposer" action="/support/cases/<%= selectedCase.id %>/reply" method="POST" enctype="multipart/form-data" class="case-compose case-reply-composer">
+                                <div class="case-reply-heading">
+                                    <label for="caseReply" class="form-label">Reply</label>
+                                    <span class="case-meta"><%= isResolvedCase ? 'Sending a reply reopens this case' : 'Visible to case participants' %></span>
+                                </div>
+                                <div class="case-reply-field">
+                                    <textarea id="caseReply" name="body" class="form-control" rows="3" placeholder="Write your reply." maxlength="2000" aria-describedby="caseReplyCharacterCount" required></textarea>
+                                    <span id="caseReplyCharacterCount" class="case-reply-character-count">2000 LEFT</span>
+                                </div>
+                                <div class="case-reply-actions">
+                                    <button type="submit" class="btn btn-uc-main px-4"><i class="bi bi-send" aria-hidden="true"></i><span>Send reply</span></button>
+                                </div>
+                            </form>
                         </section>
 
                     </div>
@@ -658,8 +673,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const sortMenu = document.getElementById('caseSortMenu');
     const sortLabel = document.getElementById('caseSortLabel');
     const workspace = document.getElementById('studentCaseWorkspace');
-    const caseTabButtons = Array.from(document.querySelectorAll('[data-case-tab]'));
-    const caseTabPanels = Array.from(document.querySelectorAll('[data-case-panel]'));
+    const caseDetailBody = document.querySelector('[data-case-detail-body]');
     const caseReply = document.getElementById('caseReply');
     const caseReplyCharacterCount = document.getElementById('caseReplyCharacterCount');
     let activeType = 'all';
@@ -736,32 +750,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    const selectCaseTab = (name, moveFocus = false) => {
-        caseTabButtons.forEach((button) => {
-            const isActive = button.dataset.caseTab === name;
-            button.classList.toggle('is-active', isActive);
-            button.setAttribute('aria-selected', String(isActive));
-            if (isActive && moveFocus) button.focus();
-        });
-        caseTabPanels.forEach((panel) => {
-            panel.hidden = panel.dataset.casePanel !== name;
-        });
-    };
-
-    caseTabButtons.forEach((button, index) => {
-        button.addEventListener('click', () => selectCaseTab(button.dataset.caseTab));
-        button.addEventListener('keydown', (event) => {
-            if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
-            event.preventDefault();
-            let targetIndex = index;
-            if (event.key === 'ArrowRight') targetIndex = (index + 1) % caseTabButtons.length;
-            if (event.key === 'ArrowLeft') targetIndex = (index - 1 + caseTabButtons.length) % caseTabButtons.length;
-            if (event.key === 'Home') targetIndex = 0;
-            if (event.key === 'End') targetIndex = caseTabButtons.length - 1;
-            selectCaseTab(caseTabButtons[targetIndex].dataset.caseTab, true);
-        });
-    });
-
     if (caseReply && caseReplyCharacterCount) {
         const updateCaseReplyCharacterCount = () => {
             const maximumLength = caseReply.maxLength > 0 ? caseReply.maxLength : 2000;
@@ -772,6 +760,14 @@ document.addEventListener('DOMContentLoaded', () => {
         caseReply.addEventListener('input', updateCaseReplyCharacterCount);
         updateCaseReplyCharacterCount();
     }
+
+    const scrollCaseDetailToLatest = () => {
+        if (!caseDetailBody) return;
+        caseDetailBody.scrollTo({ top: caseDetailBody.scrollHeight, behavior: 'auto' });
+    };
+
+    requestAnimationFrame(scrollCaseDetailToLatest);
+    window.addEventListener('load', scrollCaseDetailToLatest, { once: true });
 
     document.querySelectorAll('[data-case-summary-toggle]').forEach((button) => {
         button.addEventListener('click', () => {
@@ -790,7 +786,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.querySelectorAll('[data-reopen-case]').forEach((button) => {
         button.addEventListener('click', () => {
-            selectCaseTab('conversation');
             workspace?.classList.remove('is-summary-open');
             const composer = document.getElementById('caseReplyComposer');
             composer?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -821,11 +816,6 @@ document.addEventListener('DOMContentLoaded', () => {
             URL.revokeObjectURL(url);
         });
     });
-
-    const requestedCaseTab = new URLSearchParams(window.location.search).get('tab');
-    if (caseTabButtons.some((button) => button.dataset.caseTab === requestedCaseTab)) {
-        selectCaseTab(requestedCaseTab);
-    }
 
     updateFilters();
 });

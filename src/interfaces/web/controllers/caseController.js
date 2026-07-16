@@ -148,6 +148,7 @@ export const createCaseController = ({ caseUseCases }) => ({
                 title: 'My Support Cases',
                 cases: listResult.value.cases,
                 selectedCase,
+                openEvidence: req.query.tab === 'evidence',
                 ...formOptions,
                 user: req.user
             });

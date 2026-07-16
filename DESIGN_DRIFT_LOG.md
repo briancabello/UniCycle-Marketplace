@@ -1309,6 +1309,48 @@ Files affected:
 `views/student/cases/index.ejs`, `public/css/pages/cases.css`,
 `.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
 
+## Student case status and evidence context (2026-07-16)
+
+Date: 2026-07-16
+Component/page: Student Support case detail workspace.
+
+Observed inconsistency:
+The Case Details badge could show a different public-status label from the active
+timeline milestone. Conversation and Private Evidence were separate tabs, which
+forced students to leave the message context while reviewing or uploading files.
+Evidence rows spread filename, receipt state, download, and removal across the
+full width. Withdraw Report also sat beside linked conversation context in the
+title block, increasing the chance of selecting a destructive action by mistake.
+
+Correction:
+Derived the Case Details status badge from the same active milestone used by the
+timeline. Kept the conversation stream permanently visible and replaced the
+evidence tab with an inline native disclosure between the stream and reply
+composer. Grouped each file icon, filename, and receipt state on the left, with
+Download and a 16px red X inside its 44px target on the right. Narrow Case
+Details panes stack those two zones through the existing container context so
+the filename is not compressed by the actions. Moved the guarded Withdraw Report
+form to the Case Summary utility group beside Download Case Summary. Existing
+routes, form fields, authorization, storage lifecycle, and confirmation behavior
+remain unchanged; the existing `?tab=evidence` redirect now opens the disclosure.
+Removed the remaining tab-oriented markup and CSS names, added one semantic
+divider between Case Status and the continuous Case Details body, and made an
+opened case begin at the bottom of that body without forcing textarea focus.
+Reduced the shared Messages and Support date-divider margin to `--UC-SPACE-2`.
+
+Rule updated:
+Case Details must present one lifecycle truth, keep the message stream as the
+master context, treat evidence as a supporting disclosure, group attachment
+metadata and actions into two zones, and isolate the destructive withdrawal
+action from linked context. Continuous detail regions must not retain obsolete
+tab semantics, and initial case entry should expose the latest actionable area.
+
+Files affected:
+`src/interfaces/web/controllers/caseController.js`,
+`views/student/cases/index.ejs`, `public/css/pages/cases.css`,
+`public/css/pages/messaging.css`,
+`.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
+
 ### Student Case Status label and connector correction (July 15, 2026)
 
 Drift observed:
