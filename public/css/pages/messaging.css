@@ -132,6 +132,7 @@
 }
 
 .message-workspace {
+    border-radius: var(--UC-RADIUS-MD);
     display: grid;
     grid-template-columns: minmax(18rem, 22rem) minmax(0, 1fr);
     height: calc(100dvh - var(--UC-HEADER-HEIGHT) - var(--UC-SPACE-6) - 2.5rem);
@@ -659,7 +660,7 @@
     font-size: 0.68rem;
     font-weight: var(--UC-FONT-WEIGHT-EXTRABOLD);
     padding: 0.25rem 0.6rem;
-    border-radius: 4px;
+    border-radius: var(--UC-RADIUS-SM);
     line-height: 1;
     display: inline-flex;
     align-items: center;
