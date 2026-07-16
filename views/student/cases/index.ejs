@@ -511,7 +511,7 @@
                                 <% }) %>
                             </div>
 
-                            <details id="case-private-evidence" class="case-evidence-disclosure" <%= openEvidence ? 'open' : '' %>>
+                            <details id="case-private-evidence" class="case-evidence-disclosure">
                                 <summary>
                                     <span class="case-evidence-disclosure-heading">
                                         <i class="bi bi-lock" aria-hidden="true"></i>
@@ -524,64 +524,21 @@
                                 </summary>
                                 <div class="case-evidence-disclosure-body">
                             <p class="case-panel-intro">Files attached to this case are visible only to authorized case participants and staff.</p>
-                            <div class="case-evidence-feedback" data-evidence-feedback role="status" aria-live="polite" tabindex="-1" hidden>
-                                <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+                            <div class="case-evidence-feedback" data-evidence-feedback role="status" aria-live="polite" hidden>
+                                <i class="bi bi-check-circle-fill" data-evidence-feedback-icon aria-hidden="true"></i>
                                 <span data-evidence-feedback-message></span>
+                                <button type="button" class="case-evidence-feedback-dismiss" data-evidence-feedback-dismiss aria-label="Dismiss private evidence notification">
+                                    <i class="bi bi-x-lg" aria-hidden="true"></i>
+                                </button>
                             </div>
-                            <% if (selectedAttachments.length) { %>
-                                <ul class="case-attachment-list" data-evidence-list>
-                                    <% selectedAttachments.forEach((attachment) => { %>
-                                        <li data-evidence-item="<%= attachment.id %>">
-                                            <span class="case-evidence-file">
-                                                <i class="bi bi-file-earmark" aria-hidden="true"></i>
-                                                <span class="case-evidence-file-copy">
-                                                    <span class="case-evidence-filename" title="<%= attachment.originalFilename %>"><%= attachment.originalFilename %></span>
-                                                </span>
-                                            </span>
-                                            <span class="case-evidence-status <%= attachment.receivedAt ? 'is-received' : '' %>">
-                                                <% if (attachment.receivedAt) { %><i class="bi bi-check-lg" aria-hidden="true"></i><% } %>
-                                                <span><%= attachment.receivedAt ? 'Received by Support' : attachment.storageStatus !== 'active' ? 'Scanning' : 'Awaiting confirmation' %></span>
-                                            </span>
-                                            <span class="case-evidence-item-actions">
-                                                <% if (attachment.storageStatus === 'active') { %>
-                                                    <a class="case-evidence-download" href="/support/evidence/<%= attachment.id %>" target="_blank" rel="noopener">Download<span class="visually-hidden"> <%= attachment.originalFilename %></span></a>
-                                                <% } %>
-                                                <% if (isEvidenceOpen && !attachment.receivedAt && String(attachment.uploadedBy) === String(user.id)) { %>
-                                                    <button type="button" class="case-evidence-remove" data-bs-toggle="modal" data-bs-target="#removeEvidenceModal<%= attachment.id %>" aria-label="Remove <%= attachment.originalFilename %>" title="Remove Evidence"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
-                                                <% } %>
-                                            </span>
-                                        </li>
-                                    <% }) %>
-                                </ul>
-                                <% selectedAttachments.filter((attachment) => isEvidenceOpen && !attachment.receivedAt && String(attachment.uploadedBy) === String(user.id)).forEach((attachment) => { %>
-                                    <div class="modal fade" id="removeEvidenceModal<%= attachment.id %>" tabindex="-1" aria-labelledby="removeEvidenceModalLabel<%= attachment.id %>" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
-                                        <div class="modal-dialog modal-dialog-centered">
-                                            <div class="modal-content">
-                                                <div class="modal-header border-0 pb-3 d-flex align-items-center gap-3">
-                                                    <div class="modal-alert-icon flex-shrink-0"><i class="bi bi-exclamation-triangle fs-5" aria-hidden="true"></i></div>
-                                                    <div>
-                                                        <h5 class="modal-title fw-bold" id="removeEvidenceModalLabel<%= attachment.id %>">Remove Private Evidence</h5>
-                                                        <p class="text-muted small mb-0">This file is still awaiting Support confirmation.</p>
-                                                    </div>
-                                                </div>
-                                                <div class="modal-divider"></div>
-                                                <div class="modal-body py-4">
-                                                    <p class="mb-2">Remove <strong><%= attachment.originalFilename %></strong> from this case?</p>
-                                                    <p class="text-muted small mb-0">You can upload another file afterward. Once Support confirms receipt, only authorized staff can remove it.</p>
-                                                    <p class="case-evidence-remove-error" data-remove-evidence-error role="alert" hidden></p>
-                                                </div>
-                                                <div class="modal-divider"></div>
-                                                <div class="modal-footer border-0 pt-4 pb-3 d-flex justify-content-end align-items-center gap-2">
-                                                    <button type="button" class="btn btn-uc-subtle px-4" data-bs-dismiss="modal">Cancel</button>
-                                                    <form action="/support/cases/<%= selectedCase.id %>/evidence/<%= attachment.id %>/delete" method="POST" class="m-0" data-remove-evidence-form data-evidence-item-id="<%= attachment.id %>">
-                                                        <button type="submit" class="btn btn-danger px-4" data-remove-evidence-submit><i class="bi bi-trash me-2" aria-hidden="true"></i><span data-remove-evidence-label>Remove Evidence</span></button>
-                                                    </form>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
+                            <ul class="case-attachment-list" data-evidence-list <%= selectedAttachments.length ? '' : 'hidden' %>>
+                                <% selectedAttachments.forEach((attachment) => { %>
+                                    <%- include('_evidence-row', { attachment, isEvidenceOpen, user }) %>
                                 <% }) %>
-                            <% } %>
+                            </ul>
+                            <% selectedAttachments.filter((attachment) => isEvidenceOpen && !attachment.receivedAt && String(attachment.uploadedBy) === String(user.id)).forEach((attachment) => { %>
+                                <%- include('_evidence-remove-modal', { attachment, caseId: selectedCase.id }) %>
+                            <% }) %>
                             <div class="case-evidence-empty-state" data-evidence-empty-state <%= selectedAttachments.length ? 'hidden' : '' %>><i class="bi bi-lock" aria-hidden="true"></i><p>No private evidence has been added yet.</p></div>
                             <% if (!isEvidenceOpen) { %>
                                 <p class="case-evidence-locked"><i class="bi bi-lock" aria-hidden="true"></i><span>Reopen this case to upload or remove private evidence.</span></p>
@@ -590,7 +547,7 @@
                                     <label for="evidenceUploadInput" class="visually-hidden">Choose Private Evidence File</label>
                                     <div class="case-evidence-upload-controls">
                                         <input id="evidenceUploadInput" name="evidence" type="file" class="form-control case-evidence-file-input" accept="image/jpeg,image/png,image/webp,application/pdf" required>
-                                        <button type="submit" class="btn btn-uc-main"><i class="bi bi-upload" aria-hidden="true"></i><span>Upload File</span></button>
+                                        <button type="submit" class="btn btn-uc-main" data-evidence-upload-submit><i class="bi bi-upload" aria-hidden="true"></i><span data-evidence-upload-label>Upload File</span></button>
                                     </div>
                                     <small>JPG, PNG, WebP, or PDF; maximum 5 MB.</small>
                                 </form>
@@ -685,11 +642,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const evidenceUploadForm = document.querySelector('[data-evidence-upload-form]');
     const evidenceLimit = document.querySelector('[data-evidence-limit]');
     const evidenceFeedback = document.querySelector('[data-evidence-feedback]');
+    const evidenceFeedbackDismiss = document.querySelector('[data-evidence-feedback-dismiss]');
     const caseReply = document.getElementById('caseReply');
     const caseReplyCharacterCount = document.getElementById('caseReplyCharacterCount');
+    const desktopSummaryMedia = window.matchMedia('(min-width: 1280px)');
+    const summaryStorageKey = 'unicycle:support-case-summary-collapsed';
     let activeType = 'all';
     let activeStatus = 'all';
     let searchTerm = '';
+    let evidenceFeedbackTimer = null;
 
     const updateFilters = () => {
         let count = 0;
@@ -789,19 +750,52 @@ document.addEventListener('DOMContentLoaded', () => {
         document.querySelectorAll('[data-evidence-summary-count]').forEach((element) => {
             element.textContent = `${fileCount} item${fileCount === 1 ? '' : 's'}`;
         });
+        if (evidenceList) evidenceList.hidden = fileCount === 0;
         if (evidenceEmptyState) evidenceEmptyState.hidden = fileCount !== 0;
         if (evidenceUploadForm) evidenceUploadForm.hidden = fileCount >= 5;
         if (evidenceLimit) evidenceLimit.hidden = fileCount < 5;
     };
 
-    const showEvidenceSuccess = (message) => {
+    const dismissEvidenceFeedback = () => {
         if (!evidenceFeedback) return;
-        const messageElement = evidenceFeedback.querySelector('[data-evidence-feedback-message]');
-        if (messageElement) messageElement.textContent = message;
-        evidenceFeedback.hidden = false;
+        if (evidenceFeedbackTimer) window.clearTimeout(evidenceFeedbackTimer);
+        evidenceFeedbackTimer = null;
+        evidenceFeedback.classList.add('is-hiding');
+        const finishDismissal = () => {
+            evidenceFeedback.hidden = true;
+            evidenceFeedback.classList.remove('is-hiding');
+        };
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            finishDismissal();
+            return;
+        }
+        window.setTimeout(finishDismissal, 180);
     };
 
-    document.querySelectorAll('[data-remove-evidence-form]').forEach((form) => {
+    const showEvidenceFeedback = (message, tone = 'success') => {
+        if (!evidenceFeedback) return;
+        if (evidenceFeedbackTimer) window.clearTimeout(evidenceFeedbackTimer);
+        const messageElement = evidenceFeedback.querySelector('[data-evidence-feedback-message]');
+        const icon = evidenceFeedback.querySelector('[data-evidence-feedback-icon]');
+        if (messageElement) messageElement.textContent = message;
+        if (icon) {
+            icon.className = tone === 'error' ? 'bi bi-exclamation-circle-fill' : 'bi bi-check-circle-fill';
+        }
+        evidenceFeedback.classList.toggle('is-error', tone === 'error');
+        evidenceFeedback.classList.remove('is-hiding');
+        evidenceFeedback.setAttribute('role', tone === 'error' ? 'alert' : 'status');
+        evidenceFeedback.setAttribute('aria-live', tone === 'error' ? 'assertive' : 'polite');
+        evidenceFeedback.hidden = false;
+        if (tone === 'success') {
+            evidenceFeedbackTimer = window.setTimeout(dismissEvidenceFeedback, 6000);
+        }
+    };
+
+    evidenceFeedbackDismiss?.addEventListener('click', dismissEvidenceFeedback);
+
+    const bindEvidenceRemovalForm = (form) => {
+        if (!form || form.dataset.evidenceRemovalBound === 'true') return;
+        form.dataset.evidenceRemovalBound = 'true';
         form.addEventListener('submit', async (event) => {
             if (!window.fetch) return;
             event.preventDefault();
@@ -833,11 +827,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 evidenceList?.querySelector(`[data-evidence-item="${form.dataset.evidenceItemId}"]`)?.remove();
                 updateEvidenceState();
-                showEvidenceSuccess(payload.message || 'Private evidence removed.');
+                showEvidenceFeedback(payload.message || 'Private evidence removed.');
 
                 const finishRemoval = () => {
                     modal?.remove();
-                    evidenceFeedback?.focus({ preventScroll: true });
                 };
                 if (modal && window.bootstrap?.Modal) {
                     modal.addEventListener('hidden.bs.modal', finishRemoval, { once: true });
@@ -857,19 +850,96 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (submitLabel) submitLabel.textContent = 'Remove Evidence';
             }
         });
+    };
+
+    document.querySelectorAll('[data-remove-evidence-form]').forEach(bindEvidenceRemovalForm);
+
+    evidenceUploadForm?.addEventListener('submit', async (event) => {
+        if (!window.fetch) return;
+        event.preventDefault();
+        const submitButton = evidenceUploadForm.querySelector('[data-evidence-upload-submit]');
+        const submitLabel = evidenceUploadForm.querySelector('[data-evidence-upload-label]');
+        if (submitButton) {
+            submitButton.disabled = true;
+            submitButton.setAttribute('aria-busy', 'true');
+        }
+        if (submitLabel) submitLabel.textContent = 'Uploading…';
+        evidenceUploadForm.setAttribute('aria-busy', 'true');
+
+        try {
+            const response = await fetch(evidenceUploadForm.action, {
+                method: 'POST',
+                body: new FormData(evidenceUploadForm),
+                credentials: 'same-origin',
+                headers: {
+                    Accept: 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            });
+            const isJson = response.headers.get('content-type')?.includes('application/json');
+            const payload = isJson ? await response.json() : null;
+            if (!response.ok || !payload?.ok) {
+                throw new Error(payload?.message || 'Unable to upload this private evidence.');
+            }
+
+            const rowTemplate = document.createElement('template');
+            const modalTemplate = document.createElement('template');
+            rowTemplate.innerHTML = String(payload.rowHtml || '').trim();
+            modalTemplate.innerHTML = String(payload.modalHtml || '').trim();
+            const row = rowTemplate.content.firstElementChild;
+            const modal = modalTemplate.content.firstElementChild;
+            if (!row || !modal || !evidenceList) {
+                throw new Error('The file was uploaded, but its updated evidence row could not be displayed. Refresh this case to continue.');
+            }
+
+            evidenceList.append(row);
+            document.body.append(modal);
+            bindEvidenceRemovalForm(modal.querySelector('[data-remove-evidence-form]'));
+            evidenceUploadForm.reset();
+            updateEvidenceState();
+            showEvidenceFeedback(payload.message || 'Private evidence uploaded. Awaiting Support confirmation.');
+        } catch (error) {
+            showEvidenceFeedback(error.message, 'error');
+        } finally {
+            evidenceUploadForm.removeAttribute('aria-busy');
+            if (submitButton) {
+                submitButton.disabled = false;
+                submitButton.removeAttribute('aria-busy');
+            }
+            if (submitLabel) submitLabel.textContent = 'Upload File';
+        }
     });
+
+    const syncDesktopSummaryState = (isCollapsed) => {
+        if (!workspace) return;
+        workspace.classList.toggle('is-summary-collapsed', isCollapsed);
+        document.querySelectorAll('[data-case-summary-toggle]').forEach((candidate) => candidate.setAttribute('aria-expanded', String(!isCollapsed)));
+        document.querySelector('.case-summary-toggle')?.setAttribute('aria-label', isCollapsed ? 'Expand case summary' : 'Collapse case summary');
+    };
+
+    if (workspace && desktopSummaryMedia.matches) {
+        try {
+            syncDesktopSummaryState(window.sessionStorage.getItem(summaryStorageKey) === 'true');
+        } catch {
+            syncDesktopSummaryState(false);
+        }
+    }
 
     document.querySelectorAll('[data-case-summary-toggle]').forEach((button) => {
         button.addEventListener('click', () => {
             if (!workspace) return;
-            if (window.matchMedia('(max-width: 1279.98px)').matches) {
+            if (!desktopSummaryMedia.matches) {
                 const isOpen = workspace.classList.toggle('is-summary-open');
                 document.querySelectorAll('[data-case-summary-toggle]').forEach((candidate) => candidate.setAttribute('aria-expanded', String(isOpen)));
                 document.querySelector('.case-summary-toggle')?.setAttribute('aria-label', isOpen ? 'Close case summary' : 'Open case summary');
             } else {
-                const isCollapsed = workspace.classList.toggle('is-summary-collapsed');
-                document.querySelectorAll('[data-case-summary-toggle]').forEach((candidate) => candidate.setAttribute('aria-expanded', String(!isCollapsed)));
-                document.querySelector('.case-summary-toggle')?.setAttribute('aria-label', isCollapsed ? 'Expand case summary' : 'Collapse case summary');
+                const isCollapsed = !workspace.classList.contains('is-summary-collapsed');
+                syncDesktopSummaryState(isCollapsed);
+                try {
+                    window.sessionStorage.setItem(summaryStorageKey, String(isCollapsed));
+                } catch {
+                    // Keep the in-page toggle usable when session storage is unavailable.
+                }
             }
         });
     });

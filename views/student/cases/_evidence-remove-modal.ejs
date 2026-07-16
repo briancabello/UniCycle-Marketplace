@@ -1,0 +1,26 @@
+<div class="modal fade" id="removeEvidenceModal<%= attachment.id %>" tabindex="-1" aria-labelledby="removeEvidenceModalLabel<%= attachment.id %>" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0 pb-3 d-flex align-items-center gap-3">
+                <div class="modal-alert-icon flex-shrink-0"><i class="bi bi-exclamation-triangle fs-5" aria-hidden="true"></i></div>
+                <div>
+                    <h5 class="modal-title fw-bold" id="removeEvidenceModalLabel<%= attachment.id %>">Remove Private Evidence</h5>
+                    <p class="text-muted small mb-0">This file is still awaiting Support confirmation.</p>
+                </div>
+            </div>
+            <div class="modal-divider"></div>
+            <div class="modal-body py-4">
+                <p class="mb-2">Remove <strong><%= attachment.originalFilename %></strong> from this case?</p>
+                <p class="text-muted small mb-0">You can upload another file afterward. Once Support confirms receipt, only authorized staff can remove it.</p>
+                <p class="case-evidence-remove-error" data-remove-evidence-error role="alert" hidden></p>
+            </div>
+            <div class="modal-divider"></div>
+            <div class="modal-footer border-0 pt-4 pb-3 d-flex justify-content-end align-items-center gap-2">
+                <button type="button" class="btn btn-uc-subtle px-4" data-bs-dismiss="modal">Cancel</button>
+                <form action="/support/cases/<%= caseId %>/evidence/<%= attachment.id %>/delete" method="POST" class="m-0" data-remove-evidence-form data-evidence-item-id="<%= attachment.id %>">
+                    <button type="submit" class="btn btn-danger px-4" data-remove-evidence-submit><i class="bi bi-trash me-2" aria-hidden="true"></i><span data-remove-evidence-label>Remove Evidence</span></button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

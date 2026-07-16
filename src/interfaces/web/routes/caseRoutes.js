@@ -1,6 +1,23 @@
 import express from 'express';
 import { STAFF_PERMISSIONS } from '../../../domain/users/userRules.js';
 import { uploadCaseEvidence } from '../../../infrastructure/storage/multerCaseEvidenceUpload.js';
+import { expectsJsonResponse } from '../requestPreferences.js';
+
+export const createEvidenceUploadMiddleware = (upload = uploadCaseEvidence) =>
+    (req, res, next) => upload.single('evidence')(req, res, (error) => {
+        if (!error) return next();
+        const message = error.code === 'LIMIT_FILE_SIZE'
+            ? 'Evidence files must be 5 MB or smaller.'
+            : 'Evidence must be a JPG, PNG, WebP, or PDF file.';
+        if (expectsJsonResponse(req)) {
+            return res.status(error.code === 'LIMIT_FILE_SIZE' ? 413 : 400).json({ ok: false, message });
+        }
+        req.flash('error_msg', message);
+        const redirectTo = req.originalUrl.startsWith('/admin/')
+            ? `/admin/${req.params.queue}?case=${req.params.caseId}`
+            : `/support/cases/${req.params.caseId}`;
+        return res.redirect(redirectTo);
+    });
 
 export const createCaseRoutes = ({ caseController, authMiddleware }) => {
     const router = express.Router();
@@ -28,16 +45,7 @@ export const createCaseRoutes = ({ caseController, authMiddleware }) => {
         req.session.caseSubmissionTimes = [...recent, now];
         return next();
     };
-    const evidenceUpload = (req, res, next) => uploadCaseEvidence.single('evidence')(req, res, (error) => {
-        if (!error) return next();
-        req.flash('error_msg', error.code === 'LIMIT_FILE_SIZE'
-            ? 'Evidence files must be 5 MB or smaller.'
-            : 'Evidence must be a JPG, PNG, WebP, or PDF file.');
-        const redirectTo = req.originalUrl.startsWith('/admin/')
-            ? `/admin/${req.params.queue}?case=${req.params.caseId}`
-            : `/support/cases/${req.params.caseId}?tab=evidence`;
-        return res.redirect(redirectTo);
-    });
+    const evidenceUpload = createEvidenceUploadMiddleware();
 
     router.get('/support/contact', ...student, caseController.getSupportContact);
     router.post('/support/contact', ...student, limitCaseSubmissions, caseController.postSupportContact);

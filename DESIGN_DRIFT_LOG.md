@@ -1369,12 +1369,22 @@ file icon, Download, and X now share 12px outer and 8px inner spacing while the
 16px X retains a separate 44px hit target. Moved the guarded Withdraw Report
 form to the Case Summary utility group beside Download Case Summary. Existing
 routes, form fields, authorization, storage lifecycle, and confirmation behavior
-remain unchanged; the existing `?tab=evidence` redirect now opens the disclosure.
+remain unchanged. Private Evidence is collapsed on each initial case render and
+opens only when the student chooses its summary; the obsolete evidence-tab query
+state no longer opens it.
 The collection route now leaves the detail pane intentionally unselected instead
 of opening the newest case. In that state, Case Summary is omitted, the detail
 pane consumes the remaining workspace width, and a centered icon, heading, and
 supporting sentence directs the student back to the case list without a redundant
 button. Direct case routes continue to open their requested case.
+Private Evidence upload now uses the same JSON-first progressive enhancement,
+including file-size and file-type failures from the Multer boundary. Successful
+uploads insert reusable server-rendered row and removal-modal fragments, reset the
+file input, and update counts and limits in place. Success and error alerts live
+inside the disclosure with equal 12px padding on all four sides; both have a close
+control, success fades after six seconds, and errors remain until
+dismissed. The desktop Case Summary collapsed preference is stored per browser
+session so fallback refreshes do not reopen it; the mobile drawer remains transient.
 Removed the remaining tab-oriented markup and CSS names, added one semantic
 divider between Case Status and the continuous Case Details body, and made an
 opened case begin at the bottom of that body without forcing textarea focus.
@@ -1389,7 +1399,9 @@ tab semantics, and initial case entry should expose the latest actionable area.
 
 Files affected:
 `src/interfaces/web/controllers/caseController.js`,
-`views/student/cases/index.ejs`, `public/css/pages/cases.css`,
+`src/interfaces/web/routes/caseRoutes.js`, `src/interfaces/web/requestPreferences.js`,
+`views/student/cases/index.ejs`, `views/student/cases/_evidence-row.ejs`,
+`views/student/cases/_evidence-remove-modal.ejs`, `public/css/pages/cases.css`,
 `public/css/pages/messaging.css`,
 `.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
 

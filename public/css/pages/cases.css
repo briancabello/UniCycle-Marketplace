@@ -2124,16 +2124,83 @@
     font-size: var(--UC-TYPE-SUPPORT);
     gap: var(--UC-SPACE-2);
     margin-bottom: var(--UC-SPACE-3);
-    padding: var(--UC-SPACE-2) var(--UC-SPACE-3);
+    opacity: 1;
+    padding: var(--UC-SPACE-3);
+    transform: translateY(0);
+    transition:
+        opacity var(--UC-MOTION-FAST) var(--UC-EASE-OUT),
+        transform var(--UC-MOTION-FAST) var(--UC-EASE-OUT);
 }
 
 .case-evidence-feedback > i {
     color: var(--UC-SUCCESS);
+    flex: 0 0 auto;
 }
 
-.case-evidence-feedback:focus-visible {
+.case-evidence-feedback > [data-evidence-feedback-message] {
+    min-width: 0;
+}
+
+.case-evidence-feedback.is-error {
+    background: var(--UC-STATE-DANGER-BG);
+    border-color: var(--UC-DANGER);
+}
+
+.case-evidence-feedback.is-error > i {
+    color: var(--UC-DANGER);
+}
+
+.case-evidence-feedback.is-hiding {
+    opacity: 0;
+    transform: translateY(calc(-1 * var(--UC-SPACE-1)));
+}
+
+.case-evidence-feedback-dismiss {
+    align-items: center;
+    background: transparent;
+    border: 0;
+    color: var(--UC-TEXT-MUTED);
+    display: inline-flex;
+    flex: 0 0 auto;
+    height: 1rem;
+    justify-content: center;
+    line-height: 1;
+    margin-inline-start: auto;
+    padding: 0;
+    position: relative;
+    width: 1rem;
+}
+
+.case-evidence-feedback-dismiss::before {
+    content: '';
+    height: var(--UC-TOUCH-TARGET);
+    left: 50%;
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: var(--UC-TOUCH-TARGET);
+}
+
+.case-evidence-feedback-dismiss > i,
+.case-evidence-feedback-dismiss > i::before {
+    display: block;
+    font-size: 1rem;
+    line-height: 1;
+}
+
+.case-evidence-feedback-dismiss:hover,
+.case-evidence-feedback-dismiss:focus-visible {
+    color: var(--UC-TEXT-MAIN);
+}
+
+.case-evidence-feedback-dismiss:focus-visible {
+    outline: 0;
+}
+
+.case-evidence-feedback-dismiss:focus-visible::before {
+    border-radius: var(--UC-RADIUS-SM);
     outline: 3px solid var(--UC-FOCUS-RING);
-    outline-offset: 2px;
+    outline-offset: -3px;
 }
 
 .case-attachment-list {

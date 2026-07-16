@@ -1,0 +1,20 @@
+<li data-evidence-item="<%= attachment.id %>">
+    <span class="case-evidence-file">
+        <i class="bi bi-file-earmark" aria-hidden="true"></i>
+        <span class="case-evidence-file-copy">
+            <span class="case-evidence-filename" title="<%= attachment.originalFilename %>"><%= attachment.originalFilename %></span>
+        </span>
+    </span>
+    <span class="case-evidence-status <%= attachment.receivedAt ? 'is-received' : '' %>">
+        <% if (attachment.receivedAt) { %><i class="bi bi-check-lg" aria-hidden="true"></i><% } %>
+        <span><%= attachment.receivedAt ? 'Received by Support' : attachment.storageStatus !== 'active' ? 'Scanning' : 'Awaiting confirmation' %></span>
+    </span>
+    <span class="case-evidence-item-actions">
+        <% if (attachment.storageStatus === 'active') { %>
+            <a class="case-evidence-download" href="/support/evidence/<%= attachment.id %>" target="_blank" rel="noopener">Download<span class="visually-hidden"> <%= attachment.originalFilename %></span></a>
+        <% } %>
+        <% if (isEvidenceOpen && !attachment.receivedAt && String(attachment.uploadedBy) === String(user.id)) { %>
+            <button type="button" class="case-evidence-remove" data-bs-toggle="modal" data-bs-target="#removeEvidenceModal<%= attachment.id %>" aria-label="Remove <%= attachment.originalFilename %>" title="Remove Evidence"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+        <% } %>
+    </span>
+</li>

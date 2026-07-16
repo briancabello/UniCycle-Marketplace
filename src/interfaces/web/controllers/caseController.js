@@ -15,11 +15,19 @@ import {
     toReportCaseCommand,
     toSupportCaseCommand
 } from '../commands/caseCommandMapper.js';
+import { expectsJsonResponse } from '../requestPreferences.js';
 import { preserveSafeFormData } from '../session/currentUser.js';
 
 const queuePath = (queue) => `/admin/${queue}`;
-const expectsJsonResponse = (req) => req.get('accept')?.includes('application/json')
-    || req.get('x-requested-with') === 'XMLHttpRequest';
+const renderPartial = (res, view, data) => new Promise((resolve, reject) => {
+    res.render(view, { ...data, layout: false }, (error, html) => {
+        if (error) return reject(error);
+        return resolve(html);
+    });
+});
+const evidenceUploadMessage = (attachment, isAdminRoute) => attachment.storageStatus === 'quarantined'
+    ? 'PDF received and quarantined until malware scanning passes.'
+    : (isAdminRoute ? 'Private evidence added.' : 'Private evidence uploaded. Awaiting Support confirmation.');
 
 const formOptions = Object.freeze({
     priorities: Object.values(CASE_PRIORITIES),
@@ -150,7 +158,6 @@ export const createCaseController = ({ caseUseCases }) => ({
                 title: 'My Support Cases',
                 cases: listResult.value.cases,
                 selectedCase,
-                openEvidence: req.query.tab === 'evidence',
                 ...formOptions,
                 user: req.user
             });
@@ -196,23 +203,54 @@ export const createCaseController = ({ caseUseCases }) => ({
 
     async postAttachment(req, res) {
         const isAdminRoute = req.originalUrl.startsWith('/admin/');
+        const wantsJson = expectsJsonResponse(req);
         const redirectTo = isAdminRoute
             ? `/admin/${req.params.queue}?case=${req.params.caseId}`
-            : `/support/cases/${req.params.caseId}?tab=evidence`;
+            : `/support/cases/${req.params.caseId}`;
         try {
             const result = await caseUseCases.addAttachment(req.params.caseId, req.file, req.user);
-            req.flash(result.ok ? 'success_msg' : 'error_msg', result.ok
-                ? (result.value.attachment.storageStatus === 'quarantined'
-                    ? 'PDF received and quarantined until malware scanning passes.'
-                    : (isAdminRoute ? 'Private evidence added.' : 'Private evidence uploaded. Awaiting Support confirmation.'))
-                : result.error.message);
+            if (!result.ok) {
+                if (wantsJson) return res.status(400).json({ ok: false, message: result.error.message });
+                req.flash('error_msg', result.error.message);
+                return res.redirect(redirectTo);
+            }
+
+            const attachment = { ...result.value.attachment, receivedAt: null };
+            const message = evidenceUploadMessage(attachment, isAdminRoute);
+            if (wantsJson) {
+                if (isAdminRoute) {
+                    return res.status(201).json({ ok: true, message, attachmentId: attachment.id });
+                }
+                const viewData = {
+                    attachment,
+                    caseId: req.params.caseId,
+                    isEvidenceOpen: true,
+                    user: req.user
+                };
+                const rowHtml = await renderPartial(res, 'student/cases/_evidence-row', viewData);
+                const modalHtml = await renderPartial(res, 'student/cases/_evidence-remove-modal', viewData);
+                return res.status(201).json({
+                    ok: true,
+                    message,
+                    attachmentId: attachment.id,
+                    rowHtml,
+                    modalHtml
+                });
+            }
+
+            req.flash('success_msg', message);
+            return res.redirect(redirectTo);
         } catch (error) {
             console.error('Case Evidence Upload Error:', error);
-            req.flash('error_msg', error.code === 'INVALID_EVIDENCE_SIGNATURE'
+            const message = error.code === 'INVALID_EVIDENCE_SIGNATURE'
                 ? error.message
-                : 'Unable to upload this evidence file.');
+                : 'Unable to upload this evidence file.';
+            if (wantsJson) {
+                return res.status(error.code === 'INVALID_EVIDENCE_SIGNATURE' ? 400 : 500).json({ ok: false, message });
+            }
+            req.flash('error_msg', message);
+            return res.redirect(redirectTo);
         }
-        res.redirect(redirectTo);
     },
 
     async postConfirmAttachmentReceipt(req, res) {
@@ -237,7 +275,7 @@ export const createCaseController = ({ caseUseCases }) => ({
         const isAdminRoute = req.originalUrl.startsWith('/admin/');
         const redirectTo = isAdminRoute
             ? `${queuePath(req.params.queue)}?case=${req.params.caseId}`
-            : `/support/cases/${req.params.caseId}?tab=evidence`;
+            : `/support/cases/${req.params.caseId}`;
         try {
             const result = await caseUseCases.deleteAttachment(
                 req.params.caseId,
