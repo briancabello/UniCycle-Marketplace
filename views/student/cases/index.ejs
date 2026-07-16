@@ -544,7 +544,7 @@
                                                     <span class="case-meta">Scanning</span>
                                                 <% } %>
                                                 <% if (isEvidenceOpen && !attachment.receivedAt && String(attachment.uploadedBy) === String(user.id)) { %>
-                                                    <button type="button" class="case-evidence-remove" data-bs-toggle="modal" data-bs-target="#removeEvidenceModal<%= attachment.id %>" aria-label="Remove <%= attachment.originalFilename %>" title="Remove Evidence"><i class="bi bi-trash" aria-hidden="true"></i></button>
+                                                    <button type="button" class="case-evidence-remove" data-bs-toggle="modal" data-bs-target="#removeEvidenceModal<%= attachment.id %>" aria-label="Remove <%= attachment.originalFilename %>" title="Remove Evidence"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
                                                 <% } %>
                                             </span>
                                         </li>
