@@ -478,25 +478,36 @@
     font-weight: var(--UC-FONT-WEIGHT-EXTRABOLD);
 }
 
-/* Shared internal-scroll treatment for compact portal panels. */
+/* Shared internal-scroll treatment. Exclude the document scrollbar so this
+   stays scoped to panels, menus, textareas, tables, and horizontal rails. */
+:where(*:not(html):not(body)),
 .uc-scrollbar {
-    scrollbar-color: var(--UC-BORDER-STRONG) transparent;
+    scrollbar-color: var(--UC-SCROLLBAR-THUMB) var(--UC-SCROLLBAR-TRACK);
     scrollbar-width: thin;
 }
 
+:where(*:not(html):not(body))::-webkit-scrollbar,
 .uc-scrollbar::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
+    height: var(--UC-SCROLLBAR-SIZE);
+    width: var(--UC-SCROLLBAR-SIZE);
 }
 
+:where(*:not(html):not(body))::-webkit-scrollbar-track,
+:where(*:not(html):not(body))::-webkit-scrollbar-corner,
 .uc-scrollbar::-webkit-scrollbar-track,
 .uc-scrollbar::-webkit-scrollbar-corner {
-    background: transparent;
+    background: var(--UC-SCROLLBAR-TRACK);
 }
 
+:where(*:not(html):not(body))::-webkit-scrollbar-thumb,
 .uc-scrollbar::-webkit-scrollbar-thumb {
     border-radius: var(--UC-RADIUS-PILL);
-    background: var(--UC-BORDER-STRONG);
+    background: var(--UC-SCROLLBAR-THUMB);
+}
+
+:where(*:not(html):not(body))::-webkit-scrollbar-thumb:hover,
+.uc-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: var(--UC-SCROLLBAR-THUMB-HOVER);
 }
 
 @media (max-width: 767.98px) {

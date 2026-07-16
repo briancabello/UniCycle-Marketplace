@@ -18,6 +18,8 @@ import {
 import { preserveSafeFormData } from '../session/currentUser.js';
 
 const queuePath = (queue) => `/admin/${queue}`;
+const expectsJsonResponse = (req) => req.get('accept')?.includes('application/json')
+    || req.get('x-requested-with') === 'XMLHttpRequest';
 
 const formOptions = Object.freeze({
     priorities: Object.values(CASE_PRIORITIES),
@@ -135,7 +137,7 @@ export const createCaseController = ({ caseUseCases }) => ({
         try {
             const listResult = await caseUseCases.listMyCases(req.user);
             if (!listResult.ok) throw new Error(listResult.error.message);
-            let selectedCase = listResult.value.cases[0] || null;
+            let selectedCase = null;
             if (req.params.caseId) {
                 const caseResult = await caseUseCases.getMyCase(req.params.caseId, req.user);
                 if (!caseResult.ok) {
@@ -242,14 +244,22 @@ export const createCaseController = ({ caseUseCases }) => ({
                 req.params.attachmentId,
                 req.user
             );
-            req.flash(result.ok ? 'success_msg' : 'error_msg', result.ok
+            const message = result.ok
                 ? (isAdminRoute ? 'Private evidence deleted.' : 'Private evidence removed.')
-                : result.error.message);
+                : result.error.message;
+            if (expectsJsonResponse(req)) {
+                return res.status(result.ok ? 200 : 400).json({ ok: result.ok, message });
+            }
+            req.flash(result.ok ? 'success_msg' : 'error_msg', message);
         } catch (error) {
             console.error('Delete Case Evidence Error:', error);
-            req.flash('error_msg', 'Unable to delete this private evidence.');
+            const message = 'Unable to delete this private evidence.';
+            if (expectsJsonResponse(req)) {
+                return res.status(500).json({ ok: false, message });
+            }
+            req.flash('error_msg', message);
         }
-        res.redirect(redirectTo);
+        return res.redirect(redirectTo);
     },
 
     async getAttachment(req, res) {

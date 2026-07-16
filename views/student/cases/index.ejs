@@ -263,7 +263,7 @@
             </div>
         </div>
 
-        <div class="case-workspace" id="studentCaseWorkspace">
+        <div class="case-workspace <%= selectedCase ? '' : 'is-selection-empty' %>" id="studentCaseWorkspace">
             <aside class="case-list-pane" aria-label="Your cases">
                 <div class="case-list-head">
                     <span class="case-section-label" id="visibleCasesCount" aria-live="polite"><%= cases.length %> case<%= cases.length === 1 ? '' : 's' %></span>
@@ -352,7 +352,7 @@
                             </div>
                             <div>
                                 <dt><i class="bi bi-lock" aria-hidden="true"></i><span>Private Evidence</span></dt>
-                                <dd><%= selectedAttachments.length %> item<%= selectedAttachments.length === 1 ? '' : 's' %></dd>
+                                <dd data-evidence-summary-count><%= selectedAttachments.length %> item<%= selectedAttachments.length === 1 ? '' : 's' %></dd>
                             </div>
                         </dl>
 
@@ -518,25 +518,29 @@
                                         <span>Private Evidence</span>
                                     </span>
                                     <span class="case-evidence-disclosure-meta">
-                                        <span><%= selectedAttachments.length %> file<%= selectedAttachments.length === 1 ? '' : 's' %></span>
+                                        <span data-evidence-file-count><%= selectedAttachments.length %> file<%= selectedAttachments.length === 1 ? '' : 's' %></span>
                                         <i class="bi bi-chevron-down" aria-hidden="true"></i>
                                     </span>
                                 </summary>
                                 <div class="case-evidence-disclosure-body">
                             <p class="case-panel-intro">Files attached to this case are visible only to authorized case participants and staff.</p>
+                            <div class="case-evidence-feedback" data-evidence-feedback role="status" aria-live="polite" tabindex="-1" hidden>
+                                <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+                                <span data-evidence-feedback-message></span>
+                            </div>
                             <% if (selectedAttachments.length) { %>
-                                <ul class="case-attachment-list">
+                                <ul class="case-attachment-list" data-evidence-list>
                                     <% selectedAttachments.forEach((attachment) => { %>
-                                        <li>
+                                        <li data-evidence-item="<%= attachment.id %>">
                                             <span class="case-evidence-file">
                                                 <i class="bi bi-file-earmark" aria-hidden="true"></i>
                                                 <span class="case-evidence-file-copy">
-                                                    <span class="case-evidence-filename"><%= attachment.originalFilename %></span>
-                                                    <span class="case-evidence-receipt <%= attachment.receivedAt ? 'is-received' : '' %>">
-                                                        <% if (attachment.receivedAt) { %><i class="bi bi-check-lg" aria-hidden="true"></i><% } %>
-                                                        <span><%= attachment.storageStatus !== 'active' ? 'Scanning' : attachment.receivedAt ? 'Received by Support' : 'Awaiting Confirmation' %></span>
-                                                    </span>
+                                                    <span class="case-evidence-filename" title="<%= attachment.originalFilename %>"><%= attachment.originalFilename %></span>
                                                 </span>
+                                            </span>
+                                            <span class="case-evidence-status <%= attachment.receivedAt ? 'is-received' : '' %>">
+                                                <% if (attachment.receivedAt) { %><i class="bi bi-check-lg" aria-hidden="true"></i><% } %>
+                                                <span><%= attachment.receivedAt ? 'Received by Support' : attachment.storageStatus !== 'active' ? 'Scanning' : 'Awaiting confirmation' %></span>
                                             </span>
                                             <span class="case-evidence-item-actions">
                                                 <% if (attachment.storageStatus === 'active') { %>
@@ -564,25 +568,25 @@
                                                 <div class="modal-body py-4">
                                                     <p class="mb-2">Remove <strong><%= attachment.originalFilename %></strong> from this case?</p>
                                                     <p class="text-muted small mb-0">You can upload another file afterward. Once Support confirms receipt, only authorized staff can remove it.</p>
+                                                    <p class="case-evidence-remove-error" data-remove-evidence-error role="alert" hidden></p>
                                                 </div>
                                                 <div class="modal-divider"></div>
                                                 <div class="modal-footer border-0 pt-4 pb-3 d-flex justify-content-end align-items-center gap-2">
                                                     <button type="button" class="btn btn-uc-subtle px-4" data-bs-dismiss="modal">Cancel</button>
-                                                    <form action="/support/cases/<%= selectedCase.id %>/evidence/<%= attachment.id %>/delete" method="POST" class="m-0">
-                                                        <button type="submit" class="btn btn-danger px-4"><i class="bi bi-trash me-2" aria-hidden="true"></i>Remove Evidence</button>
+                                                    <form action="/support/cases/<%= selectedCase.id %>/evidence/<%= attachment.id %>/delete" method="POST" class="m-0" data-remove-evidence-form data-evidence-item-id="<%= attachment.id %>">
+                                                        <button type="submit" class="btn btn-danger px-4" data-remove-evidence-submit><i class="bi bi-trash me-2" aria-hidden="true"></i><span data-remove-evidence-label>Remove Evidence</span></button>
                                                     </form>
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
                                 <% }) %>
-                            <% } else { %>
-                                <div class="case-evidence-empty-state"><i class="bi bi-lock" aria-hidden="true"></i><p>No private evidence has been added yet.</p></div>
                             <% } %>
+                            <div class="case-evidence-empty-state" data-evidence-empty-state <%= selectedAttachments.length ? 'hidden' : '' %>><i class="bi bi-lock" aria-hidden="true"></i><p>No private evidence has been added yet.</p></div>
                             <% if (!isEvidenceOpen) { %>
                                 <p class="case-evidence-locked"><i class="bi bi-lock" aria-hidden="true"></i><span>Reopen this case to upload or remove private evidence.</span></p>
-                            <% } else if (selectedAttachments.length < 5) { %>
-                                <form action="/support/cases/<%= selectedCase.id %>/evidence" method="POST" enctype="multipart/form-data" class="case-evidence-upload">
+                            <% } else { %>
+                                <form action="/support/cases/<%= selectedCase.id %>/evidence" method="POST" enctype="multipart/form-data" class="case-evidence-upload" data-evidence-upload-form <%= selectedAttachments.length >= 5 ? 'hidden' : '' %>>
                                     <label for="evidenceUploadInput" class="visually-hidden">Choose Private Evidence File</label>
                                     <div class="case-evidence-upload-controls">
                                         <input id="evidenceUploadInput" name="evidence" type="file" class="form-control case-evidence-file-input" accept="image/jpeg,image/png,image/webp,application/pdf" required>
@@ -590,8 +594,7 @@
                                     </div>
                                     <small>JPG, PNG, WebP, or PDF; maximum 5 MB.</small>
                                 </form>
-                            <% } else { %>
-                                <p class="case-evidence-limit">You have reached the limit of five private evidence files.</p>
+                                <p class="case-evidence-limit" data-evidence-limit <%= selectedAttachments.length < 5 ? 'hidden' : '' %>>You have reached the limit of five private evidence files.</p>
                             <% } %>
                                 </div>
                             </details>
@@ -613,10 +616,13 @@
 
                     </div>
                 <% } else { %>
-                    <div class="case-empty h-100 d-flex flex-column align-items-center justify-content-center">
-                        <i class="bi bi-chat-left-dots fs-3 text-muted" aria-hidden="true"></i>
-                        <p class="mt-2 text-muted">Select a case from the list to view its activity and reply history.</p>
-                    </div>
+                    <section class="case-selection-empty" aria-labelledby="case-selection-empty-title">
+                        <span class="case-selection-empty-icon" aria-hidden="true">
+                            <i class="bi bi-chat-left-dots" aria-hidden="true"></i>
+                        </span>
+                        <h2 id="case-selection-empty-title">Select a Case</h2>
+                        <p>Choose a case from the list to review its conversation, evidence, and current status.</p>
+                    </section>
                 <% } %>
             </article>
         </div>
@@ -674,6 +680,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const sortLabel = document.getElementById('caseSortLabel');
     const workspace = document.getElementById('studentCaseWorkspace');
     const caseDetailBody = document.querySelector('[data-case-detail-body]');
+    const evidenceList = document.querySelector('[data-evidence-list]');
+    const evidenceEmptyState = document.querySelector('[data-evidence-empty-state]');
+    const evidenceUploadForm = document.querySelector('[data-evidence-upload-form]');
+    const evidenceLimit = document.querySelector('[data-evidence-limit]');
+    const evidenceFeedback = document.querySelector('[data-evidence-feedback]');
     const caseReply = document.getElementById('caseReply');
     const caseReplyCharacterCount = document.getElementById('caseReplyCharacterCount');
     let activeType = 'all';
@@ -768,6 +779,85 @@ document.addEventListener('DOMContentLoaded', () => {
 
     requestAnimationFrame(scrollCaseDetailToLatest);
     window.addEventListener('load', scrollCaseDetailToLatest, { once: true });
+
+    const updateEvidenceState = () => {
+        const evidenceItems = evidenceList ? Array.from(evidenceList.querySelectorAll('[data-evidence-item]')) : [];
+        const fileCount = evidenceItems.length;
+        document.querySelectorAll('[data-evidence-file-count]').forEach((element) => {
+            element.textContent = `${fileCount} file${fileCount === 1 ? '' : 's'}`;
+        });
+        document.querySelectorAll('[data-evidence-summary-count]').forEach((element) => {
+            element.textContent = `${fileCount} item${fileCount === 1 ? '' : 's'}`;
+        });
+        if (evidenceEmptyState) evidenceEmptyState.hidden = fileCount !== 0;
+        if (evidenceUploadForm) evidenceUploadForm.hidden = fileCount >= 5;
+        if (evidenceLimit) evidenceLimit.hidden = fileCount < 5;
+    };
+
+    const showEvidenceSuccess = (message) => {
+        if (!evidenceFeedback) return;
+        const messageElement = evidenceFeedback.querySelector('[data-evidence-feedback-message]');
+        if (messageElement) messageElement.textContent = message;
+        evidenceFeedback.hidden = false;
+    };
+
+    document.querySelectorAll('[data-remove-evidence-form]').forEach((form) => {
+        form.addEventListener('submit', async (event) => {
+            if (!window.fetch) return;
+            event.preventDefault();
+            const submitButton = form.querySelector('[data-remove-evidence-submit]');
+            const submitLabel = form.querySelector('[data-remove-evidence-label]');
+            const modal = form.closest('.modal');
+            const errorMessage = modal?.querySelector('[data-remove-evidence-error]');
+            if (submitButton) {
+                submitButton.disabled = true;
+                submitButton.setAttribute('aria-busy', 'true');
+            }
+            if (submitLabel) submitLabel.textContent = 'Removing…';
+            if (errorMessage) errorMessage.hidden = true;
+
+            try {
+                const response = await fetch(form.action, {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: {
+                        Accept: 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+                const isJson = response.headers.get('content-type')?.includes('application/json');
+                const payload = isJson ? await response.json() : null;
+                if (!response.ok || !payload?.ok) {
+                    throw new Error(payload?.message || 'Unable to remove this private evidence.');
+                }
+
+                evidenceList?.querySelector(`[data-evidence-item="${form.dataset.evidenceItemId}"]`)?.remove();
+                updateEvidenceState();
+                showEvidenceSuccess(payload.message || 'Private evidence removed.');
+
+                const finishRemoval = () => {
+                    modal?.remove();
+                    evidenceFeedback?.focus({ preventScroll: true });
+                };
+                if (modal && window.bootstrap?.Modal) {
+                    modal.addEventListener('hidden.bs.modal', finishRemoval, { once: true });
+                    window.bootstrap.Modal.getOrCreateInstance(modal).hide();
+                } else {
+                    finishRemoval();
+                }
+            } catch (error) {
+                if (errorMessage) {
+                    errorMessage.textContent = error.message;
+                    errorMessage.hidden = false;
+                }
+                if (submitButton) {
+                    submitButton.disabled = false;
+                    submitButton.removeAttribute('aria-busy');
+                }
+                if (submitLabel) submitLabel.textContent = 'Remove Evidence';
+            }
+        });
+    });
 
     document.querySelectorAll('[data-case-summary-toggle]').forEach((button) => {
         button.addEventListener('click', () => {

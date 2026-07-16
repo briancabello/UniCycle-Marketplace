@@ -84,7 +84,24 @@ the selected nav item keeps a gold accent bar + bold label in addition to colour
 
 ---
 
-## 4. CSS Token Mapping File
+## 4. Internal Scrollbars And Native Scheme
+
+The root theme declares exactly one active native scheme: `light` in `:root` and
+`dark` under `[data-bs-theme="dark"]`. Do not use `color-scheme: light dark`; the
+browser may otherwise choose a dark native scrollbar while the application is
+displaying its light palette.
+
+All internal scroll containers inherit the global treatment in
+`public/css/utilities.css`. The track and corner are transparent, the thumb uses
+`--UC-SCROLLBAR-THUMB`, hover uses `--UC-SCROLLBAR-THUMB-HOVER`, and both axes use
+`--UC-SCROLLBAR-SIZE`. This applies automatically to panels, dropdown bodies,
+textareas, tables, and horizontal rails. The document scrollbar is intentionally
+excluded, while components that deliberately hide a scrollbar may override the
+global rule.
+
+---
+
+## 5. CSS Token Mapping File
 
 All tokens are defined inside `public/css/tokens.css`. Make sure to query them using:
 ```css
@@ -97,8 +114,10 @@ All tokens are defined inside `public/css/tokens.css`. Make sure to query them u
 
 ---
 
-*Last updated 2026-07-14 — dark surface hierarchy deepened to four steps
+*Last updated 2026-07-16 — dark surface hierarchy deepened to four steps
 (added `--UC-BG-SIDEBAR`), success separated from glaucous into a dedicated green
 (`--UC-SUCCESS`), soft status fills moved to `color-mix()` off the semantic tokens,
-and the selected nav item changed from a bright white pill to a transparent row
-with a gold accent bar. Verified against `public/css/tokens.css`.*
+the selected nav item changed from a bright white pill to a transparent row with
+a gold accent bar, and internal scrollbars were centralized under theme-aware
+tokens with an explicit active native color scheme. Verified against
+`public/css/tokens.css`.*

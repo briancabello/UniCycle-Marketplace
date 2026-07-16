@@ -1148,6 +1148,10 @@
     transition: grid-template-columns var(--UC-MOTION-NORMAL) var(--UC-EASE-OUT);
 }
 
+.case-page--student .case-workspace.is-selection-empty {
+    grid-template-columns: minmax(16rem, 19rem) minmax(0, 1fr);
+}
+
 .case-page--student .case-list-pane,
 .case-summary-pane,
 .case-page--student .case-detail-pane {
@@ -1665,6 +1669,46 @@
     overflow: hidden;
 }
 
+.case-selection-empty {
+    align-items: center;
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 32rem;
+    padding: clamp(var(--UC-SPACE-6), 7vw, 5rem);
+    text-align: center;
+}
+
+.case-selection-empty-icon {
+    align-items: center;
+    background: var(--UC-SURFACE);
+    border-radius: var(--UC-RADIUS-MD);
+    color: var(--UC-TEXT-MAIN);
+    display: inline-flex;
+    font-size: 1.45rem;
+    height: 3.25rem;
+    justify-content: center;
+    margin-bottom: var(--UC-SPACE-3);
+    width: 3.25rem;
+}
+
+.case-selection-empty h2 {
+    color: var(--UC-TEXT-MAIN);
+    font-family: var(--UC-FONT-BODY);
+    font-size: 1.1rem;
+    font-weight: var(--UC-FONT-WEIGHT-BOLD);
+    margin: 0 0 var(--UC-SPACE-1);
+}
+
+.case-selection-empty p {
+    color: var(--UC-TEXT-MUTED);
+    font-size: var(--UC-TYPE-SUPPORT);
+    line-height: 1.55;
+    margin: 0;
+    max-width: 26rem;
+}
+
 .case-page--student .case-detail-head {
     align-items: flex-start;
     flex: 0 0 auto;
@@ -2052,6 +2096,10 @@
     transform: rotate(180deg);
 }
 
+.case-evidence-disclosure [hidden] {
+    display: none !important;
+}
+
 .case-evidence-disclosure-body {
     background: var(--UC-BG-CARD);
     border-top: 0.5px solid var(--UC-BORDER);
@@ -2064,6 +2112,28 @@
     line-height: 1.55;
     margin-bottom: var(--UC-SPACE-4);
     margin-top: 0;
+}
+
+.case-evidence-feedback {
+    align-items: center;
+    background: var(--UC-STATE-SUCCESS-BG);
+    border: 0.5px solid var(--UC-SUCCESS);
+    border-radius: var(--UC-RADIUS-SM);
+    color: var(--UC-TEXT-MAIN);
+    display: flex;
+    font-size: var(--UC-TYPE-SUPPORT);
+    gap: var(--UC-SPACE-2);
+    margin-bottom: var(--UC-SPACE-3);
+    padding: var(--UC-SPACE-2) var(--UC-SPACE-3);
+}
+
+.case-evidence-feedback > i {
+    color: var(--UC-SUCCESS);
+}
+
+.case-evidence-feedback:focus-visible {
+    outline: 3px solid var(--UC-FOCUS-RING);
+    outline-offset: 2px;
 }
 
 .case-attachment-list {
@@ -2081,7 +2151,8 @@
     border-radius: var(--UC-RADIUS-SM);
     display: grid;
     gap: var(--UC-SPACE-4);
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "file status actions";
+    grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr);
     min-width: 0;
     padding-block: var(--UC-SPACE-3);
     padding-inline: var(--UC-SPACE-3);
@@ -2091,16 +2162,24 @@
     align-items: center;
     display: flex;
     gap: var(--UC-SPACE-2);
+    grid-area: file;
     min-width: 0;
+    overflow: hidden;
+    width: 100%;
 }
 
 .case-evidence-file-copy {
     display: grid;
     gap: var(--UC-SPACE-1);
     min-width: 0;
+    overflow: hidden;
+    width: 100%;
 }
 
 .case-evidence-filename {
+    display: block;
+    max-width: 100%;
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -2111,12 +2190,12 @@
     flex: 0 0 auto;
 }
 
-.case-evidence-receipt.is-received {
+.case-evidence-status.is-received {
     color: var(--UC-SUCCESS);
 }
 
 .case-evidence-item-actions,
-.case-evidence-receipt {
+.case-evidence-status {
     align-items: center;
     display: inline-flex;
 }
@@ -2124,12 +2203,16 @@
 .case-evidence-item-actions {
     flex: 0 0 auto;
     gap: var(--UC-SPACE-2);
+    grid-area: actions;
+    justify-self: end;
 }
 
-.case-evidence-receipt {
+.case-evidence-status {
     color: var(--UC-TEXT-MUTED);
     font-size: var(--UC-TYPE-CAPTION);
     gap: var(--UC-SPACE-1);
+    grid-area: status;
+    justify-self: center;
     white-space: nowrap;
 }
 
@@ -2143,10 +2226,32 @@
     border: 0;
     color: var(--UC-DANGER);
     display: inline-flex;
+    height: 1rem;
     justify-content: center;
-    min-height: var(--UC-TOUCH-TARGET);
-    min-width: var(--UC-TOUCH-TARGET);
+    line-height: 1;
+    min-height: 1rem;
+    min-width: 1rem;
     padding: 0;
+    position: relative;
+    width: 1rem;
+}
+
+.case-evidence-remove::before {
+    content: '';
+    height: var(--UC-TOUCH-TARGET);
+    position: absolute;
+    right: calc(-1 * (var(--UC-SPACE-3) + var(--UC-SPACE-2)));
+    top: 50%;
+    transform: translateY(-50%);
+    width: var(--UC-TOUCH-TARGET);
+}
+
+.case-evidence-remove > i,
+.case-evidence-remove > i::before {
+    display: block;
+    font-size: 1rem;
+    line-height: 1;
+    vertical-align: 0;
 }
 
 .case-evidence-remove:hover,
@@ -2155,8 +2260,18 @@
 }
 
 .case-evidence-remove:focus-visible {
+    outline: 0;
+}
+
+.case-evidence-remove:focus-visible::before {
     outline: 3px solid var(--UC-FOCUS-RING);
     outline-offset: -3px;
+}
+
+.case-evidence-remove-error {
+    color: var(--UC-DANGER);
+    font-size: var(--UC-TYPE-SUPPORT);
+    margin: var(--UC-SPACE-3) 0 0;
 }
 
 .case-evidence-locked,
@@ -2240,12 +2355,17 @@
 
 @container (max-width: 36rem) {
     .case-attachment-list li {
-        align-items: stretch;
+        align-items: center;
+        gap: var(--UC-SPACE-2);
+        grid-template-areas:
+            "file"
+            "status"
+            "actions";
         grid-template-columns: minmax(0, 1fr);
     }
 
     .case-evidence-item-actions {
-        justify-content: flex-end;
+        justify-self: end;
     }
 }
 
@@ -2302,6 +2422,10 @@
         grid-template-columns: minmax(16rem, 18rem) minmax(0, 1fr);
     }
 
+    .case-page--student .case-workspace.is-selection-empty {
+        grid-template-columns: minmax(16rem, 18rem) minmax(0, 1fr);
+    }
+
     .case-summary-pane {
         display: none;
         left: 18rem;
@@ -2352,6 +2476,10 @@
     .case-page--student .case-workspace {
         grid-template-columns: minmax(0, 1fr);
         min-height: 42rem;
+    }
+
+    .case-page--student .case-workspace.is-selection-empty {
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .case-page--student .case-list-pane {

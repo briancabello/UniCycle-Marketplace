@@ -1,4 +1,6 @@
 :root {
+    color-scheme: light;
+
     /* UniCycle palette */
     --UC-TUSCAN-SUN: #e8c547;
     --UC-GRAPHITE: #30323d;
@@ -61,6 +63,10 @@
     --UC-TEXT-INVERSE: #f8f8f3;
     --UC-BORDER: rgba(48, 50, 61, 0.13);
     --UC-BORDER-STRONG: rgba(48, 50, 61, 0.24);
+    --UC-SCROLLBAR-TRACK: transparent;
+    --UC-SCROLLBAR-THUMB: var(--UC-BORDER-STRONG);
+    --UC-SCROLLBAR-THUMB-HOVER: color-mix(in srgb, var(--UC-TEXT-MUTED) 58%, transparent);
+    --UC-SCROLLBAR-SIZE: 0.375rem;
     --UC-GLASS-BG: rgba(245, 246, 241, 0.9);
     --UC-SHADOW: none;
     --UC-SHADOW-SOFT: none;
@@ -156,6 +162,8 @@
 }
 
 [data-bs-theme="dark"] {
+    color-scheme: dark;
+
     --UC-INK: #f2f3ee;
     --UC-INK-SOFT: #d7dbcf;
     --UC-PAPER: var(--UC-GRAPHITE);

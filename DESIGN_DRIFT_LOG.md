@@ -1240,6 +1240,34 @@ Files affected:
 `views/student/cases/index.ejs`, `public/css/pages/cases.css`,
 `.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
 
+### Global internal scrollbar theme alignment (July 16, 2026)
+
+Drift observed:
+Only selected panels opted into `.uc-scrollbar`, while other internal overflow
+containers used native browser styling. The root also advertised both light and
+dark native schemes simultaneously, allowing a nearly black scrollbar track to
+appear inside the light workspace.
+
+Correction:
+The active `data-bs-theme` now resolves to one explicit native color scheme.
+Semantic scrollbar track, thumb, hover, and size tokens live in `tokens.css`, and
+the shared `utilities.css` rule automatically styles every non-document internal
+scroll surface on both axes. The document scrollbar remains untouched and
+intentional hidden-scrollbar rails retain their local overrides. Removed the
+duplicate Admin queue and My Listings scrollbar declarations so the global rule
+is the single implementation source.
+
+Rule updated:
+Internal scrolling uses a thin transparent track and a theme-aware semantic thumb
+through the global utility rule. Do not add page-specific native scrollbar colors
+or declare `color-scheme: light dark`.
+
+Files affected:
+`public/css/tokens.css`, `public/css/utilities.css`, `public/css/ux-rebuild.css`,
+`public/css/pages/admin.css`, `public/css/pages/student-pages.css`,
+`.interface-design/system.md`, `DESIGN.md`, `docs/THEME-SYSTEM.md`, and
+`DESIGN_DRIFT_LOG.md`.
+
 ### Private evidence receipt and ownership controls (July 15, 2026)
 
 Drift observed:
@@ -1326,13 +1354,27 @@ Correction:
 Derived the Case Details status badge from the same active milestone used by the
 timeline. Kept the conversation stream permanently visible and replaced the
 evidence tab with an inline native disclosure between the stream and reply
-composer. Grouped each file icon, filename, and receipt state on the left, with
-Download and a 16px red X inside its 44px target on the right. Narrow Case
-Details panes stack those two zones through the existing container context so
-the filename is not compressed by the actions. Moved the guarded Withdraw Report
+composer. Evidence rows now give the file icon and shrink-safe filename a left
+track, the file-specific status a true centered track, and Download plus a 16px
+red X inside its 44px target a right track. Long filenames truncate with an
+ellipsis against the actual Case Details width while retaining the full name in
+the title attribute. Narrow Case Details panes stack the file, centered status,
+and right-aligned actions through the existing container context. Awaiting
+confirmation, Scanning, and Received by Support remain file-specific. Student
+removal now progressively enhances the existing
+POST route with a JSON response so the modal closes, the row and related counts
+update in place, and success or failure remains local to Private Evidence without
+a full-page reload; the redirect remains the no-JavaScript fallback. The visible
+file icon, Download, and X now share 12px outer and 8px inner spacing while the
+16px X retains a separate 44px hit target. Moved the guarded Withdraw Report
 form to the Case Summary utility group beside Download Case Summary. Existing
 routes, form fields, authorization, storage lifecycle, and confirmation behavior
 remain unchanged; the existing `?tab=evidence` redirect now opens the disclosure.
+The collection route now leaves the detail pane intentionally unselected instead
+of opening the newest case. In that state, Case Summary is omitted, the detail
+pane consumes the remaining workspace width, and a centered icon, heading, and
+supporting sentence directs the student back to the case list without a redundant
+button. Direct case routes continue to open their requested case.
 Removed the remaining tab-oriented markup and CSS names, added one semantic
 divider between Case Status and the continuous Case Details body, and made an
 opened case begin at the bottom of that body without forcing textarea focus.
