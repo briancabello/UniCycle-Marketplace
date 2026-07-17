@@ -102,21 +102,28 @@
     const getFilterType = (item) => ['support', 'technical_issue', 'feedback'].includes(item.caseType)
         ? 'support'
         : item.caseType;
-    const getFilterStatus = (item) => {
-        const publicStatus = String(item.publicStatus || '').toLowerCase();
-        if (['submitted', 'under review'].includes(publicStatus)) return 'open';
-        if (publicStatus.includes('response') || publicStatus.includes('waiting')) return 'waiting';
-        if (['resolved', 'action taken'].includes(publicStatus)) return 'resolved';
-        return 'closed';
-    };
+    const getFilterStatus = (item) => String(item.publicStatus || '').trim().toLowerCase();
+    const caseTypeFilterOptions = [
+        { value: 'all', label: 'All cases' },
+        { value: 'support', label: 'Support requests' },
+        { value: 'report', label: 'Reports' },
+        { value: 'appeal', label: 'Appeals' }
+    ];
+    const publicStatusFilterOptions = [
+        { value: 'submitted', label: 'Submitted' },
+        { value: 'under review', label: 'Under review' },
+        { value: 'waiting for your response', label: 'Waiting for your response' },
+        { value: 'action taken', label: 'Action taken' },
+        { value: 'resolved', label: 'Resolved' },
+        { value: 'closed', label: 'Closed' },
+        { value: 'withdrawn', label: 'Withdrawn' }
+    ].filter((option) => cases.some((item) => getFilterStatus(item) === option.value));
     const getStatusTone = (item) => {
         if (['resolved', 'closed'].includes(item.internalStatus)) return 'is-resolved';
         if (item.internalStatus === 'withdrawn') return 'is-closed';
         if (item.internalStatus === 'waiting_on_requester') return 'is-waiting';
         return 'is-open';
     };
-    const priorityRank = { urgent: 4, high: 3, normal: 2, low: 1 };
-
     const selectedSubjects = selectedCase?.subjects || [];
     const selectedAttachments = selectedCase?.attachments || [];
     const selectedMessages = selectedCase?.messages || [];
@@ -217,64 +224,52 @@
             <p>Ask for support or use a contextual report when something happens in the marketplace.</p>
         </div>
     <% } else { %>
-        <div class="case-workspace-toolbar" aria-label="Case browsing tools">
-            <div class="case-student-type-tabs" role="tablist" aria-label="Case types">
-                <button class="case-filter-tabs-btn active" data-filter-type="all" role="tab" aria-selected="true">All</button>
-                <button class="case-filter-tabs-btn" data-filter-type="support" role="tab" aria-selected="false">Support requests</button>
-                <button class="case-filter-tabs-btn" data-filter-type="report" role="tab" aria-selected="false">Reports</button>
-                <button class="case-filter-tabs-btn" data-filter-type="appeal" role="tab" aria-selected="false">Appeals</button>
-            </div>
-
-            <div class="case-workspace-tools">
-                <label class="case-list-search" for="caseSearchInput">
-                    <i class="bi bi-search" aria-hidden="true"></i>
-                    <span class="visually-hidden">Search cases</span>
-                    <input id="caseSearchInput" type="search" placeholder="Search cases" autocomplete="off">
-                </label>
-
-                <details class="case-status-menu" id="caseStatusMenu">
-                    <summary>
-                        <i class="bi bi-funnel" aria-hidden="true"></i>
-                        <span id="caseStatusLabel">All statuses</span>
-                        <i class="bi bi-chevron-down case-status-menu-chevron" aria-hidden="true"></i>
-                    </summary>
-                    <div class="case-status-menu-panel" role="group" aria-label="Case status filters">
-                        <button class="case-filter-status-btn active" data-filter-status="all" data-filter-label="All statuses" aria-pressed="true">All statuses</button>
-                        <button class="case-filter-status-btn" data-filter-status="open" data-filter-label="Open" aria-pressed="false">Open</button>
-                        <button class="case-filter-status-btn" data-filter-status="waiting" data-filter-label="Waiting for me" aria-pressed="false">Waiting for me</button>
-                        <button class="case-filter-status-btn" data-filter-status="resolved" data-filter-label="Resolved" aria-pressed="false">Resolved</button>
-                        <button class="case-filter-status-btn" data-filter-status="closed" data-filter-label="Closed" aria-pressed="false">Closed</button>
-                    </div>
-                </details>
-
-                <details class="case-status-menu case-sort-menu" id="caseSortMenu">
-                    <summary>
-                        <i class="bi bi-arrow-down-up" aria-hidden="true"></i>
-                        <span class="case-control-prefix">Sort:</span>
-                        <span id="caseSortLabel">Newest</span>
-                        <i class="bi bi-chevron-down case-status-menu-chevron" aria-hidden="true"></i>
-                    </summary>
-                    <div class="case-status-menu-panel" role="group" aria-label="Sort cases">
-                        <button class="case-sort-btn active" data-sort="newest" data-sort-label="Newest" aria-pressed="true">Newest activity</button>
-                        <button class="case-sort-btn" data-sort="oldest" data-sort-label="Oldest" aria-pressed="false">Oldest activity</button>
-                        <button class="case-sort-btn" data-sort="priority" data-sort-label="Priority" aria-pressed="false">Priority</button>
-                    </div>
-                </details>
-            </div>
-        </div>
-
         <div class="case-workspace <%= selectedCase ? '' : 'is-selection-empty' %>" id="studentCaseWorkspace">
             <aside class="case-list-pane" aria-label="Your cases">
                 <div class="case-list-head">
-                    <span class="case-section-label" id="visibleCasesCount" aria-live="polite"><%= cases.length %> case<%= cases.length === 1 ? '' : 's' %></span>
+                    <span class="visually-hidden" id="visibleCasesCount" aria-live="polite"><%= cases.length %> case<%= cases.length === 1 ? '' : 's' %></span>
+                    <div class="case-list-tools">
+                        <label class="case-list-search" for="caseSearchInput">
+                            <i class="bi bi-search" aria-hidden="true"></i>
+                            <span class="visually-hidden">Search cases</span>
+                            <input id="caseSearchInput" type="search" placeholder="Search cases" autocomplete="off">
+                        </label>
+                        <details class="case-status-menu case-list-filter-menu" id="caseListFilterMenu">
+                            <summary>
+                                <i class="bi bi-funnel" aria-hidden="true"></i>
+                                <span class="visually-hidden" id="caseFilterLabel">Filter cases</span>
+                                <span class="case-filter-active-indicator" aria-hidden="true"></span>
+                            </summary>
+                            <div class="case-status-menu-panel case-list-filter-panel">
+                                <div class="case-list-filter-group" role="group" aria-labelledby="caseTypeFilterLabel">
+                                    <span class="case-list-filter-group-label" id="caseTypeFilterLabel">Case type</span>
+                                    <% caseTypeFilterOptions.forEach((option) => { %>
+                                        <button type="button"
+                                                class="case-filter-type-btn <%= option.value === 'all' ? 'active' : '' %>"
+                                                data-filter-type="<%= option.value %>"
+                                                aria-pressed="<%= option.value === 'all' ? 'true' : 'false' %>"><%= option.label %></button>
+                                    <% }) %>
+                                </div>
+
+                                <div class="case-list-filter-group" role="group" aria-labelledby="caseStatusFilterLabel">
+                                    <span class="case-list-filter-group-label" id="caseStatusFilterLabel">Status</span>
+                                    <button type="button" class="case-filter-status-btn active" data-filter-status="all" aria-pressed="true">All statuses</button>
+                                    <% publicStatusFilterOptions.forEach((option) => { %>
+                                        <button type="button"
+                                                class="case-filter-status-btn"
+                                                data-filter-status="<%= option.value %>"
+                                                aria-pressed="false"><%= option.label %></button>
+                                    <% }) %>
+                                </div>
+                            </div>
+                        </details>
+                    </div>
                 </div>
                 <ul class="case-list" id="caseCardsContainer">
                     <% cases.forEach((item) => { %>
                         <li class="case-list-item"
                             data-type="<%= getFilterType(item) %>"
-                            data-status="<%= getFilterStatus(item) %>"
-                            data-updated="<%= new Date(item.updatedAt).getTime() %>"
-                            data-priority="<%= priorityRank[item.priority] || 0 %>">
+                            data-status="<%= getFilterStatus(item) %>">
                             <a href="/support/cases/<%= item.id %>" class="case-list-link <%= isSelected(item) ? 'is-active' : '' %>" <%= isSelected(item) ? 'aria-current="page"' : '' %>>
                                 <span class="case-list-topline">
                                     <span class="case-reference"><%= item.reference %></span>
@@ -290,7 +285,7 @@
                             </a>
                         </li>
                     <% }) %>
-                    <li class="case-list-no-results d-none" id="caseFilterEmpty">No cases match these filters.</li>
+                    <li class="case-list-no-results d-none" id="caseFilterEmpty">No cases match your search or filters.</li>
                 </ul>
             </aside>
 
@@ -623,18 +618,14 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', () => {
-    const typeButtons = Array.from(document.querySelectorAll('.case-filter-tabs-btn'));
+    const typeButtons = Array.from(document.querySelectorAll('.case-filter-type-btn'));
     const statusButtons = Array.from(document.querySelectorAll('.case-filter-status-btn'));
-    const sortButtons = Array.from(document.querySelectorAll('.case-sort-btn'));
-    const caseCardsContainer = document.getElementById('caseCardsContainer');
     const caseCards = Array.from(document.querySelectorAll('.case-list-item'));
     const countSpan = document.getElementById('visibleCasesCount');
     const searchInput = document.getElementById('caseSearchInput');
     const emptyState = document.getElementById('caseFilterEmpty');
-    const statusMenu = document.getElementById('caseStatusMenu');
-    const statusLabel = document.getElementById('caseStatusLabel');
-    const sortMenu = document.getElementById('caseSortMenu');
-    const sortLabel = document.getElementById('caseSortLabel');
+    const filterMenu = document.getElementById('caseListFilterMenu');
+    const filterLabel = document.getElementById('caseFilterLabel');
     const workspace = document.getElementById('studentCaseWorkspace');
     const caseDetailBody = document.querySelector('[data-case-detail-body]');
     const evidenceList = document.querySelector('[data-evidence-list]');
@@ -663,6 +654,13 @@ document.addEventListener('DOMContentLoaded', () => {
             if (isVisible) count += 1;
         });
         if (countSpan) countSpan.textContent = `${count} case${count === 1 ? '' : 's'}`;
+        const activeFilterCount = Number(activeType !== 'all') + Number(activeStatus !== 'all');
+        if (filterLabel) {
+            filterLabel.textContent = activeFilterCount
+                ? `Filter cases, ${activeFilterCount} active filter${activeFilterCount === 1 ? '' : 's'}`
+                : 'Filter cases';
+        }
+        filterMenu?.classList.toggle('has-active-filters', activeFilterCount > 0);
         emptyState?.classList.toggle('d-none', count !== 0);
     };
 
@@ -670,10 +668,10 @@ document.addEventListener('DOMContentLoaded', () => {
         button.addEventListener('click', () => {
             typeButtons.forEach((candidate) => {
                 candidate.classList.remove('active');
-                candidate.setAttribute('aria-selected', 'false');
+                candidate.setAttribute('aria-pressed', 'false');
             });
             button.classList.add('active');
-            button.setAttribute('aria-selected', 'true');
+            button.setAttribute('aria-pressed', 'true');
             activeType = button.dataset.filterType;
             updateFilters();
         });
@@ -688,8 +686,6 @@ document.addEventListener('DOMContentLoaded', () => {
             button.classList.add('active');
             button.setAttribute('aria-pressed', 'true');
             activeStatus = button.dataset.filterStatus;
-            if (statusLabel) statusLabel.textContent = button.dataset.filterLabel;
-            statusMenu?.removeAttribute('open');
             updateFilters();
         });
     });
@@ -699,27 +695,16 @@ document.addEventListener('DOMContentLoaded', () => {
         updateFilters();
     });
 
-    sortButtons.forEach((button) => {
-        button.addEventListener('click', () => {
-            const mode = button.dataset.sort;
-            const sorted = [...caseCards].sort((a, b) => {
-                if (mode === 'oldest') return Number(a.dataset.updated) - Number(b.dataset.updated);
-                if (mode === 'priority') {
-                    return Number(b.dataset.priority) - Number(a.dataset.priority)
-                        || Number(b.dataset.updated) - Number(a.dataset.updated);
-                }
-                return Number(b.dataset.updated) - Number(a.dataset.updated);
-            });
-            sorted.forEach((card) => caseCardsContainer?.insertBefore(card, emptyState));
-            sortButtons.forEach((candidate) => {
-                candidate.classList.remove('active');
-                candidate.setAttribute('aria-pressed', 'false');
-            });
-            button.classList.add('active');
-            button.setAttribute('aria-pressed', 'true');
-            if (sortLabel) sortLabel.textContent = button.dataset.sortLabel;
-            sortMenu?.removeAttribute('open');
-        });
+    document.addEventListener('click', (event) => {
+        if (filterMenu?.open && !filterMenu.contains(event.target)) {
+            filterMenu.removeAttribute('open');
+        }
+    });
+
+    filterMenu?.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape') return;
+        filterMenu.removeAttribute('open');
+        filterMenu.querySelector('summary')?.focus();
     });
 
     if (caseReply && caseReplyCharacterCount) {

@@ -1770,3 +1770,42 @@ fixed metadata natural-width and allow only the primary text column to flex.
 Files affected:
 `views/student/cases/index.ejs`, `public/css/pages/cases.css`,
 `.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
+
+## Student case-list control ownership (2026-07-16)
+
+Date: 2026-07-16
+Component/page: Student Support case workspace.
+
+Observed inconsistency:
+Search, case type, status, and sort occupied a toolbar spanning the full
+three-rail workspace even though every control affected only the left Case List.
+The status menu also used broad Open and Closed buckets that did not match the
+public lifecycle labels visible on case cards, while Priority sorting reordered
+rows by metadata students could not see in the list.
+
+Correction:
+Moved case browsing controls into the Case List header. The list now exposes one
+compact row with a full-width search field and a 44px icon-only Filter disclosure
+grouping Case Type and Status. The result count remains available as visually
+hidden live feedback, while an active-filter dot and accessible count preserve
+filter state awareness without consuming a separate header row. Status options
+are derived from the exact public lifecycle labels present in the rendered case
+set. Removed the separate type-tab rail and client-side sort menu; repository
+order already supplies latest public activity. At tablet and desktop widths,
+the Case Summary title and chevron plus the Case Details reference and status
+now share the Search and Filter controls' vertical centerline. The case title
+remains beneath that identity row so the detail hierarchy stays intact. Removed
+the borders between student case rows; spacing and the existing hover, focus,
+active surface, and Tuscan Sun active rail now provide list separation.
+
+Rule updated:
+Controls belong to the pane they mutate. Student case filters must use the same
+public vocabulary as the case rows. Visible counts should earn their space rather
+than displacing the primary search task, and hidden metadata must not create an
+unexplained list order. Cross-rail header landmarks align to the controls'
+centerline rather than receiving unrelated top offsets. Student case rows remain
+divider-free unless a future density change makes a separator necessary.
+
+Files affected:
+`views/student/cases/index.ejs`, `public/css/pages/cases.css`,
+`.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.

@@ -421,7 +421,6 @@
     gap: var(--UC-SPACE-3);
 }
 
-.case-list-head-row,
 .case-list-activity,
 .case-evidence-heading,
 .case-reply-heading,
@@ -1031,87 +1030,79 @@
    Three coordinated rails: case list, collapsible case summary, and active case. */
 .case-page--student {
     gap: 0;
-    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
     height: calc(100dvh - var(--UC-HEADER-HEIGHT, 4rem) - var(--UC-SPACE-6) - 2.5rem);
     min-height: 42rem;
-}
-
-.case-workspace-toolbar {
-    align-items: center;
-    background: var(--UC-BG-CARD);
-    border: 0.5px solid var(--UC-BORDER-STRONG);
-    border-bottom-color: var(--UC-BORDER);
-    border-radius: var(--UC-RADIUS-MD) var(--UC-RADIUS-MD) 0 0;
-    display: flex;
-    gap: var(--UC-SPACE-4);
-    justify-content: space-between;
-    min-width: 0;
-    padding: var(--UC-SPACE-2) var(--UC-SPACE-3);
-}
-
-.case-student-type-tabs {
-    align-items: center;
-    display: flex;
-    min-width: 0;
-    overflow-x: auto;
-    scrollbar-width: none;
-}
-
-.case-student-type-tabs::-webkit-scrollbar {
-    display: none;
-}
-
-.case-filter-tabs-btn {
-    align-items: flex-end;
-    background: transparent;
-    border: 0;
-    border-bottom: 2px solid transparent;
-    color: var(--UC-TEXT-MUTED);
-    display: inline-flex;
-    flex: 0 0 auto;
-    font-size: 0.9rem;
-    font-weight: var(--UC-FONT-WEIGHT-SEMIBOLD);
-    justify-content: center;
-    min-height: var(--UC-TOUCH-TARGET);
-    padding: 0 var(--UC-SPACE-3) var(--UC-SPACE-2);
-    transition: border-color var(--UC-MOTION-FAST) var(--UC-EASE-OUT),
-                color var(--UC-MOTION-FAST) var(--UC-EASE-OUT);
-}
-
-.case-filter-tabs-btn:hover,
-.case-filter-tabs-btn:focus-visible,
-.case-filter-tabs-btn.active {
-    border-bottom-color: var(--UC-PRIMARY);
-    color: var(--UC-TEXT-MAIN);
-}
-
-.case-filter-tabs-btn:focus-visible {
-    outline: 3px solid var(--UC-FOCUS-RING);
-    outline-offset: -3px;
-}
-
-.case-workspace-tools {
-    align-items: center;
-    display: flex;
-    gap: var(--UC-SPACE-2);
-    min-width: 0;
-}
-
-.case-workspace-tools .case-list-search {
-    min-width: 11rem;
-    width: clamp(11rem, 16vw, 15rem);
-}
-
-.case-control-prefix {
-    color: var(--UC-TEXT-SOFT);
 }
 
 .case-page--student .case-status-menu-panel {
     z-index: 20;
 }
 
-.case-filter-status-btn,
-.case-sort-btn {
+.case-list-filter-menu summary {
+    height: var(--UC-TOUCH-TARGET);
+    justify-content: center;
+    min-height: var(--UC-TOUCH-TARGET);
+    min-width: var(--UC-TOUCH-TARGET);
+    padding: 0;
+    position: relative;
+    width: var(--UC-TOUCH-TARGET);
+}
+
+.case-list-filter-menu summary > .bi-funnel {
+    font-size: 1rem;
+    line-height: 1;
+}
+
+.case-list-filter-menu[open] summary,
+.case-list-filter-menu.has-active-filters summary {
+    border-color: var(--UC-BORDER-STRONG);
+}
+
+.case-filter-active-indicator {
+    background: var(--UC-PRIMARY);
+    border-radius: var(--UC-RADIUS-PILL);
+    display: none;
+    height: 0.375rem;
+    inset-block-start: var(--UC-SPACE-1);
+    inset-inline-end: var(--UC-SPACE-1);
+    position: absolute;
+    width: 0.375rem;
+}
+
+.case-list-filter-menu.has-active-filters .case-filter-active-indicator {
+    display: block;
+}
+
+.case-list-filter-panel {
+    gap: var(--UC-SPACE-2);
+    max-height: min(32rem, calc(100dvh - 10rem));
+    overflow-y: auto;
+    padding: var(--UC-SPACE-2);
+    width: min(15rem, calc(100vw - (2 * var(--UC-SPACE-4))));
+}
+
+.case-list-filter-group {
+    display: grid;
+    gap: var(--UC-SPACE-1);
+}
+
+.case-list-filter-group + .case-list-filter-group {
+    border-top: 0.5px solid var(--UC-BORDER);
+    padding-top: var(--UC-SPACE-2);
+}
+
+.case-list-filter-group-label {
+    color: var(--UC-TEXT-SOFT);
+    font-family: var(--UC-FONT-MONO);
+    font-size: var(--UC-TYPE-META);
+    font-weight: var(--UC-FONT-WEIGHT-MEDIUM);
+    letter-spacing: 0;
+    padding: var(--UC-SPACE-1) var(--UC-SPACE-3);
+}
+
+.case-filter-type-btn,
+.case-filter-status-btn {
     background: transparent;
     border: 0;
     border-inline-start: 2px solid transparent;
@@ -1122,23 +1113,30 @@
     min-height: var(--UC-TOUCH-TARGET);
     padding: 0 var(--UC-SPACE-3);
     text-align: start;
+    width: 100%;
 }
 
+.case-filter-type-btn:hover,
+.case-filter-type-btn:focus-visible,
+.case-filter-type-btn.active,
 .case-filter-status-btn:hover,
 .case-filter-status-btn:focus-visible,
-.case-filter-status-btn.active,
-.case-sort-btn:hover,
-.case-sort-btn:focus-visible,
-.case-sort-btn.active {
+.case-filter-status-btn.active {
     background: var(--UC-SURFACE);
     border-inline-start-color: var(--UC-PRIMARY);
     color: var(--UC-TEXT-MAIN);
 }
 
+.case-filter-type-btn:focus-visible,
+.case-filter-status-btn:focus-visible {
+    outline: 3px solid var(--UC-FOCUS-RING);
+    outline-offset: -3px;
+}
+
 .case-page--student .case-workspace {
     background: var(--UC-BG-CARD);
-    border-top: 0;
-    border-radius: 0 0 var(--UC-RADIUS-MD) var(--UC-RADIUS-MD);
+    border: 0.5px solid var(--UC-BORDER-STRONG);
+    border-radius: var(--UC-RADIUS-MD);
     display: grid;
     grid-template-columns: minmax(16rem, 19rem) minmax(17rem, 20rem) minmax(0, 1fr);
     height: auto;
@@ -1165,16 +1163,23 @@
 }
 
 .case-page--student .case-list-head {
+    display: block;
+    padding: var(--UC-SPACE-3) var(--UC-SPACE-4);
+}
+
+.case-page--student .case-list-tools {
     align-items: center;
-    display: flex;
-    min-height: 3rem;
-    padding: 0 var(--UC-SPACE-4);
+    grid-template-columns: minmax(0, 1fr) var(--UC-TOUCH-TARGET);
 }
 
 .case-page--student .case-list {
     flex: 1;
     max-height: none;
     min-height: 0;
+}
+
+.case-page--student .case-list-item {
+    border-bottom: 0;
 }
 
 .case-page--student .case-list-link {
@@ -2441,6 +2446,16 @@
     }
 }
 
+@media (min-width: 768px) {
+    .case-summary-head {
+        min-height: calc(var(--UC-CONTROL-HEIGHT) + (2 * var(--UC-SPACE-3)));
+    }
+
+    .case-page--student .case-detail-head {
+        padding-block-start: var(--UC-SPACE-5);
+    }
+}
+
 @media (min-width: 1280px) {
     .case-page--student .case-workspace.is-summary-collapsed {
         grid-template-columns: minmax(16rem, 19rem) 3.25rem minmax(0, 1fr);
@@ -2455,7 +2470,7 @@
         flex-direction: column;
         gap: 0;
         justify-content: flex-start;
-        padding: calc(var(--UC-SPACE-1) / 2) 0 0;
+        padding: var(--UC-SPACE-3) 0 0;
     }
 
     .case-workspace.is-summary-collapsed .case-summary-toggle {
@@ -2531,20 +2546,6 @@
         min-height: 0;
     }
 
-    .case-workspace-toolbar {
-        align-items: stretch;
-        flex-direction: column;
-    }
-
-    .case-workspace-tools {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto auto;
-    }
-
-    .case-workspace-tools .case-list-search {
-        width: auto;
-    }
-
     .case-page--student .case-workspace {
         grid-template-columns: minmax(0, 1fr);
         min-height: 42rem;
@@ -2574,18 +2575,6 @@
 }
 
 @media (max-width: 767.98px) {
-    .case-workspace-tools {
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    }
-
-    .case-workspace-tools .case-list-search {
-        grid-column: 1 / -1;
-    }
-
-    .case-workspace-tools .case-status-menu summary {
-        width: 100%;
-    }
-
     .case-conversation-section {
         padding: var(--UC-SPACE-4);
     }
