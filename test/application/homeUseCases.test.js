@@ -9,7 +9,7 @@ const createUseCases = () => createHomeUseCases({
     supportContent
 });
 
-test('landing page returns the real category records supplied by the marketplace read model', async () => {
+test('landing page returns the real listing and category records supplied by the marketplace read model', async () => {
     const categories = [
         { id: 5, name: 'Art Supplies', icon: 'palette', listingCount: 6 },
         { id: 1, name: 'Textbooks', icon: 'book-open', listingCount: 6 }
@@ -36,13 +36,14 @@ test('landing page returns the real category records supplied by the marketplace
     assert.equal(result.ok, true);
     assert.equal(result.value.categories, categories);
     assert.equal(result.value.featuredListings, featuredListings);
-    assert.deepEqual(requestedLimits, [['listings', 6], ['categories', 6]]);
+    assert.deepEqual(requestedLimits, [['listings', 8], ['categories', 6]]);
 });
 
-test('landing fallback does not fabricate category records', () => {
+test('landing fallback does not fabricate listing or category records', () => {
     const result = createUseCases().getLandingPageFallback();
 
     assert.equal(result.ok, true);
+    assert.deepEqual(result.value.featuredListings, []);
     assert.deepEqual(result.value.categories, []);
 });
 

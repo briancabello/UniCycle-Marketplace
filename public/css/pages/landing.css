@@ -470,7 +470,8 @@
     margin-top: 3.2rem;
 }
 
-.landing-category-empty {
+.landing-category-empty,
+.landing-listing-empty {
     display: grid;
     justify-items: center;
     gap: var(--UC-SPACE-2);
@@ -484,12 +485,14 @@
     align-content: center;
 }
 
-.landing-category-empty strong {
+.landing-category-empty strong,
+.landing-listing-empty strong {
     font-family: var(--UC-FONT-DISPLAY);
     font-size: 1.2rem;
 }
 
-.landing-category-empty span {
+.landing-category-empty span,
+.landing-listing-empty span {
     color: color-mix(in srgb, var(--UC-GRAPHITE) 72%, transparent);
     font-size: 0.95rem;
 }
@@ -590,148 +593,20 @@
 }
 
 .listing-board {
-    min-height: 69rem;
-}
-
-.listing-polaroid {
-    position: absolute;
-    padding: 0;
-    overflow: visible;
-}
-
-.listing-polaroid .pattern-block {
-    height: 15rem;
-}
-
-.listing-polaroid--1 {
-    top: 0.6rem;
-    left: 0;
-    width: 32%;
-    transform: rotate(-1.5deg);
-}
-
-.listing-polaroid--2 {
-    top: 0;
-    left: 35%;
-    width: 24%;
-    transform: rotate(1.4deg);
-}
-
-.listing-polaroid--3 {
-    top: 4rem;
-    right: 0;
-    width: 41%;
-    transform: rotate(-4deg);
-}
-
-.listing-polaroid--4 {
-    top: 28rem;
-    left: 0;
-    width: 24%;
-    transform: rotate(5deg);
-}
-
-.listing-polaroid--5 {
-    top: 31rem;
-    left: 29%;
-    width: 39%;
-    transform: rotate(-2deg);
-}
-
-.listing-polaroid--6 {
-    top: 30rem;
-    right: 0;
-    width: 31%;
-    transform: rotate(1.6deg);
-}
-
-.listing-polaroid--7 {
-    top: 53rem;
-    left: 2%;
-    width: 30%;
-    transform: rotate(-5deg);
-}
-
-.listing-polaroid--8 {
-    top: 52rem;
-    left: 37%;
-    width: 31%;
-    transform: rotate(2.4deg);
-}
-
-.listing-status,
-.listing-category {
-    position: absolute;
-    z-index: 2;
-    border-radius: 0;
-    background: var(--UC-PRIMARY);
-    color: var(--UC-GRAPHITE);
-    font-size: 0.68rem;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    padding: 0.35rem 0.55rem;
-    text-transform: uppercase;
-}
-
-.listing-status {
-    top: 0.8rem;
-    left: 0.8rem;
-}
-
-.listing-status--dark {
-    background: var(--UC-GRAPHITE);
-    color: #fff;
-}
-
-.listing-category {
-    right: 0.8rem;
-    bottom: 7.7rem;
-    border-radius: var(--UC-RADIUS-SM);
-    background: #fff;
-    color: var(--UC-CHARCOAL);
-}
-
-.listing-polaroid-body {
-    position: relative;
     display: grid;
-    gap: 0.55rem;
-    padding: 1rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, clamp(14rem, 20vw, 17rem)), 1fr));
+    gap: 0.65rem;
+    align-items: stretch;
+    min-height: auto;
 }
 
-.listing-polaroid-body > strong {
-    max-width: calc(100% - 4.5rem);
-    color: var(--UC-GRAPHITE);
-    font-family: var(--UC-FONT-DISPLAY);
-    font-size: 1.05rem;
-    line-height: 1.2;
+.landing-listing-card {
+    min-width: 0;
 }
 
-.listing-price {
-    position: absolute;
-    top: 1rem;
-    right: 1rem;
-    border-radius: 0.24rem;
-    background: var(--UC-PRIMARY);
-    color: var(--UC-GRAPHITE);
-    box-shadow: 0 8px 14px color-mix(in srgb, var(--UC-GRAPHITE) 18%, transparent);
-    font-weight: 800;
-    padding: 0.45rem 0.62rem;
-}
-
-.listing-polaroid-body p,
-.listing-polaroid-body div {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    margin: 0;
-    border-top: 1px dashed color-mix(in srgb, var(--UC-GRAPHITE) 18%, transparent);
-    padding-top: 0.6rem;
-    color: var(--UC-CHARCOAL);
-    font-size: 0.78rem;
-}
-
-.listing-polaroid-body b {
-    color: var(--UC-PRIMARY-DARK);
+.landing-listing-card .ux-card,
+.landing-listing-card > .ux-card > a {
+    min-width: 0;
 }
 
 .steps-band {

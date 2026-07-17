@@ -66,7 +66,6 @@ body {
 .hero-title,
 .board-header h2,
 .polaroid-row strong,
-.listing-polaroid-body > strong,
 .market-hero-copy h1,
 .market-view-rail a,
 .market-listing-card,
@@ -90,7 +89,6 @@ body {
 .safety-tip-card span,
 .auth-form-section > span,
 .price-mark,
-.listing-price,
 .market-listing-price strong {
     color: var(--UC-TEXT-PRIMARY) !important;
 }
@@ -106,8 +104,6 @@ body {
 .mini-card-row,
 .polaroid-row small,
 .polaroid-count span,
-.listing-polaroid-body p,
-.listing-polaroid-body div,
 .market-hero-copy p,
 .market-results-header h2,
 .market-empty-board p,
@@ -157,7 +153,6 @@ body {
 .market-empty-board,
 .paper-card,
 .category-polaroid,
-.listing-polaroid,
 .market-listing-card,
 .info-step-card,
 .safety-tip-card,

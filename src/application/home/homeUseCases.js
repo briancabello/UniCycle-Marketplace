@@ -136,7 +136,7 @@ export const createHomeUseCases = ({ marketplaceReadRepository, siteContent, sup
 
     return {
         async getLandingPage() {
-            const featuredListings = await marketplaceReadRepository.getFeaturedActiveListings(6);
+            const featuredListings = await marketplaceReadRepository.getFeaturedActiveListings(8);
             const categories = await marketplaceReadRepository.getActiveCategories(6);
 
             return ok({

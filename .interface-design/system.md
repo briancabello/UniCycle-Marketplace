@@ -26,6 +26,7 @@ UniCycle v2 uses a flat campus-market workspace language: practical, student-foc
 ## Public Landing Data
 
 - Landing-page category cards use the six active database category records with the highest real active-listing totals, breaking ties by category name. Names, IDs, icons, and counts come from `marketplaceReadRepository`; never substitute demo categories or fabricated totals in the EJS template. If the read path is unavailable, render the quiet category empty state rather than fictional marketplace activity.
+- Landing-page listing cards use the eight newest active records from `marketplaceReadRepository`. Titles, URLs, category, views, prices, condition, owner, and available image path come directly from the read model. Never invent seller ratings, schools, relative ages, listing identity, fallback marketplace activity, or a fixed time-window claim that the query does not enforce. Use Recently listed for the section heading and render the quiet listing empty state when the read is empty. Reuse the exact Marketplace `.ux-card` and `listing-thumb--card` composition instead of maintaining a landing-only variant: shared media sizing and missing-image fallback, category and view chips, truncated title, asking/retail price comparison, savings badge, condition, and seller. Reuse the Marketplace auto-fill column sizing and compact 0.65rem gutter; tablet uses two columns and mobile one. Cards remain unrotated and use the shared soft-rectangle, border, surface, and theme behavior.
 
 ## Messaging Patterns
 

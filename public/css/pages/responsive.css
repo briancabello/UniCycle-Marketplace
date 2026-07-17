@@ -163,8 +163,7 @@
         min-height: auto;
     }
 
-    .category-polaroid,
-    .listing-polaroid {
+    .category-polaroid {
         position: relative;
         inset: auto;
         width: auto;
@@ -387,13 +386,8 @@
         margin: 1.8rem 0 0;
     }
 
-    .category-polaroid .pattern-block,
-    .listing-polaroid .pattern-block {
+    .category-polaroid .pattern-block {
         height: 12rem;
-    }
-
-    .listing-category {
-        bottom: 7.6rem;
     }
 
     .stats-row {

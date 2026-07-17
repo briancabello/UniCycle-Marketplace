@@ -3,26 +3,9 @@
         ? categories.slice(0, 6)
         : [];
 
-    const fallbackListings = [
-        { _id: 'calc', title: 'Calculus: Early Trans, 9e', condition: 'Good', category: { name: 'Textbooks' }, price: { asking: 45, retail: 310 }, owner: { firstName: 'Jordan', lastName: 'T.' }, school: 'NYU', age: '2d', rating: '4.8', status: 'Available' },
-        { _id: 'fridge', title: 'Mini fridge, 3.2 cu ft', condition: 'Like New', category: { name: 'Dorm' }, price: { asking: 60, retail: 140 }, owner: { firstName: 'Priya', lastName: 'M.' }, school: 'Columbia', age: '2d', rating: '4.9', status: 'Available' },
-        { _id: 'calculator', title: 'TI-84 Plus CE', condition: 'Good', category: { name: 'Electronics' }, price: { asking: 55, retail: 150 }, owner: { firstName: 'Marcus', lastName: 'R.' }, school: 'NYU', age: '5h', rating: '4.7', status: 'Available' },
-        { _id: 'lamp', title: 'IKEA LERSTA lamp', condition: 'Fair', category: { name: 'Dorm' }, price: { asking: 8, retail: 25 }, owner: { firstName: 'Ana', lastName: 'K.' }, school: 'Parsons', age: '1w', rating: '5.0', status: 'Available' },
-        { _id: 'bike', title: 'Trek FX 2 hybrid', condition: 'Good', category: { name: 'Bikes' }, price: { asking: 180, retail: 600 }, owner: { firstName: 'Sam', lastName: 'O.' }, school: 'Columbia', age: '3d', rating: '4.6', status: 'Pending' },
-        { _id: 'desk', title: 'Loft bed + desk', condition: 'Fair', category: { name: 'Furniture' }, price: { asking: 90, retail: 220 }, owner: { firstName: 'Devon', lastName: 'L.' }, school: 'The New School', age: '6d', rating: '4.9', status: 'Sold' },
-        { _id: 'chem', title: 'OChem model kit', condition: 'New', category: { name: 'Supplies' }, price: { asking: 30, retail: 55 }, owner: { firstName: 'Nina', lastName: 'P.' }, school: 'NYU', age: '1d', rating: '4.8', status: 'Available' },
-        { _id: 'airpods', title: 'AirPods (2nd gen)', condition: 'Good', category: { name: 'Electronics' }, price: { asking: 50, retail: 120 }, owner: { firstName: 'Chris', lastName: 'B.' }, school: 'Columbia', age: '4d', rating: '4.5', status: 'Available' }
-    ];
-
-    const boardListings = (featuredListings && featuredListings.length > 0 ? featuredListings : fallbackListings).slice(0, 8).map((listing, index) => ({
-        ...listing,
-        condition: listing.condition || ['Good', 'Like New', 'Fair', 'New'][index % 4],
-        school: listing.school || ['NYU', 'Columbia', 'Parsons', 'The New School'][index % 4],
-        age: listing.age || ['2d', '5h', '1w', '3d'][index % 4],
-        rating: listing.rating || ['4.8', '4.9', '4.7', '4.6'][index % 4],
-        status: listing.status || 'Available',
-        category: listing.category || { name: ['Textbooks', 'Dorm', 'Electronics', 'Furniture'][index % 4] }
-    }));
+    const boardListings = typeof featuredListings !== 'undefined' && Array.isArray(featuredListings)
+        ? featuredListings.slice(0, 8)
+        : [];
 %>
 
 <%- include('partials/hero') %>
@@ -83,36 +66,74 @@
             <span class="section-number">02</span>
             <div>
                 <span class="landing-kicker">Fresh on the board</span>
-                <h2 id="listings-heading">Listed <em class="blue">this week</em>, near you.</h2>
+                <h2 id="listings-heading">Recently <em class="blue">listed</em>, near you.</h2>
             </div>
             <a href="/listings" class="board-link">See all <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
         </header>
 
-        <div class="listing-board">
-            <% boardListings.forEach((listing, index) => {
-                const listingHref = featuredListings && featuredListings.length > 0 ? listingUrl(listing) : '/listings';
-                const retail = listing.price && listing.price.retail ? listing.price.retail : 0;
-                const asking = listing.price && listing.price.asking ? listing.price.asking : 0;
-            %>
-                <a href="<%= listingHref %>" class="paper-card listing-polaroid listing-polaroid--<%= index + 1 %>">
-                    <div class="listing-status <%= String(listing.status).toLowerCase() === 'sold' ? 'listing-status--dark' : '' %>"><%= listing.status %></div>
-                    <div class="pattern-block pattern-<%= ['blue', 'ash', 'sun', 'ash', 'blue', 'ash', 'sun', 'blue'][index] %>"></div>
-                    <span class="listing-category"><%= listing.category ? listing.category.name : 'Campus' %></span>
-                    <div class="listing-polaroid-body">
-                        <strong><%= listing.title %></strong>
-                        <span class="listing-price">$<%= asking %></span>
-                        <p>
-                            <% if (retail > asking) { %><s>$<%= retail %></s><% } %>
-                            <span><%= listing.condition %></span>
-                        </p>
-                        <div>
-                            <span><%= listing.owner ? `${listing.owner.firstName} ${listing.owner.lastName}` : 'Campus seller' %> <b>★ <%= listing.rating %></b></span>
-                            <span><%= listing.school %> · <%= listing.age %></span>
+        <% if (boardListings.length > 0) { %>
+            <div class="listing-board">
+                <% boardListings.forEach((listing) => {
+                    const retail = listing.price && listing.price.retail ? listing.price.retail : 0;
+                    const asking = listing.price && listing.price.asking ? listing.price.asking : 0;
+                    const savings = retail > asking ? Math.round(((retail - asking) / retail) * 100) : 0;
+                    const cardImgPath = listing.images && listing.images[0] ? listing.images[0].path : null;
+                %>
+                    <div class="market-listing-wrap landing-listing-card h-100">
+                        <div class="ux-card h-100 p-0 overflow-hidden d-flex flex-column">
+                            <a href="<%= listingUrl(listing) %>" class="text-decoration-none text-reset flex-grow-1 d-flex flex-column">
+                                <div class="position-relative">
+                                    <div class="listing-thumb--card-wrap <%= cardImgPath ? '' : 'is-empty' %>">
+                                        <span class="listing-thumb--card-fallback" aria-hidden="true">
+                                            <i class="bi bi-image" aria-hidden="true"></i>
+                                        </span>
+                                        <% if (cardImgPath) { %>
+                                            <img src="<%= cardImgPath %>"
+                                                 class="listing-thumb listing-thumb--card"
+                                                 alt="<%= listing.title %>"
+                                                 loading="lazy"
+                                                 onerror="this.closest('.listing-thumb--card-wrap').classList.add('is-empty');">
+                                        <% } %>
+                                    </div>
+
+                                    <span class="status-chip position-absolute bottom-0 start-0 m-2 z-3 text-white bg-dark bg-opacity-75">
+                                        <%= listing.category ? listing.category.name : 'Campus' %>
+                                    </span>
+                                    <span class="status-chip position-absolute bottom-0 end-0 m-2 z-3 text-white bg-dark bg-opacity-75">
+                                        <i class="bi bi-eye me-1" aria-hidden="true"></i><%= listing.views || 0 %>
+                                    </span>
+                                </div>
+
+                                <div class="p-3 flex-grow-1">
+                                    <h6 class="fw-bold text-truncate mb-2" title="<%= listing.title %>"><%= listing.title %></h6>
+                                    <div class="d-flex justify-content-between align-items-center mb-0">
+                                        <div>
+                                            <span class="price-text price-mark">$<%= asking %></span>
+                                            <% if (retail > asking) { %>
+                                                <span class="text-muted small text-decoration-line-through ms-1">$<%= retail %></span>
+                                            <% } %>
+                                        </div>
+                                        <% if (savings > 0) { %>
+                                            <span class="badge-pill badge-soft-success small"><%= savings %>% off</span>
+                                        <% } %>
+                                    </div>
+
+                                    <div class="d-flex justify-content-between align-items-center text-muted small mt-3 pt-2 border-top">
+                                        <span><%= listing.condition || 'Good' %></span>
+                                        <span>By <%= listing.owner ? listing.owner.firstName : 'Campus seller' %></span>
+                                    </div>
+                                </div>
+                            </a>
                         </div>
                     </div>
-                </a>
-            <% }) %>
-        </div>
+                <% }) %>
+            </div>
+        <% } else { %>
+            <div class="landing-listing-empty" role="status">
+                <strong>No active listings are available yet.</strong>
+                <span>New approved listings will appear here when students post them.</span>
+            </div>
+        <% } %>
     </div>
 </section>
 

@@ -2119,3 +2119,61 @@ Files affected:
 `views/index.ejs`, `public/css/pages/landing.css`,
 `test/application/homeUseCases.test.js`, `.interface-design/system.md`,
 `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
+
+## Landing listing records and metadata (2026-07-17)
+
+Date: 2026-07-17
+Component/page: Public landing-page Fresh on the board section.
+
+Observed inconsistency:
+The landing template replaced an empty listing read with eight demo records and
+filled real records with fictional school, seller-rating, age, status, condition,
+and category values. Real listing images were also ignored in favour of pattern
+blocks.
+
+Correction:
+The home use case now requests the eight newest active listings required by the
+landing composition. The view renders their real URL, title, image, category,
+views, prices, condition, and owner through the shared Marketplace listing card.
+The shared missing-image treatment is used when a record has no media, and an
+empty read renders a quiet listing empty state. The unsupported Listed this week
+claim was replaced with Recently listed to match the actual newest-first query.
+
+Rule updated:
+Landing marketplace cards may transform repository values for presentation but
+must never manufacture listing identity or marketplace metadata. Real records
+without media use the documented visual fallback; missing records use an empty
+state rather than demo activity.
+
+Files affected:
+`src/application/home/homeUseCases.js`, `views/index.ejs`,
+`public/css/pages/landing.css`, `test/application/homeUseCases.test.js`,
+`.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
+
+## Landing and Marketplace listing-card parity (2026-07-17)
+
+Date: 2026-07-17
+Component/page: Public landing-page Recently listed board.
+
+Observed inconsistency:
+The landing board had improved placement but still used its own paper-polaroid
+listing component. Marketplace browsing already had the approved flat `.ux-card`
+composition, so the same listing changed shape, hierarchy, fallback treatment,
+and metadata presentation between two public discovery surfaces.
+
+Correction:
+Replaced the landing-only polaroid markup with the established Marketplace card
+structure, media sizing, auto-fill columns, compact gutter, and shared thumbnail
+utilities. Landing cards now use the same image fallback, category and view chips,
+truncated title, price comparison, savings badge, condition, and seller hierarchy.
+Tablet uses two columns, and mobile uses one.
+
+Rule updated:
+Public listing discovery surfaces reuse one listing-card language. The landing
+category board may remain expressive and paper-led, while real item cards stay
+flat, softly rectangular, theme-aware, and consistent with Marketplace browsing.
+
+Files affected:
+`views/index.ejs`, `public/css/pages/landing.css`,
+`public/css/pages/responsive.css`, `public/css/ux-rebuild.css`,
+`.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.

@@ -846,6 +846,7 @@ Imagery:
 - Placeholder image: `/img/placeholder.svg`.
 - Public pattern blocks are acceptable only where they support the board metaphor.
 - Landing category cards preserve the public board composition while using real active category records and real active-listing totals from the marketplace read model. Display up to six categories ordered by listing activity then name; never fabricate fallback categories or counts. Use the quiet landing category empty state when no records are available.
+- Landing listing cards use the newest eight real active listing records and reuse the exact Marketplace `.ux-card` plus `listing-thumb--card` composition. Use real listing URLs, titles, images, category, views, prices, condition, and owner; do not fabricate ratings, schools, age labels, fallback listings, or a fixed time-window claim unsupported by the query. The section says Recently listed. Missing images use the shared image-icon fallback, and an empty read uses the quiet landing listing empty state. Reuse the Marketplace media sizing, auto-fill columns, and compact 0.65rem gutter, with two columns on tablet and one on mobile. Cards stay unrotated. Do not restore a landing-only listing component; the category board retains the stronger posted-paper expression while real item cards remain identical to Marketplace browsing.
 
 ## 18. Motion and Interaction
 
