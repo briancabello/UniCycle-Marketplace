@@ -938,8 +938,8 @@
 .recent-transaction-menu:hover,
 .recent-transaction-menu:focus-visible,
 .recent-transaction-menu[aria-expanded="true"] {
-    color: var(--UC-TEXT-MAIN);
-    background: var(--UC-SURFACE-2);
+    color: var(--UC-PRIMARY-DARK);
+    background: transparent;
 }
 
 .dashboard-listings-grid {
