@@ -39,16 +39,20 @@ export const createHomeController = ({ homeUseCases }) => ({
             ...result.value,
             campusSecurity,
             user: req.user,
-            forcePublicLayout: true
+            forcePublicLayout: !req.session?.userId
         });
     },
 
     getSupportHub(req, res) {
+        if (req.session?.userId && req.session.userRole === 'student') {
+            return res.redirect('/support/cases');
+        }
+
         const result = homeUseCases.getSupportHubPage();
-        res.render('public/support/index', {
+        return res.render('public/support/index', {
             ...result.value,
             user: req.user,
-            forcePublicLayout: true
+            forcePublicLayout: !req.session?.userId
         });
     },
 
@@ -60,7 +64,7 @@ export const createHomeController = ({ homeUseCases }) => ({
         res.render('public/support/articles', {
             ...result.value,
             user: req.user,
-            forcePublicLayout: true
+            forcePublicLayout: !req.session?.userId
         });
     },
 
@@ -70,14 +74,14 @@ export const createHomeController = ({ homeUseCases }) => ({
             return res.status(404).render('404', {
                 title: 'Help Article Not Found',
                 user: req.user,
-                forcePublicLayout: true
+                forcePublicLayout: !req.session?.userId
             });
         }
 
         return res.render('public/support/article', {
             ...result.value,
             user: req.user,
-            forcePublicLayout: true
+            forcePublicLayout: !req.session?.userId
         });
     },
 

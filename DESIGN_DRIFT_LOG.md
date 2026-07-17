@@ -1995,3 +1995,45 @@ makes a separator necessary.
 Files affected:
 `views/student/cases/index.ejs`, `public/css/pages/cases.css`,
 `.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
+
+## Report Concern wizard hierarchy and density (2026-07-16)
+
+Date: 2026-07-16
+Component/page: Student Report a Concern workflow.
+
+Observed inconsistency:
+The authenticated report form repeated My Support Activity inside an oversized
+form header even though the portal already owned route context. The three wizard
+states used inconsistent label casing, large bordered choice rows, an oversized
+statement field, a sparse three-column review table, floating confirmation copy,
+and a danger-red submit action that implied automatic punitive impact despite the
+workflow explicitly promising human review.
+
+Correction:
+Moved the Title Case My Support Activity link into the portal header for both
+student support forms and removed its local duplicate. Their Cancel actions now
+return to the authenticated `/support/cases` workspace rather than the public
+support landing page. Authenticated student requests to `/support` now resolve
+to that same workspace, and authenticated public-support reading routes use the
+portal shell instead of reviving the retired top navbar. Tightened the report card,
+step spacing, helper copy, statement field, optional-context controls, safety
+guidance, and action rows. Completed steps now use Tuscan Sun checks; all report
+reasons have intentional sentence-case labels; radio, checkbox, and confirmation
+choices share one control-surface selected state. Review now uses compact stacked
+label/value rows. Submit Report uses the primary Tuscan Sun action, while semantic
+red remains reserved for emergency guidance and destructive actions. Existing
+routes, names, validation, authorization, and submission behavior remain intact.
+
+Rule updated:
+Authenticated support forms place cross-route navigation in the portal header
+and return Cancel actions to `/support/cases`. The public `/support` hub is for
+signed-out visitors; authenticated students enter through `/support/cases`.
+Report wizards remain calm operational intake surfaces: compact hierarchy, one
+choice-state language, factual safety emphasis, and no punitive styling for an
+action that only begins staff review.
+
+Files affected:
+`views/student/cases/report.ejs`, `views/student/cases/contact.ejs`,
+`views/partials/portal-header.ejs`, `views/public/support/index.ejs`,
+`public/css/pages/cases.css`, `src/interfaces/web/controllers/homeController.js`,
+`.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.

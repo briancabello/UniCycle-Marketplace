@@ -8,8 +8,14 @@
     const reasonLabels = {
         harassment: 'Harassment or abusive language',
         spam_or_scam: 'Spam, scam, or fraud',
+        phishing: 'Phishing',
         unsafe_meetup: 'Unsafe meetup or behaviour',
         prohibited_item: 'Prohibited item',
+        misleading_listing: 'Misleading listing',
+        impersonation: 'Impersonation',
+        privacy_or_security: 'Privacy or security',
+        wrong_category: 'Wrong category',
+        unavailable_item: 'Unavailable item',
         other: 'Something else'
     };
 %>
@@ -19,15 +25,12 @@
             <span class="case-eyebrow">Trust &amp; Safety</span>
             <h1 id="report-title">Report a Concern</h1>
         </div>
-        <a href="/support/cases" class="btn btn-uc-subtle">
-            <i class="bi bi-clock-history me-2" aria-hidden="true"></i>My support activity
-        </a>
     </div>
 
     <p class="case-form-intro">Attach the marketplace context, explain what happened, and review what will be preserved for staff. Reports never trigger automatic penalties.</p>
 
     <ol class="case-stepper" aria-label="Report progress">
-        <li class="is-active" data-step-indicator="1"><span>1</span>Context</li>
+        <li class="is-active" data-step-indicator="1" aria-current="step"><span>1</span>Context</li>
         <li data-step-indicator="2"><span>2</span>Details</li>
         <li data-step-indicator="3"><span>3</span>Review</li>
     </ol>
@@ -46,7 +49,7 @@
 
         <fieldset class="case-wizard-panel" data-step-panel="1">
             <legend>What are you reporting?</legend>
-            <p class="text-muted">Choose only from objects your account is authorized to reference. You never need to type an ID.</p>
+            <p class="case-wizard-lead">Choose a marketplace item connected to your account. You never need to type an ID.</p>
 
             <% if (selectedContext) { %>
                 <div class="case-attached-context" data-context-label="<%= selectedContext.label %>">
@@ -81,15 +84,18 @@
                 <% } }); %>
             </select>
             <div class="case-action-row case-action-row--end">
-                <a href="/support" class="btn btn-uc-subtle">Cancel</a>
-                <button type="button" class="btn btn-uc-main" data-next-step>Continue</button>
+                <a href="/support/cases" class="btn btn-uc-subtle">Cancel</a>
+                <button type="button" class="btn btn-uc-main case-action-forward" data-next-step>
+                    <span>Continue</span>
+                    <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </button>
             </div>
         </fieldset>
 
         <fieldset class="case-wizard-panel" data-step-panel="2" hidden>
             <legend>Tell us what happened</legend>
             <div class="case-form-grid">
-                <div>
+                <div class="case-report-section">
                     <span class="form-label">Reason</span>
                     <div class="case-choice-grid">
                         <% reportReasons.forEach((reason) => { %>
@@ -100,23 +106,32 @@
                         <% }); %>
                     </div>
                 </div>
-                <div>
+                <div class="case-report-section">
                     <label for="reportBody" class="form-label">What happened?</label>
-                    <textarea id="reportBody" name="body" class="form-control" rows="7" maxlength="1000" required aria-describedby="reportBodyHelp"><%= formData.body || '' %></textarea>
+                    <textarea id="reportBody" name="body" class="form-control case-report-textarea" rows="5" maxlength="1000" required aria-describedby="reportBodyHelp" placeholder="Describe what happened in the order it occurred."><%= formData.body || '' %></textarea>
                     <div id="reportBodyHelp" class="form-text">Include dates, behaviour, payments, or meetup details. Be factual; unresolved reports are not violations.</div>
                 </div>
-                <div class="case-check-grid">
-                    <label class="form-check"><input name="occurredOffline" class="form-check-input" type="checkbox" <%= formData.occurredOffline ? 'checked' : '' %>><span class="form-check-label">This happened during an in-person meetup</span></label>
-                    <label class="form-check"><input name="moneyExchanged" class="form-check-input" type="checkbox" <%= formData.moneyExchanged ? 'checked' : '' %>><span class="form-check-label">Money was exchanged or sent</span></label>
-                    <label class="form-check"><input name="contactedElsewhere" class="form-check-input" type="checkbox" <%= formData.contactedElsewhere ? 'checked' : '' %>><span class="form-check-label">They contacted me outside UniCycle</span></label>
-                    <label class="form-check"><input name="transactionRelated" class="form-check-input" type="checkbox" <%= formData.transactionRelated ? 'checked' : '' %>><span class="form-check-label">This concerns a planned or completed transaction</span></label>
-                    <label class="form-check case-check-urgent"><input name="immediateDanger" class="form-check-input" type="checkbox" <%= formData.immediateDanger ? 'checked' : '' %>><span class="form-check-label">This involves an immediate threat to physical safety</span></label>
+                <div class="case-report-section">
+                    <span class="form-label">Additional context <span class="case-optional-label">(Optional)</span></span>
+                    <div class="case-check-grid">
+                        <label class="form-check case-check-option"><input name="occurredOffline" class="form-check-input" type="checkbox" <%= formData.occurredOffline ? 'checked' : '' %>><span class="form-check-label">This happened during an in-person meetup</span></label>
+                        <label class="form-check case-check-option"><input name="moneyExchanged" class="form-check-input" type="checkbox" <%= formData.moneyExchanged ? 'checked' : '' %>><span class="form-check-label">Money was exchanged or sent</span></label>
+                        <label class="form-check case-check-option"><input name="contactedElsewhere" class="form-check-input" type="checkbox" <%= formData.contactedElsewhere ? 'checked' : '' %>><span class="form-check-label">They contacted me outside UniCycle</span></label>
+                        <label class="form-check case-check-option"><input name="transactionRelated" class="form-check-input" type="checkbox" <%= formData.transactionRelated ? 'checked' : '' %>><span class="form-check-label">This concerns a planned or completed transaction</span></label>
+                        <label class="form-check case-check-option case-check-urgent"><input name="immediateDanger" class="form-check-input" type="checkbox" <%= formData.immediateDanger ? 'checked' : '' %>><span class="form-check-label">This involves an immediate threat to physical safety</span></label>
+                    </div>
                 </div>
                 <div class="case-safety-note"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i><div><strong>Immediate threat?</strong> Contact 911. UniCycle reports are reviewed by people and are not a real-time emergency service.</div></div>
             </div>
             <div class="case-action-row case-action-row--between">
-                <button type="button" class="btn btn-uc-subtle" data-previous-step>Back</button>
-                <button type="button" class="btn btn-uc-main" data-next-step>Review report</button>
+                <button type="button" class="btn btn-uc-subtle case-action-back" data-previous-step>
+                    <i class="bi bi-arrow-left" aria-hidden="true"></i>
+                    <span>Back</span>
+                </button>
+                <button type="button" class="btn btn-uc-main case-action-forward" data-next-step>
+                    <span>Review Report</span>
+                    <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </button>
             </div>
         </fieldset>
 
@@ -129,10 +144,16 @@
                 <div class="case-review-full"><span>Your statement</span><p data-review-body></p></div>
             </div>
             <div class="case-help-note"><i class="bi bi-shield-check" aria-hidden="true"></i><div><strong>Evidence is preserved, not judged automatically.</strong> Authorized staff review the context, statement, and policy before any reversible action. Report count alone never establishes a violation.</div></div>
-            <label class="form-check mt-4"><input id="confirmReport" class="form-check-input" type="checkbox" required><span class="form-check-label">I confirm this report is accurate to the best of my knowledge.</span></label>
+            <label class="form-check case-report-confirmation"><input id="confirmReport" class="form-check-input" type="checkbox" required><span class="form-check-label">I confirm this report is accurate to the best of my knowledge.</span></label>
             <div class="case-action-row case-action-row--between">
-                <button type="button" class="btn btn-uc-subtle" data-previous-step>Back</button>
-                <button type="submit" class="btn btn-danger"><i class="bi bi-flag me-2" aria-hidden="true"></i>Submit report</button>
+                <button type="button" class="btn btn-uc-subtle case-action-back" data-previous-step>
+                    <i class="bi bi-arrow-left" aria-hidden="true"></i>
+                    <span>Back</span>
+                </button>
+                <button type="submit" class="btn btn-uc-main case-action-submit">
+                    <i class="bi bi-flag" aria-hidden="true"></i>
+                    <span>Submit Report</span>
+                </button>
             </div>
         </fieldset>
     </form>

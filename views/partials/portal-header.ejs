@@ -31,6 +31,8 @@
     };
     const isStudentCaseWorkspace = typeof currentPath === 'string'
         && (currentPath === '/support/cases' || currentPath.startsWith('/support/cases/'));
+    const isStudentSupportForm = typeof currentPath === 'string'
+        && ['/support/contact', '/support/report'].includes(currentPath);
     const studentHeaderAction = typeof userRole !== 'undefined'
         && userRole === 'student'
         && typeof currentPath === 'string'
@@ -38,15 +40,22 @@
         : null;
     const studentHeaderSecondaryAction = typeof userRole !== 'undefined'
         && userRole === 'student'
-        && isStudentCaseWorkspace
-        ? {
-            href: '/support/report',
-            icon: 'bi-flag',
-            label: 'Report Concern'
-        }
+        ? (isStudentCaseWorkspace
+            ? {
+                href: '/support/report',
+                icon: 'bi-flag',
+                label: 'Report Concern'
+            }
+            : (isStudentSupportForm
+                ? {
+                    href: '/support/cases',
+                    icon: 'bi-clock-history',
+                    label: 'My Support Activity'
+                }
+                : null))
         : null;
 %>
-<header class="portal-header <%= studentHeaderAction ? 'portal-header--with-primary-action' : '' %>">
+<header class="portal-header <%= studentHeaderAction || studentHeaderSecondaryAction ? 'portal-header--with-primary-action' : '' %>">
     <div class="d-flex align-items-center">
         <!-- Mobile Sidebar Toggler -->
         <button class="btn btn-uc-subtle d-lg-none me-3 p-1 px-2" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu" aria-controls="sidebarMenu" aria-label="Toggle navigation menu">
