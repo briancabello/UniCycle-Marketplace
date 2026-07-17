@@ -1,17 +1,7 @@
 <%
-    const fallbackCategories = [
-        { _id: 'textbooks', name: 'Textbooks', icon: 'book-open', count: 412 },
-        { _id: 'electronics', name: 'Electronics', icon: 'laptop', count: 268 },
-        { _id: 'dorm', name: 'Dorm & Living', icon: 'lamp-desk', count: 194 },
-        { _id: 'furniture', name: 'Furniture', icon: 'armchair', count: 121 },
-        { _id: 'supplies', name: 'School Supplies', icon: 'backpack', count: 156 },
-        { _id: 'bikes', name: 'Bikes & Transport', icon: 'bike', count: 47 }
-    ];
-
-    const boardCategories = (categories && categories.length > 0 ? categories : fallbackCategories).slice(0, 6).map((cat, index) => ({
-        ...cat,
-        count: cat.count || [412, 268, 194, 121, 156, 47][index] || 64
-    }));
+    const boardCategories = typeof categories !== 'undefined' && Array.isArray(categories)
+        ? categories.slice(0, 6)
+        : [];
 
     const fallbackListings = [
         { _id: 'calc', title: 'Calculus: Early Trans, 9e', condition: 'Good', category: { name: 'Textbooks' }, price: { asking: 45, retail: 310 }, owner: { firstName: 'Jordan', lastName: 'T.' }, school: 'NYU', age: '2d', rating: '4.8', status: 'Available' },
@@ -58,25 +48,32 @@
             <a href="/categories" class="board-link">See every category <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
         </header>
 
-        <div class="category-board">
-            <% boardCategories.forEach((cat, index) => { %>
-                <a href="/listings?category=<%= cat._id %>" class="paper-card category-polaroid category-polaroid--<%= index + 1 %>">
-                    <span class="tape-strip"></span>
-                    <div class="pattern-block pattern-<%= ['ash', 'blue', 'sun', 'ash', 'blue', 'sun'][index] %>"></div>
-                    <div class="polaroid-row">
-                        <span class="polaroid-icon"><%- lucideIcon(cat.icon || 'tag', '', 18) %></span>
-                        <div>
-                            <small>No. 0<%= index + 1 %></small>
-                            <strong><%= cat.name %></strong>
+        <% if (boardCategories.length > 0) { %>
+            <div class="category-board">
+                <% boardCategories.forEach((cat, index) => { %>
+                    <a href="/listings?category=<%= cat._id %>" class="paper-card category-polaroid category-polaroid--<%= index + 1 %>">
+                        <span class="tape-strip"></span>
+                        <div class="pattern-block pattern-<%= ['ash', 'blue', 'sun', 'ash', 'blue', 'sun'][index] %>"></div>
+                        <div class="polaroid-row">
+                            <span class="polaroid-icon"><%- lucideIcon(cat.icon || 'tag', '', 18) %></span>
+                            <div>
+                                <small>No. 0<%= index + 1 %></small>
+                                <strong><%= cat.name %></strong>
+                            </div>
+                            <div class="polaroid-count">
+                                <strong><%= cat.listingCount %></strong>
+                                <span><%= cat.listingCount === 1 ? 'Listing' : 'Listings' %></span>
+                            </div>
                         </div>
-                        <div class="polaroid-count">
-                            <strong><%= cat.count %></strong>
-                            <span>Listings</span>
-                        </div>
-                    </div>
-                </a>
-            <% }) %>
-        </div>
+                    </a>
+                <% }) %>
+            </div>
+        <% } else { %>
+            <div class="landing-category-empty" role="status">
+                <strong>No categories are available yet.</strong>
+                <span>Approved campus categories will appear here when they are ready.</span>
+            </div>
+        <% } %>
     </div>
 </section>
 

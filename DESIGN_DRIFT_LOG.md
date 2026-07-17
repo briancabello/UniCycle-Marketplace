@@ -2091,3 +2091,31 @@ Files affected:
 `views/partials/hero.ejs`, `views/public/how-it-works.ejs`,
 `public/css/pages/landing.css`, `.interface-design/system.md`, `DESIGN.md`, and
 `DESIGN_DRIFT_LOG.md`.
+
+## Landing category records and counts (2026-07-17)
+
+Date: 2026-07-17
+Component/page: Public landing-page category board.
+
+Observed inconsistency:
+The home use case loaded active categories, but the EJS template replaced an
+empty result with six hardcoded category records and assigned fabricated listing
+totals even when real category records were present.
+
+Correction:
+Removed the template-owned category fixtures and count substitutions. The
+marketplace read repository now returns each active category's real active-listing
+count and orders the six landing records by that activity, then name. The landing
+board renders those IDs, names, icons, and totals directly, with singular count
+copy and a quiet empty state when no records are available.
+
+Rule updated:
+Public marketplace activity must come from the existing read model. Landing
+templates may shape real records for presentation but must not invent category
+identity or marketplace totals.
+
+Files affected:
+`src/infrastructure/database/mysql/repositories/marketplaceReadRepository.js`,
+`views/index.ejs`, `public/css/pages/landing.css`,
+`test/application/homeUseCases.test.js`, `.interface-design/system.md`,
+`DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.

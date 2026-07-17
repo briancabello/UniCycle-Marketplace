@@ -845,6 +845,7 @@ Imagery:
 - Admin approval review images scale proportionally to fill container width with `height: auto` and `object-fit: contain` (max-height: 500px) to prevent letterbox backgrounds or cut-offs/zooms during moderation.
 - Placeholder image: `/img/placeholder.svg`.
 - Public pattern blocks are acceptable only where they support the board metaphor.
+- Landing category cards preserve the public board composition while using real active category records and real active-listing totals from the marketplace read model. Display up to six categories ordered by listing activity then name; never fabricate fallback categories or counts. Use the quiet landing category empty state when no records are available.
 
 ## 18. Motion and Interaction
 

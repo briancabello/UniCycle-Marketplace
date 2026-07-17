@@ -23,6 +23,10 @@ UniCycle v2 uses a flat campus-market workspace language: practical, student-foc
 - Do not introduce new box shadows, text shadows, glow rings, or floating card treatments.
 - Use `--UC-BG-BODY` for page base, `--UC-BG-CARD` for panels, `--UC-BG-ELEVATED` for inset controls or message surfaces, and `--UC-BORDER` / `--UC-BORDER-STRONG` for hierarchy.
 
+## Public Landing Data
+
+- Landing-page category cards use the six active database category records with the highest real active-listing totals, breaking ties by category name. Names, IDs, icons, and counts come from `marketplaceReadRepository`; never substitute demo categories or fabricated totals in the EJS template. If the read path is unavailable, render the quiet category empty state rather than fictional marketplace activity.
+
 ## Messaging Patterns
 
 - Student messages use a listing-tied split pane: thread list on the left, active conversation on the right.

@@ -470,6 +470,30 @@
     margin-top: 3.2rem;
 }
 
+.landing-category-empty {
+    display: grid;
+    justify-items: center;
+    gap: var(--UC-SPACE-2);
+    min-height: 12rem;
+    margin-top: 3.2rem;
+    border: 0.5px solid color-mix(in srgb, var(--UC-GRAPHITE) 16%, transparent);
+    background: color-mix(in srgb, var(--UC-BG-CARD) 72%, transparent);
+    padding: var(--UC-SPACE-6);
+    color: var(--UC-GRAPHITE);
+    text-align: center;
+    align-content: center;
+}
+
+.landing-category-empty strong {
+    font-family: var(--UC-FONT-DISPLAY);
+    font-size: 1.2rem;
+}
+
+.landing-category-empty span {
+    color: color-mix(in srgb, var(--UC-GRAPHITE) 72%, transparent);
+    font-size: 0.95rem;
+}
+
 .category-polaroid {
     position: absolute;
     padding: 0.85rem;

@@ -74,6 +74,7 @@ const mapCategory = (row) => ({
     pendingDescription: row.pending_description,
     pendingIcon: row.pending_icon,
     pendingStatus: row.pending_status,
+    listingCount: Number(row.listing_count || 0),
     createdBy: row.created_by ? {
         _id: row.created_by,
         id: row.created_by,
@@ -477,11 +478,16 @@ export const createMarketplaceReadRepository = (dbClient) => ({
             `SELECT
                 c.*,
                 u.first_name AS creator_first_name,
-                u.last_name AS creator_last_name
+                u.last_name AS creator_last_name,
+                (
+                    SELECT COUNT(*)
+                    FROM listings l
+                    WHERE l.category_id = c.id AND l.status = 'Active'
+                ) AS listing_count
              FROM categories c
              LEFT JOIN users u ON u.id = c.created_by
              WHERE c.status = 'Active'
-             ORDER BY c.name ASC
+             ORDER BY listing_count DESC, c.name ASC
              LIMIT ?`,
             [limit]
         );

@@ -9,6 +9,43 @@ const createUseCases = () => createHomeUseCases({
     supportContent
 });
 
+test('landing page returns the real category records supplied by the marketplace read model', async () => {
+    const categories = [
+        { id: 5, name: 'Art Supplies', icon: 'palette', listingCount: 6 },
+        { id: 1, name: 'Textbooks', icon: 'book-open', listingCount: 6 }
+    ];
+    const featuredListings = [{ id: 42, title: 'Real listing' }];
+    const requestedLimits = [];
+    const useCases = createHomeUseCases({
+        marketplaceReadRepository: {
+            async getFeaturedActiveListings(limit) {
+                requestedLimits.push(['listings', limit]);
+                return featuredListings;
+            },
+            async getActiveCategories(limit) {
+                requestedLimits.push(['categories', limit]);
+                return categories;
+            }
+        },
+        siteContent: { hero: {} },
+        supportContent
+    });
+
+    const result = await useCases.getLandingPage();
+
+    assert.equal(result.ok, true);
+    assert.equal(result.value.categories, categories);
+    assert.equal(result.value.featuredListings, featuredListings);
+    assert.deepEqual(requestedLimits, [['listings', 6], ['categories', 6]]);
+});
+
+test('landing fallback does not fabricate category records', () => {
+    const result = createUseCases().getLandingPageFallback();
+
+    assert.equal(result.ok, true);
+    assert.deepEqual(result.value.categories, []);
+});
+
 test('help article search matches titles, keywords, and article guidance without case sensitivity', () => {
     const useCases = createUseCases();
 
