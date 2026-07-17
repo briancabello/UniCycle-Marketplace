@@ -2066,3 +2066,28 @@ Files affected:
 `public/css/layout/nav.css`, `public/css/pages/landing-footer.css`,
 `public/css/ux-rebuild.css`, `.interface-design/system.md`, `DESIGN.md`, and
 `DESIGN_DRIFT_LOG.md`.
+
+## Public hero text-link hover spacing (2026-07-17)
+
+Date: 2026-07-17
+Component/page: Landing-page List an item and public hero text actions.
+
+Observed inconsistency:
+The Tuscan Sun hover line was attached to the bottom of the full 44px anchor
+target, leaving a visibly larger vertical gap beneath the List an item label than
+the established compact directional-link treatment.
+
+Correction:
+Kept the accessible 44px anchor target and moved the visible hover/focus line to
+a shrink-wrapped inner label. The label retains the established 0.2rem optical
+spacing and 2px semantic-primary indicator.
+
+Rule updated:
+Public hero text actions separate interaction geometry from visible geometry:
+the anchor owns the touch target, while `.hero-text-link-label` owns the compact
+Tuscan Sun bottom rule.
+
+Files affected:
+`views/partials/hero.ejs`, `views/public/how-it-works.ejs`,
+`public/css/pages/landing.css`, `.interface-design/system.md`, `DESIGN.md`, and
+`DESIGN_DRIFT_LOG.md`.

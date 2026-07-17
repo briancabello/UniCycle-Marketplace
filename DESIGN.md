@@ -612,6 +612,7 @@ Links:
 
 - Purpose: navigation or low-emphasis action.
 - Use visible underline or bottom rule on hover/focus for public board links.
+- Hero text links retain a 44px anchor target while applying that bottom rule to a shrink-wrapped `.hero-text-link-label`; never anchor the visible rule to the bottom of the full hit target, which creates an oversized vertical gap below the text.
 - Do not use vague link labels.
 
 Inputs and textareas:
