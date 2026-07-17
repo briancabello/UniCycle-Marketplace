@@ -831,30 +831,6 @@ small,
     color: var(--UC-TEXT-MUTED) !important;
 }
 
-.brand-mark {
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    width: 2.35rem !important;
-    height: 2.35rem !important;
-    margin-right: 0.65rem !important;
-    border: 0.5px solid var(--UC-BORDER) !important;
-    border-radius: 50% !important;
-    background: var(--UC-GRAPHITE) !important;
-    color: var(--UC-TUSCAN-SUN) !important;
-    box-shadow: none !important;
-}
-
-.brand-mark svg {
-    width: 1.25rem !important;
-    height: 1.25rem !important;
-    stroke-width: 2.2 !important;
-}
-
-.brand-mark::before {
-    display: none !important;
-}
-
 .navbar-brand span:last-child::after {
     content: "." !important;
     color: var(--UC-PRIMARY) !important;
@@ -871,7 +847,6 @@ small,
 /* Enforce Flat Aesthetic (Strip Shadows globally) */
 .card,
 .ux-card,
-.brand-mark,
 .table-responsive,
 .portal-sidebar,
 .portal-header,

@@ -11,7 +11,7 @@ UniCycle v2 uses a flat campus-market workspace language: practical, student-foc
 ## Typography Roles
 
 - DM Sans is the product/UI face: body copy, controls, buttons, card headings, panel headings, dialogs, messages, and profile sections.
-- Space Grotesk is the display face: the wordmark, navigation emphasis, public heroes, route-level page titles, page-level section headings, and large metrics.
+- Space Grotesk is the display face: the wordmark, navigation emphasis, public heroes, route-level page titles, page-level section headings, and large metrics. The public navbar and landing footer use the text-only `UniCycle` wordmark without a separate emblem; its Tuscan Sun period inherits the wordmark's natural `1em` size.
 - System monospace is reserved for operational metadata such as temporal data, identifiers, compact uppercase labels, and table headers. Dates, clock times, relative times, durations, weekday/date separators, date ranges, and lifecycle timestamps always use `--UC-FONT-MONO` with tabular numerals, normal tracking, sentence case, and no forced uppercase. Prefer semantic `<time datetime="…">`; use `.uc-temporal` when a valid machine-readable value is unavailable, `.uc-temporal-meta` for compact timestamps, and `.uc-temporal-group` for Today / Yesterday / weekday / full-date separators.
 - Default element mapping is deliberate: `h1`/`h2` use Space Grotesk; `h3`–`h6` use DM Sans. Public/editorial components opt into display type in their page stylesheet.
 - Space Grotesk stops at 700. DM Sans stops at 800. Do not introduce synthetic 750/850 weights or a new font stack in page CSS.

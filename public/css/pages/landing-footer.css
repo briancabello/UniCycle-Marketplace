@@ -13,12 +13,11 @@
     margin-bottom: 1rem;
 }
 
-.footer-wordmark span {
-    /* The dot matches the nav brand's oversized full stop. */
-    color: var(--tuscan, #e8c547);
-    font-size: 1.25em;
-    font-weight: 800;
-    line-height: 0;
+.footer-wordmark .footer-wordmark-dot {
+    color: var(--UC-PRIMARY);
+    font-size: 1em;
+    font-weight: inherit;
+    line-height: inherit;
 }
 
 .landing-footer-grid {

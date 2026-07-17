@@ -2037,3 +2037,30 @@ Files affected:
 `views/partials/portal-header.ejs`, `views/public/support/index.ejs`,
 `public/css/pages/cases.css`, `src/interfaces/web/controllers/homeController.js`,
 `.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
+
+## Public wordmark emblem and footer period cleanup (2026-07-16)
+
+Date: 2026-07-16
+Component/page: Public navigation and landing footer branding.
+
+Observed inconsistency:
+The public navbar paired the UniCycle wordmark with a separate circular emblem,
+while the landing footer period could be visually reset by a broader footer text
+rule instead of remaining proportional to the wordmark.
+
+Correction:
+Removed the public navbar emblem and its unused CSS so the brand is represented
+by the text-only UniCycle wordmark. Added an explicit footer period class whose
+Tuscan Sun color uses the semantic primary token and whose size inherits the
+wordmark at `1em`.
+
+Rule updated:
+Public navigation and landing-footer branding use the text-only UniCycle
+wordmark. The accent period is proportional to the wordmark and does not use an
+independent oversized or caption-sized treatment.
+
+Files affected:
+`views/partials/nav.ejs`, `views/partials/landing-footer.ejs`,
+`public/css/layout/nav.css`, `public/css/pages/landing-footer.css`,
+`public/css/ux-rebuild.css`, `.interface-design/system.md`, `DESIGN.md`, and
+`DESIGN_DRIFT_LOG.md`.

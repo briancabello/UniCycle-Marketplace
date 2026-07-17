@@ -53,41 +53,6 @@
     line-height: inherit;
 }
 
-.brand-mark {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 2.35rem;
-    height: 2.35rem;
-    margin-right: 0.65rem;
-    border: 0.5px solid var(--UC-BORDER);
-    border-radius: 50%;
-    background: var(--UC-GRAPHITE);
-    color: var(--UC-TUSCAN-SUN);
-    font-family: var(--UC-FONT-DISPLAY);
-    font-size: 1rem;
-    font-weight: var(--UC-FONT-WEIGHT-DISPLAY-MAX);
-    line-height: 0;
-    box-shadow: 0 10px 22px color-mix(in srgb, var(--UC-GRAPHITE) 16%, transparent);
-}
-
-.brand-mark::before {
-    content: "u";
-    display: inline-block;
-    font-size: 1rem;
-    font-weight: var(--UC-FONT-WEIGHT-DISPLAY-MAX);
-    line-height: 1;
-    transform: translateY(-0.04em);
-}
-
-.brand-mark {
-    font-size: 0;
-}
-
-.brand-mark i {
-    font-size: 1.35rem;
-}
-
 .navbar-toggler {
     border: 0.5px solid var(--UC-BORDER) !important;
     border-radius: var(--UC-RADIUS-SM);

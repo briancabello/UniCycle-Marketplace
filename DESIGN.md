@@ -186,7 +186,7 @@ Family ownership:
 
 - `tokens.css` owns `--UC-FONT-BODY`, `--UC-FONT-DISPLAY`, `--UC-FONT-MONO`, the supported weight tokens, and the matching Bootstrap aliases.
 - `base.css` owns the default element mapping: `h1`/`h2` use display; `h3`–`h6` use body; `.uc-font-mono` (and legacy `.font-monospace`) maps to the UniCycle mono token; semantic `time`, `.uc-temporal`, `.uc-temporal-meta`, and `.uc-temporal-group` enforce the temporal role.
-- Portal navigation links use `var(--UC-FONT-BODY)` to match other workspace elements; only the brand wordmark uses `var(--UC-FONT-DISPLAY)`.
+- Portal navigation links use `var(--UC-FONT-BODY)` to match other workspace elements; only the brand wordmark uses `var(--UC-FONT-DISPLAY)`. Public navigation and the landing footer use the text-only `UniCycle` wordmark with no separate emblem, and the Tuscan Sun period remains proportional at the wordmark's natural `1em` size.
 - Space Grotesk is loaded at 500, 600, and 700 only. Never request 800, 850, or another synthetic display weight.
 - DM Sans is loaded at 400, 500, 600, 700, and 800. Use only those declared values; do not invent 750 or 850.
 
