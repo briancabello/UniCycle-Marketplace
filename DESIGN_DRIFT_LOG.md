@@ -1240,6 +1240,33 @@ Files affected:
 `views/student/cases/index.ejs`, `public/css/pages/cases.css`,
 `.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
 
+## Student report withdrawal confirmation (2026-07-16)
+
+Date: 2026-07-16
+Component/page: Student Support Case Summary.
+
+Observed inconsistency:
+Withdraw Report relied on the browser's native confirmation prompt, which did
+not match UniCycle's established destructive-dialog structure or theme-aware
+elevated surface.
+
+Correction:
+Replaced the native prompt with the shared centered, static Bootstrap modal
+pattern. The dialog explains that active review will stop, preserved history
+will remain, and withdrawal cannot be reversed. Cancel appears first and the
+destructive commit action retains both its icon and visible label. The existing
+authenticated POST route, controller redirect, application authorization, unit
+of work, and audit event remain unchanged.
+
+Rule updated:
+Sensitive Case Summary actions use the established destructive-confirmation
+modal before submitting their existing guarded server action; browser-native
+confirmation prompts are not part of the authenticated workspace language.
+
+Files affected:
+`views/student/cases/index.ejs`, `.interface-design/system.md`, `DESIGN.md`, and
+`DESIGN_DRIFT_LOG.md`.
+
 ## Case Summary utility action spacing (2026-07-16)
 
 Date: 2026-07-16

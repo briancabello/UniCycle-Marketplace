@@ -324,3 +324,27 @@ test('student evidence removal returns an inline error payload without flashing 
     assert.deepEqual(response.redirects, []);
     assert.deepEqual(flashes, []);
 });
+
+test('student report withdrawal flashes success and returns to the selected case', async () => {
+    const controller = createCaseController({
+        caseUseCases: {
+            async withdrawReport(caseId, user) {
+                assert.equal(caseId, '77');
+                assert.equal(user.id, 3);
+                return { ok: true };
+            }
+        }
+    });
+    const { req, flashes } = createRequest();
+    const redirects = [];
+    const res = {
+        redirect(target) {
+            redirects.push(target);
+        }
+    };
+
+    await controller.postWithdraw(req, res);
+
+    assert.deepEqual(flashes, [{ type: 'success_msg', message: 'Report withdrawn.' }]);
+    assert.deepEqual(redirects, ['/support/cases/77']);
+});

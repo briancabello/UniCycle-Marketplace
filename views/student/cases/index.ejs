@@ -395,8 +395,10 @@
                                 <span>Download Case Summary</span>
                             </button>
                             <% if (canWithdraw(selectedCase)) { %>
-                                <form id="withdrawCaseForm" action="/support/cases/<%= selectedCase.id %>/withdraw" method="POST" data-confirm-withdraw>
-                                    <button type="submit" class="case-summary-withdraw">
+                                <form id="withdrawCaseForm" action="/support/cases/<%= selectedCase.id %>/withdraw" method="POST">
+                                    <button type="button" class="case-summary-withdraw"
+                                            data-bs-toggle="modal" data-bs-target="#withdrawCaseModal"
+                                            aria-haspopup="dialog">
                                         <i class="bi bi-x-circle" aria-hidden="true"></i>
                                         <span>Withdraw Report</span>
                                     </button>
@@ -580,6 +582,38 @@
         </div>
     <% } %>
 </section>
+
+<% if (selectedCase && canWithdraw(selectedCase)) { %>
+    <div class="modal fade" id="withdrawCaseModal" tabindex="-1"
+         aria-labelledby="withdrawCaseModalLabel" aria-describedby="withdrawCaseModalDescription"
+         aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header border-0 pb-3 d-flex align-items-center gap-3">
+                    <div class="modal-alert-icon flex-shrink-0">
+                        <i class="bi bi-exclamation-triangle fs-5" aria-hidden="true"></i>
+                    </div>
+                    <div>
+                        <h5 class="modal-title fw-bold" id="withdrawCaseModalLabel">Withdraw This Report?</h5>
+                        <p class="text-muted small mb-0">Campus Support will stop actively reviewing it.</p>
+                    </div>
+                </div>
+                <div class="modal-divider"></div>
+                <div class="modal-body py-4">
+                    <p class="mb-2">Withdraw <strong><%= selectedCase.reference %></strong>?</p>
+                    <p class="text-muted small mb-0" id="withdrawCaseModalDescription">The report and its audit history will remain available, but this action cannot be reversed.</p>
+                </div>
+                <div class="modal-divider"></div>
+                <div class="modal-footer border-0 pt-4 pb-3 d-flex justify-content-end align-items-center gap-2">
+                    <button type="button" class="btn btn-uc-subtle px-4" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" form="withdrawCaseForm" class="btn btn-danger px-4">
+                        <i class="bi bi-x-circle me-2" aria-hidden="true"></i>Withdraw Report
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+<% } %>
 
 <% if (selectedCase?.caseType === 'report' && blockTargetId) { %>
     <div class="modal fade" id="blockCaseParticipantModal" tabindex="-1"
@@ -936,10 +970,6 @@ document.addEventListener('DOMContentLoaded', () => {
             composer?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
             document.getElementById('caseReply')?.focus({ preventScroll: true });
         });
-    });
-
-    document.querySelector('[data-confirm-withdraw]')?.addEventListener('submit', (event) => {
-        if (!window.confirm('Withdraw this report? Staff will stop active review, but the audit history will remain.')) event.preventDefault();
     });
 
     document.querySelectorAll('[data-download-case-summary]').forEach((button) => {

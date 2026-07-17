@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createCaseUseCases } from '../../src/application/cases/caseUseCases.js';
-import { CASE_PRIORITIES, CASE_TYPES, REPORT_REASONS, SUPPORT_TOPICS } from '../../src/domain/cases/caseRules.js';
+import { CASE_PRIORITIES, CASE_STATUSES, CASE_TYPES, REPORT_REASONS, SUPPORT_TOPICS } from '../../src/domain/cases/caseRules.js';
 import { STAFF_ROLES } from '../../src/domain/users/userRules.js';
 
 const createHarness = ({
@@ -19,7 +19,8 @@ const createHarness = ({
     caseEvents = [],
     receiptRecorded = true,
     pendingUnconfirmed = true,
-    unconfirmedAttachmentCount = 0
+    unconfirmedAttachmentCount = 0,
+    hasEnforcementAction = false
 } = {}) => {
     const calls = [];
     let nextId = 40;
@@ -55,6 +56,14 @@ const createHarness = ({
         async countUnconfirmedAttachments(caseId) {
             calls.push(['countUnconfirmedAttachments', { caseId }]);
             return unconfirmedAttachmentCount;
+        },
+        async hasEnforcementAction(caseId) {
+            calls.push(['hasEnforcementAction', { caseId }]);
+            return hasEnforcementAction;
+        },
+        async markReportWithdrawn(caseId, userId) {
+            calls.push(['markReportWithdrawn', { caseId, userId }]);
+            return { id: caseId, internalStatus: CASE_STATUSES.WITHDRAWN };
         },
         async listActiveAdminUsers() { return activeStaff; },
         async findBySubmissionKeyForUser() { return existingSubmission; },
@@ -503,4 +512,48 @@ test('report cases cannot be assigned to support-only staff', async () => {
     assert.equal(result.ok, false);
     assert.equal(result.error.code, 'INVALID_CASE_ASSIGNEE');
     assert.equal(calls.length, 0);
+});
+
+test('a reporter can withdraw an eligible report and preserve an audit event', async () => {
+    const { useCases, calls } = createHarness({
+        participantCase: {
+            id: 77,
+            caseType: CASE_TYPES.REPORT,
+            internalStatus: CASE_STATUSES.INVESTIGATING,
+            reportDetails: { immediateDanger: false }
+        }
+    });
+
+    const result = await useCases.withdrawReport(77, { id: 3, role: 'student' });
+
+    assert.equal(result.ok, true);
+    assert.deepEqual(findCall(calls, 'hasEnforcementAction'), { caseId: 77 });
+    assert.deepEqual(findCall(calls, 'markReportWithdrawn'), { caseId: 77, userId: 3 });
+    assert.deepEqual(findCall(calls, 'addEvent'), {
+        caseId: 77,
+        actorId: 3,
+        eventType: 'report_withdrawn',
+        beforeData: { status: CASE_STATUSES.INVESTIGATING },
+        afterData: { status: CASE_STATUSES.WITHDRAWN },
+        reason: 'Reporter withdrew the report before enforcement.'
+    });
+});
+
+test('a report cannot be withdrawn after enforcement begins', async () => {
+    const { useCases, calls } = createHarness({
+        participantCase: {
+            id: 77,
+            caseType: CASE_TYPES.REPORT,
+            internalStatus: CASE_STATUSES.INVESTIGATING,
+            reportDetails: { immediateDanger: false }
+        },
+        hasEnforcementAction: true
+    });
+
+    const result = await useCases.withdrawReport(77, { id: 3, role: 'student' });
+
+    assert.equal(result.ok, false);
+    assert.equal(result.error.code, 'REPORT_WITHDRAWAL_FORBIDDEN');
+    assert.equal(calls.some(([name]) => name === 'markReportWithdrawn'), false);
+    assert.equal(calls.some(([name]) => name === 'addEvent'), false);
 });
