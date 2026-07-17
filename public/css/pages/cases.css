@@ -1420,6 +1420,14 @@
     text-transform: none;
 }
 
+.case-summary-listing a {
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    display: -webkit-box;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+}
+
 .case-summary-time {
     column-gap: var(--UC-SPACE-2);
     display: flex;
@@ -1625,7 +1633,7 @@
     align-items: center;
     display: flex;
     flex-wrap: wrap;
-    gap: var(--UC-SPACE-2);
+    gap: var(--UC-SPACE-1);
     justify-content: center;
     margin-top: var(--UC-SPACE-4);
 }

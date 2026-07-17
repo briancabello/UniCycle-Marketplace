@@ -1240,6 +1240,50 @@ Files affected:
 `views/student/cases/index.ejs`, `public/css/pages/cases.css`,
 `.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
 
+## Case Summary utility action spacing (2026-07-16)
+
+Date: 2026-07-16
+Component/page: Student Support Case Summary utilities.
+
+Observed inconsistency:
+Download Case Summary and Withdraw Report still read as more separated than one
+related utility group after the actions were moved beside each other.
+
+Correction:
+Reduced the utility-group gap from `--UC-SPACE-2` to `--UC-SPACE-1` without
+changing either control's content, focus outline, or interaction behavior.
+
+Rule updated:
+Related Case Summary utility actions use the micro-spacing token while their
+outer group spacing and individual interaction states remain unchanged.
+
+Files affected:
+`public/css/pages/cases.css`, `.interface-design/system.md`, `DESIGN.md`, and
+`DESIGN_DRIFT_LOG.md`.
+
+## Case Summary listing-value containment (2026-07-16)
+
+Date: 2026-07-16
+Component/page: Student Support Case Summary listing metadata.
+
+Observed inconsistency:
+Long listing titles could make one metadata row disproportionately tall inside
+the narrow Summary rail. A hidden horizontal scrollbar would make the remaining
+title difficult to discover and operate.
+
+Correction:
+The Listing link now clamps visually to two lines and exposes the full title
+through its unchanged accessible link text and a hover title. The existing
+new-tab destination and accessible new-tab description remain intact.
+
+Rule updated:
+Long linked Listing values use a two-line visual clamp. Do not introduce a
+horizontal scrolling region inside Case Summary metadata.
+
+Files affected:
+`views/student/cases/index.ejs`, `public/css/pages/cases.css`,
+`.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
+
 ### Global internal scrollbar theme alignment (July 16, 2026)
 
 Drift observed:

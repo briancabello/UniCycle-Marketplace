@@ -328,7 +328,7 @@
                             <% if (listingSubject?.listing) { %>
                                 <div>
                                     <dt><i class="bi bi-shop" aria-hidden="true"></i><span>Listing</span></dt>
-                                    <dd><a href="<%= listingUrl(listingSubject.listing) %>" target="_blank" rel="noopener"><%= listingSubject.listing.title %><span class="visually-hidden"> (opens in a new tab)</span></a></dd>
+                                    <dd class="case-summary-listing"><a href="<%= listingUrl(listingSubject.listing) %>" target="_blank" rel="noopener" title="<%= listingSubject.listing.title %>"><%= listingSubject.listing.title %><span class="visually-hidden"> (opens in a new tab)</span></a></dd>
                                 </div>
                             <% } %>
                             <% if (otherParticipantLabel) { %>
