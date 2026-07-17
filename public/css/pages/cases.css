@@ -1182,6 +1182,10 @@
     border-bottom: 0;
 }
 
+.case-page--student .case-list-item + .case-list-item {
+    margin-top: var(--UC-SPACE-1);
+}
+
 .case-page--student .case-list-link {
     font-family: var(--UC-FONT-BODY);
     gap: var(--UC-SPACE-2);

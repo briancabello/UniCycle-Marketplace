@@ -1795,8 +1795,9 @@ order already supplies latest public activity. At tablet and desktop widths,
 the Case Summary title and chevron plus the Case Details reference and status
 now share the Search and Filter controls' vertical centerline. The case title
 remains beneath that identity row so the detail hierarchy stays intact. Removed
-the borders between student case rows; spacing and the existing hover, focus,
-active surface, and Tuscan Sun active rail now provide list separation.
+the borders between student case rows and added a `--UC-SPACE-1` inter-row gap;
+that small spacing increase plus the existing hover, focus, active surface, and
+Tuscan Sun active rail now provide list separation.
 
 Rule updated:
 Controls belong to the pane they mutate. Student case filters must use the same
@@ -1804,7 +1805,8 @@ public vocabulary as the case rows. Visible counts should earn their space rathe
 than displacing the primary search task, and hidden metadata must not create an
 unexplained list order. Cross-rail header landmarks align to the controls'
 centerline rather than receiving unrelated top offsets. Student case rows remain
-divider-free unless a future density change makes a separator necessary.
+divider-free with a `--UC-SPACE-1` grouping gap unless a future density change
+makes a separator necessary.
 
 Files affected:
 `views/student/cases/index.ejs`, `public/css/pages/cases.css`,
