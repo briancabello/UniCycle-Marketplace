@@ -942,12 +942,6 @@
     background: var(--UC-SURFACE-2);
 }
 
-.recent-transaction-row .dropdown-item {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-}
-
 .dashboard-listings-grid {
     min-height: var(--dashboard-listings-stable-height, auto);
 }

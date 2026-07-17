@@ -433,36 +433,6 @@
     outline-offset: 1px;
 }
 
-.thread-action-menu {
-    min-width: 11.5rem;
-    border: 0.5px solid var(--UC-BORDER);
-    border-radius: var(--UC-RADIUS-SM);
-    background: var(--UC-BG-ELEVATED);
-    box-shadow: none;
-    padding: 0.3rem;
-}
-
-.thread-action-menu form {
-    margin: 0;
-}
-
-.thread-action-menu .dropdown-item {
-    display: flex;
-    align-items: center;
-    gap: 0.55rem;
-    border-radius: var(--UC-RADIUS-SM);
-    color: var(--UC-TEXT-MAIN);
-    font-size: 0.82rem;
-    font-weight: var(--UC-FONT-WEIGHT-MEDIUM);
-    padding: 0.5rem 0.65rem;
-}
-
-.thread-action-menu .dropdown-item:hover,
-.thread-action-menu .dropdown-item:focus {
-    background: var(--UC-SURFACE-2);
-    color: var(--UC-TEXT-MAIN);
-}
-
 .thread-action-menu .thread-report-action {
     color: var(--UC-DANGER);
 }
@@ -542,11 +512,6 @@
 .thread-pin-indicator {
     color: var(--UC-PRIMARY-DARK);
     font-size: 0.78rem;
-}
-
-.thread-action-menu .dropdown-divider {
-    border-color: var(--UC-BORDER);
-    margin: 0.3rem 0;
 }
 
 .thread-action-menu .dropdown-item:disabled {
@@ -902,37 +867,6 @@
 .message-action-toggle:focus-visible {
     outline: 2px solid var(--UC-FOCUS-RING);
     outline-offset: 1px;
-}
-
-.message-bubble-action-menu {
-    background: var(--UC-BG-ELEVATED);
-    border: 0.5px solid var(--UC-BORDER);
-    border-radius: var(--UC-RADIUS-SM);
-    box-shadow: none;
-    min-width: max-content;
-    padding: var(--UC-SPACE-1);
-    width: max-content;
-}
-
-.message-bubble-action-menu form {
-    margin: 0;
-}
-
-.message-bubble-action-menu .dropdown-item {
-    align-items: center;
-    border-radius: var(--UC-RADIUS-SM);
-    color: var(--UC-TEXT-MAIN);
-    display: flex;
-    font-size: 0.82rem;
-    font-weight: var(--UC-FONT-WEIGHT-MEDIUM);
-    gap: 0.55rem;
-    padding: 0.5rem 0.65rem;
-}
-
-.message-bubble-action-menu .dropdown-item:hover,
-.message-bubble-action-menu .dropdown-item:focus {
-    background: var(--UC-SURFACE-2);
-    color: var(--UC-TEXT-MAIN);
 }
 
 .message-bubble-action-menu .message-report-action,

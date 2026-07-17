@@ -1,0 +1,105 @@
+/* Shared operational action menu
+ *
+ * Use for compact icon-and-label commands opened from a three-dot trigger.
+ * Selection, filter, navigation, and account menus keep their role-specific
+ * layouts and must not opt into this component.
+ */
+.uc-action-menu {
+    width: max-content;
+    min-width: 0;
+    padding: var(--UC-SPACE-1);
+    border: 0.5px solid var(--UC-BORDER);
+    border-radius: var(--UC-RADIUS-SM);
+    background: var(--UC-BG-ELEVATED);
+    box-shadow: none;
+}
+
+.uc-action-menu:not(.dropdown-menu),
+.dropdown-menu.uc-action-menu.show {
+    display: grid;
+}
+
+.dropdown-menu.uc-action-menu {
+    margin-top: var(--UC-SPACE-1);
+    padding: var(--UC-SPACE-1);
+    border: 0.5px solid var(--UC-BORDER);
+    border-radius: var(--UC-RADIUS-SM);
+    background: var(--UC-BG-ELEVATED);
+    box-shadow: none;
+}
+
+.uc-action-menu > li,
+.uc-action-menu form {
+    display: grid;
+    margin: 0;
+}
+
+.uc-action-menu .dropdown-item,
+.uc-action-menu-item {
+    display: grid;
+    grid-template-columns: 1.25rem max-content;
+    align-items: center;
+    gap: var(--UC-SPACE-1);
+    width: auto;
+    min-height: 2.25rem;
+    padding: var(--UC-SPACE-2) var(--UC-SPACE-3);
+    border: 0;
+    border-radius: var(--UC-RADIUS-SM);
+    background: transparent;
+    color: var(--UC-TEXT-MAIN);
+    font: inherit;
+    font-size: var(--UC-TYPE-LABEL);
+    font-weight: var(--UC-FONT-WEIGHT-MEDIUM);
+    line-height: 1.25;
+    text-align: left;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.uc-action-menu .dropdown-item > .bi,
+.uc-action-menu-item > .bi {
+    width: 1.25rem;
+    font-size: 1rem;
+    line-height: 1;
+    text-align: center;
+}
+
+.uc-action-menu .dropdown-item-text {
+    width: 15rem;
+    padding: var(--UC-SPACE-2) var(--UC-SPACE-3);
+    color: var(--UC-TEXT-MUTED);
+    font-size: var(--UC-TYPE-LABEL);
+    font-weight: var(--UC-FONT-WEIGHT-REGULAR);
+    line-height: 1.35;
+    white-space: normal;
+}
+
+.uc-action-menu .dropdown-item:hover,
+.uc-action-menu .dropdown-item:focus,
+.uc-action-menu-item:hover,
+.uc-action-menu-item:focus-visible {
+    background: var(--UC-SURFACE);
+    color: var(--UC-TEXT-MAIN);
+}
+
+.uc-action-menu .dropdown-item:focus-visible,
+.uc-action-menu-item:focus-visible {
+    outline: 2px solid var(--UC-FOCUS-RING);
+    outline-offset: -2px;
+}
+
+.uc-action-menu .dropdown-item.text-danger,
+.uc-action-menu .dropdown-item.is-destructive,
+.uc-action-menu-item.is-destructive {
+    color: var(--UC-DANGER) !important;
+}
+
+.uc-action-menu .dropdown-item:disabled,
+.uc-action-menu-item:disabled {
+    color: var(--UC-CONTROL-DISABLED-TEXT);
+}
+
+.uc-action-menu .dropdown-divider {
+    margin: var(--UC-SPACE-1) 0;
+    border-color: var(--UC-BORDER);
+}

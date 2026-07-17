@@ -93,7 +93,7 @@
                                         aria-label="Actions for <%= item.title %>">
                                     <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
                                 </button>
-                                <ul class="dropdown-menu dropdown-menu-end admin-action-menu">
+                                <ul class="dropdown-menu dropdown-menu-end admin-action-menu uc-action-menu">
                                     <li>
                                         <a class="dropdown-item" href="<%= listingUrl(item) %>" target="_blank" rel="noopener">
                                             <i class="bi bi-eye" aria-hidden="true"></i><span>Preview</span>
@@ -183,7 +183,7 @@
                                         aria-label="Actions for <%= cat.pendingName || cat.name %>">
                                     <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
                                 </button>
-                                <ul class="dropdown-menu dropdown-menu-end admin-action-menu">
+                                <ul class="dropdown-menu dropdown-menu-end admin-action-menu uc-action-menu">
                                     <li>
                                         <form action="/admin/category/approve/<%= cat._id %>" method="POST">
                                             <button type="submit" class="dropdown-item">

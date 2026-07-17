@@ -264,8 +264,10 @@ Elevation:
 - Dropdowns and modals use elevated surfaces, not heavy shadows.
 - Header notification action menus open beside their three-dot trigger and remain within the notification row’s vertical footprint. They must not expand the scrollable notification body, introduce horizontal scrolling, or render beneath the footer; use the elevated surface and semantic `0.5px` border without a shadow.
 - The portal notification header is one compact `--UC-CONTROL-HEIGHT` row. Center its title and read-all action without adding vertical container padding; the action itself retains the full-height touch target.
-- Notification read state is carried by the icon tile, not a separate status dot: unread icons use a soft Tuscan Sun tint mixed into the neutral surface with the calibrated `--UC-PRIMARY-DARK` accent-text foreground, while read icons use the neutral surface with theme-aware main text. Reserve the solid primary fill for primary actions.
+- Notification read state is carried by the icon tile, not a separate status dot: unread icons use a soft Tuscan Sun tint mixed into the neutral surface with the calibrated `--UC-PRIMARY-DARK` accent-text foreground, while read icons use the neutral surface with theme-aware main text. Reserve the solid primary fill for primary actions. Full-page and bell-dropdown notification rows remain visually neutral on hover, focus, and menu-open states; highlight only the trailing vertical-ellipsis control with `--UC-PRIMARY-DARK`, without adding a row fill or line.
 - Selecting an unread notification must mark it read on the server before redirecting to its destination. Keep already-read notifications as direct links and avoid client-side mark-read/navigation races.
+- The full Notifications route uses the portal breadcrumb instead of repeating a visible page title and subtitle. Start with one border-defined Recent Activity panel whose compact header shows total and unread counts and exposes Mark All Read only while unread items exist. Keep updates as rows inside that one surface rather than separate cards or count KPIs. Actor context and semantic relative time share one muted metadata line beneath the message.
+- Full-page notification rows use a 44px vertical-ellipsis control for secondary Mark Read and Delete actions. Full-page and bell-row disclosures reuse the same intrinsic content-fit elevated panel with equal insets, a compact `--UC-SPACE-1` icon-to-label gap, label typography, 1.25rem icon alignment, icon-and-label actions, hover/focus feedback, and danger-token Delete treatment. Size each panel from its own longest rendered action before stretching its action rows; a Delete-only menu must shrink independently instead of retaining the two-action width. Do not impose a fixed width that creates false right padding; only contextual positioning differs. Bell-row panels open downward when they fit inside the visible internal notification body and automatically flip upward before their lower edge clips; recalculate placement during internal scrolling and viewport resize. All notification action disclosures form one exclusive group: opening one closes every other row menu, opening the notification bell clears any page-row menu left open, clicking outside closes the active menu, and Escape closes it while returning focus to its trigger. On mobile the open page row reserves enough internal space so the menu never covers the following notification. Page-local mutations return to the active pagination page. The zero-notification state uses the shared dashed portal empty state with exactly one Return to Dashboard action.
 
 ## 10. Layout System
 
@@ -293,6 +295,7 @@ Application shell:
   metadata resolves to one active scheme (`light` or `dark`) from
   `data-bs-theme`; never declare `color-scheme: light dark` because the browser
   may render dark native controls inside the light interface.
+- **Shared pagination:** Every route using `views/partials/pagination.ejs` shares one unframed `uc-pagination` control with separated 44px soft rectangles, arrow-and-label Previous/Next controls on wider screens, monospaced tabular page numbers, first/last context with quiet ellipses, and an elevated semantic-border current-page state. Disabled directions are non-link spans. Mobile hides direction labels while retaining their accessible names and full targets; below 480px, distant numbers and ellipses hide instead of introducing horizontal scrolling. Do not restore page-specific pagination skins.
 
 Header:
 
@@ -698,6 +701,8 @@ Dropdown menus:
 
 - Use elevated surface and border.
 - Each item needs a clear label.
+- Operational icon-and-label menus opened from three-dot controls use the shared `.uc-action-menu` component. The panel is content-fit with `--UC-SPACE-1` insets; every action uses a 1.25rem icon track, `--UC-SPACE-1` icon-to-label gap, `--UC-TYPE-LABEL` at medium weight, `--UC-SPACE-2` block and `--UC-SPACE-3` inline padding, and a 2.25rem minimum row height. Destructive commands use `--UC-DANGER`; hover and focus use the standard surface and focus ring. Do not add page-specific padding, icon margins, font weights, or fixed menu widths.
+- Filter, sort, navigation, and account dropdowns are not operational action menus. Keep their existing role-specific sizing and selection behavior instead of applying `.uc-action-menu` indiscriminately.
 
 Tooltips:
 

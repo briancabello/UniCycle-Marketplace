@@ -196,7 +196,7 @@
                                         aria-label="Actions for <%= u.firstName %> <%= u.lastName %>">
                                     <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
                                 </button>
-                                <ul class="dropdown-menu dropdown-menu-end admin-action-menu">
+                                <ul class="dropdown-menu dropdown-menu-end admin-action-menu uc-action-menu">
                                     <li>
                                         <a class="dropdown-item" href="/profile/user/<%= u._id %>">
                                             <i class="bi bi-eye" aria-hidden="true"></i>View Profile
@@ -217,7 +217,7 @@
                                                 <form action="/admin/users/<%= u._id %>/role" method="POST">
                                                     <input type="hidden" name="role" value="admin">
                                                     <button type="submit" class="dropdown-item">
-                                                        <i class="bi bi-shield-check me-2" aria-hidden="true"></i>Make Admin
+                                                        <i class="bi bi-shield-check" aria-hidden="true"></i>Make Admin
                                                     </button>
                                                 </form>
                                             </li>
@@ -226,7 +226,7 @@
                                                 <form action="/admin/users/<%= u._id %>/role" method="POST">
                                                     <input type="hidden" name="role" value="student">
                                                     <button type="submit" class="dropdown-item">
-                                                        <i class="bi bi-person me-2" aria-hidden="true"></i>Make Student
+                                                        <i class="bi bi-person" aria-hidden="true"></i>Make Student
                                                     </button>
                                                 </form>
                                             </li>
@@ -236,7 +236,7 @@
                                                 <form action="/admin/users/<%= u._id %>/status" method="POST">
                                                     <input type="hidden" name="accountStatus" value="Blocked">
                                                     <button type="submit" class="dropdown-item text-danger">
-                                                        <i class="bi bi-lock me-2" aria-hidden="true"></i>Block User
+                                                        <i class="bi bi-lock" aria-hidden="true"></i>Block User
                                                     </button>
                                                 </form>
                                             </li>
@@ -245,7 +245,7 @@
                                                 <form action="/admin/users/<%= u._id %>/status" method="POST">
                                                     <input type="hidden" name="accountStatus" value="Active">
                                                     <button type="submit" class="dropdown-item">
-                                                        <i class="bi bi-unlock me-2" aria-hidden="true"></i>Make Active
+                                                        <i class="bi bi-unlock" aria-hidden="true"></i>Make Active
                                                     </button>
                                                 </form>
                                             </li>
@@ -255,7 +255,7 @@
                                             <button type="button" class="dropdown-item text-danger"
                                                     data-bs-toggle="modal"
                                                     data-bs-target="#deleteUserModal-<%= u._id %>">
-                                                <i class="bi bi-trash me-2" aria-hidden="true"></i>Delete User
+                                                <i class="bi bi-trash" aria-hidden="true"></i>Delete User
                                             </button>
                                         </li>
                                     <% } %>

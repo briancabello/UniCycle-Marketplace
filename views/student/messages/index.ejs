@@ -436,7 +436,7 @@ document.addEventListener('DOMContentLoaded', () => {
         toggle.innerHTML = '<i class="bi bi-three-dots" aria-hidden="true"></i>';
 
         const menu = document.createElement('ul');
-        menu.className = 'dropdown-menu dropdown-menu-start message-bubble-action-menu';
+        menu.className = 'dropdown-menu dropdown-menu-start message-bubble-action-menu uc-action-menu';
         const item = document.createElement('li');
         const form = document.createElement('form');
         form.action = '/dashboard/messages/<%= activeThread?.id || '' %>/unread';

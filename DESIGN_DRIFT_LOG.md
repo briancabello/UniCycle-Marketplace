@@ -595,6 +595,83 @@ Notification read state uses one icon-tile indicator only. Use a quiet tint for 
 Files affected:
 `public/css/layout/nav.css`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
 
+## Full Notifications activity-inbox alignment (2026-07-16)
+
+Date: 2026-07-16
+Component/page: Full Notifications route.
+
+Observed inconsistency:
+The route repeated the page title already present in the portal breadcrumb,
+styled unread state across the complete row, exposed Mark Read and Delete as
+permanent buttons, and sent unread destination clicks directly to their target
+without first persisting the read state. Its page treatment therefore diverged
+from the notification bell's established hierarchy and interaction contract.
+
+Correction:
+Rebuilt the route as one border-defined Recent Activity surface on the global
+portal ceiling. The compact panel header now carries total and unread counts and
+shows Mark All Read only while needed. Rows use the shared neutral/unread icon
+tile distinction, group actor context with the semantic relative timestamp, and
+move secondary actions into an accessible vertical-ellipsis menu. Unread primary
+actions post to the existing user-scoped mark-read endpoint before redirecting;
+read items remain direct links. Desktop menus stay beside their trigger, while
+mobile rows reserve internal menu space instead of covering the next update.
+Page-local actions preserve the active pagination page, and the empty route uses
+the shared dashed state with one Return to Dashboard action. Full-page and bell
+dropdown rows now keep visually neutral interaction surfaces and highlight only
+the trailing vertical-ellipsis control with `--UC-PRIMARY-DARK`, without a row
+fill or line. Their full-page and bell-row action disclosures now share one
+exclusive interaction controller so opening one closes every other row menu;
+outside click and Escape also dismiss the active disclosure, with keyboard focus
+returned to its trigger after Escape. Both disclosures also reuse the same
+intrinsic content-fit icon-and-label action panel, including equal insets, a
+compact 4px icon-to-label gap, typography, focus feedback, and the danger-token
+Delete treatment. Each panel now resolves its width from its own longest rendered
+action before stretching the action rows, so Delete-only menus no longer retain
+the wider two-action footprint. Only contextual placement differs. Bell-row panels now
+measure the visible internal notification body whenever they open, scroll, or
+resize, staying downward when they fit and flipping upward before the lower edge
+can be clipped.
+
+Rule updated:
+The notification bell and full activity inbox share one read-state, destination,
+menu, typography, and surface contract. The route breadcrumb is the visible page
+locator, and notification counts do not become separate KPI cards.
+
+Files affected:
+`views/notifications/index.ejs`, `public/css/pages/notifications.css`,
+`views/layouts/main.ejs`, `public/js/notification-menus.js`,
+`.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
+
+## Shared pagination component alignment (2026-07-16)
+
+Date: 2026-07-16
+Component/page: Shared pagination partial across Marketplace, Notifications, and admin registers.
+
+Observed inconsistency:
+The shared partial inherited Bootstrap's joined pagination treatment, while the
+Marketplace overrode it with a separate page-specific skin. Current and disabled
+states stayed link-shaped, long page ranges lost first/last context, and the full
+desktop control could pressure narrow mobile viewports.
+
+Correction:
+Rebuilt the shared partial as one unframed operational pager with separated 44px
+soft rectangles, arrow-and-label direction controls, monospaced tabular page
+numbers, first/last context with quiet ellipses, and an elevated semantic-border
+current-page state. Current and disabled states now use non-link spans. Mobile
+keeps the 44px targets while hiding direction labels, then removes distant page
+numbers and ellipses below 480px rather than overflowing. The Marketplace-only
+pagination skin was removed so every consumer follows the shared component.
+
+Rule updated:
+Shared route pagination uses `uc-pagination`; page styles may position its
+container but must not replace its visual, interaction, or responsive states.
+
+Files affected:
+`views/partials/pagination.ejs`, `public/css/components/tables.css`,
+`public/css/pages/marketplace.css`, `.interface-design/system.md`, `DESIGN.md`,
+and `DESIGN_DRIFT_LOG.md`.
+
 ## Student dashboard secondary link treatment (2026-07-11)
 
 Date: 2026-07-11
@@ -1310,6 +1387,42 @@ horizontal scrolling region inside Case Summary metadata.
 Files affected:
 `views/student/cases/index.ejs`, `public/css/pages/cases.css`,
 `.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
+
+## Shared operational action-menu density (2026-07-16)
+
+Date: 2026-07-16
+Component/page: Project-wide three-dot action menus.
+
+Observed inconsistency:
+Notification, Messages, Recent Transactions, moderation, user, and category action
+menus each owned different icon gaps, item padding, minimum widths, and font
+weights. Global Bootstrap dropdown overrides also made some action menus much
+larger than the compact notification treatment, while utility icon margins
+created a second competing source of horizontal spacing.
+
+Correction:
+Introduced one shared `.uc-action-menu` component for operational icon-and-label
+commands. It owns the intrinsic panel width, equal panel inset, 1.25rem icon
+track, `--UC-SPACE-1` icon gap, label-size medium-weight copy, compact symmetric
+item padding, focus treatment, divider rhythm, and destructive color. Migrated
+notification page and bell actions, conversation and message actions, Recent
+Transactions, admin moderation, user management, and category management to the
+shared component. Removed their duplicated page-level sizing rules and redundant
+Bootstrap icon margins. Filter, sort, navigation, and account dropdowns remain
+role-specific and were intentionally not migrated.
+
+Rule updated:
+New three-dot operational menus reuse `.uc-action-menu`; page styles may position
+their panel or trigger but must not redefine action spacing, typography, icon
+alignment, or padding. Selection and navigation menus do not inherit this action
+density merely because they use Bootstrap dropdown markup.
+
+Files affected:
+`public/css/components/action-menus.css`, `public/css/components/index.css`,
+operational action-menu templates under `views/`, `public/css/pages/admin.css`,
+`public/css/pages/messaging.css`, `public/css/pages/notifications.css`,
+`public/css/pages/student-pages.css`, `.interface-design/system.md`, `DESIGN.md`,
+and `DESIGN_DRIFT_LOG.md`.
 
 ### Global internal scrollbar theme alignment (July 16, 2026)
 

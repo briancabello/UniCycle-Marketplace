@@ -16,34 +16,81 @@
         return `${baseUrl}?${params.toString()}`;
     };
 
-    const windowSize = 5;
-    let windowStart = Math.max(1, pagination.page - 2);
-    const windowEnd = Math.min(pagination.totalPages, windowStart + windowSize - 1);
-    windowStart = Math.max(1, windowEnd - windowSize + 1);
+    const visiblePages = [];
+    const addPage = (page) => visiblePages.push(page);
+    const addEllipsis = () => visiblePages.push('ellipsis');
+
+    if (pagination.totalPages <= 7) {
+        for (let page = 1; page <= pagination.totalPages; page += 1) {
+            addPage(page);
+        }
+    } else if (pagination.page <= 4) {
+        for (let page = 1; page <= 5; page += 1) {
+            addPage(page);
+        }
+        addEllipsis();
+        addPage(pagination.totalPages);
+    } else if (pagination.page >= pagination.totalPages - 3) {
+        addPage(1);
+        addEllipsis();
+        for (let page = pagination.totalPages - 4; page <= pagination.totalPages; page += 1) {
+            addPage(page);
+        }
+    } else {
+        addPage(1);
+        addEllipsis();
+        addPage(pagination.page - 1);
+        addPage(pagination.page);
+        addPage(pagination.page + 1);
+        addEllipsis();
+        addPage(pagination.totalPages);
+    }
 %>
 <% if (pagination.totalPages > 1) { %>
-    <nav aria-label="Pagination" class="mt-3">
-        <ul class="pagination pagination-sm justify-content-center mb-0">
+    <nav aria-label="Pagination" class="uc-pagination-nav">
+        <ul class="pagination uc-pagination justify-content-center mb-0">
             <li class="page-item <%= pagination.page <= 1 ? 'disabled' : '' %>">
-                <a class="page-link" href="<%= buildPageUrl(pagination.page - 1) %>"
-                   aria-label="Previous page" <%= pagination.page <= 1 ? 'tabindex="-1" aria-disabled="true"' : '' %>>
-                    Previous
-                </a>
+                <% if (pagination.page <= 1) { %>
+                    <span class="page-link uc-pagination-direction" aria-label="Previous page" aria-disabled="true">
+                        <i class="bi bi-arrow-left" aria-hidden="true"></i>
+                        <span class="uc-pagination-direction-label">Previous</span>
+                    </span>
+                <% } else { %>
+                    <a class="page-link uc-pagination-direction" href="<%= buildPageUrl(pagination.page - 1) %>" rel="prev" aria-label="Previous page">
+                        <i class="bi bi-arrow-left" aria-hidden="true"></i>
+                        <span class="uc-pagination-direction-label">Previous</span>
+                    </a>
+                <% } %>
             </li>
 
-            <% for (let p = windowStart; p <= windowEnd; p++) { %>
-                <li class="page-item <%= p === pagination.page ? 'active' : '' %>">
-                    <a class="page-link" href="<%= buildPageUrl(p) %>"
-                       <%= p === pagination.page ? 'aria-current="page"' : '' %>
-                       aria-label="Page <%= p %>"><%= p %></a>
-                </li>
-            <% } %>
+            <% visiblePages.forEach((page) => { %>
+                <% if (page === 'ellipsis') { %>
+                    <li class="page-item uc-pagination-ellipsis" aria-hidden="true">
+                        <span class="page-link">…</span>
+                    </li>
+                <% } else { %>
+                    <li class="page-item uc-pagination-number-item <%= Math.abs(page - pagination.page) > 1 ? 'uc-pagination-number-item--far' : '' %> <%= page === pagination.page ? 'active' : '' %>">
+                        <% if (page === pagination.page) { %>
+                            <span class="page-link uc-pagination-number" aria-current="page" aria-label="Page <%= page %>, current page"><%= page %></span>
+                        <% } else { %>
+                            <a class="page-link uc-pagination-number" href="<%= buildPageUrl(page) %>" aria-label="Page <%= page %>"><%= page %></a>
+                        <% } %>
+                    </li>
+                <% } %>
+            <% }) %>
 
             <li class="page-item <%= pagination.page >= pagination.totalPages ? 'disabled' : '' %>">
-                <a class="page-link" href="<%= buildPageUrl(pagination.page + 1) %>"
-                   aria-label="Next page" <%= pagination.page >= pagination.totalPages ? 'tabindex="-1" aria-disabled="true"' : '' %>>
-                    Next
-                </a>
+                <% if (pagination.page >= pagination.totalPages) { %>
+                    <span class="page-link uc-pagination-direction" aria-label="Next page" aria-disabled="true">
+                        <span class="uc-pagination-direction-label">Next</span>
+                        <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                    </span>
+                <% } else { %>
+                    <a class="page-link uc-pagination-direction" href="<%= buildPageUrl(pagination.page + 1) %>" rel="next" aria-label="Next page">
+                        <span class="uc-pagination-direction-label">Next</span>
+                        <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                    </a>
+                <% } %>
             </li>
         </ul>
     </nav>
