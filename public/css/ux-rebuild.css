@@ -43,6 +43,7 @@ body {
 .navbar--public .nav-public-item .nav-link {
     color: var(--UC-TEXT-MUTED) !important;
     border-radius: 0 !important;
+    font-weight: var(--UC-FONT-WEIGHT-MEDIUM) !important;
     padding: 0.35rem 0.05rem 0.12rem 0.05rem !important;
     transition: color 0.18s ease, box-shadow 0.18s ease;
 }

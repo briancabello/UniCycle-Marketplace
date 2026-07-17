@@ -2052,12 +2052,14 @@ Correction:
 Removed the public navbar emblem and its unused CSS so the brand is represented
 by the text-only UniCycle wordmark. Added an explicit footer period class whose
 Tuscan Sun color uses the semantic primary token and whose size inherits the
-wordmark at `1em`.
+wordmark at `1em`. Restored the centered public links to the same medium weight
+as `Log In` after the later shared portal-navigation rule had made them semibold.
 
 Rule updated:
 Public navigation and landing-footer branding use the text-only UniCycle
 wordmark. The accent period is proportional to the wordmark and does not use an
-independent oversized or caption-sized treatment.
+independent oversized or caption-sized treatment. Centered public links and
+`Log In` share the medium body weight.
 
 Files affected:
 `views/partials/nav.ejs`, `views/partials/landing-footer.ejs`,
