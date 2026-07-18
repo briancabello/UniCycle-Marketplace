@@ -13,6 +13,8 @@ Companion docs: `docs/UX-REBUILD-PLAN.md`, `docs/ADMIN-FINALIZATION-PLAN.md`, `D
 - Reused the canonical compact filter menu/option hierarchy, tokenized toolbar
   spacing, neutral reset treatment, sentence-case action commands, and 44px
   register action target.
+- Presented Staff Role values in readable title case while preserving their
+  existing backend enum values.
 - Added one impact-specific confirmation modal for quick role and account-status
   changes while preserving the existing POST endpoints and delete modal.
 - Rebuilt Create/Edit User as one centered User Details surface with Account,

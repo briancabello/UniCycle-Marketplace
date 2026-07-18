@@ -1,3 +1,9 @@
+<%
+    const staffRoleLabel = (value) => String(value || 'administrator')
+        .replaceAll('_', ' ')
+        .replace(/\b\w/g, (character) => character.toUpperCase());
+%>
+
 <section class="admin-user-form-shell" aria-labelledby="admin-user-form-title">
     <h1 id="admin-user-form-title" class="visually-hidden">
         <%= mode === 'create' ? 'Create User' : 'Edit User' %>
@@ -36,7 +42,7 @@
                     <label class="form-label fw-bold" for="adminStaffRole">Staff classification</label>
                     <select id="adminStaffRole" name="staffRole" class="form-select">
                         <% staffRoles.forEach((staffRole) => { %>
-                            <option value="<%= staffRole %>" <%= (formData.staffRole || 'administrator') === staffRole ? 'selected' : '' %>><%= staffRole.replaceAll('_', ' ') %></option>
+                            <option value="<%= staffRole %>" <%= (formData.staffRole || 'administrator') === staffRole ? 'selected' : '' %>><%= staffRoleLabel(staffRole) %></option>
                         <% }) %>
                     </select>
                     <div class="form-text">Support agents handle support only; moderators investigate and apply reversible actions; senior moderators review appeals and permanent actions.</div>

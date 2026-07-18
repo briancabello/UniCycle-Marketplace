@@ -11,6 +11,9 @@
     const roleLabels = { '': 'All roles', student: 'Students', admin: 'Admins' };
     const statusLabels = { '': 'All statuses', Active: 'Active', Blocked: 'Blocked', Deactivated: 'Deactivated' };
     const sortLabels = { '': 'Newest', oldest: 'Oldest', name: 'Name A–Z' };
+    const staffRoleLabel = (value) => String(value || 'administrator')
+        .replaceAll('_', ' ')
+        .replace(/\b\w/g, (character) => character.toUpperCase());
     const buildUsersUrl = (overrides = {}) => {
         const next = {
             search: filters.search || '',
@@ -164,7 +167,7 @@
                                 <span class="status-chip <%= u.role === 'admin' ? 'status-pending' : 'status-neutral' %>">
                                     <%= u.role === 'admin' ? 'Admin' : 'Student' %>
                                 </span>
-                                <% if (u.role === 'admin') { %><span class="status-chip status-neutral"><%= (u.staffRole || 'administrator').replaceAll('_', ' ') %></span><% } %>
+                                <% if (u.role === 'admin') { %><span class="status-chip status-neutral"><%= staffRoleLabel(u.staffRole) %></span><% } %>
                                 <% const statusBadgeClass = u.accountStatus === 'Active' ? 'status-active' : (u.accountStatus === 'Blocked' ? 'status-suspended' : 'status-inactive'); %>
                                 <span class="status-chip <%= statusBadgeClass %>">
                                     <i class="bi <%= u.accountStatus === 'Active' ? 'bi-unlock' : 'bi-lock' %>" aria-hidden="true"></i>
