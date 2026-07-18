@@ -7,10 +7,6 @@ const mapCategory = (row) => ({
     description: row.description,
     icon: row.icon,
     status: row.status,
-    pendingName: row.pending_name,
-    pendingDescription: row.pending_description,
-    pendingIcon: row.pending_icon,
-    pendingStatus: row.pending_status,
     listingCount: Number(row.listing_count || 0),
     createdBy: row.created_by ? {
         _id: row.created_by,
@@ -113,10 +109,6 @@ export const createCategoryRepository = (dbClient) => ({
                  description = ?,
                  icon = ?,
                  status = ?,
-                 pending_name = NULL,
-                 pending_description = NULL,
-                 pending_icon = NULL,
-                 pending_status = 'None',
                  approved_by = ?,
                  approved_at = CASE WHEN ? IS NULL THEN approved_at ELSE NOW() END
              WHERE id = ?`,
@@ -154,37 +146,6 @@ export const createCategoryRepository = (dbClient) => ({
                  approved_at = NOW()
              WHERE id = ?`,
             [status, approvedBy, id]
-        );
-    },
-
-    async approvePendingChanges(id, approvedBy) {
-        await dbClient.query(
-            `UPDATE categories
-             SET name = COALESCE(pending_name, name),
-                 description = COALESCE(pending_description, description),
-                 icon = COALESCE(pending_icon, icon),
-                 status = CASE WHEN status = 'Proposed' THEN 'Active' ELSE status END,
-                 pending_name = NULL,
-                 pending_description = NULL,
-                 pending_icon = NULL,
-                 pending_status = 'None',
-                 approved_by = ?,
-                 approved_at = NOW()
-             WHERE id = ?`,
-            [approvedBy, id]
-        );
-    },
-
-    async rejectPendingChanges(id) {
-        await dbClient.query(
-            `UPDATE categories
-             SET status = CASE WHEN status = 'Proposed' THEN 'Hidden' ELSE status END,
-                 pending_name = NULL,
-                 pending_description = NULL,
-                 pending_icon = NULL,
-                 pending_status = 'Rejected'
-             WHERE id = ?`,
-            [id]
         );
     }
 });

@@ -3,6 +3,41 @@
 Running log of the portal/admin UX rebuild. Newest first.
 Companion docs: `docs/UX-REBUILD-PLAN.md`, `docs/ADMIN-FINALIZATION-PLAN.md`, `DESIGN_DRIFT_LOG.md`.
 
+## 2026-07-18 — Administrator Categories direct-management cleanup
+
+- Removed the obsolete New/Edit review flags, legacy Approve/Reject actions,
+  rejection modal, review endpoints, application workflow, and repository
+  commands from Categories.
+- Reduced the Administrator register to the complete Active/Inactive lifecycle
+  with direct View, Edit, Activate/Deactivate, and Delete commands.
+- Replaced the obsolete Proposed statistic with Inactive.
+- Preserved public category browsing, Administrator authorization, and approved
+  category content while simplifying the database schema.
+- Completed the collection-page cleanup by removing the repeated Categories
+  heading/subheading and moving Add Category into the portal header. Restored
+  row-wide detail navigation while keeping the category link and action menu
+  behavior explicit.
+- Added a minimal background-free toolbar with live category search at left and
+  Status plus Sort by controls at right. Search, All/Active/Inactive filtering,
+  and Name A–Z/Most Listings/Newest sorting apply immediately to rendered rows
+  without Search, Apply, or Reset buttons.
+- Added impact-specific confirmation modals for Activate and Deactivate from the
+  register, inactive detail state, and Edit Category status changes.
+- Cleaned Add/Edit Category into one centered border-defined form surface,
+  removed the repeated route headings and loose divider, aligned the responsive
+  icon/field/status layout, and disabled Edit submission until a field changes.
+- Moved the icon picker modal outside the category form, removed its shadow and
+  inline sticky offsets, and aligned its live search, empty state, focus, border,
+  radius, and motion behavior with the shared portal rules.
+- Replaced Hidden with Inactive and Show/Hide with Activate/Deactivate across
+  the UI, application rules, statistics, and database contract.
+- Removed Sell Item from Administrator category empty states; inactive details
+  now explain availability and offer Activate Category instead.
+- Added idempotent migration 009: expand the enum temporarily, normalize
+  Proposed and Hidden records to Inactive, reduce the enum to Active/Inactive,
+  and remove the retired category pending-review columns. Existing approved
+  category content is preserved.
+
 ## 2026-07-18 — Project-wide search and radius normalization
 
 - Replaced the admin-named search dependency with the shared

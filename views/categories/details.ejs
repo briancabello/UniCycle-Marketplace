@@ -9,8 +9,8 @@
             <div class="d-flex align-items-center gap-2">
                 <h2 class="fw-bold mb-0"><%= category.name %></h2>
                 <% if (category.status !== 'Active') { %>
-                    <span class="status-chip <%= category.status === 'Proposed' ? 'status-pending' : 'status-neutral' %> flex-shrink-0">
-                        <%= category.status %>
+                    <span class="status-chip status-neutral flex-shrink-0">
+                        Inactive
                     </span>
                 <% } %>
             </div>
@@ -35,11 +35,28 @@
         <div class="empty-icon">
             <%- lucideIcon(category.icon || 'tag', '', 20) %>
         </div>
-        <h5>No items yet</h5>
-        <p>Be the first to list something in <%= category.name %>.</p>
-        <a href="/listings/create" class="btn btn-uc-main px-4">
-            <i class="bi bi-plus-lg me-2" aria-hidden="true"></i>Sell Item
-        </a>
+        <% if (canManageCategories) { %>
+            <h5><%= category.status === 'Active' ? 'No active listings' : 'Category inactive' %></h5>
+            <p>
+                <%= category.status === 'Active'
+                    ? 'This category is available, but no active listings currently use it.'
+                    : 'Students cannot browse or select this category for new listings.' %>
+            </p>
+            <% if (category.status !== 'Active') { %>
+                <button type="button"
+                        class="btn btn-uc-main px-4"
+                        data-bs-toggle="modal"
+                        data-bs-target="#categoryDetailStatusModal">
+                    <i class="bi bi-check-circle me-2" aria-hidden="true"></i>Activate Category
+                </button>
+            <% } %>
+        <% } else { %>
+            <h5>No items yet</h5>
+            <p>Be the first to list something in <%= category.name %>.</p>
+            <a href="/listings/create" class="btn btn-uc-main px-4">
+                <i class="bi bi-plus-lg me-2" aria-hidden="true"></i>Sell Item
+            </a>
+        <% } %>
     </div>
 <% } else { %>
     <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-xl-4 g-3 mt-2">
@@ -111,4 +128,12 @@
             </div>
         <% }) %>
     </div>
+<% } %>
+
+<% if (canManageCategories && category.status !== 'Active') { %>
+    <%- include('_status-confirm-modal', {
+        category,
+        targetStatus: 'Active',
+        modalId: 'categoryDetailStatusModal'
+    }) %>
 <% } %>

@@ -39,6 +39,37 @@ UniCycle v2 uses a flat campus-market workspace language: practical, student-foc
 - Mobile messaging stacks thread list above the active conversation.
 - Student Messages uses the workspace breadcrumb instead of a repeated page title/subtitle and places its icon-and-label Browse Marketplace action in the portal header. The split-pane workspace is the first route surface on the global portal content ceiling. On desktop, it fills the remaining viewport height after subtracting the 64px portal header, `--UC-SPACE-6` top gutter, and 2.5rem bottom gutter; do not restore an arbitrary maximum-height cap. Tablet and mobile retain automatic stacked height. Within authenticated student pages, use Browse Marketplace for links to `/listings`; reserve Browse Listings for public navigation and editorial discovery copy.
 
+## Administrator Category Patterns
+
+- Categories uses the portal breadcrumb as its visible collection locator and
+  places Add Category in the portal header. Do not repeat a route heading,
+  management subtitle, or second Add Category action inside the page.
+- The register starts on the global portal content ceiling with one
+  background-free control rail: live search on the left, then Status and Sort by
+  on the right. Search filters while typing; Status offers All statuses, Active,
+  and Inactive; Sort by offers Name A–Z, Most Listings, and Newest. Name A–Z is
+  the default because it matches repository order. All controls combine against
+  the rendered Administrator rows with no Search, Apply, or Reset button and no
+  route-query contract. Do not add KPI rows or proposal controls. A
+  non-interactive row click opens category details; the identity remains a real
+  link and the named action menu is isolated from row navigation.
+- Product language and persistence both use Active/Inactive and
+  Activate/Deactivate. Proposed and Hidden are retired category states and must
+  not be restored in UI, application rules, statistics, or schema.
+- Administrator category details never expose the student Sell Item action.
+  An inactive empty state explains availability and may offer Activate Category.
+- Activate and Deactivate commands always open a centered static confirmation
+  modal before the existing status POST. The same confirmation applies when an
+  Administrator changes status while editing category details. Activation uses
+  the primary commit style; deactivation uses the destructive commit style and
+  explains that existing approved listings remain available.
+- Add Category and Edit Category use the portal breadcrumb as the route locator
+  and one centered, border-defined Category Details form surface. Do not restore
+  a repeated route heading or a loose divider above its actions. The icon,
+  fields, status choices, and action footer use token spacing and the standard
+  small radius. Edit keeps Save Changes disabled until the form differs from its
+  rendered state; an actual status change requires the confirmation modal.
+
 ## Notification Patterns
 
 - Notifications uses the portal breadcrumb as its page locator and does not repeat a visible Notifications title or descriptive subtitle. Its first route surface is one border-defined Recent Activity panel on the global content ceiling, with a compact header showing the total and unread counts plus Mark All Read only when unread items exist. Do not split notifications into decorative cards or add KPI tiles for counts already carried by the bell and panel header.

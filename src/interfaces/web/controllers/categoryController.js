@@ -60,7 +60,7 @@ export const createCategoryController = ({ categoryUseCases }) => ({
 
     getCreate(req, res) {
         res.render('categories/create', {
-            title: 'Create Category',
+            title: 'Add Category',
             user: getCurrentUser(req),
             category: req.flash('formData')[0] || {},
             canManageCategories: true,
@@ -100,10 +100,16 @@ export const createCategoryController = ({ categoryUseCases }) => ({
                 return res.redirect('/categories');
             }
 
+            const flashedFormData = req.flash('formData')[0];
+            const category = flashedFormData
+                ? { ...result.value.category, ...flashedFormData }
+                : result.value.category;
+
             res.render('categories/edit', {
                 title: 'Edit Category',
                 user: getCurrentUser(req),
-                category: req.flash('formData')[0] || result.value.category,
+                category,
+                originalStatus: result.value.category.status,
                 canManageCategories: true,
                 icons: prepareIconPickerItems(iconLibrary)
             });
@@ -155,28 +161,6 @@ export const createCategoryController = ({ categoryUseCases }) => ({
         } catch (error) {
             console.error('Category Status Error:', error);
             req.flash('error_msg', 'Status update failed.');
-        }
-        res.redirect('/categories');
-    },
-
-    async approvePendingChanges(req, res) {
-        try {
-            const result = await categoryUseCases.approvePendingChanges(req.params.id, getCurrentUser(req));
-            req.flash(result.ok ? 'success_msg' : 'error_msg', result.ok ? 'Legacy category review approved.' : result.error.message);
-        } catch (error) {
-            console.error('Category Approve Error:', error);
-            req.flash('error_msg', 'Approval failed.');
-        }
-        res.redirect('/categories');
-    },
-
-    async rejectPendingChanges(req, res) {
-        try {
-            const result = await categoryUseCases.rejectPendingChanges(req.params.id, getCurrentUser(req));
-            req.flash(result.ok ? 'success_msg' : 'error_msg', result.ok ? 'Legacy category review rejected.' : result.error.message);
-        } catch (error) {
-            console.error('Category Reject Error:', error);
-            req.flash('error_msg', 'Rejection failed.');
         }
         res.redirect('/categories');
     }

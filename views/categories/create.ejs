@@ -1,34 +1,25 @@
-<div class="row justify-content-center">
-    <div class="col-lg-8">
+<section class="category-form-shell" aria-labelledby="add-category-title">
+    <h1 id="add-category-title" class="visually-hidden">Add Category</h1>
 
-        <div class="uc-page-header">
-            <div>
-                <h2 class="fw-bold mb-0">
-                    Add Category
-                </h2>
-                <p class="text-muted small mb-0">
-                    Create a managed marketplace category and choose its visibility.
-                </p>
-            </div>
-        </div>
+    <div class="ux-card category-form-surface p-0">
+        <header class="category-form-head">
+            <h2>Category Details</h2>
+            <p>Define the category students will use when creating marketplace listings.</p>
+        </header>
 
-        <div class="ux-card">
-            <form id="categoryForm" action="/categories/create" method="POST" class="needs-validation" novalidate>
-
+        <form id="categoryForm" action="/categories/create" method="POST" class="needs-validation" novalidate>
+            <div class="category-form-body">
                 <%- include('_form', { category: category || {}, canManageCategories }) %>
+            </div>
 
-                <hr class="my-4 border-secondary-subtle opacity-25">
-
-                <div class="d-flex justify-content-end gap-2">
-                    <a href="/categories" class="btn btn-uc-subtle px-4">Cancel</a>
-
-                    <button type="submit" class="btn btn-uc-main px-4">
-                        <i class="bi bi-plus-lg me-2" aria-hidden="true"></i>
-                        Create Category
-                    </button>
-                </div>
-
-            </form>
-        </div>
+            <footer class="category-form-actions">
+                <a href="/categories" class="btn btn-uc-subtle px-4">Cancel</a>
+                <button type="submit" class="btn btn-uc-main px-4">
+                    <i class="bi bi-plus-lg me-2" aria-hidden="true"></i>Add Category
+                </button>
+            </footer>
+        </form>
     </div>
-</div>
+
+    <%- include('_icon-picker-modal', { icons }) %>
+</section>

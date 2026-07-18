@@ -2370,3 +2370,150 @@ full-version panels are not used.
 Files affected:
 `views/admin/approvals.ejs`, `public/css/pages/admin.css`,
 `.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
+
+## Administrator Categories review-workflow removal (2026-07-18)
+
+Date: 2026-07-18
+Component/page: Administrator Categories register.
+
+Observed inconsistency:
+Category creation and editing had already become Administrator-only direct
+management, but the register still exposed New/Edit review flags, legacy
+Approve/Reject commands, a rejection modal, and a Proposed KPI. Those controls
+described a proposal workflow that no current user could initiate.
+
+Correction:
+Removed the category review presentation and its unreachable route, controller,
+application, and repository commands. Reduced the register to Active and Hidden
+visibility with direct View, Edit, Show/Hide, and Delete actions. Historical
+Proposed records present as Hidden and can be normalized through those same
+controls without a database migration. Replaced the Proposed statistic with an
+operational Hidden total that includes historical non-active records.
+
+Rule updated:
+Categories is a direct Administrator-managed taxonomy, not a moderation queue.
+Do not restore proposal counts, review badges, or category approval/rejection
+actions unless students or another authorized role gains a real proposal
+submission workflow.
+
+Files affected:
+`views/categories/index.ejs`, `views/categories/details.ejs`,
+`views/categories/_form.ejs`, category routes/controller/use cases/repository,
+Admin Statistics, `DESIGN.md`, and category documentation.
+
+## Administrator Categories collection-header and state-language correction (2026-07-18)
+
+Date: 2026-07-18
+Component/page: Administrator Categories collection and detail.
+
+Observed inconsistency:
+The first cleanup left a repeated Categories heading, management subtitle, and
+Add Category button inside the route even though the portal breadcrumb already
+owned location. The shared category empty state offered Sell Item to an
+Administrator viewing a non-active category. Hidden also overstated the current
+behavior because existing approved listings remain visible.
+
+Correction:
+Removed the repeated collection header and moved Add Category to the portal
+header. Replaced user-facing Hidden with Inactive and Show/Hide with
+Activate/Deactivate while
+preserving the legacy stored value. Split the empty state by audience so
+Administrators receive taxonomy guidance and activation, never Sell Item.
+
+Rule updated:
+Administrator collection pages use the portal breadcrumb and header action when
+that pattern is already established. Categories uses row-to-detail navigation
+with an explicit category link and an isolated action cell, Active/Inactive
+product language, and role-aware empty states. Shared public
+templates must not leak student marketplace actions into Administrator states.
+
+Files affected:
+`views/partials/portal-header.ejs`, `views/categories/index.ejs`,
+`views/categories/_form.ejs`, `views/categories/details.ejs`, Admin Statistics,
+category use-case copy, and the design-system documentation.
+
+## Category lifecycle persistence correction (2026-07-18)
+
+Date: 2026-07-18
+Component/page: Category domain, persistence, and Administrator UI.
+
+Observed inconsistency:
+The interface used Active/Inactive while persistence still exposed Proposed and
+Hidden plus four unused pending-review columns. That left obsolete states in the
+domain, inflated statistics logic, and required product wording to translate a
+database value instead of expressing one lifecycle consistently.
+
+Correction:
+Added idempotent migration 009 to normalize Proposed and Hidden records to
+Inactive, reduce the enum to Active/Inactive, and remove the retired category
+pending-review columns. Updated domain constants, repositories, forms,
+statistics, tests, and documentation to use the same two states. A read-only
+audit confirmed the local database has no pending category edits, so approved
+category values remain intact while eight Proposed rows become Inactive.
+
+Rule updated:
+Active and Inactive are the complete category lifecycle across UI, application,
+and persistence. Proposed, Hidden, category pending-review fields, review queues,
+and translation layers must not be restored without a newly approved submission
+workflow and schema design.
+
+Files affected:
+`database/schema.sql`, `database/migrate.js`, migration 009, category domain and
+repository files, Admin Statistics, category views/tests, and design-system docs.
+
+## Administrator Categories minimal live-search toolbar (2026-07-18)
+
+Date: 2026-07-18
+Component/page: Administrator Categories register.
+
+Observed inconsistency:
+The direct-management register needed faster category lookup, but copying the
+complete Manage Users toolbar would add filters, sorting, and submission
+controls that the category route does not need.
+
+Correction:
+Added one background-free control rail above the register. Shared compact search
+filters the rendered Administrator rows immediately by name, creator, or status.
+Status narrows to All statuses, Active, or Inactive, while Sort by offers Name
+A–Z, Most Listings, and Newest. The controls combine with a quiet no-match state
+and assistive result count. There is no Search, Apply, or Reset button and no
+backend query change.
+
+Rule updated:
+Categories uses the smallest useful toolbar: live search plus Status and Sort by.
+Do not add controls without a real category-management need.
+
+Files affected:
+`views/categories/index.ejs`, `public/css/pages/admin.css`, `DESIGN.md`, and
+category design documentation.
+
+## Category status confirmation and form cleanup (2026-07-18)
+
+Date: 2026-07-18
+Component/page: Administrator Categories register, detail, Add, and Edit.
+
+Observed inconsistency:
+Activate and Deactivate submitted immediately from the register, while an
+inactive detail action and Edit Category could change the same marketplace state
+without a consistent impact warning. Add/Edit still used a repeated route
+heading, loose card, generic divider, shadowed icon treatment, and inline sticky
+offsets despite the flat portal rules.
+
+Correction:
+Added one reusable, impact-specific status confirmation modal to register and
+detail actions and applied the same confirmation when Edit saves a real status
+transition. Consolidated Add/Edit into one centered Category Details surface
+with a responsive icon-and-fields row, semantic status fieldset, bordered action
+footer, bounded inputs, and no-change disabled Edit submission. Moved the icon
+picker modal outside the form and removed its shadow, arbitrary inline offsets,
+and decorative motion.
+
+Rule updated:
+Every category status transition requires confirmation. Category forms use the
+portal breadcrumb for route context, one flat border-defined surface, 0.5px
+semantic separators, `--UC-RADIUS-SM`, token spacing, and no shadows.
+
+Files affected:
+Category views and controller, `public/css/components/forms.css`,
+`public/css/pages/admin.css`, `public/css/ux-rebuild.css`,
+`public/js/icon-picker.js`, and category design documentation.

@@ -158,7 +158,7 @@
 
 /* ------------------------------------------------------------------ *
  * Categories admin table
- * Neutral base; colour reserved for meaning (status + review flag).
+ * Neutral base; colour reserved for visibility status.
  * Row hover keeps the surface fill AND highlights the category name.
  * ------------------------------------------------------------------ */
 .uc-cat-icon {
@@ -183,15 +183,6 @@
 .uc-cat-name:hover,
 .uc-cat-name:focus-visible {
     color: var(--UC-PRIMARY-DARK);
-}
-
-/* Compact review flag beside the name (New / Edit). */
-.uc-cat-flag {
-    padding: 0.2rem 0.45rem;
-    font-size: 0.65rem;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    flex-shrink: 0;
 }
 
 .uc-cat-meta {

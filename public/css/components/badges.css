@@ -45,7 +45,7 @@
     color: var(--UC-DANGER) !important;
 }
 
-/* Neutral status (e.g. Hidden) — quiet gray, no accent colour. */
+/* Neutral status (e.g. Inactive) — quiet gray, no accent colour. */
 .status-neutral {
     background: var(--UC-SURFACE) !important;
     color: var(--UC-TEXT-MUTED) !important;

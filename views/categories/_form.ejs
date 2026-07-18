@@ -1,145 +1,104 @@
-    <div class="col-12 d-flex flex-column align-items-center mb-4">
-        <span class="form-label fw-bold small text-uppercase text-muted mb-3">Category Icon</span>
-        
+<div class="category-form-primary">
+    <div class="category-form-icon-field">
+        <span class="form-label" id="categoryIconLabel">Category Icon</span>
         <input type="hidden" id="iconInput" name="icon" value="<%= lucideIconName(category.icon || 'tag') %>">
 
-        <button type="button" 
+        <button type="button"
                 class="category-icon-picker-btn"
-                data-bs-toggle="modal" 
+                data-bs-toggle="modal"
                 data-bs-target="#iconPickerModal"
-                aria-label="Choose category icon">
-            
-            <div id="triggerIconDisplay">
+                aria-labelledby="categoryIconLabel"
+                aria-describedby="categoryIconHelp">
+            <span id="triggerIconDisplay">
                 <%- lucideIcon(category.icon || 'tag', '', 44) %>
-            </div>
-
-            <div class="avatar-edit-badge">
+            </span>
+            <span class="avatar-edit-badge" aria-hidden="true">
                 <i class="bi bi-pencil-fill" aria-hidden="true"></i>
-            </div>
+            </span>
         </button>
+
+        <span class="form-text" id="categoryIconHelp">Choose a recognizable marketplace symbol.</span>
     </div>
 
-<div class="row g-4">
-    <div class="col-12">
-        <label for="name" class="form-label fw-bold small text-uppercase text-muted">Category Name</label>
-        <input 
-            type="text" 
-            class="form-control" 
-            id="name" 
-            name="name" 
-            placeholder="e.g. Textbooks"
-            value="<%= category.name %>" 
-            required
-        >
-        <div class="invalid-feedback">
-            Please provide a unique category name.
+    <div class="category-form-fields">
+        <div>
+            <label for="name" class="form-label">Category Name</label>
+            <input type="text"
+                   class="form-control"
+                   id="name"
+                   name="name"
+                   maxlength="50"
+                   placeholder="e.g. Textbooks"
+                   value="<%= category.name || '' %>"
+                   required>
+            <div class="invalid-feedback">Please provide a unique category name.</div>
         </div>
-    </div>
 
-    <div class="col-12">
-        <label for="description" class="form-label fw-bold small text-uppercase text-muted">Description</label>
-        <textarea 
-            class="form-control" 
-            id="description" 
-            name="description" 
-            rows="4" 
-            placeholder="Briefly describe what belongs in this category..."
-            required
-        ><%= category.description %></textarea>
-        <div class="invalid-feedback">
-            A brief description is required.
-        </div>
-    </div>
-
-    <% if (canManageCategories) { %>
-        <div class="col-12">
-            <label class="form-label fw-bold small text-uppercase text-muted mb-3 d-block">Visibility</label>
-            <div class="row g-2">
-                <div class="col-md-6">
-                    <input type="radio" class="btn-check" name="status" id="statusActive" value="Active" <%= !category.status || category.status === 'Active' ? 'checked' : '' %>>
-                    <label class="status-radio-tile status-radio-tile--active w-100 p-2 px-3 h-100 text-start" for="statusActive">
-                        <span class="tile-icon text-success"><i class="bi bi-check-circle-fill" aria-hidden="true"></i></span>
-                        <div>
-                            <span class="tile-title d-block">Active</span>
-                            <span class="tile-desc x-small text-muted d-block">Visible to all students</span>
-                        </div>
-                    </label>
-                </div>
-                <div class="col-md-6">
-                    <input type="radio" class="btn-check" name="status" id="statusHidden" value="Hidden" <%= category.status === 'Hidden' ? 'checked' : '' %>>
-                    <label class="status-radio-tile status-radio-tile--hidden w-100 p-2 px-3 h-100 text-start" for="statusHidden">
-                        <span class="tile-icon text-muted"><i class="bi bi-eye-slash-fill" aria-hidden="true"></i></span>
-                        <div>
-                            <span class="tile-title d-block">Hidden</span>
-                            <span class="tile-desc x-small text-muted d-block">Unavailable in public browsing</span>
-                        </div>
-                    </label>
-                </div>
-            </div>
-        </div>
-    <% } %>
-
-</div> 
-
-<div class="modal fade" 
-     id="iconPickerModal" 
-     tabindex="-1" 
-     aria-labelledby="iconPickerModalLabel"
-     aria-hidden="true" 
-     data-bs-backdrop="static" 
-     data-bs-keyboard="false">
-    
-    <div class="modal-dialog modal-lg modal-dialog-scrollable">
-        <div class="modal-content shadow-lg">
-            
-            <div class="modal-header">
-                <h5 class="modal-title fw-bold" id="iconPickerModalLabel">Select Category Icon</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            
-            <div class="modal-body p-4">
-                
-                <div class="sticky-top pb-3" style="top: -1.5rem; margin-top: -1rem; z-index: 10; padding-top: 1rem;">
-                    
-                    <div class="input-group uc-search-control uc-compact-search">
-                        <span class="input-group-text" aria-hidden="true"><i class="bi bi-search" aria-hidden="true"></i></span>
-                        <input 
-                            type="search"
-                            id="iconSearch" 
-                            class="form-control" 
-                            aria-label="Filter category icons"
-                            placeholder="Filter icons (e.g. book, tech, dorm)..."
-                        >
-                    </div>
-                </div>
-
-                <div class="row row-cols-3 row-cols-sm-4 row-cols-md-5 g-3" id="iconGrid"></div>
-                
-                <div id="noIconsFound" class="text-center py-5 d-none">
-                    <i class="bi bi-emoji-frown display-4 text-muted opacity-50" aria-hidden="true"></i>
-                    <p class="text-muted mt-2">No icons found.</p>
-                </div>
-            </div>
+        <div>
+            <label for="description" class="form-label">Description</label>
+            <textarea class="form-control"
+                      id="description"
+                      name="description"
+                      rows="4"
+                      maxlength="300"
+                      placeholder="Describe what belongs in this category."
+                      required><%= category.description || '' %></textarea>
+            <div class="invalid-feedback">A brief description is required.</div>
         </div>
     </div>
 </div>
 
-<script>
-    window.UNICYCLE_ICONS = <%- JSON.stringify(icons) %>;
-</script>
+<% if (canManageCategories) { %>
+    <fieldset class="category-status-field">
+        <legend class="form-label mb-3">Category Status</legend>
+        <div class="category-status-options">
+            <div>
+                <input type="radio"
+                       class="btn-check"
+                       name="status"
+                       id="statusActive"
+                       value="Active"
+                       <%= !category.status || category.status === 'Active' ? 'checked' : '' %>
+                       required>
+                <label class="status-radio-tile status-radio-tile--active w-100 h-100 text-start" for="statusActive">
+                    <span class="tile-icon text-success"><i class="bi bi-check-circle-fill" aria-hidden="true"></i></span>
+                    <span>
+                        <span class="tile-title d-block">Active</span>
+                        <span class="tile-desc d-block">Available for browsing and new listings</span>
+                    </span>
+                </label>
+            </div>
+            <div>
+                <input type="radio"
+                       class="btn-check"
+                       name="status"
+                       id="statusInactive"
+                       value="Inactive"
+                       <%= category.status === 'Inactive' ? 'checked' : '' %>
+                       required>
+                <label class="status-radio-tile status-radio-tile--inactive w-100 h-100 text-start" for="statusInactive">
+                    <span class="tile-icon text-muted"><i class="bi bi-eye-slash-fill" aria-hidden="true"></i></span>
+                    <span>
+                        <span class="tile-title d-block">Inactive</span>
+                        <span class="tile-desc d-block">Unavailable for browsing and new listings</span>
+                    </span>
+                </label>
+            </div>
+        </div>
+    </fieldset>
+<% } %>
 
 <script>
     (() => {
-        'use strict'
         const form = document.getElementById('categoryForm');
-        if(form) {
-            form.addEventListener('submit', event => {
-                if (!form.checkValidity()) {
-                    event.preventDefault()
-                    event.stopPropagation()
-                }
-                form.classList.add('was-validated')
-            }, false)
-        }
-    })()
+        if (!form) return;
+
+        form.addEventListener('submit', (event) => {
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            form.classList.add('was-validated');
+        });
+    })();
 </script>

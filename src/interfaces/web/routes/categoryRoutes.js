@@ -16,8 +16,6 @@ export const createCategoryRoutes = ({ categoryController, authMiddleware }) => 
     router.post('/edit/:id', ...manageCategories, categoryController.postEdit);
     router.post('/delete/:id', ...manageCategories, categoryController.deleteCategory);
     router.post('/status/:id', ...manageCategories, categoryController.updateStatus);
-    router.post('/approve/:id', ...manageCategories, categoryController.approvePendingChanges);
-    router.post('/reject/:id', ...manageCategories, categoryController.rejectPendingChanges);
     router.get('/:id', categoryController.getDetails);
 
     return router;

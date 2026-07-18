@@ -442,9 +442,37 @@ Admin register variant (Manage Users and Categories pattern, updated 2026-07-11)
   number or introduce an `Active / Total` fraction unless an admin workflow
   demonstrably needs both values. Center the Listings header and numeric cells
   so short counts scan as one stable vertical measure.
-- Lightweight registers such as Categories do not inherit search, filters, or
-  sort merely for visual symmetry. Add the background-free control rail only
-  when the route and use case provide real query behavior.
+- Lightweight registers do not inherit controls merely for visual symmetry.
+  Categories uses one background-free rail with live search at left and two
+  operational controls at right: Status (All statuses, Active, Inactive) and
+  Sort by (Name A–Z, Most Listings, Newest). Name A–Z remains the default and
+  matches repository order. Search, filter, and sort apply immediately to the
+  rendered Administrator rows with no Search, Apply, or Reset button and no
+  route-query contract.
+- Categories is an Administrator-managed taxonomy, not a moderation queue. The
+  portal breadcrumb is its visible page locator; do not repeat a Categories
+  heading or management subtitle inside the route. Add Category belongs in the
+  portal header. The register exposes Active and Inactive product language plus
+  direct View, Edit, Activate/Deactivate, and Delete actions. Active and Inactive
+  are the complete persisted lifecycle. The complete row opens category details
+  for efficient pointer navigation, while the category identity remains a real
+  link and the action cell stops row navigation. Do not restore Proposed records, review
+  flags, proposal counts, or Approve/Reject category actions. Administrator
+  category empty states never expose Sell Item; an inactive category may expose
+  Activate Category instead.
+- Category activation and deactivation are reversible but marketplace-impacting
+  commands, so every explicit status action opens the shared centered static
+  confirmation modal before the existing status POST. Edit Category applies the
+  same confirmation when Save Changes includes a real status transition.
+  Activation uses the primary commit style; deactivation uses the destructive
+  commit style and states that existing approved listings remain available.
+- Add Category and Edit Category use the portal breadcrumb as their visible
+  route locator and one centered border-defined Category Details surface. The
+  icon and primary fields share a compact responsive row, status choices use
+  semantic radio tiles, and the action footer uses a 0.5px top separator. Do not
+  restore repeated route headings, arbitrary inline sticky offsets, shadows, or
+  decorative icon-picker motion. Edit disables Save Changes until a field truly
+  differs from the rendered form state.
 - Four or more row actions use a named `⋮` menu. The button remains 44px,
   carries `aria-label="Actions for <name>"`, and uses fixed Popper positioning
   when the table is inside `.table-responsive`.

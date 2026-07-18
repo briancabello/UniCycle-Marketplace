@@ -2,8 +2,8 @@ export const CreateCategoryDTO = (body) => {
     return {
         name: body.name ? body.name.trim() : null,
         description: body.description ? body.description.trim() : '',
-        icon: body.icon ? body.icon.trim() : 'tag',         // Default icon
-        status: body.status || 'Proposed'                   // Default status
+        icon: body.icon ? body.icon.trim() : 'tag',
+        status: body.status || 'Active'
     };
 };
 

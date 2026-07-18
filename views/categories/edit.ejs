@@ -1,30 +1,133 @@
-<div class="row justify-content-center">
-    <div class="col-lg-8">
+<section class="category-form-shell" aria-labelledby="edit-category-title">
+    <h1 id="edit-category-title" class="visually-hidden">Edit Category</h1>
 
-        <div class="uc-page-header">
-            <div>
-                <h2 class="fw-bold mb-0">Edit Category</h2>
-                <p class="text-muted small mb-0">Update details or visibility settings.</p>
+    <div class="ux-card category-form-surface p-0">
+        <header class="category-form-head">
+            <h2>Category Details</h2>
+            <p>Update the category information and marketplace availability.</p>
+        </header>
+
+        <form id="categoryForm"
+              action="/categories/edit/<%= category._id %>"
+              method="POST"
+              class="needs-validation"
+              data-original-status="<%= originalStatus %>"
+              novalidate>
+            <div class="category-form-body">
+                <%- include('_form', { category, canManageCategories }) %>
             </div>
 
-        </div>
+            <footer class="category-form-actions">
+                <a href="/categories/<%= category._id %>" class="btn btn-uc-subtle px-4">Cancel</a>
+                <button type="submit" class="btn btn-uc-main px-4" id="saveCategoryChanges">
+                    <i class="bi bi-check-lg me-2" aria-hidden="true"></i>Save Changes
+                </button>
+            </footer>
+        </form>
+    </div>
 
-        <div class="ux-card">
-            <form id="categoryForm" action="/categories/edit/<%= category._id %>" method="POST" class="needs-validation" novalidate>
+    <%- include('_icon-picker-modal', { icons }) %>
+</section>
 
-                <%- include('_form', { category, canManageCategories }) %>
-
-                <hr class="my-4 border-secondary-subtle opacity-25">
-
-                <div class="d-flex justify-content-end gap-2">
-                    <a href="/categories/<%= category._id %>" class="btn btn-uc-subtle px-4">Cancel</a>
-
-                    <button type="submit" class="btn btn-uc-main px-4">
-                        <i class="bi bi-check-lg me-2" aria-hidden="true"></i>Save Changes
-                    </button>
+<div class="modal fade"
+     id="confirmCategoryEditStatusModal"
+     tabindex="-1"
+     aria-labelledby="confirmCategoryEditStatusTitle"
+     aria-describedby="confirmCategoryEditStatusDescription"
+     aria-hidden="true"
+     data-bs-backdrop="static"
+     data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0 pb-3 d-flex align-items-center gap-3">
+                <div class="modal-action-icon flex-shrink-0" id="categoryEditStatusIconBox">
+                    <i class="bi bi-check-circle fs-5" id="categoryEditStatusIcon" aria-hidden="true"></i>
                 </div>
-
-            </form>
+                <div>
+                    <h5 class="modal-title fw-bold" id="confirmCategoryEditStatusTitle">Confirm Status Change</h5>
+                    <p class="text-muted small mb-0"><%= category.name %></p>
+                </div>
+            </div>
+            <div class="modal-divider"></div>
+            <div class="modal-body py-4" id="confirmCategoryEditStatusDescription">
+                <p class="mb-2" id="categoryEditStatusImpact"></p>
+                <p class="text-muted small mb-0" id="categoryEditStatusNote"></p>
+            </div>
+            <div class="modal-divider"></div>
+            <div class="modal-footer border-0 pt-4 pb-3 d-flex justify-content-end align-items-center gap-2">
+                <button type="button" class="btn btn-uc-subtle px-4" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-uc-main px-4" id="confirmCategoryEditStatus">
+                    <i class="bi bi-check-circle me-2" aria-hidden="true"></i>
+                    <span>Save and Activate</span>
+                </button>
+            </div>
         </div>
     </div>
 </div>
+
+<script>
+    (() => {
+        const form = document.getElementById('categoryForm');
+        const saveButton = document.getElementById('saveCategoryChanges');
+        const modalElement = document.getElementById('confirmCategoryEditStatusModal');
+        const modalTitle = document.getElementById('confirmCategoryEditStatusTitle');
+        const impactCopy = document.getElementById('categoryEditStatusImpact');
+        const noteCopy = document.getElementById('categoryEditStatusNote');
+        const iconBox = document.getElementById('categoryEditStatusIconBox');
+        const icon = document.getElementById('categoryEditStatusIcon');
+        const confirmButton = document.getElementById('confirmCategoryEditStatus');
+
+        if (!form || !saveButton || !modalElement || !confirmButton) return;
+
+        const serializeForm = () => JSON.stringify(Array.from(new FormData(form).entries()));
+        const initialFormState = serializeForm();
+        let statusChangeConfirmed = false;
+
+        const updateSaveState = () => {
+            saveButton.disabled = serializeForm() === initialFormState;
+        };
+
+        const configureStatusModal = (targetStatus) => {
+            const isActivation = targetStatus === 'Active';
+            const action = isActivation ? 'Activate' : 'Deactivate';
+
+            modalTitle.textContent = `${action} Category`;
+            impactCopy.textContent = isActivation
+                ? 'Students will be able to browse and select this category for new listings.'
+                : 'Students will no longer be able to browse or select this category for new listings.';
+            noteCopy.textContent = isActivation
+                ? 'Your other category edits will be saved at the same time.'
+                : 'Existing approved listings remain available. Your other category edits will be saved at the same time.';
+
+            iconBox.classList.toggle('modal-action-icon', isActivation);
+            iconBox.classList.toggle('modal-alert-icon', !isActivation);
+            icon.className = `bi ${isActivation ? 'bi-check-circle' : 'bi-slash-circle'} fs-5`;
+
+            confirmButton.classList.toggle('btn-uc-main', isActivation);
+            confirmButton.classList.toggle('btn-danger', !isActivation);
+            confirmButton.querySelector('i').className = `bi ${isActivation ? 'bi-check-circle' : 'bi-slash-circle'} me-2`;
+            confirmButton.querySelector('span').textContent = `Save and ${action}`;
+        };
+
+        form.addEventListener('input', updateSaveState);
+        form.addEventListener('change', updateSaveState);
+        updateSaveState();
+
+        form.addEventListener('submit', (event) => {
+            if (event.defaultPrevented || statusChangeConfirmed) return;
+
+            const selectedStatus = form.querySelector('input[name="status"]:checked')?.value;
+            if (!selectedStatus || selectedStatus === form.dataset.originalStatus) return;
+
+            event.preventDefault();
+            configureStatusModal(selectedStatus);
+            bootstrap.Modal.getOrCreateInstance(modalElement).show();
+        });
+
+        confirmButton.addEventListener('click', () => {
+            statusChangeConfirmed = true;
+            bootstrap.Modal.getOrCreateInstance(modalElement).hide();
+            form.requestSubmit(saveButton);
+        });
+    })();
+</script>

@@ -70,10 +70,6 @@ const mapCategory = (row) => ({
     description: row.description,
     icon: row.icon,
     status: row.status,
-    pendingName: row.pending_name,
-    pendingDescription: row.pending_description,
-    pendingIcon: row.pending_icon,
-    pendingStatus: row.pending_status,
     listingCount: Number(row.listing_count || 0),
     createdBy: row.created_by ? {
         _id: row.created_by,

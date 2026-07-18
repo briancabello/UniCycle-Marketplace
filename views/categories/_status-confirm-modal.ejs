@@ -1,0 +1,49 @@
+<%
+    const isActivation = targetStatus === 'Active';
+    const statusAction = isActivation ? 'Activate' : 'Deactivate';
+%>
+
+<div class="modal fade"
+     id="<%= modalId %>"
+     tabindex="-1"
+     aria-labelledby="<%= modalId %>Label"
+     aria-describedby="<%= modalId %>Description"
+     aria-hidden="true"
+     data-bs-backdrop="static"
+     data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0 pb-3 d-flex align-items-center gap-3">
+                <div class="<%= isActivation ? 'modal-action-icon' : 'modal-alert-icon' %> flex-shrink-0">
+                    <i class="bi <%= isActivation ? 'bi-check-circle' : 'bi-slash-circle' %> fs-5" aria-hidden="true"></i>
+                </div>
+                <div>
+                    <h5 class="modal-title fw-bold" id="<%= modalId %>Label">
+                        <%= statusAction %> Category
+                    </h5>
+                    <p class="text-muted small mb-0"><%= category.name %></p>
+                </div>
+            </div>
+            <div class="modal-divider"></div>
+            <div class="modal-body py-4" id="<%= modalId %>Description">
+                <% if (isActivation) { %>
+                    <p class="mb-0">Students will be able to browse and select this category for new listings.</p>
+                <% } else { %>
+                    <p class="mb-2">Students will no longer be able to browse or select this category for new listings.</p>
+                    <p class="text-muted small mb-0">Existing approved listings remain available.</p>
+                <% } %>
+            </div>
+            <div class="modal-divider"></div>
+            <div class="modal-footer border-0 pt-4 pb-3 d-flex justify-content-end align-items-center gap-2">
+                <button type="button" class="btn btn-uc-subtle px-4" data-bs-dismiss="modal">Cancel</button>
+                <form action="/categories/status/<%= category._id %>" method="POST" class="m-0">
+                    <input type="hidden" name="status" value="<%= targetStatus %>">
+                    <button type="submit" class="btn <%= isActivation ? 'btn-uc-main' : 'btn-danger' %> px-4">
+                        <i class="bi <%= isActivation ? 'bi-check-circle' : 'bi-slash-circle' %> me-2" aria-hidden="true"></i>
+                        <%= statusAction %>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

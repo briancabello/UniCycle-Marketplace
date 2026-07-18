@@ -21,7 +21,7 @@ same way.
    or just links elsewhere, drop it and surface it inline instead.
 3. **Words beat icons for actions.** Icon-only actions are unreadable to most
    users. Label them, or use a `⋮` overflow menu — never bare icons.
-4. **Colour is semantic.** Blue = edit/neutral action, gray = passive/hidden,
+4. **Colour is semantic.** Blue = edit/neutral action, gray = passive/inactive,
    gold = needs review, red = destructive.
 
 ---
@@ -33,8 +33,8 @@ add/remove only for a genuine reason.
 
 | Column     | Holds                                             | Why it earns its place                          |
 |------------|---------------------------------------------------|-------------------------------------------------|
-| Identity   | Icon tile + name + review flag + meta subline     | The primary thing; everything anchors to it     |
-| Status     | Worded badge (lifecycle state)                    | "Is this live / hidden / awaiting approval?"     |
+| Identity   | Icon tile + name + provenance subline             | The primary thing; everything anchors to it     |
+| Status     | Worded badge (lifecycle state)                    | "Is this active or inactive?"                   |
 | Metric     | The one number that drives pruning decisions      | e.g. Listings count — which categories are used  |
 | Date       | Created / added date                              | Provenance & sorting                            |
 | Actions    | `⋮` menu with worded items                        | View / edit / toggle / delete                   |
@@ -172,9 +172,7 @@ name highlight is scoped:
 ## 5. Status badges (worded + icon)
 
 Lifecycle state uses the shared `.status-chip` classes so it matches the rest
-of the app. A **neutral chip** was added to the system for passive states like
-"Hidden" (previously they borrowed the gold "warning" tone and competed with
-"Proposed" for attention):
+of the app. A **neutral chip** is used for passive states like "Inactive":
 
 ```css
 /* public/css/components/badges.css */
@@ -184,32 +182,14 @@ of the app. A **neutral chip** was added to the system for passive states like
 }
 ```
 
-| State    | Class             | Icon                 | Reads as        |
-|----------|-------------------|----------------------|-----------------|
-| Active   | `status-active`   | `bi-check-circle`    | live / OK       |
-| Proposed | `status-pending`  | `bi-hourglass-split` | awaiting review |
-| Hidden   | `status-neutral`  | `bi-eye-slash`       | passive / off   |
+| State    | Class            | Icon              | Reads as      |
+|----------|------------------|-------------------|---------------|
+| Active   | `status-active`  | `bi-check-circle` | live / OK     |
+| Inactive | `status-neutral` | `bi-slash-circle` | passive / off |
 
-**Review flag** (next to the name) is a *separate axis* from lifecycle status —
-it marks rows that need admin action. Keep it compact:
-
-```css
-.uc-cat-flag {
-  padding: 0.2rem 0.45rem;
-  font-size: 0.65rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  flex-shrink: 0;
-}
-```
-
-- `status-pending` (gold) **New** — a brand-new proposal.
-- `badge-soft-info` (blue) **Edit** — an update request on an existing row.
-
-> Note: on a *Proposed* row the "New" flag and the "Proposed" status badge say
-> similar things. If that reads as double-labeling, restrict the flag to the
-> **Edit** case only (which the status badge can't express) and let "Proposed"
-> stand alone.
+Categories is direct Administrator-managed taxonomy. Do not add proposal or
+review flags beside the identity. Active and Inactive are the complete category
+lifecycle in both the interface and database; Proposed and Hidden are retired.
 
 ---
 
@@ -396,10 +376,18 @@ Reference implementation: `views/admin/users.ejs` and the
 ### Lightweight register variant — Categories
 
 Categories uses Category; Status; Listings; Created; Actions. It shares the
-register surface, typography, 0.9rem row density, and vertical-dot menu, but has
-no control rail because `listCategories()` currently accepts no search, filter,
-sort, or pagination state. This is intentional: visual consistency does not
-justify controls that do not have a real route contract.
+register surface, typography, 0.9rem row density, and vertical-dot menu. Its
+background-free control rail places the shared compact live search at left and
+two flat value-labelled dropdowns at right. Status offers All statuses, Active,
+and Inactive. Sort by offers Name A–Z, Most Listings, and Newest; Name A–Z is the
+default because it matches repository order. Search, status, and sort combine
+against the already-rendered Administrator rows, with no Search, Apply, or Reset
+button, pagination, or route-query contract.
+
+Activate and Deactivate menu items open the shared category status confirmation
+modal rather than submitting from the dropdown. The modal explains the student
+impact, retains the existing status endpoint, and uses destructive styling only
+for Deactivate. Add/Edit status transitions use the same confirmation rule.
 
 ---
 

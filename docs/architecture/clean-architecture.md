@@ -23,7 +23,7 @@ Pure business rules and constants.
 
 - User roles and account status rules
 - Listing ownership, status, visibility, and image-limit rules
-- Category visibility and legacy-review status rules
+- Category visibility and Administrator-management rules
 
 ### `src/application`
 
@@ -31,7 +31,7 @@ Use cases. These coordinate domain rules and repository/storage/password ports.
 
 - Auth: registration, login, reset password, change password
 - Listings: browse, create, edit, delete, upload images, status changes
-- Categories: public Active-category reads plus Administrator-only direct taxonomy management; legacy Proposed/Pending Review records remain resolvable during cleanup
+- Categories: public Active-category reads plus Administrator-only direct taxonomy management using the complete Active/Inactive lifecycle
 - Admin: moderation, user management, statistics
 - Profile, dashboard, and home workflows
 - Seller analytics orchestration, including weekly status deltas and 30-day activity series

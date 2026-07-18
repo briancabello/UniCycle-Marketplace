@@ -1,6 +1,7 @@
 import '../src/infrastructure/config/env.js';
 import { db } from '../src/infrastructure/database/mysql/mysqlConnection.js';
 import { runTrustSupportMigration } from './migrations/008_trust_support_cases.js';
+import { runCategoryLifecycleMigration } from './migrations/009_simplify_category_lifecycle.js';
 
 const databaseName = process.env.MYSQL_DATABASE || 'unicycle_marketplace';
 
@@ -498,6 +499,9 @@ try {
 
     // Migration 008 — unified Trust & Support cases, evidence, moderation, and legacy backfill.
     await runTrustSupportMigration({ db, databaseName });
+
+    // Migration 009 — direct Administrator-managed category lifecycle.
+    await runCategoryLifecycleMigration({ db, databaseName });
 
     console.log('Database migrations complete.');
 } catch (error) {

@@ -458,7 +458,7 @@ export const createAdminUseCases = ({
             categories: {
                 total: await marketplaceReadRepository.countAllCategories(),
                 active: await marketplaceReadRepository.countCategoriesByStatus('Active'),
-                proposed: await marketplaceReadRepository.countCategoriesByStatus('Proposed')
+                inactive: await marketplaceReadRepository.countCategoriesByStatus('Inactive')
             },
             trustSupport: await caseRepository.getOperationalMetrics()
         };

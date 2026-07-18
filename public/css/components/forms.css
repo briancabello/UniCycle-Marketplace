@@ -359,17 +359,25 @@
     color: var(--UC-ACCENT) !important;
     cursor: pointer;
     padding: 0;
-    transition: transform 0.18s ease, border-color 0.18s ease;
+    transition: border-color var(--UC-MOTION-FAST) var(--UC-EASE-STANDARD),
+        background-color var(--UC-MOTION-FAST) var(--UC-EASE-STANDARD);
 }
 
-.category-icon-picker-btn:hover {
-    transform: scale(1.03);
+.category-icon-picker-btn:hover,
+.category-icon-picker-btn:focus-visible {
     border-color: var(--UC-BORDER-STRONG) !important;
+    background: var(--UC-BG-ELEVATED) !important;
+}
+
+.category-icon-picker-btn:focus-visible {
+    outline: 3px solid var(--UC-FOCUS-RING);
+    outline-offset: 2px;
 }
 
 .category-icon-picker-btn .avatar-edit-badge {
     right: -0.5rem;
     bottom: -0.5rem;
+    box-shadow: none;
 }
 
 /* Status Radio Tiles */
@@ -381,7 +389,9 @@
     border-radius: var(--UC-RADIUS-SM);
     background: var(--UC-BG-CARD);
     cursor: pointer;
-    transition: all 0.18s ease;
+    padding: var(--UC-SPACE-4);
+    transition: border-color var(--UC-MOTION-FAST) var(--UC-EASE-STANDARD),
+        background-color var(--UC-MOTION-FAST) var(--UC-EASE-STANDARD);
 }
 
 .status-radio-tile:hover {
@@ -390,17 +400,17 @@
 
 .btn-check:checked + .status-radio-tile--active {
     border-color: var(--UC-SUCCESS) !important;
-    background: var(--UC-SURFACE) !important;
+    background: color-mix(in srgb, var(--UC-SUCCESS) 8%, var(--UC-BG-CARD)) !important;
 }
 
-.btn-check:checked + .status-radio-tile--proposed {
-    border-color: var(--UC-TEXT-PRIMARY) !important;
-    background: var(--UC-SURFACE) !important;
-}
-
-.btn-check:checked + .status-radio-tile--hidden {
+.btn-check:checked + .status-radio-tile--inactive {
     border-color: var(--UC-TEXT-MUTED) !important;
-    background: var(--UC-SURFACE) !important;
+    background: var(--UC-BG-ELEVATED) !important;
+}
+
+.btn-check:focus-visible + .status-radio-tile {
+    outline: 3px solid var(--UC-FOCUS-RING);
+    outline-offset: 2px;
 }
 
 .status-radio-tile .tile-icon {

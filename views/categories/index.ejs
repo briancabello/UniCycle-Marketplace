@@ -1,17 +1,13 @@
-<div class="uc-page-header">
-    <div>
-        <h1 class="h2 fw-bold mb-0"><%= canManageCategories ? 'Marketplace Categories' : 'Browse Categories' %></h1>
-        <p class="text-muted small mb-0">
-            <%= canManageCategories ? `${categories.length} categor${categories.length === 1 ? 'y' : 'ies'} in the managed marketplace taxonomy.` : 'Explore active marketplace categories.' %>
-        </p>
+<% if (canManageCategories) { %>
+    <h1 class="visually-hidden">Categories</h1>
+<% } else { %>
+    <div class="uc-page-header">
+        <div>
+            <h1 class="h2 fw-bold mb-0">Browse Categories</h1>
+            <p class="text-muted small mb-0">Explore active marketplace categories.</p>
+        </div>
     </div>
-
-    <% if (canManageCategories) { %>
-        <a href="/categories/create" class="btn btn-uc-main px-4">
-            <i class="bi bi-plus-lg me-2" aria-hidden="true"></i>Add Category
-        </a>
-    <% } %>
-</div>
+<% } %>
 
 <% if (!canManageCategories) { %>
     
@@ -64,6 +60,63 @@
 
 <% } else { %>
 
+    <% if (categories.length > 0) { %>
+        <div class="admin-category-toolbar">
+            <label class="visually-hidden" for="adminCategorySearch">Search categories by name, creator, or status</label>
+            <div class="input-group uc-search-control uc-compact-search admin-category-search" role="search" aria-label="Search categories">
+                <span class="input-group-text" aria-hidden="true"><i class="bi bi-search" aria-hidden="true"></i></span>
+                <input id="adminCategorySearch"
+                       type="search"
+                       class="form-control"
+                       placeholder="Search categories"
+                       autocomplete="off"
+                       aria-controls="adminCategoryRows"
+                       aria-describedby="adminCategorySearchCount">
+            </div>
+            <span id="adminCategorySearchCount" class="visually-hidden" aria-live="polite">
+                <%= categories.length %> categor<%= categories.length === 1 ? 'y' : 'ies' %>
+            </span>
+
+            <div class="admin-category-controls" aria-label="Category list controls">
+                <div class="dropdown">
+                    <button type="button"
+                            class="btn uc-sort-toggle admin-category-control-toggle"
+                            id="adminCategoryStatusToggle"
+                            data-bs-toggle="dropdown"
+                            aria-expanded="false"
+                            aria-label="Filter categories by status: All statuses">
+                        <span class="admin-category-control-label">Status</span>
+                        <span class="uc-sort-value" data-category-status-label>All statuses</span>
+                        <i class="bi bi-chevron-down" aria-hidden="true"></i>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end uc-compact-filter-menu" aria-labelledby="adminCategoryStatusToggle">
+                        <li><button type="button" class="dropdown-item uc-compact-filter-option active" data-category-status-filter="all" aria-pressed="true">All statuses</button></li>
+                        <li><button type="button" class="dropdown-item uc-compact-filter-option" data-category-status-filter="Active" aria-pressed="false">Active</button></li>
+                        <li><button type="button" class="dropdown-item uc-compact-filter-option" data-category-status-filter="Inactive" aria-pressed="false">Inactive</button></li>
+                    </ul>
+                </div>
+
+                <div class="dropdown">
+                    <button type="button"
+                            class="btn uc-sort-toggle admin-category-control-toggle"
+                            id="adminCategorySortToggle"
+                            data-bs-toggle="dropdown"
+                            aria-expanded="false"
+                            aria-label="Sort categories: Name A to Z">
+                        <span class="admin-category-control-label">Sort by</span>
+                        <span class="uc-sort-value" data-category-sort-label>Name A–Z</span>
+                        <i class="bi bi-chevron-down" aria-hidden="true"></i>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end uc-compact-filter-menu" aria-labelledby="adminCategorySortToggle">
+                        <li><button type="button" class="dropdown-item uc-compact-filter-option active" data-category-sort="name" aria-pressed="true">Name A–Z</button></li>
+                        <li><button type="button" class="dropdown-item uc-compact-filter-option" data-category-sort="listings" aria-pressed="false">Most Listings</button></li>
+                        <li><button type="button" class="dropdown-item uc-compact-filter-option" data-category-sort="newest" aria-pressed="false">Newest</button></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    <% } %>
+
     <section class="ux-card admin-category-surface p-0" aria-label="Category directory">
         <div class="table-responsive">
             <table class="table align-middle mb-0 admin-register-table admin-category-table uc-cat-table">
@@ -76,37 +129,49 @@
                         <th scope="col" class="text-end pe-4">Actions</th>
                     </tr>
                 </thead>
-                <tbody>
+                <tbody id="adminCategoryRows">
                     <% if (categories.length === 0) { %>
                         <tr>
                             <td colspan="5" class="text-center py-5">
                                 <p class="fw-bold mb-1">No categories yet</p>
-                                <p class="text-muted small mb-3">Create the first category to organize the marketplace.</p>
-                                <a href="/categories/create" class="btn btn-sm btn-uc-main">Add Category</a>
+                                <p class="text-muted small mb-0">Use Add Category in the portal header to create the marketplace taxonomy.</p>
+                            </td>
+                        </tr>
+                    <% } %>
+
+                    <% if (categories.length > 0) { %>
+                        <tr id="adminCategorySearchEmpty" class="admin-category-search-empty" hidden>
+                            <td colspan="5" class="text-center py-5">
+                                <p class="fw-bold mb-1">No matching categories</p>
+                                <p class="text-muted small mb-0">Try another name, creator, or status.</p>
                             </td>
                         </tr>
                     <% } %>
 
                     <% categories.forEach(cat => { %>
-                        <tr onclick="window.location='/categories/<%= cat._id %>'" class="uc-cat-row cursor-pointer">
+                        <%
+                            const categoryCreator = cat.createdBy
+                                ? (cat.createdBy.fullName || cat.createdBy.firstName || 'Unknown')
+                                : 'System category';
+                        %>
+                        <tr onclick="window.location='/categories/<%= cat._id %>'"
+                            class="uc-cat-row cursor-pointer"
+                            data-category-search="<%= [cat.name, cat.status, categoryCreator].join(' ') %>"
+                            data-category-status="<%= cat.status %>"
+                            data-category-name="<%= cat.name %>"
+                            data-category-listings="<%= cat.listingCount || 0 %>"
+                            data-category-created-at="<%= new Date(cat.createdAt).getTime() %>">
                             <td class="ps-4">
                                 <div class="admin-category-identity">
                                     <span class="uc-cat-icon flex-shrink-0">
                                         <%- lucideIcon(cat.icon || 'tag', '', 20) %>
                                     </span>
                                     <div class="min-w-0">
-                                        <div class="d-flex align-items-center gap-2">
-                                            <a href="/categories/<%= cat._id %>" class="uc-cat-name text-decoration-none">
-                                                <%= cat.name %>
-                                            </a>
-                                            <% if (cat.reviewStatus === 'New Proposal') { %>
-                                                <span class="status-chip status-pending uc-cat-flag" title="New proposal awaiting review">New</span>
-                                            <% } else if (cat.reviewStatus === 'Update Requested') { %>
-                                                <span class="status-chip badge-soft-info uc-cat-flag" title="Edit request awaiting review">Edit</span>
-                                            <% } %>
-                                        </div>
+                                        <a href="/categories/<%= cat._id %>" class="uc-cat-name text-decoration-none">
+                                            <%= cat.name %>
+                                        </a>
                                         <span class="uc-cat-meta d-block text-truncate">
-                                            <% if (cat.createdBy) { %>By <%= cat.createdBy.fullName || (cat.createdBy.firstName ? cat.createdBy.firstName : 'Unknown') %><% } else { %>System<% } %>
+                                            <% if (cat.createdBy) { %>Created by <%= categoryCreator %><% } else { %><%= categoryCreator %><% } %>
                                         </span>
                                     </div>
                                 </div>
@@ -117,13 +182,9 @@
                                     <span class="status-chip status-active">
                                         <i class="bi bi-check-circle" aria-hidden="true"></i>Active
                                     </span>
-                                <% } else if (cat.status === 'Proposed') { %>
-                                    <span class="status-chip status-pending">
-                                        <i class="bi bi-hourglass-split" aria-hidden="true"></i>Proposed
-                                    </span>
                                 <% } else { %>
                                     <span class="status-chip status-neutral">
-                                        <i class="bi bi-eye-slash" aria-hidden="true"></i>Hidden
+                                        <i class="bi bi-slash-circle" aria-hidden="true"></i>Inactive
                                     </span>
                                 <% } %>
                             </td>
@@ -141,58 +202,38 @@
                                     <button class="btn btn-sm btn-uc-subtle admin-action-toggle"
                                             type="button"
                                             data-bs-toggle="dropdown"
-                                            data-bs-auto-close="outside"
                                             aria-expanded="false"
                                             aria-label="Actions for <%= cat.name %>">
                                         <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
                                     </button>
                                     <ul class="dropdown-menu dropdown-menu-end admin-action-menu uc-action-menu">
-                                        <% if (cat.reviewStatus !== 'Stable') { %>
-                                            <li>
-                                                <form action="/categories/approve/<%= cat._id %>" method="POST">
-                                                    <button type="submit" class="dropdown-item">
-                                                        <i class="bi bi-check-lg" aria-hidden="true"></i>Approve Legacy Review
-                                                    </button>
-                                                </form>
-                                            </li>
-                                            <li>
-                                                <button type="button" class="dropdown-item text-danger"
-                                                        data-bs-toggle="modal"
-                                                        data-bs-target="#rejectCategoryReviewModal-<%= cat._id %>">
-                                                    <i class="bi bi-x-lg" aria-hidden="true"></i>Reject Legacy Review
-                                                </button>
-                                            </li>
-                                            <li><hr class="dropdown-divider"></li>
-                                        <% } %>
                                         <li>
                                             <a class="dropdown-item" href="/categories/<%= cat._id %>">
-                                                <i class="bi bi-eye" aria-hidden="true"></i>View Category
+                                                <i class="bi bi-eye" aria-hidden="true"></i>View category
                                             </a>
                                         </li>
                                         <li>
                                             <a class="dropdown-item" href="/categories/edit/<%= cat._id %>">
-                                                <i class="bi bi-pencil-square" aria-hidden="true"></i>Edit Category
+                                                <i class="bi bi-pencil-square" aria-hidden="true"></i>Edit category
                                             </a>
                                         </li>
-                                        <% if (cat.status === 'Active' || cat.status === 'Hidden') { %>
-                                            <li><hr class="dropdown-divider"></li>
-                                            <li>
-                                                <form action="/categories/status/<%= cat._id %>" method="POST">
-                                                    <input type="hidden" name="status" value="<%= cat.status === 'Active' ? 'Hidden' : 'Active' %>">
-                                                    <button type="submit" class="dropdown-item"
-                                                            aria-label="<%= cat.status === 'Active' ? 'Hide' : 'Show' %> <%= cat.name %>">
-                                                        <i class="bi <%= cat.status === 'Active' ? 'bi-eye-slash' : 'bi-eye' %>" aria-hidden="true"></i>
-                                                        <%= cat.status === 'Active' ? 'Hide Category' : 'Show Category' %>
-                                                    </button>
-                                                </form>
-                                            </li>
-                                        <% } %>
+                                        <li><hr class="dropdown-divider"></li>
+                                        <li>
+                                            <button type="button"
+                                                    class="dropdown-item"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#categoryStatusModal-<%= cat._id %>"
+                                                    aria-label="<%= cat.status === 'Active' ? 'Deactivate' : 'Activate' %> <%= cat.name %>">
+                                                <i class="bi <%= cat.status === 'Active' ? 'bi-slash-circle' : 'bi-check-circle' %>" aria-hidden="true"></i>
+                                                <%= cat.status === 'Active' ? 'Deactivate category' : 'Activate category' %>
+                                            </button>
+                                        </li>
                                         <li><hr class="dropdown-divider"></li>
                                         <li>
                                             <button type="button" class="dropdown-item text-danger"
                                                     data-bs-toggle="modal"
                                                     data-bs-target="#deleteCategoryModal-<%= cat._id %>">
-                                                <i class="bi bi-trash" aria-hidden="true"></i>Delete Category
+                                                <i class="bi bi-trash" aria-hidden="true"></i>Delete category
                                             </button>
                                         </li>
                                     </ul>
@@ -207,38 +248,11 @@
 <% } %>
 
 <% categories.forEach(cat => { %>
-    <% if (cat.reviewStatus !== 'Stable') { %>
-        <div class="modal fade" id="rejectCategoryReviewModal-<%= cat._id %>" tabindex="-1"
-             aria-labelledby="rejectCategoryReviewModalLabel-<%= cat._id %>" aria-hidden="true"
-             data-bs-backdrop="static" data-bs-keyboard="false">
-            <div class="modal-dialog modal-dialog-centered">
-                <div class="modal-content">
-                    <div class="modal-header border-0 pb-3 d-flex align-items-center gap-3">
-                        <div class="modal-alert-icon flex-shrink-0">
-                            <i class="bi bi-exclamation-triangle fs-5" aria-hidden="true"></i>
-                        </div>
-                        <div>
-                            <h5 class="modal-title fw-bold" id="rejectCategoryReviewModalLabel-<%= cat._id %>">Reject Legacy Category Review</h5>
-                            <p class="text-muted small mb-0">The record will be retained as Hidden.</p>
-                        </div>
-                    </div>
-                    <div class="modal-divider"></div>
-                    <div class="modal-body py-4">
-                        <p class="mb-0">Reject the pending review for <strong><%= cat.name %></strong>?</p>
-                    </div>
-                    <div class="modal-divider"></div>
-                    <div class="modal-footer border-0 pt-4 pb-3 d-flex justify-content-end align-items-center gap-2">
-                        <button type="button" class="btn btn-uc-subtle px-4" data-bs-dismiss="modal">Cancel</button>
-                        <form action="/categories/reject/<%= cat._id %>" method="POST" class="m-0">
-                            <button type="submit" class="btn btn-danger px-4">
-                                <i class="bi bi-x-lg me-2" aria-hidden="true"></i>Reject Review
-                            </button>
-                        </form>
-                    </div>
-                </div>
-            </div>
-        </div>
-    <% } %>
+    <%- include('_status-confirm-modal', {
+        category: cat,
+        targetStatus: cat.status === 'Active' ? 'Inactive' : 'Active',
+        modalId: `categoryStatusModal-${cat._id}`
+    }) %>
 
     <div class="modal fade" id="deleteCategoryModal-<%= cat._id %>" tabindex="-1"
          aria-labelledby="deleteCategoryModalLabel-<%= cat._id %>" aria-hidden="true"
@@ -279,3 +293,99 @@
 <% }) %>
 
 <%- include('../partials/admin-register-menu-script') %>
+
+<% if (canManageCategories && categories.length > 0) { %>
+    <script>
+        (() => {
+            const searchInput = document.getElementById('adminCategorySearch');
+            const resultCount = document.getElementById('adminCategorySearchCount');
+            const emptyState = document.getElementById('adminCategorySearchEmpty');
+            const rowContainer = document.getElementById('adminCategoryRows');
+            const categoryRows = Array.from(document.querySelectorAll('[data-category-search]'));
+            const statusToggle = document.getElementById('adminCategoryStatusToggle');
+            const statusLabel = document.querySelector('[data-category-status-label]');
+            const statusOptions = Array.from(document.querySelectorAll('[data-category-status-filter]'));
+            const sortToggle = document.getElementById('adminCategorySortToggle');
+            const sortLabel = document.querySelector('[data-category-sort-label]');
+            const sortOptions = Array.from(document.querySelectorAll('[data-category-sort]'));
+
+            if (!searchInput) return;
+
+            const statusLabels = { all: 'All statuses', Active: 'Active', Inactive: 'Inactive' };
+            const sortLabels = { name: 'Name A–Z', listings: 'Most Listings', newest: 'Newest' };
+            let activeStatus = 'all';
+            let activeSort = 'name';
+
+            const normalizeSearchValue = (value) => String(value || '').trim().toLowerCase();
+
+            const sortCategories = () => {
+                const sortedRows = [...categoryRows].sort((left, right) => {
+                    if (activeSort === 'listings') {
+                        const listingDifference = Number(right.dataset.categoryListings) - Number(left.dataset.categoryListings);
+                        if (listingDifference !== 0) return listingDifference;
+                    }
+
+                    if (activeSort === 'newest') {
+                        const dateDifference = Number(right.dataset.categoryCreatedAt) - Number(left.dataset.categoryCreatedAt);
+                        if (dateDifference !== 0) return dateDifference;
+                    }
+
+                    return left.dataset.categoryName.localeCompare(right.dataset.categoryName, undefined, { sensitivity: 'base' });
+                });
+
+                sortedRows.forEach((row) => rowContainer?.appendChild(row));
+            };
+
+            const updateCategories = () => {
+                const query = normalizeSearchValue(searchInput.value);
+                let visibleCount = 0;
+
+                sortCategories();
+
+                categoryRows.forEach((row) => {
+                    const matchesSearch = !query || normalizeSearchValue(row.dataset.categorySearch).includes(query);
+                    const matchesStatus = activeStatus === 'all' || row.dataset.categoryStatus === activeStatus;
+                    const isVisible = matchesSearch && matchesStatus;
+                    row.hidden = !isVisible;
+                    if (isVisible) visibleCount += 1;
+                });
+
+                if (emptyState) emptyState.hidden = visibleCount > 0;
+                if (resultCount) {
+                    resultCount.textContent = `${visibleCount} categor${visibleCount === 1 ? 'y' : 'ies'} shown`;
+                }
+            };
+
+            statusOptions.forEach((option) => {
+                option.addEventListener('click', () => {
+                    activeStatus = option.dataset.categoryStatusFilter;
+                    statusOptions.forEach((candidate) => {
+                        const isActive = candidate === option;
+                        candidate.classList.toggle('active', isActive);
+                        candidate.setAttribute('aria-pressed', String(isActive));
+                    });
+                    if (statusLabel) statusLabel.textContent = statusLabels[activeStatus];
+                    if (statusToggle) statusToggle.setAttribute('aria-label', `Filter categories by status: ${statusLabels[activeStatus]}`);
+                    updateCategories();
+                });
+            });
+
+            sortOptions.forEach((option) => {
+                option.addEventListener('click', () => {
+                    activeSort = option.dataset.categorySort;
+                    sortOptions.forEach((candidate) => {
+                        const isActive = candidate === option;
+                        candidate.classList.toggle('active', isActive);
+                        candidate.setAttribute('aria-pressed', String(isActive));
+                    });
+                    if (sortLabel) sortLabel.textContent = sortLabels[activeSort];
+                    if (sortToggle) sortToggle.setAttribute('aria-label', `Sort categories: ${sortLabels[activeSort]}`);
+                    updateCategories();
+                });
+            });
+
+            searchInput.addEventListener('input', updateCategories);
+            updateCategories();
+        })();
+    </script>
+<% } %>

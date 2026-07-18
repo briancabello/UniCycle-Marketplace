@@ -56,6 +56,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // 4. SELECTION LOGIC
     function selectIcon(icon) {
         hiddenInput.value = icon.icon;
+        hiddenInput.dispatchEvent(new Event('change', { bubbles: true }));
 
         if (triggerDisplay) {
             triggerDisplay.innerHTML = icon.svg;
@@ -74,6 +75,11 @@ document.addEventListener('DOMContentLoaded', () => {
     // UX: Focus search when modal opens
     pickerModalEl.addEventListener('shown.bs.modal', () => {
         searchInput.focus();
+    });
+
+    pickerModalEl.addEventListener('hidden.bs.modal', () => {
+        searchInput.value = '';
+        renderIcons();
     });
 
 });
