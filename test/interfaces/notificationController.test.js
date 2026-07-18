@@ -7,7 +7,7 @@ import {
 
 test('notification redirects accept internal application paths', () => {
     assert.equal(isSafeNotificationRedirect('/dashboard'), true);
-    assert.equal(isSafeNotificationRedirect('/admin/approvals?tab=listings'), true);
+    assert.equal(isSafeNotificationRedirect('/admin/approvals'), true);
 });
 
 test('notification redirects reject protocol-relative and external URLs', () => {

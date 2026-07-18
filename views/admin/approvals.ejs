@@ -1,21 +1,41 @@
-<div class="uc-page-header">
-    <div>
-        <h2 class="fw-bold mb-0">Pending Approvals</h2>
-        <p class="text-muted small mb-0">Review and moderate submitted content.</p>
-    </div>
-</div>
+<%
+    const editRequestCount = pendingListings.filter((item) =>
+        item.pendingStatus === 'Pending Review' && item.status === 'Active'
+    ).length;
+    const newSubmissionCount = pendingListings.length - editRequestCount;
+    const hasPendingValue = (value) => value !== null && value !== undefined;
+    const formatApprovalMoney = (value) => `$${Number(value || 0).toFixed(2)}`;
+%>
+<section class="listing-approvals-page" aria-labelledby="listing-approvals-title">
+    <h1 id="listing-approvals-title" class="visually-hidden">Listing Approvals</h1>
 
-<!-- Listings triage queue -->
+    <!-- Listings triage queue -->
         <% if (pendingListings.length > 0) { %>
-            <div class="row g-4">
+            <div class="listing-approvals-workspace">
                 <!-- Queue list -->
-                <div class="col-lg-5 col-xl-4">
-                    <div class="ux-card p-0 overflow-hidden">
+                <aside class="approval-queue-panel" aria-label="Listing review queue">
+                    <header class="approval-queue-head">
+                        <h2>Review Queue</h2>
+                        <p>Choose a listing to inspect its submission details.</p>
+                    </header>
+                    <div class="approval-queue-filters" aria-label="Filter review queue">
+                        <button type="button" class="approval-queue-filter is-active" data-approval-filter="all" aria-pressed="true">
+                            All <span class="badge-pill badge-soft-warning"><%= pendingListings.length %></span>
+                        </button>
+                        <button type="button" class="approval-queue-filter" data-approval-filter="new" aria-pressed="false">
+                            New <span class="badge-pill badge-soft-warning"><%= newSubmissionCount %></span>
+                        </button>
+                        <button type="button" class="approval-queue-filter" data-approval-filter="edit" aria-pressed="false">
+                            Edits <span class="badge-pill badge-soft-warning"><%= editRequestCount %></span>
+                        </button>
+                    </div>
+                    <div class="approval-queue-list">
                         <div class="list-group list-group-flush triage-list" role="tablist" aria-orientation="vertical" aria-label="Pending listings queue">
                             <% pendingListings.forEach((item, idx) => { %>
                                 <% const isEditRequest = item.pendingStatus === 'Pending Review' && item.status === 'Active'; %>
                                 <a class="list-group-item-action <%= idx === 0 ? 'active' : '' %>"
                                    id="queue-item-<%= item._id %>"
+                                   data-approval-type="<%= isEditRequest ? 'edit' : 'new' %>"
                                    data-bs-toggle="list"
                                    href="#review-<%= item._id %>"
                                    role="tab"
@@ -32,13 +52,13 @@
                                                  onerror="this.closest('.listing-thumb--queue-wrap').classList.add('is-empty');">
                                         <% } %>
                                     </span>
-                                    <span class="flex-grow-1 min-w-0 d-flex flex-column justify-content-between" style="height: 3rem;">
-                                        <span class="d-flex align-items-center gap-2 text-truncate">
-                                            <span class="fw-bold text-truncate"><%= item.pendingTitle || item.title %></span>
+                                    <span class="approval-queue-copy">
+                                        <span class="approval-queue-item-head">
+                                            <span class="approval-queue-item-title"><%= item.pendingTitle || item.title %></span>
                                             <% if (isEditRequest) { %>
-                                                <span class="status-chip badge-soft-info flex-shrink-0">Edit</span>
+                                                <span class="status-chip badge-soft-info">Edit</span>
                                             <% } else { %>
-                                                <span class="status-chip status-pending flex-shrink-0">New</span>
+                                                <span class="status-chip status-pending">New</span>
                                             <% } %>
                                         </span>
                                         <span class="d-block small text-muted text-truncate mb-0">
@@ -50,17 +70,42 @@
                                 </a>
                             <% }) %>
                         </div>
+                        <p class="approval-queue-filter-empty" role="status" hidden>No approvals match this filter.</p>
                     </div>
-                    <p class="text-muted x-small uc-font-mono mt-2 mb-0 d-none d-lg-block">
-                        Use arrow keys to move through the queue.
+                    <p class="approval-queue-help d-none d-lg-block">
+                        Use arrow keys to move.
                     </p>
-                </div>
+                </aside>
 
                 <!-- Review detail -->
-                <div class="col-lg-7 col-xl-8">
+                <div class="approval-detail-pane">
                     <div class="tab-content">
                         <% pendingListings.forEach((item, idx) => { %>
                             <% const isEditRequest = item.pendingStatus === 'Pending Review' && item.status === 'Active'; %>
+                            <%
+                                const currentCategoryName = item.category ? item.category.name : 'No category';
+                                const requestedCategoryName = item.pendingCategory ? item.pendingCategory.name : currentCategoryName;
+                                const currentImageCount = item.images ? item.images.length : 0;
+                                const requestedImageCount = item.pendingImages ? item.pendingImages.length : 0;
+                                const approvalChanges = isEditRequest ? [
+                                    item.pendingTitle !== null && item.pendingTitle !== undefined && item.pendingTitle !== item.title
+                                        ? { label: 'Title', previous: item.title, updated: item.pendingTitle } : null,
+                                    item.pendingCategory && requestedCategoryName !== currentCategoryName
+                                        ? { label: 'Category', previous: currentCategoryName, updated: requestedCategoryName } : null,
+                                    hasPendingValue(item.pendingCondition) && item.pendingCondition !== item.condition
+                                        ? { label: 'Condition', previous: item.condition, updated: item.pendingCondition } : null,
+                                    hasPendingValue(item.pendingPrice?.asking) && Number(item.pendingPrice.asking) !== Number(item.price.asking)
+                                        ? { label: 'Asking Price', previous: formatApprovalMoney(item.price.asking), updated: formatApprovalMoney(item.pendingPrice.asking) } : null,
+                                    hasPendingValue(item.pendingPrice?.retail) && Number(item.pendingPrice.retail) !== Number(item.price.retail)
+                                        ? { label: 'Retail Price', previous: formatApprovalMoney(item.price.retail), updated: formatApprovalMoney(item.pendingPrice.retail) } : null,
+                                    hasPendingValue(item.pendingMeetupLocation) && item.pendingMeetupLocation !== item.meetupLocation
+                                        ? { label: 'Meetup Location', previous: item.meetupLocation, updated: item.pendingMeetupLocation } : null,
+                                    hasPendingValue(item.pendingDescription) && item.pendingDescription !== item.description
+                                        ? { label: 'Description', previous: item.description, updated: item.pendingDescription, isLong: true } : null,
+                                    requestedImageCount > 0
+                                        ? { label: 'Photos', previous: `${currentImageCount} ${currentImageCount === 1 ? 'photo' : 'photos'}`, updated: `${requestedImageCount} ${requestedImageCount === 1 ? 'photo' : 'photos'}`, isPhoto: true } : null
+                                ].filter(Boolean) : [];
+                            %>
                             <div class="tab-pane fade <%= idx === 0 ? 'show active' : '' %>"
                                  id="review-<%= item._id %>"
                                  role="tabpanel"
@@ -68,30 +113,87 @@
                                 <div class="ux-card triage-detail">
                                     <!-- Detail header -->
                                     <div class="approval-actionbar">
-                                        <div class="min-w-0">
-                                            <div class="d-flex align-items-center gap-2 mb-1">
-                                                <h5 class="fw-bold mb-0 text-truncate"><%= item.pendingTitle || item.title %></h5>
-                                                <% if (isEditRequest) { %>
-                                                    <span class="status-chip badge-soft-info flex-shrink-0">Edit</span>
-                                                <% } else { %>
-                                                    <span class="status-chip status-pending flex-shrink-0">New</span>
-                                                <% } %>
-                                            </div>
-                                            <div class="small text-muted">
+                                        <div class="approval-actionbar-copy">
+                                            <h2 class="approval-detail-title text-truncate"><%= item.pendingTitle || item.title %></h2>
+                                            <div class="approval-detail-meta">
                                                 <%= item.owner ? item.owner.firstName + ' ' + item.owner.lastName : 'Unknown' %>
                                                 <span class="mx-1">&bull;</span>
                                                 <%= item.owner ? item.owner.email : '' %>
                                                 <% if (item.createdAt) { %>
                                                     <span class="mx-1">&bull;</span>
-                                                    <%= isEditRequest ? 'Edit requested' : 'Listed' %> <time datetime="<%= new Date(item.createdAt).toISOString() %>"><%= new Date(item.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) %></time>
+                                                    <%= isEditRequest ? 'Edit requested' : 'Listed' %> <time class="uc-temporal-meta" datetime="<%= new Date(item.createdAt).toISOString() %>"><%= new Date(item.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) %></time>
                                                 <% } %>
                                             </div>
                                         </div>
+                                        <% if (isEditRequest) { %>
+                                            <span class="status-chip badge-soft-info approval-detail-badge">Edit</span>
+                                        <% } else { %>
+                                            <span class="status-chip status-pending approval-detail-badge">New</span>
+                                        <% } %>
                                     </div>
 
                                     <% if (isEditRequest) { %>
                                         <!-- Comparison view -->
-                                        <div class="row g-3 align-items-stretch">
+                                        <div class="approval-compare-toolbar">
+                                            <div>
+                                                <h3>Requested Changes</h3>
+                                                <p><%= approvalChanges.length %> changed <%= approvalChanges.length === 1 ? 'field' : 'fields' %></p>
+                                            </div>
+                                            <label class="approval-change-switch">
+                                                <span class="approval-change-switch-label">Changes only</span>
+                                                <input type="checkbox"
+                                                       <%= approvalChanges.length > 0 ? 'checked' : 'disabled' %>
+                                                       data-approval-changes-toggle
+                                                       data-focused-target="approval-focused-<%= item._id %>"
+                                                       data-full-target="approval-full-<%= item._id %>">
+                                                <span class="approval-change-switch-track" aria-hidden="true">
+                                                    <span class="approval-change-switch-thumb"></span>
+                                                </span>
+                                            </label>
+                                        </div>
+
+                                        <% if (approvalChanges.length === 0) { %>
+                                            <p class="approval-change-unavailable" role="status">
+                                                No field-level changes were detected. Full listing details are shown.
+                                            </p>
+                                        <% } %>
+
+                                        <div id="approval-focused-<%= item._id %>" class="approval-change-focus" <%= approvalChanges.length === 0 ? 'hidden' : '' %>>
+                                            <div class="approval-change-grid" role="table" aria-label="Previous and updated listing values">
+                                                <div class="approval-change-grid-head" role="row">
+                                                    <span role="columnheader">Changed Field</span>
+                                                    <span role="columnheader">Previous</span>
+                                                    <span role="columnheader">Updated</span>
+                                                </div>
+                                                <% approvalChanges.forEach((change) => { %>
+                                                    <div class="approval-change-row <%= change.isLong ? 'approval-change-row--long' : '' %>" role="row">
+                                                        <span class="approval-change-label" role="rowheader"><%= change.label %></span>
+                                                        <span class="approval-change-value" role="cell">
+                                                            <% if (change.isPhoto) { %>
+                                                                <span class="approval-change-photo <%= item.images && item.images[0] ? '' : 'is-empty' %>">
+                                                                    <% if (item.images && item.images[0]) { %><img src="<%= item.images[0].path %>" alt=""><% } %>
+                                                                    <span><%= change.previous %></span>
+                                                                </span>
+                                                            <% } else { %>
+                                                                <%= change.previous %>
+                                                            <% } %>
+                                                        </span>
+                                                        <span class="approval-change-value approval-change-value--updated" role="cell">
+                                                            <% if (change.isPhoto) { %>
+                                                                <span class="approval-change-photo <%= item.pendingImages && item.pendingImages[0] ? '' : 'is-empty' %>">
+                                                                    <% if (item.pendingImages && item.pendingImages[0]) { %><img src="<%= item.pendingImages[0].path %>" alt=""><% } %>
+                                                                    <span><%= change.updated %></span>
+                                                                </span>
+                                                            <% } else { %>
+                                                                <%= change.updated %>
+                                                            <% } %>
+                                                        </span>
+                                                    </div>
+                                                <% }) %>
+                                            </div>
+                                        </div>
+
+                                        <div id="approval-full-<%= item._id %>" class="row g-3 align-items-stretch approval-full-comparison" <%= approvalChanges.length > 0 ? 'hidden' : '' %>>
                                             <div class="col-md-6 d-flex flex-column">
                                                 <div class="diff-panel diff-panel--current flex-grow-1">
                                                     <div class="small text-muted fw-bold mb-3">CURRENT VERSION</div>
@@ -261,11 +363,18 @@
                                             <i class="bi bi-eye me-2" aria-hidden="true"></i>Preview
                                         </a>
                                         <button type="button" class="btn btn-danger approval-footerbar-reject"
-                                                data-bs-toggle="modal" data-bs-target="#rejectModal<%= item._id %>">
+                                                <% if (!isEditRequest || approvalChanges.length > 0) { %>
+                                                    data-bs-toggle="modal" data-bs-target="#rejectModal<%= item._id %>"
+                                                <% } else { %>
+                                                    disabled aria-disabled="true" title="No changes are available to reject"
+                                                <% } %>>
                                             <i class="bi bi-x-lg me-2" aria-hidden="true"></i>Reject
                                         </button>
                                         <form action="/admin/approve/<%= item._id %>" method="POST" class="approval-footerbar-approve">
-                                            <button type="submit" class="btn btn-uc-main w-100">
+                                            <button type="submit" class="btn btn-uc-main w-100"
+                                                    <% if (isEditRequest && approvalChanges.length === 0) { %>
+                                                        disabled aria-disabled="true" title="No changes are available to approve"
+                                                    <% } %>>
                                                 <i class="bi bi-check-lg me-2" aria-hidden="true"></i>Approve
                                             </button>
                                         </form>
@@ -290,14 +399,56 @@
                 </div>
                 <h5>No listings to review</h5>
                 <p>Every submission has been reviewed. New ones will land here.</p>
-                <a href="/admin/approvals?tab=listings" class="btn btn-uc-subtle px-4">
-                    <i class="bi bi-arrow-clockwise me-2" aria-hidden="true"></i>Refresh Queue
+                <a href="/admin/approvals" class="btn btn-uc-subtle px-4">
+                    <i class="bi bi-arrow-clockwise me-2" aria-hidden="true"></i>Refresh queue
                 </a>
             </div>
         <% } %>
+</section>
 
 <script>
     (() => {
+        const queueItems = Array.from(document.querySelectorAll('[data-approval-type]'));
+        const detailPane = document.querySelector('.approval-detail-pane');
+        const filterEmpty = document.querySelector('.approval-queue-filter-empty');
+
+        document.querySelectorAll('[data-approval-filter]').forEach((filterButton) => {
+            filterButton.addEventListener('click', () => {
+                const filter = filterButton.dataset.approvalFilter;
+                const visibleItems = queueItems.filter((item) => filter === 'all' || item.dataset.approvalType === filter);
+
+                document.querySelectorAll('[data-approval-filter]').forEach((button) => {
+                    const isActive = button === filterButton;
+                    button.classList.toggle('is-active', isActive);
+                    button.setAttribute('aria-pressed', String(isActive));
+                });
+
+                queueItems.forEach((item) => {
+                    item.hidden = !visibleItems.includes(item);
+                });
+
+                if (filterEmpty) filterEmpty.hidden = visibleItems.length > 0;
+                if (detailPane) detailPane.hidden = visibleItems.length === 0;
+
+                const activeItem = queueItems.find((item) => item.classList.contains('active'));
+                if (visibleItems.length > 0 && (!activeItem || activeItem.hidden)) {
+                    bootstrap.Tab.getOrCreateInstance(visibleItems[0]).show();
+                }
+            });
+        });
+
+        document.querySelectorAll('[data-approval-changes-toggle]').forEach((toggle) => {
+            const focusedComparison = document.getElementById(toggle.dataset.focusedTarget);
+            const fullComparison = document.getElementById(toggle.dataset.fullTarget);
+            const syncComparison = () => {
+                if (focusedComparison) focusedComparison.hidden = !toggle.checked;
+                if (fullComparison) fullComparison.hidden = toggle.checked;
+            };
+
+            toggle.addEventListener('change', syncComparison);
+            syncComparison();
+        });
+
         document.querySelectorAll('.approval-gallery').forEach((gallery) => {
             const main = gallery.querySelector('.approval-gallery-main img');
             const thumbs = gallery.querySelectorAll('.approval-thumb');

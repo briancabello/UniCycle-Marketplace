@@ -2207,3 +2207,39 @@ so student case and Support screens do not inherit these rules.
 Files affected:
 `views/admin/cases/queue.ejs`, `public/css/pages/cases.css`,
 `.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
+
+## Listing Approvals route and queue hierarchy cleanup (2026-07-18)
+
+Date: 2026-07-18
+Component/page: Admin Listing Approvals.
+
+Observed inconsistency:
+The page repeated its route with a visible `Pending Approvals` heading, retained
+listing-tab query strings after category proposals were removed, and placed its
+queue inside generic Bootstrap grid/card wrappers without a compact operational
+summary. The active gallery thumbnail also used a shadow despite the portal's
+border-first depth contract.
+
+Correction:
+Made Listing Approvals the breadcrumb and accessible page name, replaced the
+redundant pending total with All/New/Edits queue filters, aligned the queue and
+detail card headers, and fixed New/Edit chips to their far-right tracks. Edit
+requests now default to a focused Previous/Updated table containing only changed
+fields, with a labelled switch that reveals the established full comparison.
+Preserved the split-pane moderation workflow, removed stale tab query strings,
+and returned thumbnail selection to a border/outline treatment. Removed
+approval-specific CSS that no longer had any rendered consumer.
+
+Rule updated:
+Listing Approvals begins directly with its split-pane workspace. The queue filter
+tabs own its counts; the route does not add a duplicate Pending badge, heading,
+or decorative KPI cards. Queue and detail headers align, type chips stay at the
+far right, and edit review starts with changed fields only while preserving the
+full-detail comparison behind a switch. Listing-review destinations use
+`/admin/approvals` without retired tab parameters.
+
+Files affected:
+`views/admin/approvals.ejs`, `public/css/pages/admin.css`,
+`src/interfaces/web/controllers/adminController.js`,
+`src/application/notifications/notificationUseCases.js`, `DESIGN.md`, and
+`docs/CHANGELOG-UX.md`.

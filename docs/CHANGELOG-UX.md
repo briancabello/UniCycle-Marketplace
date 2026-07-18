@@ -3,6 +3,47 @@
 Running log of the portal/admin UX rebuild. Newest first.
 Companion docs: `docs/UX-REBUILD-PLAN.md`, `docs/ADMIN-FINALIZATION-PLAN.md`, `DESIGN_DRIFT_LOG.md`.
 
+## 2026-07-18 — Student listing-card action correction
+
+- Prevented the paired Edit and Mark as Sold controls from wrapping in compact
+  My Listings and Dashboard cards. The scoped action treatment retains the
+  standard button typography and 44px target while tightening only its inline
+  padding and icon gap.
+
+## 2026-07-18 — Listing Approvals cleanup
+
+- Removed the duplicate `Pending Approvals` heading; the portal breadcrumb now
+  consistently identifies the route as Listing Approvals.
+- Kept the established listing review split pane, removed the redundant Pending
+  total, and added All/New/Edits filter tabs with real queue counts instead of a
+  separate KPI-card row.
+- Refined the narrow queue filters into minimalist flat tabs with the shared
+  `badge-pill` count treatment and a single active underline, and normalized
+  header, filter, row, and footer insets to the Student Support pane's spacing
+  rhythm.
+- Removed queue-row dividers in favor of the Case Workspace's restrained inter-row
+  gap and existing hover/active surface shifts.
+- Combined Queue and Detail inside one Support-style border-defined workspace
+  with a single internal divider instead of two detached cards.
+- Aligned the queue and detail pane tops, headings, and subheading top edges, and
+  fixed every New/Edit chip to the far-right track in queue rows and detail headers.
+- Added a default Changes only view for edit requests that compares just the
+  changed fields in Previous and Updated columns; its labelled switch reveals
+  the existing full side-by-side listing comparison.
+- Disabled edit-review submissions when no actual field difference exists and
+  added the matching application-use-case guard against direct no-op requests.
+- Prevented unchanged Student listing edits before they can enter the approval
+  queue: Save Changes now follows the normalized form-difference state, with an
+  inline explanation and matching `NO_LISTING_CHANGES` server enforcement.
+- Consolidated the queue into one border-defined panel, moved the inline
+  row-height rule into page CSS, and retained the image-forward new-submission
+  review workflow.
+- Removed stale `?tab=listings` redirects and notification destinations left by
+  the retired category-proposals tab.
+- Removed unused category-proposal and seller-email CSS from the approvals
+  stylesheet and replaced the thumbnail-selection shadow with a border/outline
+  treatment.
+
 ## 2026-07-15 — Session 12 (Fable): Trust & Support visual re-skin (correcting Session 11)
 
 Session 11 wrongly assessed the case workspace as visually premium from markup

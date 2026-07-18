@@ -326,7 +326,7 @@
     max-width: 37.5rem;
 }
 
-/* Listing detail gallery — mirrors the Pending Approvals review gallery:
+/* Listing detail gallery — mirrors the Listing Approvals review gallery:
    a bordered main frame, then a clean thumbnail row BELOW it. */
 .listing-gallery-main {
     position: relative;

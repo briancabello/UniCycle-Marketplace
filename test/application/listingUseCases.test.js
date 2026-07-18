@@ -69,6 +69,47 @@ test('updateListing submits active student edits for review and notifies admins'
     ]);
 });
 
+test('updateListing refuses an unchanged student edit before writing or notifying', async () => {
+    let unitOfWorkCalled = false;
+    const listing = {
+        id: 10,
+        ownerId: 7,
+        status: 'Active',
+        title: 'Desk Lamp',
+        description: 'Warm LED desk lamp.',
+        category: { id: 3, name: 'Dorm & Furniture' },
+        price: { retail: 25, asking: 10 },
+        condition: 'Good',
+        meetupLocation: 'Library'
+    };
+    const listingUseCases = createListingUseCases({
+        listingRepository: {
+            findById: async () => listing
+        },
+        marketplaceReadRepository: {},
+        messagingRepository: {},
+        listingImageStorage: {},
+        unitOfWork: {
+            run: async () => {
+                unitOfWorkCalled = true;
+            }
+        }
+    });
+
+    const result = await listingUseCases.updateListing(10, {
+        title: ' Desk Lamp ',
+        description: 'Warm LED desk lamp.',
+        category: '3',
+        price: { retail: '25.00', asking: 10 },
+        condition: 'Good',
+        meetupLocation: 'Library'
+    }, currentUser);
+
+    assert.equal(result.ok, false);
+    assert.equal(result.error.code, 'NO_LISTING_CHANGES');
+    assert.equal(unitOfWorkCalled, false);
+});
+
 test('uploadListingImages notifies admins when a draft enters review', async () => {
     const events = [];
     const listingUseCases = createListingUseCases({

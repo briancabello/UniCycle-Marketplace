@@ -755,9 +755,9 @@ small,
     margin-bottom: 0.4rem;
 }
 
-/* .nav-tabs (e.g. Pending Approvals: Listings / Categories) — rendered as a
-   segmented pill control (no bottom border). Active tab is a raised pill; the
-   count badge signals what's pending. */
+/* Shared .nav-tabs (for settings and listing-status filters) render as a
+   segmented control with no bottom border. The active tab uses the established
+   raised treatment; Listing Approvals no longer uses route-level tabs. */
 .nav-tabs {
     display: inline-flex;
     flex-wrap: wrap;

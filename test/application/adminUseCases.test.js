@@ -138,6 +138,7 @@ test('approveListing notifies the owner after approving an edit request', async 
                 id: 10,
                 ownerId: 7,
                 title: 'Desk Lamp',
+                pendingTitle: 'Desk Lamp with Bulb',
                 status: 'Active',
                 pendingStatus: 'Pending Review'
             })
@@ -169,4 +170,56 @@ test('approveListing notifies the owner after approving an edit request', async 
             message: 'Your changes to "Desk Lamp" were approved.'
         }]
     ]);
+});
+
+test('approveListing refuses an edit request with no actual changes', async () => {
+    let unitOfWorkCalled = false;
+    const adminUseCases = buildUseCases({
+        listingRepository: {
+            findById: async () => ({
+                id: 10,
+                ownerId: 7,
+                title: 'Desk Lamp',
+                status: 'Active',
+                pendingStatus: 'Pending Review'
+            })
+        },
+        unitOfWork: {
+            run: async () => {
+                unitOfWorkCalled = true;
+            }
+        }
+    });
+
+    const result = await adminUseCases.approveListing(10, 1);
+
+    assert.equal(result.ok, false);
+    assert.equal(result.error.code, 'NO_PENDING_CHANGES');
+    assert.equal(unitOfWorkCalled, false);
+});
+
+test('rejectListing refuses an edit request with no actual changes', async () => {
+    let unitOfWorkCalled = false;
+    const adminUseCases = buildUseCases({
+        listingRepository: {
+            findById: async () => ({
+                id: 10,
+                ownerId: 7,
+                title: 'Desk Lamp',
+                status: 'Active',
+                pendingStatus: 'Pending Review'
+            })
+        },
+        unitOfWork: {
+            run: async () => {
+                unitOfWorkCalled = true;
+            }
+        }
+    });
+
+    const result = await adminUseCases.rejectListing(10, 1, 'No changes submitted.');
+
+    assert.equal(result.ok, false);
+    assert.equal(result.error.code, 'NO_PENDING_CHANGES');
+    assert.equal(unitOfWorkCalled, false);
 });

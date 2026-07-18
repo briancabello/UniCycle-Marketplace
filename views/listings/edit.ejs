@@ -9,7 +9,8 @@
         </div>
 
         <div class="ux-card">
-            <form action="/listings/edit/<%= listing._id %>" method="POST">
+            <form action="/listings/edit/<%= listing._id %>" method="POST"
+                  <% if (user && user.role === 'student') { %>data-listing-edit-form<% } %>>
                 
                 <!-- Category -->
                 <div class="mb-4">
@@ -100,15 +101,82 @@
                     </button>
                     <div class="d-flex gap-2">
                         <a href="<%= listingUrl(listing) %>" class="btn btn-uc-subtle px-4">Cancel</a>
-                        <button type="submit" class="btn btn-uc-main px-4">
+                        <button type="submit" class="btn btn-uc-main px-4"
+                                <% if (user && user.role === 'student') { %>disabled aria-describedby="listingEditChangeStatus"<% } %>>
                             <i class="bi bi-check-lg me-1" aria-hidden="true"></i>Save Changes
                         </button>
                     </div>
                 </div>
+                <% if (user && user.role === 'student') { %>
+                    <p id="listingEditChangeStatus"
+                       class="listing-edit-change-status"
+                       role="status"
+                       aria-live="polite">Change at least one field to enable Save Changes.</p>
+                <% } %>
             </form>
         </div>
     </div>
 </div>
+
+<% if (user && user.role === 'student') { %>
+    <script>
+        (() => {
+            const form = document.querySelector('[data-listing-edit-form]');
+            if (!form) return;
+
+            const submitButton = form.querySelector('button[type="submit"]');
+            const changeStatus = document.getElementById('listingEditChangeStatus');
+            const trackedFields = [
+                'category',
+                'title',
+                'description',
+                'condition',
+                'meetupLocation',
+                'retailPrice',
+                'askingPrice'
+            ];
+
+            const normalizeValue = (fieldName) => {
+                const field = form.elements.namedItem(fieldName);
+                if (!field) return '';
+                const value = field.value.trim();
+
+                if (fieldName === 'retailPrice' || fieldName === 'askingPrice') {
+                    if (value === '') return '';
+                    const numericValue = Number(value);
+                    return Number.isFinite(numericValue) ? numericValue : value;
+                }
+
+                return value;
+            };
+
+            const initialValues = Object.fromEntries(
+                trackedFields.map((fieldName) => [fieldName, normalizeValue(fieldName)])
+            );
+
+            const hasChanges = () => trackedFields.some(
+                (fieldName) => normalizeValue(fieldName) !== initialValues[fieldName]
+            );
+
+            const syncChangeState = () => {
+                const changed = hasChanges();
+                submitButton.disabled = !changed;
+                changeStatus.hidden = changed;
+            };
+
+            form.addEventListener('input', syncChangeState);
+            form.addEventListener('change', syncChangeState);
+            form.addEventListener('submit', (event) => {
+                if (hasChanges()) return;
+                event.preventDefault();
+                changeStatus.hidden = false;
+                changeStatus.textContent = 'Make at least one change before saving.';
+            });
+
+            syncChangeState();
+        })();
+    </script>
+<% } %>
 
 <div class="modal fade" id="deleteListingModal" tabindex="-1"
      aria-labelledby="deleteListingModalLabel" aria-hidden="true"

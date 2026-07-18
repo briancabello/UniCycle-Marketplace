@@ -12,7 +12,7 @@ import {
     NOTIFICATION_TARGET_TYPES,
     NOTIFICATION_TYPES
 } from '../../domain/notifications/notificationRules.js';
-import { LISTING_STATUSES } from '../../domain/listings/listingRules.js';
+import { hasListingDetailChanges, LISTING_STATUSES } from '../../domain/listings/listingRules.js';
 import { fail, ok } from '../../shared/result.js';
 import { isUSPhoneNumber, isUSZipCode } from '../../shared/validation/usContactValidation.js';
 
@@ -37,6 +37,18 @@ const listingRejectionMessage = (listing, reason) => {
         : `Your listing "${listing.title}" was rejected.`;
     return `${reviewLabel} Reason: ${reason}`.slice(0, NOTIFICATION_MESSAGE_MAX_LENGTH);
 };
+
+const hasPendingListingChanges = (listing) => hasListingDetailChanges(listing, {
+    title: listing.pendingTitle ?? listing.title,
+    description: listing.pendingDescription ?? listing.description,
+    category: listing.pendingCategory ?? listing.category,
+    price: {
+        retail: listing.pendingPrice?.retail ?? listing.price?.retail,
+        asking: listing.pendingPrice?.asking ?? listing.price?.asking
+    },
+    condition: listing.pendingCondition ?? listing.condition,
+    meetupLocation: listing.pendingMeetupLocation ?? listing.meetupLocation
+});
 
 const formatDateInputValue = (date) => {
     if (!date) return '';
@@ -144,6 +156,10 @@ export const createAdminUseCases = ({
         }
 
         const isUpdateRequest = listing.pendingStatus === 'Pending Review';
+        if (isUpdateRequest && !hasPendingListingChanges(listing)) {
+            return fail('No listing changes are available to review.', 'NO_PENDING_CHANGES');
+        }
+
         await unitOfWork.run(async ({
             listingRepository: transactionalListingRepository,
             notificationRepository: transactionalNotificationRepository
@@ -187,6 +203,10 @@ export const createAdminUseCases = ({
 
         const trimmedReason = reason.trim();
         const isUpdateRequest = listing.pendingStatus === 'Pending Review';
+        if (isUpdateRequest && !hasPendingListingChanges(listing)) {
+            return fail('No listing changes are available to review.', 'NO_PENDING_CHANGES');
+        }
+
         await unitOfWork.run(async ({
             listingRepository: transactionalListingRepository,
             notificationRepository: transactionalNotificationRepository

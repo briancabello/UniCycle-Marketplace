@@ -214,6 +214,9 @@ export const createListingController = ({ listingUseCases, favoriteUseCases }) =
 
             if (!result.ok) {
                 req.flash('error_msg', result.error.message);
+                if (result.error.code === 'NO_LISTING_CHANGES') {
+                    return res.redirect(`/listings/edit/${req.params.id}`);
+                }
                 return res.redirect('/dashboard');
             }
 

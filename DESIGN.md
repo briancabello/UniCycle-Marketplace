@@ -605,8 +605,12 @@ Dashboard stat cards / KPIs (added 2026-07-10):
   not rename the feature Favorites or expose repository-oriented terminology.
 - Compact seller listing cards use **Edit** for every editable status; do not mix
   Edit and Edit Listing across repeated card footers. Active cards may pair Edit
-  with the important **Mark as Sold** action. Detail and form page titles may use
-  Edit Listing because they name the full workflow.
+  with the important **Mark as Sold** action. The paired card actions use
+  `.seller-listing-card-actions`: preserve the standard 44px control height and
+  button typography, but use `--UC-SPACE-1` inline padding and icon gap so both
+  visible labels remain on one line in the four-column seller grid. Do not reduce
+  the global button scale to solve this compact-card constraint. Detail and form
+  page titles may use Edit Listing because they name the full workflow.
   The shared modal uses the standard icon + title + supporting name header,
   dividers, Cancel-first footer, and an icon + visible-text commit button.
 
@@ -684,17 +688,27 @@ Modals and dialogs:
 
 Moderation triage (split-pane):
 
+- Listing Approvals uses the portal breadcrumb as its page locator and keeps only a visually hidden `h1`; do not restore the obsolete `Pending Approvals` heading or category-tab navigation.
+- The split-pane workspace is the first route surface. Queue and Detail live inside one shared border-defined workspace with a single internal divider, matching the Support case workspace rather than presenting two detached cards. The queue owns minimalist flat All/New/Edits tabs with the existing `badge-pill badge-soft-warning` count treatment, live server-rendered counts, and a Tuscan Sun underline as the only active-tab surface treatment; inactive counts use the established muted badge state. Do not repeat the same total in a Pending badge or a separate KPI-card row. The queue header, filter tabs, rows, and footer share the Student Support list pane's `--UC-SPACE-4` horizontal inset; the header uses `--UC-SPACE-3` vertically.
 - Admin listing review uses a vertical queue list (left) plus a review detail pane (right).
+- The queue and detail panes share the same top edge, header inset, heading baseline, and subheading top edge. New/Edit chips occupy a fixed far-right track in both queue rows and the detail header so title length never moves them.
 - Queue rows are Bootstrap list-tabs (`data-bs-toggle="list"`) so arrow keys and tab/tabpanel ARIA work without custom JS.
-- Active row: `--UC-SURFACE-2` background plus a 3px `--UC-PRIMARY` left rule. No shadows.
+- Queue rows are divider-free with a `--UC-SPACE-1` inter-row gap. Active rows use the quiet `--UC-SURFACE-2` shift without an additional decorative rail or shadow.
 - The detail pane is the review surface: descriptions are shown in full, never clamped.
 - Styles live in `public/css/pages/admin.css` (`.triage-list`, `.triage-detail`).
 - Queue listing thumbnails must be sized at `3rem` square (via `.listing-thumb--queue-wrap` and `.listing-thumb--queue`) with fallback icons scaled to `1.1rem` to align perfectly with the two lines of metadata text. Listing moderation queue items use the matching `3rem` locked height and two-line text block. The Administrator Categories register uses its documented compact icon-leading identity cell instead of a proposal-card queue. Listing creation dates are displayed in the review detail pane header.
 
 Moderation diff panels:
 
-- `.diff-panel--current` (quiet surface) and `.diff-panel--pending` (warning surface, warning border) compare current vs requested changes side by side in admin review.
+- Edit reviews open in a Changes only comparison that lists only changed fields in Previous and Updated columns. The labelled switch reveals the established full `.diff-panel--current` and `.diff-panel--pending` comparison when complete listing context is needed.
+- An edit request with no actual field differences opens in full-detail mode with its Changes only switch, Reject action, and Approve submission disabled. The application use case must also refuse direct no-op moderation requests with `NO_PENDING_CHANGES`.
+- `.diff-panel--current` (quiet surface) and `.diff-panel--pending` (warning surface, warning border) compare the full current and requested listing versions side by side in admin review.
 - Changed fields inside the pending panel use `.diff-changed` (`--UC-PRIMARY-DARK`, weight 700), never `text-warning`.
+
+Student listing edits:
+
+- A student's Edit Listing form keeps Save Changes disabled until at least one normalized listing field differs from the rendered listing. Whitespace-only text edits and numerically equivalent price formatting do not count as changes.
+- Keep one quiet, inline status beside the action explaining how to enable Save Changes; do not use a modal for the unchanged state. The application use case must enforce the same rule with `NO_LISTING_CHANGES`, and the controller returns that fallback to the edit route rather than creating an Admin approval item.
 
 Drawers:
 

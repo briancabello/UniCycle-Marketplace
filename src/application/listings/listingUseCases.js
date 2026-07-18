@@ -2,6 +2,7 @@ import {
     canManageListing,
     canUploadListingImages,
     canViewListing,
+    hasListingDetailChanges,
     isValidCustomPaymentMethod,
     isValidSalePrice,
     LISTING_ACTIVITY_TYPES,
@@ -137,6 +138,10 @@ export const createListingUseCases = ({
 
         if (!canManageListing(listing, currentUser)) {
             return fail('You do not have permission to edit this listing.', 'LISTING_FORBIDDEN');
+        }
+
+        if (currentUser.role !== 'admin' && !hasListingDetailChanges(listing, command)) {
+            return fail('Make at least one change before saving.', 'NO_LISTING_CHANGES');
         }
 
         if (listing.status === LISTING_STATUSES.ACTIVE && currentUser.role !== 'admin') {

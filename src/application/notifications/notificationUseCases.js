@@ -28,7 +28,7 @@ const notificationHref = (notification) => {
             notification.type === NOTIFICATION_TYPES.LISTING_REJECTED) {
             return `/listings/${notification.targetId}`;
         }
-        return '/admin/approvals?tab=listings';
+        return '/admin/approvals';
     }
 
     if (notification.targetType === NOTIFICATION_TARGET_TYPES.CATEGORY) {

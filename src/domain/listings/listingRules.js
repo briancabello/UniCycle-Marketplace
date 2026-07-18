@@ -53,6 +53,23 @@ export const isValidCustomPaymentMethod = (paymentMethod, customMethod) => {
         customMethod.length <= MAX_CUSTOM_PAYMENT_METHOD_LENGTH;
 };
 
+const normalizeListingText = (value) => typeof value === 'string' ? value.trim() : '';
+const normalizeListingId = (value) => String(value?._id ?? value?.id ?? value ?? '');
+const normalizeListingPrice = (value) => {
+    const normalized = Number(value);
+    return Number.isFinite(normalized) ? normalized : null;
+};
+
+export const hasListingDetailChanges = (listing, candidate) => [
+    normalizeListingText(candidate.title) !== normalizeListingText(listing.title),
+    normalizeListingText(candidate.description) !== normalizeListingText(listing.description),
+    normalizeListingId(candidate.category) !== normalizeListingId(listing.category),
+    normalizeListingPrice(candidate.price?.retail) !== normalizeListingPrice(listing.price?.retail),
+    normalizeListingPrice(candidate.price?.asking) !== normalizeListingPrice(listing.price?.asking),
+    normalizeListingText(candidate.condition) !== normalizeListingText(listing.condition),
+    normalizeListingText(candidate.meetupLocation) !== normalizeListingText(listing.meetupLocation)
+].some(Boolean);
+
 export const canManageListing = (listing, currentUser) => {
     if (!listing || !currentUser) return false;
     return listing.ownerId?.toString() === currentUser.id?.toString() ||

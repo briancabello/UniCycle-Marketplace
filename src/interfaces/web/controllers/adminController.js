@@ -8,7 +8,7 @@ export const createAdminController = ({ adminUseCases }) => ({
         try {
             const result = await adminUseCases.getApprovals();
             res.render('admin/approvals', {
-                title: 'Pending Approvals',
+                title: 'Listing Approvals',
                 pendingListings: result.value.pendingListings,
                 user: getCurrentUser(req)
             });
@@ -27,7 +27,7 @@ export const createAdminController = ({ adminUseCases }) => ({
             console.error('Approve Listing Error:', error);
             req.flash('error_msg', 'Error approving listing.');
         }
-        res.redirect('/admin/approvals?tab=listings');
+        res.redirect('/admin/approvals');
     },
 
     async rejectListing(req, res) {
@@ -38,7 +38,7 @@ export const createAdminController = ({ adminUseCases }) => ({
             console.error('Reject Listing Error:', error);
             req.flash('error_msg', 'Error rejecting listing.');
         }
-        res.redirect('/admin/approvals?tab=listings');
+        res.redirect('/admin/approvals');
     },
 
     async getUsers(req, res) {

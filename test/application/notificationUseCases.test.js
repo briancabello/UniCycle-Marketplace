@@ -65,7 +65,7 @@ test('listNotifications returns pagination and mapped target links', async () =>
 
     assert.equal(result.ok, true);
     assert.equal(result.value.pagination.totalPages, 2);
-    assert.equal(result.value.notifications[0].href, '/admin/approvals?tab=listings');
+    assert.equal(result.value.notifications[0].href, '/admin/approvals');
 });
 
 test('support inquiry notifications link admins to the requested ticket', async () => {
