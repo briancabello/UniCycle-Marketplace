@@ -413,7 +413,7 @@ input[type="reset"] {
 .app-main:not(.app-main--home) .ux-card,
 .app-main:not(.app-main--home) .uc-card,
 .app-main:not(.app-main--home) .card {
-    border-radius: var(--UC-RADIUS-MD);
+    border-radius: var(--UC-RADIUS-SM);
     padding: clamp(1rem, 2vw, 1.45rem);
 }
 
@@ -715,7 +715,6 @@ small,
     inset-block: 0.45rem;
     inset-inline-start: 0;
     width: 3px;
-    border-radius: 1px;
     background: var(--UC-PRIMARY);
 }
 
@@ -725,7 +724,7 @@ small,
     padding: 0.5rem;
     border: 0;
     background: transparent;
-    border-radius: var(--UC-RADIUS-MD);
+    border-radius: var(--UC-RADIUS-SM);
     color: var(--UC-TEXT-MAIN);
     transition: background-color var(--UC-MOTION-FAST) var(--UC-EASE-OUT);
 }
@@ -764,7 +763,7 @@ small,
     gap: 0.2rem;
     padding: 0.2rem;
     border: 0 !important;
-    border-radius: var(--UC-RADIUS-MD);
+    border-radius: var(--UC-RADIUS-SM);
     background: transparent;
 }
 
@@ -970,7 +969,7 @@ small,
     padding: 3rem 1.5rem !important;
     background: transparent !important;
     border: 1px dashed var(--UC-BORDER) !important;
-    border-radius: var(--UC-RADIUS-MD) !important;
+    border-radius: var(--UC-RADIUS-SM) !important;
     box-shadow: none !important;
     gap: 0.5rem;
 }

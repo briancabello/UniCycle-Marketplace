@@ -115,7 +115,7 @@
 .profile-panel,
 .profile-danger-panel {
     border: 0.5px solid var(--UC-BORDER);
-    border-radius: var(--UC-RADIUS-MD);
+    border-radius: var(--UC-RADIUS-SM);
     background: var(--UC-BG-CARD);
     box-shadow: none;
 }
@@ -451,7 +451,7 @@
 
 .profile-help-panel {
     border: 0.5px solid var(--UC-BORDER);
-    border-radius: var(--UC-RADIUS-MD);
+    border-radius: var(--UC-RADIUS-SM);
     background: var(--UC-SURFACE);
     padding: 1rem 1.15rem;
 }
@@ -513,7 +513,7 @@
 .seller-activity-panel,
 .recent-transactions-panel {
     border: 0.5px solid var(--UC-BORDER);
-    border-radius: var(--UC-RADIUS-MD);
+    border-radius: var(--UC-RADIUS-SM);
     background: var(--UC-BG-CARD);
 }
 
@@ -739,7 +739,7 @@
     display: block;
     width: var(--activity-width, 0%);
     height: 100%;
-    border-radius: inherit;
+    border-radius: var(--UC-RADIUS-SM);
     background: var(--activity-color);
     transition: width var(--UC-MOTION-MED) var(--UC-EASE-STANDARD);
 }

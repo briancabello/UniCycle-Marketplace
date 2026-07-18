@@ -137,7 +137,7 @@
 .modal-content,
 .dropdown-menu {
     border: 0.5px solid var(--UC-BORDER);
-    border-radius: var(--UC-RADIUS-MD);
+    border-radius: var(--UC-RADIUS-SM);
     background: var(--UC-BG-ELEVATED);
     color: var(--UC-TEXT-MAIN);
     box-shadow: var(--UC-SHADOW);

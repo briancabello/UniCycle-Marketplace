@@ -5,7 +5,7 @@
 
 .notification-panel {
     border: 0.5px solid var(--UC-BORDER);
-    border-radius: var(--UC-RADIUS-MD);
+    border-radius: var(--UC-RADIUS-SM);
     background: var(--UC-BG-CARD);
 }
 

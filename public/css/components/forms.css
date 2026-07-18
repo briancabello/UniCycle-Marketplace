@@ -281,7 +281,7 @@
     justify-content: center;
     width: 100%;
     border: 0.5px solid var(--UC-BORDER) !important;
-    border-radius: var(--UC-RADIUS-MD);
+    border-radius: var(--UC-RADIUS-SM);
     background: var(--UC-CONTROL-BG);
     color: var(--UC-TEXT-MAIN);
     transition: border-color var(--UC-MOTION-FAST) var(--UC-EASE-STANDARD), background-color var(--UC-MOTION-FAST) var(--UC-EASE-STANDARD), transform var(--UC-MOTION-FAST) var(--UC-EASE-STANDARD);
@@ -354,7 +354,7 @@
     width: 6.5rem;
     height: 6.5rem;
     border: 0.5px solid var(--UC-BORDER);
-    border-radius: var(--UC-RADIUS-MD);
+    border-radius: var(--UC-RADIUS-SM);
     background: var(--UC-SURFACE) !important;
     color: var(--UC-ACCENT) !important;
     cursor: pointer;
@@ -421,7 +421,38 @@
     color: var(--UC-TEXT-MUTED);
 }
 
-/* Shared compact list controls used by Student Support and Admin Approvals. */
+/* Canonical operational search shell used by Student Support and every portal
+   panel search. The outer group owns the border and focus state; the children
+   stay visually continuous so the icon never becomes a boxed cell. */
+.uc-search-control {
+    background: var(--UC-CONTROL-BG);
+    border: 0.5px solid var(--UC-CONTROL-BORDER);
+    border-radius: var(--UC-RADIUS-SM);
+    overflow: hidden;
+    transition: border-color var(--UC-MOTION-FAST) var(--UC-EASE-STANDARD);
+}
+
+.uc-search-control:focus-within {
+    border-color: var(--UC-CONTROL-BORDER-FOCUS);
+}
+
+.uc-search-control .input-group-text,
+.uc-search-control .form-control {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+}
+
+.uc-search-control .input-group-text {
+    color: var(--UC-TEXT-MUTED);
+    padding-inline-end: var(--UC-SPACE-1);
+}
+
+.uc-search-control .form-control {
+    padding-inline-start: 0.4rem;
+}
+
+/* Shared compact list controls used by Student Support and all portal panels. */
 .uc-compact-search {
     position: relative;
     min-width: 0;

@@ -95,7 +95,7 @@
     justify-content: center;
     width: 1.65rem;
     height: 1.65rem;
-    border-radius: 0.45rem;
+    border-radius: var(--UC-RADIUS-SM);
     background: var(--UC-SURFACE-2) !important;
     color: var(--UC-TEXT-MAIN) !important;
 }
@@ -169,7 +169,7 @@
         margin-top: 0.9rem;
         padding: 0.9rem;
         border: 0.5px solid var(--UC-BORDER);
-        border-radius: var(--UC-RADIUS-MD);
+        border-radius: var(--UC-RADIUS-SM);
         background: var(--UC-BG-CARD);
     }
 
@@ -444,7 +444,7 @@
     width: 2.1rem;
     height: 2.1rem;
     flex-shrink: 0;
-    border-radius: 0.6rem;
+    border-radius: var(--UC-RADIUS-SM);
     background: var(--UC-SURFACE);
     color: var(--UC-TEXT-MAIN);
     font-size: 0.95rem;

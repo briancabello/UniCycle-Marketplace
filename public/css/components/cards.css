@@ -4,7 +4,7 @@
 .category-card,
 .card {
     border: 0.5px solid var(--UC-BORDER) !important;
-    border-radius: var(--UC-RADIUS-MD);
+    border-radius: var(--UC-RADIUS-SM);
     background: var(--UC-BG-CARD);
     color: var(--UC-TEXT-MAIN);
     box-shadow: none !important;
@@ -92,7 +92,7 @@
     height: 100%;
     padding: 1rem;
     border: 0.5px solid var(--UC-BORDER);
-    border-radius: var(--UC-RADIUS-MD);
+    border-radius: var(--UC-RADIUS-SM);
 }
 
 .diff-panel--current {

@@ -3,6 +3,18 @@
 Running log of the portal/admin UX rebuild. Newest first.
 Companion docs: `docs/UX-REBUILD-PLAN.md`, `docs/ADMIN-FINALIZATION-PLAN.md`, `DESIGN_DRIFT_LOG.md`.
 
+## 2026-07-18 — Project-wide search and radius normalization
+
+- Replaced the admin-named search dependency with the shared
+  `uc-search-control uc-compact-search` component from the form layer.
+- Migrated Student Support, Messages, Listing Approvals, Manage Users, Reports,
+  Appeals, Moderation History, admin Support, and category icon filtering to the
+  same 44px height, padding, line-height, icon, border, focus, and radius rules.
+- Normalized every rectangular CSS and inline-template radius to
+  `--UC-RADIUS-SM`; retained only square resets and genuine circle/slider roles.
+- Added `npm run check:ui-consistency` to prevent bespoke portal searches,
+  MD/LG rectangular radii, inherited radii, and raw numeric radius drift.
+
 ## 2026-07-18 — Messages and Support workspace header alignment
 
 - Matched Messages Thread Tools to Student Support's Case List header with the

@@ -12,6 +12,7 @@
         "check:architecture": "node scripts/checkArchitecture.js",
         "check:icons": "node scripts/checkIcons.js",
         "check:temporal-typography": "node scripts/checkTemporalTypography.js",
+        "check:ui-consistency": "node scripts/checkUiConsistency.js",
         "test": "node --test",
         "db:migrate": "node database/migrate.js",
         "db:seed:admin": "node database/seedAdmin.js",

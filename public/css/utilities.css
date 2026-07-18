@@ -330,7 +330,7 @@
    a bordered main frame, then a clean thumbnail row BELOW it. */
 .listing-gallery-main {
     position: relative;
-    border-radius: var(--UC-RADIUS-MD);
+    border-radius: var(--UC-RADIUS-SM);
     overflow: hidden;
     background: #ffffff;
     border: 0.5px solid var(--UC-BORDER);

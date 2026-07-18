@@ -89,7 +89,7 @@
 
 .alert,
 .uc-alert {
-    border-radius: var(--UC-RADIUS-MD);
+    border-radius: var(--UC-RADIUS-SM);
     border: 0.5px solid var(--UC-BORDER);
     box-shadow: none !important;
 }
@@ -107,7 +107,7 @@
     padding: 0.85rem 3rem 0.85rem 1.1rem;
     position: relative;
     font-weight: var(--UC-FONT-WEIGHT-MEDIUM);
-    border-radius: var(--UC-RADIUS-MD);
+    border-radius: var(--UC-RADIUS-SM);
 }
 
 .alert-custom-success {
@@ -160,7 +160,7 @@
 
 /* Custom override for discount badges (e.g. preview list item "% off" tags) to match the conversation panel style */
 .badge-soft-success {
-    border-radius: 4px !important;
+    border-radius: var(--UC-RADIUS-SM) !important;
     border: 0.5px solid var(--UC-BORDER) !important;
 }
 

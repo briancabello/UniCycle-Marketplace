@@ -66,9 +66,9 @@
     <% } %>
 
     <form action="<%= queueUrl %>" method="GET" class="case-filter-row admin-case-filter-row" aria-label="<%= queueTitle %> filters">
-        <div class="input-group admin-user-search-control case-filter-search">
+        <div class="input-group uc-search-control uc-compact-search case-filter-search">
             <span class="input-group-text" aria-hidden="true"><i class="bi bi-search" aria-hidden="true"></i></span>
-            <input name="search" class="form-control" value="<%= filters.search %>" placeholder="Reference, subject, or student" aria-label="Search <%= queueTitle.toLowerCase() %>">
+            <input name="search" type="search" class="form-control" value="<%= filters.search %>" placeholder="Reference, subject, or student" aria-label="Search <%= queueTitle.toLowerCase() %>">
         </div>
         <select name="status" class="form-select case-filter-select" aria-label="Status">
             <option value="">All Statuses</option>

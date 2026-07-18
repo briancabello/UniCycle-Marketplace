@@ -4,6 +4,25 @@ Date: 2026-07-07
 
 This log records recurring visual inconsistencies and the permanent rules added to prevent them from returning.
 
+## Portal search and rectangular-radius drift
+
+Date: 2026-07-18
+
+Observed:
+Student Support, Listing Approvals, and Messages used the compact Support search, while Manage Users, Reports, Appeals, Moderation History, the admin Support queue, and the category icon picker used partial or bespoke search shells. Rectangular surfaces also mixed `--UC-RADIUS-SM`, `--UC-RADIUS-MD`, inherited values, and raw numeric radii.
+
+Root cause:
+The canonical search border lived under the admin-specific `admin-user-search-control` selector while its height and inner-padding fix lived separately under `uc-compact-search`. The radius scale still permitted page authors to choose among multiple rectangular tokens.
+
+Correction:
+Moved the operational search shell into `public/css/components/forms.css` as `uc-search-control`, paired it with `uc-compact-search`, and migrated every authenticated operational search. Normalized every rectangular CSS and inline-template radius to `--UC-RADIUS-SM`; preserved only intentional square resets and genuine circular or slider geometry.
+
+Permanent rule:
+Authenticated portal searches use `uc-search-control uc-compact-search` and may only receive outer layout sizing from page CSS. Every rectangular interface element uses `--UC-RADIUS-SM`. Run `npm run check:ui-consistency` after changing searches, cards, panels, menus, badges, or radii; the check rejects bespoke portal searches and unsupported radius values.
+
+Files affected:
+`public/css/components/forms.css`, portal search templates, project CSS radius declarations, `scripts/checkUiConsistency.js`, `package.json`, `AGENTS.md`, `DESIGN.md`, `.interface-design/system.md`.
+
 ## Split-workspace header padding drift
 
 Date: 2026-07-18

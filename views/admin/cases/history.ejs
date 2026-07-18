@@ -4,7 +4,10 @@
         <a href="/admin/reports" class="btn btn-uc-subtle">Reports queue</a>
     </header>
     <form action="/admin/moderation-history" method="GET" class="case-filter-row">
-        <input name="search" class="form-control case-filter-search" value="<%= filters.search %>" placeholder="Case, subject, or policy reason" aria-label="Search moderation history">
+        <div class="input-group uc-search-control uc-compact-search case-filter-search">
+            <span class="input-group-text" aria-hidden="true"><i class="bi bi-search" aria-hidden="true"></i></span>
+            <input name="search" type="search" class="form-control" value="<%= filters.search %>" placeholder="Case, subject, or policy reason" aria-label="Search moderation history">
+        </div>
         <select name="actionType" class="form-select case-filter-select" aria-label="Action type"><option value="">All actions</option><% moderationActions.forEach((action) => { %><option value="<%= action %>" <%= filters.actionType === action ? 'selected' : '' %>><%= action.replaceAll('_', ' ') %></option><% }) %></select>
         <select name="status" class="form-select case-filter-select" aria-label="Action status"><option value="">All statuses</option><% ['active', 'reversed', 'expired'].forEach((status) => { %><option value="<%= status %>" <%= filters.status === status ? 'selected' : '' %>><%= status %></option><% }) %></select>
         <button type="submit" class="btn btn-uc-subtle"><i class="bi bi-funnel me-2" aria-hidden="true"></i>Filter</button>

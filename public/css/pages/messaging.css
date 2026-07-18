@@ -132,7 +132,7 @@
 }
 
 .message-workspace {
-    border-radius: var(--UC-RADIUS-MD);
+    border-radius: var(--UC-RADIUS-SM);
     display: grid;
     grid-template-columns: minmax(18rem, 22rem) minmax(0, 1fr);
     height: calc(100dvh - var(--UC-HEADER-HEIGHT) - var(--UC-SPACE-6) - 2.5rem);

@@ -67,6 +67,8 @@ Read these documents before related work:
 - Treat temporal data as one cross-project typography role. Dates, clock times, relative times, durations, weekday/date separators, date ranges, and lifecycle timestamps use `--UC-FONT-MONO` with tabular numerals, normal tracking, sentence case, and no forced uppercase. Prefer semantic `<time datetime="…">`; use `.uc-temporal`, `.uc-temporal-meta`, or `.uc-temporal-group` when the documented role requires it.
 - Do not introduce arbitrary colors, gradients, glows, glassmorphism, decorative shadows, or default pill buttons.
 - Portal screens should use borders and surface shifts, not shadows.
+- Every authenticated portal search uses the shared `uc-search-control uc-compact-search` contract from `public/css/components/forms.css`; do not recreate its height, padding, icon cell, focus, or placeholder treatment in page CSS.
+- Rectangular interface elements use `--UC-RADIUS-SM`. `0` is reserved for intentional square resets, while `50%` and `--UC-RADIUS-PILL` are reserved for genuine circles, dots, avatars, scrollbar thumbs, and slider geometry.
 - Preserve visible focus states, labels, validation feedback, touch targets, and responsive behavior.
 - Update `DESIGN.md` and `DESIGN_DRIFT_LOG.md` when a legitimate new visual pattern is introduced.
 
@@ -109,6 +111,7 @@ Use targeted verification first:
 - Compile touched EJS templates when editing views.
 - `npm run check:icons` for icon, SVG, placeholder-asset, or icon-accessibility changes.
 - `npm run check:temporal-typography` after changing visible dates, times, durations, relative-time labels, date ranges, temporal utilities, or related templates.
+- `npm run check:ui-consistency` after changing search controls, border radii, cards, panels, badges, or related templates.
 - Use `git diff --check` before finishing.
 
 Do not run database migrations, full test suites, dependency installs, or other high-impact commands unless the task needs them or the user approves.

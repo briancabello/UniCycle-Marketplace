@@ -21,7 +21,7 @@
     gap: 0;
     overflow: hidden;
     border: 0.5px solid var(--UC-BORDER-STRONG);
-    border-radius: var(--UC-RADIUS-MD);
+    border-radius: var(--UC-RADIUS-SM);
     background: var(--UC-BG-CARD);
     min-height: 0;
 }
@@ -213,7 +213,7 @@
 .trend-bars .trend-bar__fill {
     background: var(--UC-STATE-SUCCESS-BG);
     border: 0.5px solid var(--UC-ACCENT);
-    border-radius: var(--UC-RADIUS-SM) var(--UC-RADIUS-SM) 0 0;
+    border-radius: var(--UC-RADIUS-SM);
     min-height: 2px;
 }
 
@@ -259,7 +259,7 @@
     justify-content: space-between;
     gap: 0.9rem;
     padding: 1rem 1.15rem;
-    border-radius: var(--UC-RADIUS-MD);
+    border-radius: var(--UC-RADIUS-SM);
     background: var(--UC-BG-CARD);
     border: 0.5px solid var(--UC-BORDER);
     color: inherit;
@@ -356,7 +356,7 @@
     flex-shrink: 0;
     width: 2.9rem;
     height: 2.9rem;
-    border-radius: var(--UC-RADIUS-MD);
+    border-radius: var(--UC-RADIUS-SM);
     background: var(--stat-icon-bg, var(--UC-SURFACE));
     color: var(--stat-icon-fg, var(--UC-TEXT-MAIN));
     font-size: 1.2rem;
@@ -401,7 +401,7 @@
 .admin-dashboard-moderation {
     overflow: hidden;
     border: 0.5px solid var(--UC-BORDER-STRONG);
-    border-radius: var(--UC-RADIUS-MD);
+    border-radius: var(--UC-RADIUS-SM);
     background: var(--UC-BG-CARD);
 }
 
@@ -520,7 +520,7 @@
 /* ---------- Moderation queue panel ---------- */
 .admin-queue {
     padding: 0;
-    border-radius: var(--UC-RADIUS-MD);
+    border-radius: var(--UC-RADIUS-SM);
     /* Capped height + internal scroll so a long queue doesn't stretch the page.
        The ⋮ menus use a fixed Popper strategy (see dashboard.ejs) to escape this
        scroll container instead of being clipped. */
@@ -529,13 +529,13 @@
 }
 
 .admin-queue .list-group-item:first-child {
-    border-top-left-radius: var(--UC-RADIUS-MD);
-    border-top-right-radius: var(--UC-RADIUS-MD);
+    border-top-left-radius: var(--UC-RADIUS-SM);
+    border-top-right-radius: var(--UC-RADIUS-SM);
 }
 
 .admin-queue .list-group-item:last-child {
-    border-bottom-left-radius: var(--UC-RADIUS-MD);
-    border-bottom-right-radius: var(--UC-RADIUS-MD);
+    border-bottom-left-radius: var(--UC-RADIUS-SM);
+    border-bottom-right-radius: var(--UC-RADIUS-SM);
 }
 
 /* Bare ⋮ trigger: only the dots are visible; an invisible pseudo-element keeps
@@ -621,7 +621,7 @@
     padding: 3rem 1.5rem;
     background: var(--UC-BG-CARD);
     border: 1px dashed var(--UC-BORDER-STRONG);
-    border-radius: var(--UC-RADIUS-MD);
+    border-radius: var(--UC-RADIUS-SM);
 }
 
 .admin-empty--sm {
@@ -700,40 +700,6 @@
     flex: 1 1 24rem;
     max-width: 34rem;
     min-width: 16rem;
-}
-
-/* The border lives on the container; both children are borderless so the icon
-   never reads as its own boxed cell (no seam, especially on 0.5px dark borders). */
-.admin-user-search-control {
-    border: 0.5px solid var(--UC-CONTROL-BORDER);
-    border-radius: var(--UC-RADIUS-SM);
-    background: var(--UC-CONTROL-BG);
-    overflow: hidden;
-    transition: border-color var(--UC-MOTION-FAST) var(--UC-EASE-STANDARD);
-}
-
-.admin-user-search-control:focus-within {
-    border-color: var(--UC-CONTROL-BORDER-FOCUS);
-}
-
-.admin-user-search-control .input-group-text,
-.admin-user-search-control .form-control {
-    border: 0 !important;
-    background: transparent !important;
-    box-shadow: none !important;
-}
-
-.admin-user-search-control .input-group-text {
-    color: var(--UC-TEXT-MUTED);
-    padding-inline-end: 0.25rem;
-}
-
-.admin-user-search-control .form-control {
-    padding-inline-start: 0.4rem;
-}
-
-.admin-user-search-control .btn {
-    min-width: 5rem;
 }
 
 .admin-users-filters {
@@ -908,11 +874,6 @@
 }
 
 @media (max-width: 575.98px) {
-    .admin-user-search-control .btn {
-        min-width: auto;
-        padding-inline: 0.75rem;
-    }
-
     .admin-users-filters {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1080,7 +1041,7 @@
 .approval-change-grid {
     overflow: hidden;
     border: 0.5px solid var(--UC-BORDER);
-    border-radius: var(--UC-RADIUS-MD);
+    border-radius: var(--UC-RADIUS-SM);
     background: var(--UC-BG-CARD);
 }
 
@@ -1257,7 +1218,7 @@
 
 .approval-gallery-main {
     position: relative;
-    border-radius: var(--UC-RADIUS-MD);
+    border-radius: var(--UC-RADIUS-SM);
     overflow: hidden;
     background: var(--UC-SURFACE);
     border: 0.5px solid var(--UC-BORDER);
@@ -1353,7 +1314,7 @@
     grid-template-columns: 1fr 1fr;
     margin: 0 0 1.25rem;
     border: 0.5px solid var(--UC-BORDER);
-    border-radius: var(--UC-RADIUS-MD);
+    border-radius: var(--UC-RADIUS-SM);
     overflow: hidden;
 }
 
@@ -1437,7 +1398,7 @@
     gap: 0.75rem;
     padding: 0.85rem 1rem;
     background: var(--UC-SURFACE);
-    border-radius: var(--UC-RADIUS-MD);
+    border-radius: var(--UC-RADIUS-SM);
 }
 
 .approval-seller-avatar {

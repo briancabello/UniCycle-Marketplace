@@ -63,11 +63,11 @@
     </nav>
 
     <form action="<%= queueUrl %>" method="GET" class="admin-support-toolbar" aria-label="Filter support requests">
-        <label class="admin-support-search" for="supportQueueSearch">
-            <i class="bi bi-search" aria-hidden="true"></i>
-            <span class="visually-hidden">Search support requests</span>
-            <input id="supportQueueSearch" name="search" type="search" value="<%= filters.search %>" placeholder="Search reference, subject, or student" autocomplete="off">
-        </label>
+        <label class="visually-hidden" for="supportQueueSearch">Search support requests</label>
+        <div class="input-group uc-search-control uc-compact-search admin-support-search">
+            <span class="input-group-text" aria-hidden="true"><i class="bi bi-search" aria-hidden="true"></i></span>
+            <input id="supportQueueSearch" name="search" type="search" class="form-control" value="<%= filters.search %>" placeholder="Search reference, subject, or student" autocomplete="off">
+        </div>
         <label class="visually-hidden" for="supportStatusFilter">Status</label>
         <select id="supportStatusFilter" name="status" class="form-select">
             <option value="">All statuses</option>
