@@ -15,3 +15,9 @@
 ## Project Reference
 
 - [UniCycle PDF](UniCycle.pdf)
+
+## Design and Implementation
+
+- [Authenticated Portal UI Cleanup](PORTAL-UI-CLEANUP.md) — canonical audit,
+  cleanup, verification, and documentation workflow, including a reusable
+  cross-platform prompt.

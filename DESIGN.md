@@ -427,15 +427,21 @@ Filters and sort controls (My Listings pattern):
 
 Admin register variant (Manage Users and Categories pattern, updated 2026-07-11):
 
+- The portal breadcrumb is the visible route locator. Keep one visually hidden
+  semantic `h1`, remove repeated title/count headers, and place the collection's
+  primary creation action in the portal header.
 - Search, filters, and sort form one background-free control rail that uses the
   full content width. The table and pagination share the bordered register
   surface below it; do not wrap the control rail in a second card.
-- Search remains an explicit server-side GET form with a visible Search button;
-  Enter and submit produce a bookmarkable query. Preserve active Role, Status,
-  and Sort values as hidden fields.
+- Manage Users search remains an explicit server-side GET form with a
+  focus-preserving live enhancement and no visible Search button. Enter and the
+  no-JavaScript fallback still produce a bookmarkable query. Preserve active
+  Role, Status, and Sort values as hidden fields and keep the result count in an
+  `aria-live` visually hidden status.
 - Role, Status, and Sort share the same borderless `.uc-sort-toggle` treatment.
-  Their link-based dropdowns apply immediately and preserve the other query
-  values. There is no shared Apply button.
+  Their link-based dropdowns apply immediately, preserve the other query values,
+  and use the shared compact menu/option contract with medium inactive labels
+  and a semibold selected label. There is no shared Apply button.
 - Merge only data that answers the same question: Access owns role + account
   status. Contact stays email-only, Joined keeps its own date column, and
   Listings shows one total count. Do not repeat the column meaning beneath the
@@ -449,6 +455,10 @@ Admin register variant (Manage Users and Categories pattern, updated 2026-07-11)
   matches repository order. Search, filter, and sort apply immediately to the
   rendered Administrator rows with no Search, Apply, or Reset button and no
   route-query contract.
+- Manage Users quick Role and Status commands require an impact-specific
+  confirmation before the existing POST. Edit uses one centered User Details
+  surface with Account, Address, and Password sections and keeps Save Changes
+  disabled until a serialized editable value differs from its rendered state.
 - Categories is an Administrator-managed taxonomy, not a moderation queue. The
   portal breadcrumb is its visible page locator; do not repeat a Categories
   heading or management subtitle inside the route. Add Category belongs in the
@@ -1005,6 +1015,7 @@ Target WCAG 2.2 AA where applicable.
 - Add a design-drift entry when correcting a recurring design mistake.
 - Do not interpret "make it modern" as permission to add gradients, oversized cards, glows, glassmorphism, or excessive rounding.
 - Do not change routes, form field names, auth behavior, database schema, or API contracts for styling work.
+- For authenticated page cleanup, follow `docs/PORTAL-UI-CLEANUP.md` and inspect the exact named reference implementation before editing. Do not approximate shared measurements in page CSS.
 
 ## 22. Design Review Checklist
 
@@ -1052,7 +1063,7 @@ Each entry must include:
 - Standard input height: `--UC-CONTROL-HEIGHT-LG`, 2.9rem.
 - Standard component radius: `--UC-RADIUS-SM` for every rectangular interface element.
 - Standard card treatment: border, card surface, no shadow in portal.
-- Standard border: 1px solid `--UC-BORDER`.
+- Standard border: 0.5px solid `--UC-BORDER`; retain 1px only for documented dashed decorative boundaries.
 - Shadow policy: none in portal; public paper effects only when documented.
 - Focus ring: `--UC-FOCUS-RING`, visible outline.
 - Main layout width: 1180px portal, 1360px public landing shell.

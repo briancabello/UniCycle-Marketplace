@@ -1,14 +1,7 @@
-<div class="uc-page-header">
-    <div>
-        <h1 class="h2 fw-bold mb-0">Manage Users</h1>
-        <p class="text-muted small mb-0" id="adminUsersCount">
-            Showing <%= users.length %> of <%= pagination.total %> user<%= pagination.total !== 1 ? 's' : '' %>.
-        </p>
-    </div>
-    <a href="/admin/users/create" class="btn btn-uc-main px-4">
-        <i class="bi bi-person-plus me-2" aria-hidden="true"></i>Add User
-    </a>
-</div>
+<h1 class="visually-hidden">Manage Users</h1>
+<span class="visually-hidden" id="adminUsersCount" aria-live="polite">
+    Showing <%= users.length %> of <%= pagination.total %> user<%= pagination.total !== 1 ? 's' : '' %>.
+</span>
 
 <%
     const currentRole = filters.role || '';
@@ -54,13 +47,13 @@
                 <button type="button" class="btn uc-sort-toggle admin-user-filter-toggle" data-bs-toggle="dropdown" aria-expanded="false"
                         aria-label="Filter by role: <%= roleLabels[currentRole] %>">
                     <span class="admin-user-filter-label">Role</span>
-                    <span><%= roleLabels[currentRole] %></span>
+                    <span class="uc-sort-value"><%= roleLabels[currentRole] %></span>
                     <i class="bi bi-chevron-down" aria-hidden="true"></i>
                 </button>
-                <ul class="dropdown-menu dropdown-menu-end">
+                <ul class="dropdown-menu dropdown-menu-end uc-compact-filter-menu">
                     <% Object.entries(roleLabels).forEach(([value, label]) => { %>
                         <li>
-                            <a class="dropdown-item <%= currentRole === value ? 'active' : '' %>"
+                            <a class="dropdown-item uc-compact-filter-option <%= currentRole === value ? 'active' : '' %>"
                                href="<%= buildUsersUrl({ role: value }) %>">
                                 <%= label %>
                             </a>
@@ -73,13 +66,13 @@
                 <button type="button" class="btn uc-sort-toggle admin-user-filter-toggle" data-bs-toggle="dropdown" aria-expanded="false"
                         aria-label="Filter by status: <%= statusLabels[currentStatus] %>">
                     <span class="admin-user-filter-label">Status</span>
-                    <span><%= statusLabels[currentStatus] %></span>
+                    <span class="uc-sort-value"><%= statusLabels[currentStatus] %></span>
                     <i class="bi bi-chevron-down" aria-hidden="true"></i>
                 </button>
-                <ul class="dropdown-menu dropdown-menu-end">
+                <ul class="dropdown-menu dropdown-menu-end uc-compact-filter-menu">
                     <% Object.entries(statusLabels).forEach(([value, label]) => { %>
                         <li>
-                            <a class="dropdown-item <%= currentStatus === value ? 'active' : '' %>"
+                            <a class="dropdown-item uc-compact-filter-option <%= currentStatus === value ? 'active' : '' %>"
                                href="<%= buildUsersUrl({ accountStatus: value }) %>">
                                 <%= label %>
                             </a>
@@ -92,13 +85,13 @@
                 <button type="button" class="btn uc-sort-toggle admin-user-filter-toggle" data-bs-toggle="dropdown" aria-expanded="false"
                         aria-label="Sort users: <%= sortLabels[currentSort] %>">
                     <span class="admin-user-filter-label">Sort by</span>
-                    <span><%= sortLabels[currentSort] %></span>
+                    <span class="uc-sort-value"><%= sortLabels[currentSort] %></span>
                     <i class="bi bi-chevron-down" aria-hidden="true"></i>
                 </button>
-                <ul class="dropdown-menu dropdown-menu-end">
+                <ul class="dropdown-menu dropdown-menu-end uc-compact-filter-menu">
                     <% Object.entries(sortLabels).forEach(([value, label]) => { %>
                         <li>
-                            <a class="dropdown-item <%= currentSort === value ? 'active' : '' %>"
+                            <a class="dropdown-item uc-compact-filter-option <%= currentSort === value ? 'active' : '' %>"
                                href="<%= buildUsersUrl({ sort: value }) %>">
                                 <%= label %>
                             </a>
@@ -132,9 +125,8 @@
                 <% if (users.length === 0) { %>
                     <tr>
                         <td colspan="6" class="text-center py-5">
-                            <p class="fw-bold mb-1">No users match these filters</p>
-                            <p class="text-muted small mb-3">Try a different search, role, or status.</p>
-                            <a href="/admin/users" class="btn btn-sm btn-uc-subtle">Clear filters</a>
+                            <p class="fw-bold mb-1">No matching users</p>
+                            <p class="text-muted small mb-0">Try another name, email, username, role, or status.</p>
                         </td>
                     </tr>
                 <% } %>
@@ -199,12 +191,12 @@
                                 <ul class="dropdown-menu dropdown-menu-end admin-action-menu uc-action-menu">
                                     <li>
                                         <a class="dropdown-item" href="/profile/user/<%= u._id %>">
-                                            <i class="bi bi-eye" aria-hidden="true"></i>View Profile
+                                            <i class="bi bi-eye" aria-hidden="true"></i>View profile
                                         </a>
                                     </li>
                                     <li>
                                         <a class="dropdown-item" href="/admin/users/<%= u._id %>/edit">
-                                            <i class="bi bi-pencil-square" aria-hidden="true"></i>Edit User
+                                            <i class="bi bi-pencil-square" aria-hidden="true"></i>Edit user
                                         </a>
                                     </li>
                                     <% if (isSelf) { %>
@@ -214,38 +206,46 @@
                                         <li><hr class="dropdown-divider"></li>
                                         <% if (u.role === 'student') { %>
                                             <li>
-                                                <form action="/admin/users/<%= u._id %>/role" method="POST">
+                                                <form action="/admin/users/<%= u._id %>/role" method="POST"
+                                                      data-user-change-form data-user-name="<%= u.firstName %> <%= u.lastName %>"
+                                                      data-change-type="role" data-target-value="admin">
                                                     <input type="hidden" name="role" value="admin">
                                                     <button type="submit" class="dropdown-item">
-                                                        <i class="bi bi-shield-check" aria-hidden="true"></i>Make Admin
+                                                        <i class="bi bi-shield-check" aria-hidden="true"></i>Make admin
                                                     </button>
                                                 </form>
                                             </li>
                                         <% } else { %>
                                             <li>
-                                                <form action="/admin/users/<%= u._id %>/role" method="POST">
+                                                <form action="/admin/users/<%= u._id %>/role" method="POST"
+                                                      data-user-change-form data-user-name="<%= u.firstName %> <%= u.lastName %>"
+                                                      data-change-type="role" data-target-value="student">
                                                     <input type="hidden" name="role" value="student">
                                                     <button type="submit" class="dropdown-item">
-                                                        <i class="bi bi-person" aria-hidden="true"></i>Make Student
+                                                        <i class="bi bi-person" aria-hidden="true"></i>Make student
                                                     </button>
                                                 </form>
                                             </li>
                                         <% } %>
                                         <% if (u.accountStatus === 'Active') { %>
                                             <li>
-                                                <form action="/admin/users/<%= u._id %>/status" method="POST">
+                                                <form action="/admin/users/<%= u._id %>/status" method="POST"
+                                                      data-user-change-form data-user-name="<%= u.firstName %> <%= u.lastName %>"
+                                                      data-change-type="status" data-target-value="Blocked">
                                                     <input type="hidden" name="accountStatus" value="Blocked">
                                                     <button type="submit" class="dropdown-item text-danger">
-                                                        <i class="bi bi-lock" aria-hidden="true"></i>Block User
+                                                        <i class="bi bi-lock" aria-hidden="true"></i>Block user
                                                     </button>
                                                 </form>
                                             </li>
                                         <% } else { %>
                                             <li>
-                                                <form action="/admin/users/<%= u._id %>/status" method="POST">
+                                                <form action="/admin/users/<%= u._id %>/status" method="POST"
+                                                      data-user-change-form data-user-name="<%= u.firstName %> <%= u.lastName %>"
+                                                      data-change-type="status" data-target-value="Active">
                                                     <input type="hidden" name="accountStatus" value="Active">
                                                     <button type="submit" class="dropdown-item">
-                                                        <i class="bi bi-unlock" aria-hidden="true"></i>Make Active
+                                                        <i class="bi bi-unlock" aria-hidden="true"></i>Make active
                                                     </button>
                                                 </form>
                                             </li>
@@ -255,7 +255,7 @@
                                             <button type="button" class="dropdown-item text-danger"
                                                     data-bs-toggle="modal"
                                                     data-bs-target="#deleteUserModal-<%= u._id %>">
-                                                <i class="bi bi-trash" aria-hidden="true"></i>Delete User
+                                                <i class="bi bi-trash" aria-hidden="true"></i>Delete user
                                             </button>
                                         </li>
                                     <% } %>
@@ -285,6 +285,37 @@
 </section>
 
 <div id="adminUserModals">
+    <div class="modal fade" id="confirmUserAccessModal" tabindex="-1"
+         aria-labelledby="confirmUserAccessTitle" aria-describedby="confirmUserAccessDescription"
+         aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header border-0 pb-3 d-flex align-items-center gap-3">
+                    <div class="modal-action-icon flex-shrink-0" id="confirmUserAccessIconBox">
+                        <i class="bi bi-person-check fs-5" id="confirmUserAccessIcon" aria-hidden="true"></i>
+                    </div>
+                    <div>
+                        <h5 class="modal-title fw-bold" id="confirmUserAccessTitle">Confirm user access change</h5>
+                        <p class="text-muted small mb-0" id="confirmUserAccessName"></p>
+                    </div>
+                </div>
+                <div class="modal-divider"></div>
+                <div class="modal-body py-4" id="confirmUserAccessDescription">
+                    <p class="mb-2" id="confirmUserAccessImpact"></p>
+                    <p class="text-muted small mb-0" id="confirmUserAccessNote"></p>
+                </div>
+                <div class="modal-divider"></div>
+                <div class="modal-footer border-0 pt-4 pb-3 d-flex justify-content-end align-items-center gap-2">
+                    <button type="button" class="btn btn-uc-subtle px-4" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-uc-main px-4" id="confirmUserAccessChange">
+                        <i class="bi bi-check-lg me-2" aria-hidden="true"></i>
+                        <span>Confirm change</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
 <% users.forEach(u => { %>
     <div class="modal fade" id="deleteUserModal-<%= u._id %>" tabindex="-1"
          aria-labelledby="deleteUserModalLabel-<%= u._id %>" aria-hidden="true"
@@ -334,6 +365,57 @@
 <script>
 document.addEventListener('DOMContentLoaded', () => {
     const SURFACE = '.admin-users-surface';
+    let pendingUserChangeForm = null;
+
+    function configureUserChangeModal(form) {
+        const name = form.dataset.userName;
+        const changeType = form.dataset.changeType;
+        const targetValue = form.dataset.targetValue;
+        const isPromotion = changeType === 'role' && targetValue === 'admin';
+        const isDemotion = changeType === 'role' && targetValue === 'student';
+        const isBlocking = changeType === 'status' && targetValue === 'Blocked';
+        const isRestrictive = isDemotion || isBlocking;
+
+        const title = isPromotion
+            ? 'Make user an administrator?'
+            : isDemotion
+                ? 'Make user a student?'
+                : isBlocking
+                    ? 'Block user?'
+                    : 'Make user active?';
+        const impact = isPromotion
+            ? 'This grants Administrator access using the default Administrator staff classification.'
+            : isDemotion
+                ? 'This removes staff access and returns the account to the Student role.'
+                : isBlocking
+                    ? 'This prevents the user from accessing their account until an Administrator makes it active.'
+                    : 'This restores account access using the user’s current role and permissions.';
+        const note = isPromotion
+            ? 'You can refine staff access from Edit user after confirming.'
+            : 'The server will prevent this change if it would remove the last active Administrator.';
+
+        document.getElementById('confirmUserAccessTitle').textContent = title;
+        document.getElementById('confirmUserAccessName').textContent = name;
+        document.getElementById('confirmUserAccessImpact').textContent = impact;
+        document.getElementById('confirmUserAccessNote').textContent = note;
+
+        const iconBox = document.getElementById('confirmUserAccessIconBox');
+        const icon = document.getElementById('confirmUserAccessIcon');
+        const confirmButton = document.getElementById('confirmUserAccessChange');
+        iconBox.classList.toggle('modal-action-icon', !isRestrictive);
+        iconBox.classList.toggle('modal-alert-icon', isRestrictive);
+        icon.className = `bi ${isPromotion ? 'bi-shield-check' : isDemotion ? 'bi-person' : isBlocking ? 'bi-lock' : 'bi-unlock'} fs-5`;
+        confirmButton.classList.toggle('btn-uc-main', !isRestrictive);
+        confirmButton.classList.toggle('btn-danger', isRestrictive);
+        confirmButton.querySelector('i').className = `bi ${isRestrictive ? 'bi-exclamation-triangle' : 'bi-check-lg'} me-2`;
+        confirmButton.querySelector('span').textContent = isPromotion
+            ? 'Make administrator'
+            : isDemotion
+                ? 'Make student'
+                : isBlocking
+                    ? 'Block user'
+                    : 'Make active';
+    }
 
     // Re-bind the row ⋮ menus (fixed Popper) after a table swap.
     function initRowMenus(scope) {
@@ -389,6 +471,14 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     document.addEventListener('click', (e) => {
+        if (e.target.closest('#confirmUserAccessChange') && pendingUserChangeForm) {
+            const form = pendingUserChangeForm;
+            pendingUserChangeForm = null;
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('confirmUserAccessModal')).hide();
+            form.submit();
+            return;
+        }
+
         // Filters / sort / reset / pagination → AJAX in place (no flash).
         const navLink = e.target.closest(
             '.admin-users-filters .dropdown-item, .admin-users-reset, .admin-users-pagination a'
@@ -404,6 +494,16 @@ document.addEventListener('DOMContentLoaded', () => {
         if (e.target.closest('a, button, .dropdown-menu')) return;
         const row = e.target.closest('tr[data-user-id]');
         if (row) window.location.href = `/profile/user/${row.getAttribute('data-user-id')}`;
+    });
+
+    document.addEventListener('submit', (e) => {
+        const form = e.target.closest('form[data-user-change-form]');
+        if (!form) return;
+
+        e.preventDefault();
+        pendingUserChangeForm = form;
+        configureUserChangeModal(form);
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('confirmUserAccessModal')).show();
     });
 });
 </script>

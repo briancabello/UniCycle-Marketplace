@@ -1,20 +1,18 @@
-<div class="row justify-content-center">
-    <div class="col-lg-9">
+<section class="admin-user-form-shell" aria-labelledby="admin-user-form-title">
+    <h1 id="admin-user-form-title" class="visually-hidden">
+        <%= mode === 'create' ? 'Create User' : 'Edit User' %>
+    </h1>
 
-        <div class="uc-page-header">
-            <div>
-                <h2 class="fw-bold mb-0">
-                    <%= mode === 'create' ? 'Create User' : 'Edit User' %>
-                </h2>
-                <p class="text-muted small mb-0">
-                    <%= mode === 'create' ? 'Add a student or admin account.' : 'Update account details and access.' %>
-                </p>
-        </div>
+    <div class="ux-card admin-user-form-surface p-0">
+        <header class="admin-user-form-head">
+            <h2>User Details</h2>
+            <p><%= mode === 'create' ? 'Create an account and define its marketplace access.' : 'Update account information, access, and credentials.' %></p>
+        </header>
 
-        <div class="ux-card">
-            <form action="<%= formAction %>" method="POST" class="needs-validation" id="adminUserForm" novalidate>
-
-                <h6 class="fw-bold text-muted mb-3">Account</h6>
+        <form action="<%= formAction %>" method="POST" class="needs-validation" id="adminUserForm" data-mode="<%= mode %>" novalidate>
+            <div class="admin-user-form-body">
+                <section class="admin-user-form-section" aria-labelledby="admin-user-account-heading">
+                    <h3 id="admin-user-account-heading">Account</h3>
 
                 <div class="row g-3 mb-4">
                     <div class="col-md-5">
@@ -97,9 +95,10 @@
                               placeholder="Short profile bio..."><%= formData.bio || '' %></textarea>
                 </div>
 
-                <hr class="my-4">
+                </section>
 
-                <h6 class="fw-bold text-muted mb-3">Address</h6>
+                <section class="admin-user-form-section" aria-labelledby="admin-user-address-heading">
+                    <h3 id="admin-user-address-heading">Address</h3>
 
                 <div class="mb-3">
                     <label class="form-label" for="adminStreet">Street Address</label>
@@ -133,11 +132,12 @@
                     </div>
                 </div>
 
-                <hr class="my-4">
+                </section>
 
-                <h6 class="fw-bold text-muted mb-3">
-                    <%= mode === 'create' ? 'Password' : 'Reset Password (Optional)' %>
-                </h6>
+                <section class="admin-user-form-section" aria-labelledby="admin-user-password-heading">
+                    <h3 id="admin-user-password-heading">
+                        <%= mode === 'create' ? 'Password' : 'Reset Password (Optional)' %>
+                    </h3>
 
                 <div class="row g-3 mb-4">
                     <div class="col-md-6">
@@ -160,17 +160,19 @@
                     </div>
                 </div>
 
-                <div class="d-flex justify-content-end gap-2">
-                    <a href="/admin/users" class="btn btn-uc-subtle px-4">Cancel</a>
-                    <button type="submit" class="btn btn-uc-main px-4">
-                        <i class="bi bi-check-lg me-1" aria-hidden="true"></i>
-                        <%= mode === 'create' ? 'Create User' : 'Save Changes' %>
-                    </button>
-                </div>
-            </form>
-        </div>
+                </section>
+            </div>
+
+            <footer class="admin-user-form-actions">
+                <a href="/admin/users" class="btn btn-uc-subtle px-4">Cancel</a>
+                <button type="submit" class="btn btn-uc-main px-4" id="saveUserChanges">
+                    <i class="bi bi-check-lg me-2" aria-hidden="true"></i>
+                    <%= mode === 'create' ? 'Create User' : 'Save Changes' %>
+                </button>
+            </footer>
+        </form>
     </div>
-</div>
+</section>
 
 <script>
     (() => {
@@ -183,6 +185,8 @@
         const roleInput = document.getElementById('adminRole');
         const staffRoleField = document.getElementById('staffRoleField');
         const staffRoleInput = document.getElementById('adminStaffRole');
+        const saveButton = document.getElementById('saveUserChanges');
+        const isEditMode = form.dataset.mode === 'edit';
 
         const syncStaffRole = () => {
             const isAdmin = roleInput.value === 'admin';
@@ -238,5 +242,17 @@
         confirmPasswordInput.addEventListener('input', validatePasswordMatch);
         roleInput.addEventListener('change', syncStaffRole);
         syncStaffRole();
+
+        if (isEditMode && saveButton) {
+            const serializeForm = () => JSON.stringify(Array.from(new FormData(form).entries()));
+            const initialFormState = serializeForm();
+            const updateSaveState = () => {
+                saveButton.disabled = serializeForm() === initialFormState;
+            };
+
+            form.addEventListener('input', updateSaveState);
+            form.addEventListener('change', updateSaveState);
+            updateSaveState();
+        }
     })();
 </script>

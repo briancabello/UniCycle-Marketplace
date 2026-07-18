@@ -4,6 +4,42 @@ Date: 2026-07-07
 
 This log records recurring visual inconsistencies and the permanent rules added to prevent them from returning.
 
+## Manage Users breadcrumb, controls, and form drift
+
+Date: 2026-07-18
+Component/page: Administrator Manage Users register and Create/Edit User.
+
+Observed inconsistency:
+Manage Users repeated the portal breadcrumb with a visible route heading, count,
+and Add User action. Its filters predated the shared compact dropdown option
+hierarchy, register action triggers were smaller than the documented touch
+target, quick access mutations submitted immediately, and Create/Edit used a
+malformed loose header/card wrapper with no no-change protection.
+
+Root cause:
+The page remained the historical source of several newer shared patterns, but it
+had not been migrated to the breadcrumb-led collection and consolidated form
+contracts established by later Administrator cleanup work.
+
+Correction:
+Moved Add User to the portal header, retained only a visually hidden `h1` and
+live result count, reused the canonical search and compact filter contracts,
+normalized the action target to 44px, and added one impact-specific confirmation
+for quick role/status changes. Consolidated Create/Edit into one centered User
+Details surface and disabled Edit submission until a value changes.
+
+Permanent rule:
+Manage Users is the searchable six-column Administrator register reference. It
+uses breadcrumb-led route context, a background-free live control rail, shared
+compact filter menus, 44px actions, confirmed access mutations, and one
+border-defined Create/Edit form surface. Student surfaces remain out of scope.
+
+Files affected:
+`views/admin/users.ejs`, `views/admin/user-form.ejs`,
+`views/partials/portal-header.ejs`, `public/css/pages/admin.css`, `DESIGN.md`,
+`.interface-design/system.md`, `docs/ADMIN-TABLE-PATTERN.md`,
+`docs/SEARCH-AND-FILTERS-PATTERN.md`, and `docs/CHANGELOG-UX.md`.
+
 ## Portal search and rectangular-radius drift
 
 Date: 2026-07-18
@@ -2444,12 +2480,12 @@ domain, inflated statistics logic, and required product wording to translate a
 database value instead of expressing one lifecycle consistently.
 
 Correction:
-Added idempotent migration 009 to normalize Proposed and Hidden records to
-Inactive, reduce the enum to Active/Inactive, and remove the retired category
-pending-review columns. Updated domain constants, repositories, forms,
+Added and executed idempotent migration 009 to normalize Proposed and Hidden
+records to Inactive, reduce the enum to Active/Inactive, and remove the retired
+category pending-review columns. Updated domain constants, repositories, forms,
 statistics, tests, and documentation to use the same two states. A read-only
-audit confirmed the local database has no pending category edits, so approved
-category values remain intact while eight Proposed rows become Inactive.
+audit confirmed the local database had no pending category edits, so approved
+category values remained intact while six Proposed rows became Inactive.
 
 Rule updated:
 Active and Inactive are the complete category lifecycle across UI, application,
@@ -2460,6 +2496,39 @@ workflow and schema design.
 Files affected:
 `database/schema.sql`, `database/migrate.js`, migration 009, category domain and
 repository files, Admin Statistics, category views/tests, and design-system docs.
+
+## Authenticated portal cleanup workflow documentation (2026-07-18)
+
+Date: 2026-07-18
+Component/page: Cross-project authenticated Student and Administrator portals.
+
+Observed inconsistency:
+Repeated cleanup requests had to restate the same boundaries for route headings,
+reference-panel spacing, shared search controls, dropdown typography, hairline
+borders, small radii, internal scrolling, no-change submission, and Student versus
+Administrator scope.
+
+Root cause:
+The durable component rules existed across the design system and individual drift
+entries, but there was no single operational sequence an agent could follow or a
+portable prompt the user could reuse on another platform.
+
+Correction:
+Added `docs/PORTAL-UI-CLEANUP.md` as the canonical inspect-first cleanup playbook
+and linked it from `AGENTS.md`, `DESIGN.md`, `.interface-design/system.md`, and the
+documentation index. The playbook defines scope, implementation order, shared
+contracts, behavior protections, documentation requirements, targeted
+verification, and a copy-paste prompt.
+
+Permanent rule:
+Authenticated cleanup work follows the playbook. Inspect the actual target and
+reference before editing, keep Student and Administrator mutations explicitly
+scoped, reuse shared contracts instead of numeric approximations, preserve
+behavior, and record only durable patterns.
+
+Files affected:
+`docs/PORTAL-UI-CLEANUP.md`, `docs/README.md`, `AGENTS.md`, `DESIGN.md`,
+`.interface-design/system.md`, and `DESIGN_DRIFT_LOG.md`.
 
 ## Administrator Categories minimal live-search toolbar (2026-07-18)
 

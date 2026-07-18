@@ -348,14 +348,18 @@ row carries four or more actions.
 - **Control rail + register:** search, filters, and sort occupy one
   background-free full-width rail. The table and pagination share the
   `.ux-card` below it; do not add a second card around the controls.
-- **Header:** route title + result count on the left, one primary creation action
-  on the right. Do not add a Back button when the portal sidebar already owns
-  navigation.
-- **Search:** explicit GET form with a visible Search button. Search preserves
-  the active filter/sort values through hidden fields.
+- **Header:** the portal breadcrumb owns the visible route title and Add User
+  lives in the portal header. Retain one visually hidden `h1` and one visually
+  hidden live result count. Do not add a repeated title/count block or Back
+  button when the portal shell already owns navigation.
+- **Search:** explicit GET form enhanced into focus-preserving live search with
+  no visible Search button. Search preserves active filter/sort values through
+  hidden fields and keeps a full-navigation fallback.
 - **Filters:** Role, Status, and Sort all use the My Listings borderless
-  `.uc-sort-toggle` pattern. Selecting an option applies it immediately and
-  keeps the remaining search/filter state. No Apply button.
+  `.uc-sort-toggle` pattern plus `uc-compact-filter-menu` and
+  `uc-compact-filter-option`. Selecting an option applies it immediately and
+  keeps the remaining search/filter state. No Apply button. Inactive options
+  are medium weight and the selected option is semibold.
 - **Six-column model:** User; Contact; Access (role + account status); Listings
   (one total count); Joined; Actions. Contact and Joined answer different admin
   questions, so keeping the date separate produces cleaner row rhythm. The
@@ -364,8 +368,13 @@ row carries four or more actions.
   a stable vertical measure instead of appearing stranded against the left edge.
 - **Action menu:** a 44px `⋮` button with a row-specific accessible name opens
   worded actions in priority order. Destructive actions stay last and retain
-  confirmation. Use fixed Popper strategy so the menu escapes
-  `.table-responsive` clipping.
+  confirmation. Quick role and account-status changes also require an
+  impact-specific confirmation before their existing POST. Use fixed Popper
+  strategy so the menu escapes `.table-responsive` clipping.
+- **Create/Edit:** one centered, border-defined User Details surface contains
+  Account, Address, and Password sections with one bordered action footer. Do
+  not repeat the route heading inside the page. Edit keeps Save Changes disabled
+  until the serialized editable values differ from the rendered state.
 - **Responsive:** the toolbar stacks before the table. On small screens Role,
   Status, and Sort form a two-column control grid; only the table scrolls
   horizontally, never the page.

@@ -3,6 +3,23 @@
 Running log of the portal/admin UX rebuild. Newest first.
 Companion docs: `docs/UX-REBUILD-PLAN.md`, `docs/ADMIN-FINALIZATION-PLAN.md`, `DESIGN_DRIFT_LOG.md`.
 
+## 2026-07-18 — Manage Users cleanup
+
+- Removed the repeated Manage Users heading/count block and moved Add User into
+  the Administrator portal header; the result count remains an assistive live
+  status for AJAX updates.
+- Kept the existing server-backed live search, Role/Status filtering, sorting,
+  pagination, row navigation, permissions, and full-navigation fallback.
+- Reused the canonical compact filter menu/option hierarchy, tokenized toolbar
+  spacing, neutral reset treatment, sentence-case action commands, and 44px
+  register action target.
+- Added one impact-specific confirmation modal for quick role and account-status
+  changes while preserving the existing POST endpoints and delete modal.
+- Rebuilt Create/Edit User as one centered User Details surface with Account,
+  Address, and Password sections, a bordered action footer, and disabled
+  no-change Edit submission.
+- No Student template, route, or behavior changed.
+
 ## 2026-07-18 — Administrator Categories direct-management cleanup
 
 - Removed the obsolete New/Edit review flags, legacy Approve/Reject actions,

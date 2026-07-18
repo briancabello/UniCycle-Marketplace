@@ -24,6 +24,7 @@ Read these documents before related work:
 - Brand foundation: `BrandGuidelines.md`
 - Current design audit: `DESIGN_AUDIT.md`
 - Design drift log: `DESIGN_DRIFT_LOG.md`
+- Authenticated portal cleanup workflow: `docs/PORTAL-UI-CLEANUP.md`
 - Theme overview: `docs/THEME-SYSTEM.md`
 - Icon and SVG system: `docs/ICON-SYSTEM.md`
 - Trust, Support, Reports, and Appeals roadmap: `docs/TRUST-SUPPORT-ROADMAP.md`
@@ -52,9 +53,9 @@ Read these documents before related work:
 
 - The marketplace taxonomy is Administrator-managed. `STAFF_PERMISSIONS.MANAGE_CATEGORIES` belongs only to the Administrator staff role.
 - Public and student users may browse Active categories and their listings, but they cannot create categories or submit category edits.
-- Authorized category creation and edits are applied directly as Active or Hidden; do not create new Proposed categories or Pending Review category changes.
-- The separate category-proposals queue is retired. Historical Proposed/Pending Review records remain reviewable from the Administrator Categories register until the database backlog is resolved.
-- Do not remove the legacy category status/pending columns or notification types without first confirming that no historical records or notifications still depend on them and obtaining approval for the schema change.
+- Authorized category creation and edits are applied directly as Active or Inactive; do not create Proposed categories or Pending Review category changes.
+- The separate category-proposals queue and its pending-review fields are retired. Migration 009 normalized the historical backlog to Inactive and reduced persistence to the Active/Inactive lifecycle.
+- Do not restore Proposed, Hidden, category pending-review fields, or category approval/rejection actions without an approved submission workflow and schema design.
 
 ## UI and Design Rules
 
@@ -69,6 +70,7 @@ Read these documents before related work:
 - Portal screens should use borders and surface shifts, not shadows.
 - Every authenticated portal search uses the shared `uc-search-control uc-compact-search` contract from `public/css/components/forms.css`; do not recreate its height, padding, icon cell, focus, or placeholder treatment in page CSS.
 - Rectangular interface elements use `--UC-RADIUS-SM`. `0` is reserved for intentional square resets, while `50%` and `--UC-RADIUS-PILL` are reserved for genuine circles, dots, avatars, scrollbar thumbs, and slider geometry.
+- When asked to clean up or redesign an authenticated page, follow `docs/PORTAL-UI-CLEANUP.md`: audit the real route and its named reference first, keep student/admin implementation boundaries explicit, reuse shared contracts, preserve behavior, and document durable patterns instead of adding one-off page rules.
 - Preserve visible focus states, labels, validation feedback, touch targets, and responsive behavior.
 - Update `DESIGN.md` and `DESIGN_DRIFT_LOG.md` when a legitimate new visual pattern is introduced.
 

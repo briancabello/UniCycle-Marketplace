@@ -20,10 +20,11 @@ Companion docs: `ADMIN-TABLE-PATTERN.md` (tables), `MESSAGES-PATTERN.md`
    same classes everywhere — never restyle them per page.
 2. **Border on the container, not the parts.** A search field is one bordered
    box with an icon inside — never an icon chip welded to an input.
-3. **Muted label, plain value.** "Sort by" / "Role" is muted; the current value
-   uses normal text colour. Same for every filter, so they read as a set.
-4. **Colour is quiet.** Controls are neutral; only the active menu item and a
-   destructive reset carry colour.
+3. **Muted label, semibold value.** "Sort by" / "Role" is muted; the current
+   value uses normal text colour at semibold weight. Same for every filter, so
+   they read as a set.
+4. **Colour is quiet.** Controls and reset remain neutral; only the active menu
+   item carries the selected-state tint.
 5. **Live where it helps.** For server-filtered lists, update in place (AJAX)
    instead of a full reload — but never at the cost of losing input focus.
 
@@ -34,35 +35,35 @@ Companion docs: `ADMIN-TABLE-PATTERN.md` (tables), `MESSAGES-PATTERN.md`
 Markup — a Bootstrap input-group with the shared control class:
 
 ```html
-<div class="input-group admin-user-search-control">
+<div class="input-group uc-search-control uc-compact-search">
   <span class="input-group-text" aria-hidden="true"><i class="bi bi-search"></i></span>
   <input type="search" id="…Search" class="form-control"
          placeholder="Search …" aria-label="Search …" autocomplete="off">
 </div>
 ```
 
-CSS (`public/css/pages/admin.css`) — the border lives on the **container**;
-both children are borderless and transparent so the icon never reads as its own
-boxed cell (critical on 0.5px borders in dark mode):
+CSS (`public/css/components/forms.css`) — the shared component owns the border,
+44px height, padding, icon placement, focus, clear-control, and placeholder
+treatment. Page CSS may define outer width and placement only:
 
 ```css
-.admin-user-search-control {
+.uc-search-control {
   border: 0.5px solid var(--UC-CONTROL-BORDER);   /* 0.5px hairline, control border */
   border-radius: var(--UC-RADIUS-SM);
   background: var(--UC-CONTROL-BG);
   overflow: hidden;
   transition: border-color var(--UC-MOTION-FAST) var(--UC-EASE-STANDARD);
 }
-.admin-user-search-control:focus-within { border-color: var(--UC-CONTROL-BORDER-FOCUS); }
+.uc-search-control:focus-within { border-color: var(--UC-CONTROL-BORDER-FOCUS); }
 
-.admin-user-search-control .input-group-text,
-.admin-user-search-control .form-control {
+.uc-search-control .input-group-text,
+.uc-search-control .form-control {
   border: 0 !important;
   background: transparent !important;
   box-shadow: none !important;                    /* kill the Bootstrap focus ring */
 }
-.admin-user-search-control .input-group-text { color: var(--UC-TEXT-MUTED); padding-inline-end: 0.25rem; }
-.admin-user-search-control .form-control     { padding-inline-start: 0.4rem; }
+.uc-compact-search .input-group-text,
+.uc-compact-search .form-control { min-height: var(--UC-TOUCH-TARGET); }
 ```
 
 Rules of thumb:
@@ -87,13 +88,13 @@ shape so their labels line up in colour and weight:
           data-bs-toggle="dropdown" aria-expanded="false"
           aria-label="Sort …: <current value>">
     <span class="admin-user-filter-label">Sort by</span>   <!-- muted label -->
-    <span><%= currentValueLabel %></span>                  <!-- plain value -->
+    <span class="uc-sort-value"><%= currentValueLabel %></span>
     <i class="bi bi-chevron-down" aria-hidden="true"></i>
   </button>
-  <ul class="dropdown-menu dropdown-menu-end">
+  <ul class="dropdown-menu dropdown-menu-end uc-compact-filter-menu">
     <% Object.entries(options).forEach(([value, label]) => { %>
       <li>
-        <a class="dropdown-item <%= current === value ? 'active' : '' %>"
+        <a class="dropdown-item uc-compact-filter-option <%= current === value ? 'active' : '' %>"
            href="<%= buildUrl({ sort: value }) %>"><%= label %></a>
       </li>
     <% }) %>
@@ -110,9 +111,11 @@ Key classes:
 - `admin-user-filter-label` — the muted, regular-weight label ("Sort by",
   "Role", "Status"). **Reuse this exact class** so all controls match — it works
   on any page (admin.css is loaded globally).
-- `.dropdown-item.active` — brand-tinted current selection (not Bootstrap blue).
+- `uc-compact-filter-option` — medium option weight; `.active` raises only the
+  selected option to semibold with the brand-tinted state.
 
-**Reset** is icon-only, and turns danger-red on hover:
+**Reset** is icon-only and stays neutral on hover because clearing query state is
+not destructive:
 
 ```html
 <a href="<%= baseUrl %>" class="admin-users-reset" title="Reset view" aria-label="Reset view">
@@ -176,11 +179,12 @@ clicks to `pushState` + a `popstate` handler.
 
 ## 5. Reuse checklist
 
-- [ ] Search = `input-group.admin-user-search-control`, border on the container
-      (`0.5px var(--UC-CONTROL-BORDER)`), children borderless/transparent.
+- [ ] Search = `input-group.uc-search-control.uc-compact-search`; page CSS owns
+      outer width only.
 - [ ] Filters + sort = `uc-sort-toggle admin-user-filter-toggle` with a
-      `admin-user-filter-label` (muted) + plain value span.
-- [ ] Current option marked with `.dropdown-item.active`.
+      `admin-user-filter-label` (muted) + `uc-sort-value` span.
+- [ ] Menu uses `uc-compact-filter-menu`; options use
+      `uc-compact-filter-option`; current option also has `.active`.
 - [ ] Reset is icon-only (`admin-users-reset`, `bi-arrow-counterclockwise`).
 - [ ] For server-filtered lists: live search (focus-preserving) + intercepted
       filter/pagination, with a full-navigation fallback.
@@ -191,6 +195,7 @@ clicks to `pushState` + a `popstate` handler.
 
 *Reference: `views/admin/users.ejs` (full live implementation),
 `views/student/messages/index.ejs` (search), `views/listings/my-listings.ejs`
-(sort). CSS: `public/css/pages/admin.css` (`.admin-user-search-control`,
-`.admin-user-filter-*`, `.admin-users-reset`), `public/css/ux-rebuild.css`
+(sort). CSS: `public/css/components/forms.css` (`.uc-search-control`,
+`.uc-compact-search`, `.uc-compact-filter-*`), `public/css/pages/admin.css`
+(`.admin-user-filter-*`, `.admin-users-reset`), `public/css/ux-rebuild.css`
 (`.uc-sort-toggle`).*

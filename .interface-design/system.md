@@ -23,6 +23,15 @@ UniCycle v2 uses a flat campus-market workspace language: practical, student-foc
 - Do not introduce new box shadows, text shadows, glow rings, or floating card treatments.
 - Use `--UC-BG-BODY` for page base, `--UC-BG-CARD` for panels, `--UC-BG-ELEVATED` for inset controls or message surfaces, and `--UC-BORDER` / `--UC-BORDER-STRONG` for hierarchy.
 
+## Authenticated Portal Cleanup Protocol
+
+- Use `docs/PORTAL-UI-CLEANUP.md` as the repeatable audit and implementation sequence. A cleanup starts by inspecting the target route, its controller/render contract, its page CSS, and the exact reference panel named by the user.
+- Keep Administrator and Student surfaces separate. A Student page may be inspected as a visual reference, but its template, behavior, or CSS must not be changed unless the requested fix explicitly includes that surface or a shared primitive is proven to be the root cause.
+- Prefer deletion of redundant presentation over addition: one breadcrumb-led route locator, one primary action, no repeated heading/subheading, no obsolete KPI or queue, and no toolbar control without a real task.
+- Reuse shared contracts before page CSS: compact search and filters, action menus, 44px controls, 0.5px semantic borders, `--UC-RADIUS-SM`, workspace header insets, and the global internal-scroll treatment. Parallel panes align through shared content height and padding tokens, not copied numeric offsets.
+- Preserve routes, field names, permissions, persistence, and render contracts during visual cleanup. Disable no-change submissions and confirm consequential state transitions when the existing workflow supports those behaviors.
+- Finish with focused template/test checks, `npm run check:ui-consistency` when its governed components changed, and `git diff --check`. Record a reusable correction in `DESIGN.md`, this file, and `DESIGN_DRIFT_LOG.md`; do not document one-off experiments.
+
 ## Public Landing Data
 
 - Landing-page category cards use the six active database category records with the highest real active-listing totals, breaking ties by category name. Names, IDs, icons, and counts come from `marketplaceReadRepository`; never substitute demo categories or fabricated totals in the EJS template. If the read path is unavailable, render the quiet category empty state rather than fictional marketplace activity.
@@ -142,11 +151,12 @@ UniCycle v2 uses a flat campus-market workspace language: practical, student-foc
 ## Admin Register Tables
 
 - Collection pages rely on the portal sidebar; reserve Back for detail, create, and edit flows.
-- Use a semantic `h1` in the Space Grotesk page-title role. Identity, controls, statuses, and menu labels use DM Sans. Uppercase headers, counts, and dates use the `--UC-FONT-MONO` system monospace stack with tabular figures.
+- Use the portal breadcrumb as the visible route locator and retain one visually hidden semantic `h1`; do not repeat collection title/count headers. Identity, controls, statuses, and menu labels use DM Sans. Uppercase headers, counts, and dates use the `--UC-FONT-MONO` system monospace stack with tabular figures.
 - The table is one border-defined surface. Search/filter/sort, when backed by real query behavior, sit in a separate background-free rail above it.
 - Keep provenance dates in their own column and show Listings as one centered total count; center the header and numeric cells, and do not add a second label that repeats the header.
 - Use compact 0.9rem row padding and 0.75rem identity gaps. A vertical-dot action trigger is 44px, has a row-specific accessible name, opens worded items, and uses fixed Popper positioning inside responsive tables.
 - Categories is the lightweight five-column reference; Manage Users is the searchable six-column reference. The detailed contract is `docs/ADMIN-TABLE-PATTERN.md`.
+- Manage Users places Add User in the portal header and keeps its result count as a visually hidden live status. Search updates the server-backed register while typing without a visible Search button; Role, Status, and Sort use the shared compact dropdown option hierarchy. Quick role and account-status changes require confirmation, while destructive deletion retains its dedicated modal. Create/Edit reuse one centered User Details surface; Edit disables Save Changes until the form differs from its rendered state.
 
 ## Student Seller Analytics
 
