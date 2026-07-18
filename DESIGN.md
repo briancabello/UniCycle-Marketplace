@@ -456,9 +456,12 @@ Admin register variant (Manage Users and Categories pattern, updated 2026-07-11)
   rendered Administrator rows with no Search, Apply, or Reset button and no
   route-query contract.
 - Manage Users quick Role and Status commands require an impact-specific
-  confirmation before the existing POST. Edit uses one centered User Details
-  surface with Account, Address, and Password sections and keeps Save Changes
-  disabled until a serialized editable value differs from its rendered state.
+  confirmation before the existing POST. Create/Edit use one centered surface
+  arranged like profile settings: Profile Information, Access &
+  Permissions, Address, and Security each pair concise context with their field
+  group. Keep one final action footer rather than forcing administrators through
+  Next/Previous steps. Edit keeps Save Changes disabled until a serialized
+  editable value differs from its rendered state.
 - Categories is an Administrator-managed taxonomy, not a moderation queue. The
   portal breadcrumb is its visible page locator; do not repeat a Categories
   heading or management subtitle inside the route. Add Category belongs in the

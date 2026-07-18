@@ -11,161 +11,179 @@
 
     <div class="ux-card admin-user-form-surface p-0">
         <header class="admin-user-form-head">
-            <h2>User Details</h2>
-            <p><%= mode === 'create' ? 'Create an account and define its marketplace access.' : 'Update account information, access, and credentials.' %></p>
+            <h2><%= mode === 'create' ? 'New User Profile' : 'User Profile Settings' %></h2>
+            <p><%= mode === 'create' ? 'Add profile information, then assign access and security.' : 'Manage profile information, access, and security from one place.' %></p>
         </header>
 
         <form action="<%= formAction %>" method="POST" class="needs-validation" id="adminUserForm" data-mode="<%= mode %>" novalidate>
             <div class="admin-user-form-body">
-                <section class="admin-user-form-section" aria-labelledby="admin-user-account-heading">
-                    <h3 id="admin-user-account-heading">Account</h3>
+                <section class="admin-user-form-section" aria-labelledby="admin-user-profile-heading">
+                    <div class="admin-user-form-section-intro">
+                        <h3 id="admin-user-profile-heading">Profile Information</h3>
+                        <p>Identity and contact details used across marketplace workflows.</p>
+                    </div>
+                    <div class="admin-user-settings-fields">
+                        <div class="row g-3">
+                            <div class="col-md-5">
+                                <label class="form-label fw-bold" for="adminFirstName">First Name</label>
+                                <input type="text" id="adminFirstName" name="firstName" class="form-control"
+                                       value="<%= formData.firstName || '' %>" required>
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label fw-bold" for="adminMiddleName">M.I.</label>
+                                <input type="text" id="adminMiddleName" name="middleName" class="form-control"
+                                       value="<%= formData.middleName || '' %>">
+                            </div>
+                            <div class="col-md-5">
+                                <label class="form-label fw-bold" for="adminLastName">Last Name</label>
+                                <input type="text" id="adminLastName" name="lastName" class="form-control"
+                                       value="<%= formData.lastName || '' %>" required>
+                            </div>
+                        </div>
 
-                <div class="row g-3 mb-4">
-                    <div class="col-md-5">
-                        <label class="form-label fw-bold" for="adminFirstName">First Name</label>
-                        <input type="text" id="adminFirstName" name="firstName" class="form-control"
-                               value="<%= formData.firstName || '' %>" required>
-                    </div>
-                    <div class="col-md-2">
-                        <label class="form-label fw-bold" for="adminMiddleName">M.I.</label>
-                        <input type="text" id="adminMiddleName" name="middleName" class="form-control"
-                               value="<%= formData.middleName || '' %>">
-                    </div>
-                    <div class="col-md-5">
-                        <label class="form-label fw-bold" for="adminLastName">Last Name</label>
-                        <input type="text" id="adminLastName" name="lastName" class="form-control"
-                               value="<%= formData.lastName || '' %>" required>
-                    </div>
-                </div>
+                        <div class="row g-3">
+                            <div class="col-md-5">
+                                <label class="form-label fw-bold" for="adminUsername">Username</label>
+                                <input type="text" id="adminUsername" name="username" class="form-control"
+                                       pattern="[A-Za-z0-9_]{3,20}" autocomplete="off"
+                                       autocapitalize="none" spellcheck="false"
+                                       value="<%= formData.username || '' %>" required aria-describedby="adminUsernameError">
+                                <div class="invalid-feedback" id="adminUsernameError">Use 3-20 letters, numbers, or underscores.</div>
+                            </div>
+                            <div class="col-md-7">
+                                <label class="form-label fw-bold" for="adminEmail">Email Address</label>
+                                <input type="email" id="adminEmail" name="email" class="form-control"
+                                       value="<%= formData.email || '' %>" required>
+                            </div>
+                        </div>
 
-                <div class="mb-4" id="staffRoleField" <%= formData.role === 'admin' ? '' : 'hidden' %>>
-                    <label class="form-label fw-bold" for="adminStaffRole">Staff classification</label>
-                    <select id="adminStaffRole" name="staffRole" class="form-select">
-                        <% staffRoles.forEach((staffRole) => { %>
-                            <option value="<%= staffRole %>" <%= (formData.staffRole || 'administrator') === staffRole ? 'selected' : '' %>><%= staffRoleLabel(staffRole) %></option>
-                        <% }) %>
-                    </select>
-                    <div class="form-text">Support agents handle support only; moderators investigate and apply reversible actions; senior moderators review appeals and permanent actions.</div>
-                </div>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold" for="adminDateOfBirth">Date of Birth</label>
+                                <input type="date" id="adminDateOfBirth" name="dateOfBirth" class="form-control"
+                                       value="<%= formData.dateOfBirth || '' %>" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold" for="phoneNumber">Phone Number</label>
+                                <input type="tel" name="phoneNumber" id="phoneNumber" class="form-control"
+                                       value="<%= formData.phoneNumber || '' %>" required
+                                       placeholder="e.g., (555) 555-5555"
+                                       pattern="\([0-9]{3}\) [0-9]{3}-[0-9]{4}" maxlength="14" aria-describedby="adminPhoneError">
+                                <div class="invalid-feedback" id="adminPhoneError">Use a US phone number, like (555) 555-5555.</div>
+                            </div>
+                        </div>
 
-                <div class="row g-3 mb-4">
-                    <div class="col-md-3">
-                        <label class="form-label fw-bold" for="adminUsername">Username</label>
-                        <input type="text" id="adminUsername" name="username" class="form-control"
-                               pattern="[A-Za-z0-9_]{3,20}" autocomplete="off"
-                               autocapitalize="none" spellcheck="false"
-                               value="<%= formData.username || '' %>" required aria-describedby="adminUsernameError">
-                        <div class="invalid-feedback" id="adminUsernameError">Use 3-20 letters, numbers, or underscores.</div>
+                        <div>
+                            <label class="form-label fw-bold" for="adminBio">Bio (Optional)</label>
+                            <textarea id="adminBio" name="bio" class="form-control" rows="3"
+                                      placeholder="Short profile bio..."><%= formData.bio || '' %></textarea>
+                        </div>
                     </div>
-                    <div class="col-md-4">
-                        <label class="form-label fw-bold" for="adminEmail">Email Address</label>
-                        <input type="email" id="adminEmail" name="email" class="form-control"
-                               value="<%= formData.email || '' %>" required>
-                    </div>
-                    <div class="col-md-3">
-                        <label class="form-label fw-bold" for="adminRole">Role</label>
-                        <select id="adminRole" name="role" class="form-select" required>
-                            <option value="student" <%= formData.role === 'student' || !formData.role ? 'selected' : '' %>>Student</option>
-                            <option value="admin" <%= formData.role === 'admin' ? 'selected' : '' %>>Admin</option>
-                        </select>
-                    </div>
-                    <div class="col-md-2">
-                        <label class="form-label fw-bold" for="adminAccountStatus">Status</label>
-                        <select id="adminAccountStatus" name="accountStatus" class="form-select" required>
-                            <option value="Active" <%= formData.accountStatus === 'Active' || !formData.accountStatus ? 'selected' : '' %>>Active</option>
-                            <option value="Blocked" <%= formData.accountStatus === 'Blocked' ? 'selected' : '' %>>Blocked</option>
-                            <option value="Deactivated" <%= formData.accountStatus === 'Deactivated' ? 'selected' : '' %>>Deactivated</option>
-                        </select>
-                    </div>
-                </div>
+                </section>
 
-                <div class="row g-3 mb-4">
-                    <div class="col-md-6">
-                        <label class="form-label fw-bold" for="adminDateOfBirth">Date of Birth</label>
-                        <input type="date" id="adminDateOfBirth" name="dateOfBirth" class="form-control"
-                               value="<%= formData.dateOfBirth || '' %>" required>
+                <section class="admin-user-form-section" aria-labelledby="admin-user-access-heading">
+                    <div class="admin-user-form-section-intro">
+                        <h3 id="admin-user-access-heading">Access &amp; Permissions</h3>
+                        <p>Control the user’s marketplace role, staff capabilities, and account availability.</p>
                     </div>
-                    <div class="col-md-6">
-                        <label class="form-label fw-bold" for="phoneNumber">Phone Number</label>
-                        <input type="tel" name="phoneNumber" id="phoneNumber" class="form-control"
-                               value="<%= formData.phoneNumber || '' %>" required
-                               placeholder="e.g., (555) 555-5555"
-                               pattern="\([0-9]{3}\) [0-9]{3}-[0-9]{4}" maxlength="14" aria-describedby="adminPhoneError">
-                        <div class="invalid-feedback" id="adminPhoneError">Use a US phone number, like (555) 555-5555.</div>
+                    <div class="admin-user-settings-fields">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold" for="adminRole">Role</label>
+                                <select id="adminRole" name="role" class="form-select" required>
+                                    <option value="student" <%= formData.role === 'student' || !formData.role ? 'selected' : '' %>>Student</option>
+                                    <option value="admin" <%= formData.role === 'admin' ? 'selected' : '' %>>Admin</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold" for="adminAccountStatus">Account Status</label>
+                                <select id="adminAccountStatus" name="accountStatus" class="form-select" required>
+                                    <option value="Active" <%= formData.accountStatus === 'Active' || !formData.accountStatus ? 'selected' : '' %>>Active</option>
+                                    <option value="Blocked" <%= formData.accountStatus === 'Blocked' ? 'selected' : '' %>>Blocked</option>
+                                    <option value="Deactivated" <%= formData.accountStatus === 'Deactivated' ? 'selected' : '' %>>Deactivated</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div id="staffRoleField" <%= formData.role === 'admin' ? '' : 'hidden' %>>
+                            <label class="form-label fw-bold" for="adminStaffRole">Staff Role</label>
+                            <select id="adminStaffRole" name="staffRole" class="form-select">
+                                <% staffRoles.forEach((staffRole) => { %>
+                                    <option value="<%= staffRole %>" <%= (formData.staffRole || 'administrator') === staffRole ? 'selected' : '' %>><%= staffRoleLabel(staffRole) %></option>
+                                <% }) %>
+                            </select>
+                            <div class="form-text">Support Agents handle support only. Moderators investigate and apply reversible actions. Senior Moderators review appeals and permanent actions.</div>
+                        </div>
                     </div>
-                </div>
-
-                <div class="mb-4">
-                    <label class="form-label fw-bold" for="adminBio">Bio (Optional)</label>
-                    <textarea id="adminBio" name="bio" class="form-control" rows="3"
-                              placeholder="Short profile bio..."><%= formData.bio || '' %></textarea>
-                </div>
-
                 </section>
 
                 <section class="admin-user-form-section" aria-labelledby="admin-user-address-heading">
-                    <h3 id="admin-user-address-heading">Address</h3>
-
-                <div class="mb-3">
-                    <label class="form-label" for="adminStreet">Street Address</label>
-                    <input type="text" id="adminStreet" name="address[street]" class="form-control"
-                           value="<%= formData.address ? formData.address.street : '' %>" required>
-                </div>
-
-                <div class="row g-3 mb-4">
-                    <div class="col-md-6">
-                        <label class="form-label" for="adminCity">City</label>
-                        <input type="text" id="adminCity" name="address[city]" class="form-control"
-                               value="<%= formData.address ? formData.address.city : '' %>" required>
+                    <div class="admin-user-form-section-intro">
+                        <h3 id="admin-user-address-heading">Address</h3>
+                        <p>Contact address associated with the marketplace account.</p>
                     </div>
-                    <div class="col-md-3">
-                        <label class="form-label" for="adminState">State</label>
-                        <select id="adminState" name="address[state]" class="form-select" required>
-                            <option value="" disabled <%= !formData.address?.state ? 'selected' : '' %>>State</option>
-                            <% states.forEach(state => { %>
-                                <option value="<%= state %>" <%= (formData.address && formData.address.state === state) ? 'selected' : '' %>><%= state %></option>
-                            <% }) %>
-                        </select>
-                    </div>
-                    <div class="col-md-3">
-                        <label class="form-label" for="zipCode">Zip Code</label>
-                        <input type="text" name="address[zipCode]" id="zipCode" class="form-control"
-                               autocomplete="postal-code" inputmode="numeric"
-                               pattern="[0-9]{5}(-[0-9]{4})?" maxlength="10"
-                               placeholder="e.g., 12345"
-                               value="<%= formData.address ? formData.address.zipCode : '' %>" required aria-describedby="adminZipError">
-                        <div class="invalid-feedback" id="adminZipError">Use a US ZIP code, like 12345 or 12345-6789.</div>
-                    </div>
-                </div>
+                    <div class="admin-user-settings-fields">
+                        <div>
+                            <label class="form-label fw-bold" for="adminStreet">Street Address</label>
+                            <input type="text" id="adminStreet" name="address[street]" class="form-control"
+                                   value="<%= formData.address ? formData.address.street : '' %>" required>
+                        </div>
 
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold" for="adminCity">City</label>
+                                <input type="text" id="adminCity" name="address[city]" class="form-control"
+                                       value="<%= formData.address ? formData.address.city : '' %>" required>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-bold" for="adminState">State</label>
+                                <select id="adminState" name="address[state]" class="form-select" required>
+                                    <option value="" disabled <%= !formData.address?.state ? 'selected' : '' %>>State</option>
+                                    <% states.forEach(state => { %>
+                                        <option value="<%= state %>" <%= (formData.address && formData.address.state === state) ? 'selected' : '' %>><%= state %></option>
+                                    <% }) %>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-bold" for="zipCode">ZIP Code</label>
+                                <input type="text" name="address[zipCode]" id="zipCode" class="form-control"
+                                       autocomplete="postal-code" inputmode="numeric"
+                                       pattern="[0-9]{5}(-[0-9]{4})?" maxlength="10"
+                                       placeholder="e.g., 12345"
+                                       value="<%= formData.address ? formData.address.zipCode : '' %>" required aria-describedby="adminZipError">
+                                <div class="invalid-feedback" id="adminZipError">Use a US ZIP code, like 12345 or 12345-6789.</div>
+                            </div>
+                        </div>
+                    </div>
                 </section>
 
-                <section class="admin-user-form-section" aria-labelledby="admin-user-password-heading">
-                    <h3 id="admin-user-password-heading">
-                        <%= mode === 'create' ? 'Password' : 'Reset Password (Optional)' %>
-                    </h3>
-
-                <div class="row g-3 mb-4">
-                    <div class="col-md-6">
-                        <label class="form-label fw-bold" for="password">
-                            <%= mode === 'create' ? 'Password' : 'New Password' %>
-                        </label>
-                        <input type="password" name="password" id="password" class="form-control"
-                               autocomplete="new-password" minlength="8"
-                               aria-describedby="adminPasswordError"
-                               <%= mode === 'create' ? 'required' : '' %>>
-                        <div class="invalid-feedback" id="adminPasswordError">Password must be at least 8 characters.</div>
+                <section class="admin-user-form-section" aria-labelledby="admin-user-security-heading">
+                    <div class="admin-user-form-section-intro">
+                        <h3 id="admin-user-security-heading">Security</h3>
+                        <p><%= mode === 'create' ? 'Set the user’s initial sign-in credentials.' : 'Leave both fields blank to keep the current password.' %></p>
                     </div>
-                    <div class="col-md-6">
-                        <label class="form-label fw-bold" for="confirmPassword">Confirm Password</label>
-                        <input type="password" name="confirmPassword" id="confirmPassword" class="form-control"
-                               autocomplete="new-password"
-                               aria-describedby="adminConfirmPasswordError"
-                               <%= mode === 'create' ? 'required' : '' %>>
-                        <div class="invalid-feedback" id="adminConfirmPasswordError">Passwords do not match.</div>
+                    <div class="admin-user-settings-fields">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold" for="password">
+                                    <%= mode === 'create' ? 'Password' : 'New Password' %>
+                                </label>
+                                <input type="password" name="password" id="password" class="form-control"
+                                       autocomplete="new-password" minlength="8"
+                                       aria-describedby="adminPasswordError"
+                                       <%= mode === 'create' ? 'required' : '' %>>
+                                <div class="invalid-feedback" id="adminPasswordError">Password must be at least 8 characters.</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold" for="confirmPassword">Confirm Password</label>
+                                <input type="password" name="confirmPassword" id="confirmPassword" class="form-control"
+                                       autocomplete="new-password"
+                                       aria-describedby="adminConfirmPasswordError"
+                                       <%= mode === 'create' ? 'required' : '' %>>
+                                <div class="invalid-feedback" id="adminConfirmPasswordError">Passwords do not match.</div>
+                            </div>
+                        </div>
                     </div>
-                </div>
-
                 </section>
             </div>
 

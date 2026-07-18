@@ -1045,7 +1045,7 @@
 
 .admin-user-form-shell {
     width: 100%;
-    max-width: 64rem;
+    max-width: 72rem;
     margin-inline: auto;
 }
 
@@ -1079,28 +1079,41 @@
 
 .admin-user-form-body {
     display: grid;
-    gap: var(--UC-SPACE-5);
+    padding-block: 0;
 }
 
 .admin-user-form-section {
+    display: grid;
+    grid-template-columns: minmax(12rem, 0.34fr) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--UC-SPACE-5);
     min-width: 0;
+    padding-block: var(--UC-SPACE-5);
 }
 
 .admin-user-form-section + .admin-user-form-section {
-    padding-top: var(--UC-SPACE-5);
     border-top: 0.5px solid var(--UC-BORDER);
 }
 
-.admin-user-form-section h3 {
-    margin: 0 0 var(--UC-SPACE-4);
+.admin-user-form-section-intro h3 {
+    margin: 0;
     color: var(--UC-TEXT-MAIN);
     font-family: var(--UC-FONT-BODY);
     font-size: var(--UC-TYPE-BODY);
     font-weight: var(--UC-FONT-WEIGHT-BOLD);
 }
 
-.admin-user-form-section > :last-child {
-    margin-bottom: 0 !important;
+.admin-user-form-section-intro p {
+    margin: var(--UC-SPACE-1) 0 0;
+    color: var(--UC-TEXT-MUTED);
+    font-size: var(--UC-TYPE-SUPPORT);
+    line-height: 1.5;
+}
+
+.admin-user-settings-fields {
+    display: grid;
+    gap: var(--UC-SPACE-4);
+    min-width: 0;
 }
 
 .admin-user-form-actions {
@@ -1126,6 +1139,18 @@
 
     .admin-users-filters {
         justify-content: flex-start;
+    }
+
+    .admin-user-form-section {
+        grid-template-columns: minmax(10rem, 0.28fr) minmax(0, 1fr);
+        gap: var(--UC-SPACE-4);
+    }
+}
+
+@media (max-width: 767.98px) {
+    .admin-user-form-section {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--UC-SPACE-3);
     }
 }
 
@@ -1153,6 +1178,14 @@
     .admin-user-form-body,
     .admin-user-form-actions {
         padding: var(--UC-SPACE-4);
+    }
+
+    .admin-user-form-body {
+        padding-block: 0;
+    }
+
+    .admin-user-form-section {
+        padding-block: var(--UC-SPACE-4);
     }
 
     .admin-user-form-actions {

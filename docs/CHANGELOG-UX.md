@@ -17,9 +17,10 @@ Companion docs: `docs/UX-REBUILD-PLAN.md`, `docs/ADMIN-FINALIZATION-PLAN.md`, `D
   existing backend enum values.
 - Added one impact-specific confirmation modal for quick role and account-status
   changes while preserving the existing POST endpoints and delete modal.
-- Rebuilt Create/Edit User as one centered User Details surface with Account,
-  Address, and Password sections, a bordered action footer, and disabled
-  no-change Edit submission.
+- Rebuilt Create/Edit User as one centered profile-settings surface with Profile
+  Information, Access & Permissions, Address, and Security sections, a bordered
+  action footer, and disabled no-change Edit submission. Administrators can scan
+  or change any section without Next/Previous wizard friction.
 - No Student template, route, or behavior changed.
 
 ## 2026-07-18 — Administrator Categories direct-management cleanup

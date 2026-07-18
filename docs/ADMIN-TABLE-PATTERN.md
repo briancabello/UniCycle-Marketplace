@@ -371,10 +371,12 @@ row carries four or more actions.
   confirmation. Quick role and account-status changes also require an
   impact-specific confirmation before their existing POST. Use fixed Popper
   strategy so the menu escapes `.table-responsive` clipping.
-- **Create/Edit:** one centered, border-defined User Details surface contains
-  Account, Address, and Password sections with one bordered action footer. Do
-  not repeat the route heading inside the page. Edit keeps Save Changes disabled
-  until the serialized editable values differ from the rendered state.
+- **Create/Edit:** one centered, border-defined profile-settings surface contains
+  Profile Information, Access & Permissions, Address, and Security sections.
+  Each section pairs concise context with its field group and the form keeps one
+  bordered final action footer rather than Next/Previous controls. Do not repeat
+  the route heading inside the page. Edit keeps Save Changes disabled until the
+  serialized editable values differ from the rendered state.
 - **Responsive:** the toolbar stacks before the table. On small screens Role,
   Status, and Sort form a two-column control grid; only the table scrolls
   horizontally, never the page.
