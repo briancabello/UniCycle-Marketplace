@@ -1087,6 +1087,13 @@
     border-bottom: 0.5px solid var(--UC-BORDER);
 }
 
+.profile-listings-panel .profile-listings-empty {
+    width: 100%;
+    min-height: 18rem;
+    padding: var(--UC-SPACE-8) var(--UC-SPACE-5) !important;
+    border: 0 !important;
+}
+
 .profile-listing-list {
     display: grid;
 }
@@ -1234,6 +1241,11 @@
 
     .profile-field-grid {
         grid-template-columns: 1fr;
+    }
+
+    .profile-listings-panel .profile-listings-empty {
+        min-height: 16rem;
+        padding: var(--UC-SPACE-7) var(--UC-SPACE-4) !important;
     }
 
     .sales-overview-head,
