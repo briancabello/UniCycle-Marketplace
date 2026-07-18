@@ -2325,3 +2325,48 @@ Files affected:
 `src/application/dashboard/dashboardUseCases.js`,
 `test/application/dashboardUseCases.test.js`, `.interface-design/system.md`,
 `DESIGN.md`, `DESIGN_DRIFT_LOG.md`, and `docs/CHANGELOG-UX.md`.
+
+## Listing Approvals typography and full-review disclosure cleanup (2026-07-18)
+
+Date: 2026-07-18
+Component/page: Admin Listing Approvals queue and review detail.
+
+Observed inconsistency:
+Approval titles mixed bold Bootstrap utility styling with the shared Student
+Messages and Support item hierarchy. The full Current Version and Requested
+Changes panels were constrained to narrow side-by-side columns even though the
+review workspace already had a fixed height and internal pane structure.
+
+Correction:
+Applied the 1rem DM Sans semibold primary title role and the 0.9rem regular muted
+supporting role to the queue and detail header. Kept both header borders on one
+68px band using the shared 44px content track and workspace insets. Replaced the
+two-column full comparison with separate stacked, full-width native details
+disclosures at one consistent section gap. Both start open, retain keyboard
+behavior, and expose a trailing chevron. Removed the incorrect media-column
+indent from both summary headings, redundant subtitles, unchanged-state labels,
+and the large warning wash. Each expanded body now mirrors the New-review
+composition with large contained media, prominent price/retail/discount context,
+an icon-backed two-by-two fact grid, and a labelled Description without a
+separator. Changed values alone receive accent emphasis. Current media is reused
+silently when no replacement exists. Seller/Member is omitted from edit reviews
+because it is invariant across Current Version and Requested Changes. The
+New-submission Seller/Member now reuses the listing-detail `ux-card p-3` Seller
+Info composition and default shared avatar; the Approval-specific seller partial,
+container, avatar, name, and campus-email styles were removed. Version images now follow the established Admin
+review rule instead of a fixed-height thumbnail frame. The desktop workspace,
+queue/detail children, tab content, and active review surface now preserve the
+zero-minimum shrink chain required for independent left/right internal scrolling.
+
+Rule updated:
+Listing Approvals uses token-backed typography instead of Bootstrap font-size and
+weight utilities for its item hierarchy. Full Current Version and Requested
+Changes context uses separate stacked, open-by-default native sections with
+identical unindented summaries and the established New-review anatomy. Redundant
+summary subtitles, unchanged-state labels, Description separators, full warning
+washes, custom collapse JavaScript, page-specific scrollbars, and side-by-side
+full-version panels are not used.
+
+Files affected:
+`views/admin/approvals.ejs`, `public/css/pages/admin.css`,
+`.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.

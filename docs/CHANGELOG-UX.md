@@ -55,9 +55,11 @@ Companion docs: `docs/UX-REBUILD-PLAN.md`, `docs/ADMIN-FINALIZATION-PLAN.md`, `D
 - Unified Student Support and Listing Approvals on one compact search-and-filter
   component, including clear search, filter trigger, active indicator, elevated
   dropdown surface, option spacing, and medium/selected-semibold hierarchy.
-- Gave Listing Approvals the Student Support remaining-viewport height contract,
-  an internally scrolling queue, and a decision bar anchored to the detail bottom;
-  tablet and mobile retain automatic page height with a 42rem detail minimum.
+- Gave Listing Approvals the Student Support remaining-viewport height contract
+  and internally scrolling panes. The decision bar follows review content at one
+  fixed spacing step so Seller/Member and edit context keep a predictable distance
+  to Preview, Reject, and Approve; tablet and mobile retain automatic page height
+  with a 42rem detail minimum.
 - Removed the duplicate `Pending Approvals` heading; the portal breadcrumb now
   consistently identifies the route as Listing Approvals.
 - Kept the established listing review split pane, removed the redundant Pending
@@ -78,6 +80,15 @@ Companion docs: `docs/UX-REBUILD-PLAN.md`, `docs/ADMIN-FINALIZATION-PLAN.md`, `D
   spacing rhythm, with a clear-search action and a combined no-results state.
 - Removed queue-row dividers in favor of the Case Workspace's restrained inter-row
   gap and existing hover/active surface shifts.
+- Rebuilt Current Version and Requested Changes as unindented, stacked disclosures
+  using the New-review media, price, icon-fact, and labelled Description anatomy;
+  edit reviews omit redundant seller identity and use the global internal scrollbar.
+- Removed the custom Approval Seller component and reused the listing-detail Seller
+  Info composition with its shared `ux-card p-3` and default portal avatar.
+- Restored proportional auto-height images in full edit comparisons and repaired
+  the desktop pane shrink chain so queue and detail overflow scroll independently.
+- Unified the Changes-only table and full Requested Changes panel on the same
+  field-difference checks so only values that actually changed receive emphasis.
 - Combined Queue and Detail inside one Support-style border-defined workspace
   with a single internal divider instead of two detached cards.
 - Aligned the queue and detail pane tops, headings, and subheading top edges, and

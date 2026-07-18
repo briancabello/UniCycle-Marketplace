@@ -5,6 +5,13 @@
     const newSubmissionCount = pendingListings.length - editRequestCount;
     const hasPendingValue = (value) => value !== null && value !== undefined;
     const formatApprovalMoney = (value) => `$${Number(value || 0).toFixed(2)}`;
+    const formatApprovalDisplayMoney = (value) => {
+        const number = Number(value || 0);
+        return `$${number.toLocaleString('en-US', {
+            minimumFractionDigits: Number.isInteger(number) ? 0 : 2,
+            maximumFractionDigits: 2
+        })}`;
+    };
 %>
 <section class="listing-approvals-page" aria-labelledby="listing-approvals-title">
     <h1 id="listing-approvals-title" class="visually-hidden">Listing Approvals</h1>
@@ -72,8 +79,7 @@
                              id="approvalQueueList"
                              role="tablist"
                              aria-orientation="vertical"
-                             aria-label="Pending listings queue"
-                             aria-describedby="approvalQueueKeyboardHelp">
+                             aria-label="Pending listings queue">
                             <% pendingListings.forEach((item, idx) => { %>
                                 <% const isEditRequest = item.pendingStatus === 'Pending Review' && item.status === 'Active'; %>
                                 <a class="list-group-item-action <%= idx === 0 ? 'active' : '' %>"
@@ -109,7 +115,7 @@
                                                 <span class="status-chip status-pending">New</span>
                                             <% } %>
                                         </span>
-                                        <span class="d-block small text-muted text-truncate mb-0">
+                                        <span class="approval-queue-item-meta">
                                             <%= item.owner ? item.owner.firstName + ' ' + item.owner.lastName : 'Unknown' %>
                                             <span class="mx-1">&bull;</span>
                                             <span class="price-mark">$<%= item.pendingPrice && item.pendingPrice.asking ? item.pendingPrice.asking : item.price.asking %></span>
@@ -120,9 +126,6 @@
                         </div>
                         <p class="approval-queue-filter-empty" role="status" hidden>No approvals match your search or filters.</p>
                     </div>
-                    <p id="approvalQueueKeyboardHelp" class="visually-hidden">
-                        Use arrow keys to move between approval items.
-                    </p>
                 </aside>
 
                 <!-- Review detail -->
@@ -135,20 +138,45 @@
                                 const requestedCategoryName = item.pendingCategory ? item.pendingCategory.name : currentCategoryName;
                                 const currentImageCount = item.images ? item.images.length : 0;
                                 const requestedImageCount = item.pendingImages ? item.pendingImages.length : 0;
+                                const currentAskingValue = Number(item.price?.asking || 0);
+                                const currentRetailValue = Number(item.price?.retail || 0);
+                                const requestedAskingValue = hasPendingValue(item.pendingPrice?.asking)
+                                    ? Number(item.pendingPrice.asking)
+                                    : currentAskingValue;
+                                const requestedRetailValue = hasPendingValue(item.pendingPrice?.retail)
+                                    ? Number(item.pendingPrice.retail)
+                                    : currentRetailValue;
+                                const currentDiscount = currentRetailValue > currentAskingValue
+                                    ? Math.round((1 - currentAskingValue / currentRetailValue) * 100)
+                                    : 0;
+                                const requestedDiscount = requestedRetailValue > requestedAskingValue
+                                    ? Math.round((1 - requestedAskingValue / requestedRetailValue) * 100)
+                                    : 0;
+                                const titleChanged = hasPendingValue(item.pendingTitle) && item.pendingTitle !== item.title;
+                                const categoryChanged = Boolean(item.pendingCategory && requestedCategoryName !== currentCategoryName);
+                                const conditionChanged = hasPendingValue(item.pendingCondition) && item.pendingCondition !== item.condition;
+                                const askingPriceChanged = hasPendingValue(item.pendingPrice?.asking)
+                                    && Number(item.pendingPrice.asking) !== Number(item.price.asking);
+                                const retailPriceChanged = hasPendingValue(item.pendingPrice?.retail)
+                                    && Number(item.pendingPrice.retail) !== Number(item.price.retail);
+                                const meetupLocationChanged = hasPendingValue(item.pendingMeetupLocation)
+                                    && item.pendingMeetupLocation !== item.meetupLocation;
+                                const descriptionChanged = hasPendingValue(item.pendingDescription)
+                                    && item.pendingDescription !== item.description;
                                 const approvalChanges = isEditRequest ? [
-                                    item.pendingTitle !== null && item.pendingTitle !== undefined && item.pendingTitle !== item.title
+                                    titleChanged
                                         ? { label: 'Title', previous: item.title, updated: item.pendingTitle } : null,
-                                    item.pendingCategory && requestedCategoryName !== currentCategoryName
+                                    categoryChanged
                                         ? { label: 'Category', previous: currentCategoryName, updated: requestedCategoryName } : null,
-                                    hasPendingValue(item.pendingCondition) && item.pendingCondition !== item.condition
+                                    conditionChanged
                                         ? { label: 'Condition', previous: item.condition, updated: item.pendingCondition } : null,
-                                    hasPendingValue(item.pendingPrice?.asking) && Number(item.pendingPrice.asking) !== Number(item.price.asking)
+                                    askingPriceChanged
                                         ? { label: 'Asking Price', previous: formatApprovalMoney(item.price.asking), updated: formatApprovalMoney(item.pendingPrice.asking) } : null,
-                                    hasPendingValue(item.pendingPrice?.retail) && Number(item.pendingPrice.retail) !== Number(item.price.retail)
+                                    retailPriceChanged
                                         ? { label: 'Retail Price', previous: formatApprovalMoney(item.price.retail), updated: formatApprovalMoney(item.pendingPrice.retail) } : null,
-                                    hasPendingValue(item.pendingMeetupLocation) && item.pendingMeetupLocation !== item.meetupLocation
+                                    meetupLocationChanged
                                         ? { label: 'Meetup Location', previous: item.meetupLocation, updated: item.pendingMeetupLocation } : null,
-                                    hasPendingValue(item.pendingDescription) && item.pendingDescription !== item.description
+                                    descriptionChanged
                                         ? { label: 'Description', previous: item.description, updated: item.pendingDescription, isLong: true } : null,
                                     requestedImageCount > 0
                                         ? { label: 'Photos', previous: `${currentImageCount} ${currentImageCount === 1 ? 'photo' : 'photos'}`, updated: `${requestedImageCount} ${requestedImageCount === 1 ? 'photo' : 'photos'}`, isPhoto: true } : null
@@ -241,73 +269,112 @@
                                             </div>
                                         </div>
 
-                                        <div id="approval-full-<%= item._id %>" class="row g-3 align-items-stretch approval-full-comparison" <%= approvalChanges.length > 0 ? 'hidden' : '' %>>
-                                            <div class="col-md-6 d-flex flex-column">
-                                                <div class="diff-panel diff-panel--current flex-grow-1">
-                                                    <div class="small text-muted fw-bold mb-3">CURRENT VERSION</div>
-                                                    <div class="d-flex gap-3">
-                                                        <div class="review-thumb-wrap <%= (item.images && item.images[0]) ? '' : 'is-empty' %>">
-                                                            <span class="review-thumb-fallback" aria-hidden="true"><i class="bi bi-image" aria-hidden="true"></i></span>
-                                                            <% if (item.images && item.images[0]) { %>
-                                                                <img src="<%= item.images[0].path %>"
-                                                                     alt="Current listing photo"
-                                                                     onerror="this.closest('.review-thumb-wrap').classList.add('is-empty');">
+                                        <div id="approval-full-<%= item._id %>" class="approval-full-comparison" <%= approvalChanges.length > 0 ? 'hidden' : '' %>>
+                                            <details class="diff-panel diff-panel--current approval-version-panel" open>
+                                                <summary class="approval-version-summary">
+                                                    <span class="approval-version-summary-title">Current Version</span>
+                                                    <i class="bi bi-chevron-down" aria-hidden="true"></i>
+                                                </summary>
+                                                <div class="approval-version-body">
+                                                    <div class="review-thumb-wrap approval-version-media <%= (item.images && item.images[0]) ? '' : 'is-empty' %>">
+                                                        <span class="review-thumb-fallback" aria-hidden="true"><i class="bi bi-image" aria-hidden="true"></i></span>
+                                                        <% if (item.images && item.images[0]) { %>
+                                                            <img src="<%= item.images[0].path %>"
+                                                                 alt="Current listing photo"
+                                                                 onerror="this.closest('.review-thumb-wrap').classList.add('is-empty');">
+                                                        <% } %>
+                                                    </div>
+                                                    <div class="approval-version-content">
+                                                        <h4 class="approval-version-item-title"><%= item.title %></h4>
+                                                        <div class="approval-version-price-row">
+                                                            <span class="approval-version-price-now"><%= formatApprovalDisplayMoney(currentAskingValue) %></span>
+                                                            <% if (currentDiscount > 0) { %>
+                                                                <span class="approval-version-price-was"><%= formatApprovalDisplayMoney(currentRetailValue) %></span>
+                                                                <span class="approval-version-price-off"><%= currentDiscount %>% off</span>
                                                             <% } %>
                                                         </div>
-                                                        <div class="flex-grow-1 min-w-0">
-                                                            <h6 class="fw-bold mb-1"><%= item.title %></h6>
-                                                            <p class="small text-muted mb-1">
-                                                                <i class="bi bi-tag me-1" aria-hidden="true"></i><%= item.category ? item.category.name : 'No category' %>
-                                                            </p>
-                                                            <p class="small text-muted mb-1"><%= item.condition %> &bull; <%= item.meetupLocation %></p>
-                                                            <span class="price-mark">$<%= item.price.asking %></span>
-                                                            <span class="text-muted small ms-2">Retail: $<%= item.price.retail %></span>
+                                                        <dl class="approval-version-facts">
+                                                            <div>
+                                                                <span class="approval-version-fact-icon"><i class="bi bi-tag" aria-hidden="true"></i></span>
+                                                                <div class="approval-version-fact-copy"><dt>Category</dt><dd><%= item.category ? item.category.name : 'No category' %></dd></div>
+                                                            </div>
+                                                            <div>
+                                                                <span class="approval-version-fact-icon"><i class="bi bi-stars" aria-hidden="true"></i></span>
+                                                                <div class="approval-version-fact-copy"><dt>Condition</dt><dd><%= item.condition %></dd></div>
+                                                            </div>
+                                                            <div>
+                                                                <span class="approval-version-fact-icon"><i class="bi bi-geo-alt" aria-hidden="true"></i></span>
+                                                                <div class="approval-version-fact-copy"><dt>Meetup</dt><dd><%= item.meetupLocation %></dd></div>
+                                                            </div>
+                                                            <div>
+                                                                <span class="approval-version-fact-icon"><i class="bi bi-cash" aria-hidden="true"></i></span>
+                                                                <div class="approval-version-fact-copy"><dt>Retail</dt><dd><%= formatApprovalDisplayMoney(currentRetailValue) %></dd></div>
+                                                            </div>
+                                                        </dl>
+                                                        <div class="approval-version-description-block">
+                                                            <div class="approval-version-description-label">Description</div>
+                                                            <p class="approval-version-description text-preline"><%= item.description %></p>
                                                         </div>
                                                     </div>
-                                                    <p class="small text-muted mt-auto mb-0 text-preline pt-3"><%= item.description %></p>
                                                 </div>
-                                            </div>
-                                            <div class="col-md-6 d-flex flex-column">
-                                                <div class="diff-panel diff-panel--pending flex-grow-1">
-                                                    <div class="small diff-changed mb-3">REQUESTED CHANGES</div>
-                                                    <div class="d-flex gap-3">
-                                                        <% if (item.pendingImages && item.pendingImages.length > 0) { %>
-                                                            <div class="review-thumb-wrap">
-                                                                <span class="review-thumb-fallback" aria-hidden="true"><i class="bi bi-image" aria-hidden="true"></i></span>
-                                                                <img src="<%= item.pendingImages[0].path %>"
-                                                                     alt="Requested listing photo"
-                                                                     onerror="this.closest('.review-thumb-wrap').classList.add('is-empty');">
-                                                            </div>
-                                                        <% } else { %>
-                                                            <div class="review-thumb-empty">
-                                                                <span class="small text-muted">No change</span>
-                                                            </div>
+                                            </details>
+                                            <details class="diff-panel diff-panel--pending approval-version-panel" open>
+                                                <summary class="approval-version-summary">
+                                                    <span class="approval-version-summary-title">Requested Changes</span>
+                                                    <i class="bi bi-chevron-down" aria-hidden="true"></i>
+                                                </summary>
+                                                <div class="approval-version-body">
+                                                    <%
+                                                        const hasRequestedPhoto = item.pendingImages && item.pendingImages.length > 0;
+                                                        const requestedPhotoPath = hasRequestedPhoto
+                                                            ? item.pendingImages[0].path
+                                                            : (item.images && item.images[0] ? item.images[0].path : null);
+                                                    %>
+                                                    <div class="review-thumb-wrap approval-version-media <%= requestedPhotoPath ? '' : 'is-empty' %>">
+                                                        <span class="review-thumb-fallback" aria-hidden="true"><i class="bi bi-image" aria-hidden="true"></i></span>
+                                                        <% if (requestedPhotoPath) { %>
+                                                            <img src="<%= requestedPhotoPath %>"
+                                                                 alt="<%= hasRequestedPhoto ? 'Requested listing photo' : 'Current listing photo' %>"
+                                                                 onerror="this.closest('.review-thumb-wrap').classList.add('is-empty');">
                                                         <% } %>
-                                                        <div class="flex-grow-1 min-w-0">
-                                                            <h6 class="fw-bold mb-1 <%= item.pendingTitle && item.pendingTitle !== item.title ? 'diff-changed' : '' %>">
-                                                                <%= item.pendingTitle || item.title %>
-                                                                <% if (item.pendingTitle && item.pendingTitle !== item.title) { %><i class="bi bi-pencil-fill small" aria-hidden="true"></i><% } %>
-                                                            </h6>
-                                                            <p class="small mb-1 <%= item.pendingCategory ? 'diff-changed' : 'text-muted' %>">
-                                                                <i class="bi bi-tag me-1" aria-hidden="true"></i>
-                                                                <%= item.pendingCategory ? item.pendingCategory.name : (item.category ? item.category.name : 'No category') %>
-                                                            </p>
-                                                            <p class="small mb-1 <%= (item.pendingCondition || item.pendingMeetupLocation) ? 'diff-changed' : 'text-muted' %>">
-                                                                <%= item.pendingCondition || item.condition %> &bull; <%= item.pendingMeetupLocation || item.meetupLocation %>
-                                                            </p>
-                                                            <span class="price-mark <%= item.pendingPrice && item.pendingPrice.asking !== item.price.asking ? 'diff-changed' : '' %>">
-                                                                $<%= item.pendingPrice && item.pendingPrice.asking ? item.pendingPrice.asking : item.price.asking %>
-                                                            </span>
-                                                            <span class="text-muted small ms-2">
-                                                                Retail: $<%= item.pendingPrice && item.pendingPrice.retail ? item.pendingPrice.retail : item.price.retail %>
-                                                            </span>
+                                                    </div>
+                                                    <div class="approval-version-content">
+                                                        <h4 class="approval-version-item-title <%= titleChanged ? 'diff-changed' : '' %>">
+                                                            <%= item.pendingTitle || item.title %>
+                                                            <% if (titleChanged) { %><i class="bi bi-pencil-fill approval-version-edit-icon" aria-hidden="true"></i><% } %>
+                                                        </h4>
+                                                        <div class="approval-version-price-row">
+                                                            <span class="approval-version-price-now <%= askingPriceChanged ? 'diff-changed' : '' %>"><%= formatApprovalDisplayMoney(requestedAskingValue) %></span>
+                                                            <% if (requestedDiscount > 0) { %>
+                                                                <span class="approval-version-price-was"><%= formatApprovalDisplayMoney(requestedRetailValue) %></span>
+                                                                <span class="approval-version-price-off"><%= requestedDiscount %>% off</span>
+                                                            <% } %>
+                                                        </div>
+                                                        <dl class="approval-version-facts">
+                                                            <div>
+                                                                <span class="approval-version-fact-icon"><i class="bi bi-tag" aria-hidden="true"></i></span>
+                                                                <div class="approval-version-fact-copy"><dt>Category</dt><dd class="<%= categoryChanged ? 'diff-changed' : '' %>"><%= item.pendingCategory ? item.pendingCategory.name : (item.category ? item.category.name : 'No category') %></dd></div>
+                                                            </div>
+                                                            <div>
+                                                                <span class="approval-version-fact-icon"><i class="bi bi-stars" aria-hidden="true"></i></span>
+                                                                <div class="approval-version-fact-copy"><dt>Condition</dt><dd class="<%= conditionChanged ? 'diff-changed' : '' %>"><%= item.pendingCondition || item.condition %></dd></div>
+                                                            </div>
+                                                            <div>
+                                                                <span class="approval-version-fact-icon"><i class="bi bi-geo-alt" aria-hidden="true"></i></span>
+                                                                <div class="approval-version-fact-copy"><dt>Meetup</dt><dd class="<%= meetupLocationChanged ? 'diff-changed' : '' %>"><%= item.pendingMeetupLocation || item.meetupLocation %></dd></div>
+                                                            </div>
+                                                            <div>
+                                                                <span class="approval-version-fact-icon"><i class="bi bi-cash" aria-hidden="true"></i></span>
+                                                                <div class="approval-version-fact-copy"><dt>Retail</dt><dd class="<%= retailPriceChanged ? 'diff-changed' : '' %>"><%= formatApprovalDisplayMoney(requestedRetailValue) %></dd></div>
+                                                            </div>
+                                                        </dl>
+                                                        <div class="approval-version-description-block">
+                                                            <div class="approval-version-description-label">Description</div>
+                                                            <p class="approval-version-description text-preline <%= descriptionChanged ? 'diff-changed' : '' %>"><%= item.pendingDescription || item.description %></p>
                                                         </div>
                                                     </div>
-                                                    <p class="small mt-auto mb-0 text-preline pt-3 <%= item.pendingDescription && item.pendingDescription !== item.description ? 'diff-changed' : 'text-muted' %>">
-                                                        <%= item.pendingDescription || item.description %>
-                                                    </p>
                                                 </div>
-                                            </div>
+                                            </details>
                                         </div>
                                     <% } else { %>
                                         <!-- New submission review: image-forward -->
@@ -378,29 +445,28 @@
                                                     <p class="approval-desc text-preline"><%= item.description %></p>
                                                 </div>
 
-                                                <% const hasCampusEmail = isCampusEmailAddress(item.owner?.email); %>
-                                                <div class="approval-seller">
-                                                    <%- include('../partials/user-avatar', {
-                                                        avatar: item.owner && item.owner.avatar,
-                                                        name: item.owner ? `${item.owner.firstName || ''} ${item.owner.lastName || ''}` : '',
-                                                        userId: item.owner && (item.owner._id || item.owner.id),
-                                                        avatarClass: 'approval-seller-avatar',
-                                                        alt: ''
-                                                    }) %>
-                                                    <div class="min-w-0">
-                                                        <div class="approval-seller-name">
-                                                            <%= item.owner ? item.owner.firstName + ' ' + item.owner.lastName : 'Unknown' %>
-                                                        </div>
-                                                        <% if (item.owner && item.owner.createdAt) { %>
-                                                            <div class="approval-seller-since">
-                                                                Member since <time datetime="<%= new Date(item.owner.createdAt).toISOString() %>"><%= new Date(item.owner.createdAt).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) %></time>
-                                                                <% if (hasCampusEmail) { %>
-                                                                    <span class="approval-seller-campus-email">&middot; <i class="bi bi-envelope" aria-hidden="true"></i> Campus email</span>
-                                                                <% } %>
+                                                <!-- Seller Info: reuse the established listing-detail composition. -->
+                                                <div class="ux-card p-3">
+                                                    <div class="d-flex align-items-center gap-3">
+                                                        <%- include('../partials/user-avatar', {
+                                                            avatar: item.owner && item.owner.avatar,
+                                                            name: item.owner ? `${item.owner.firstName || ''} ${item.owner.lastName || ''}` : '',
+                                                            userId: item.owner && (item.owner._id || item.owner.id),
+                                                            avatarClass: '',
+                                                            alt: ''
+                                                        }) %>
+                                                        <div class="flex-grow-1 min-w-0 lh-sm">
+                                                            <div class="fw-bold mb-0 text-truncate">
+                                                                <%= item.owner ? item.owner.firstName + ' ' + item.owner.lastName : 'Unknown' %>
                                                             </div>
-                                                        <% } %>
+                                                            <% if (item.owner && item.owner.createdAt) { %>
+                                                                <small class="approval-seller-since d-block">
+                                                                    Member since <time datetime="<%= new Date(item.owner.createdAt).toISOString() %>"><%= new Date(item.owner.createdAt).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) %></time>
+                                                                </small>
+                                                            <% } %>
+                                                        </div>
+                                                        <span class="approval-seller-tag flex-shrink-0">Seller</span>
                                                     </div>
-                                                    <span class="approval-seller-tag">Seller</span>
                                                 </div>
                                             </div>
                                         </div>
