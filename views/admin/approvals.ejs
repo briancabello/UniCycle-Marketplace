@@ -5,25 +5,7 @@
     </div>
 </div>
 
-<!-- Tabs -->
-<ul class="nav nav-tabs mb-4" role="tablist">
-    <li class="nav-item" role="presentation">
-        <button class="nav-link <%= (typeof activeTab === 'undefined' || activeTab === 'listings') ? 'active' : '' %> px-4" data-bs-toggle="tab" data-bs-target="#listings-tab" type="button">
-            Listings
-            <span class="badge-pill badge-soft-warning ms-2"><%= pendingListings.length %></span>
-        </button>
-    </li>
-    <li class="nav-item" role="presentation">
-        <button class="nav-link <%= activeTab === 'categories' ? 'active' : '' %> px-4" data-bs-toggle="tab" data-bs-target="#categories-tab" type="button">
-            Categories
-            <span class="badge-pill badge-soft-warning ms-2"><%= pendingCategories.length %></span>
-        </button>
-    </li>
-</ul>
-
-<div class="tab-content">
-    <!-- Listings Tab: split-pane triage -->
-    <div class="tab-pane fade <%= (typeof activeTab === 'undefined' || activeTab === 'listings') ? 'show active' : '' %>" id="listings-tab" role="tabpanel">
+<!-- Listings triage queue -->
         <% if (pendingListings.length > 0) { %>
             <div class="row g-4">
                 <!-- Queue list -->
@@ -313,114 +295,6 @@
                 </a>
             </div>
         <% } %>
-    </div>
-
-    <!-- Categories Tab -->
-    <div class="tab-pane fade <%= activeTab === 'categories' ? 'show active' : '' %>" id="categories-tab" role="tabpanel">
-        <% if (pendingCategories.length > 0) { %>
-            <div class="row g-4">
-                <% pendingCategories.forEach(cat => { %>
-                    <% const isNewProposal = cat.status === 'Proposed'; %>
-                    <% const isEditRequest = cat.pendingStatus === 'Pending Review' && cat.status !== 'Proposed'; %>
-
-                    <div class="col-lg-6">
-                        <div class="ux-card h-100 category-review-card">
-                            <!-- Header: icon + name + status, with submitter beside the tag -->
-                            <div class="category-review-head">
-                                <div class="icon-box icon-box--lg flex-shrink-0">
-                                    <%- lucideIcon(isEditRequest ? (cat.pendingIcon || cat.icon) : (cat.icon || 'tag'), '', 28) %>
-                                </div>
-                                <div class="flex-grow-1 min-w-0">
-                                    <div class="d-flex align-items-center gap-2 mb-1">
-                                        <h5 class="fw-bold mb-0 text-truncate"><%= cat.pendingName || cat.name %></h5>
-                                        <% if (isNewProposal) { %>
-                                            <span class="status-chip status-pending flex-shrink-0">New</span>
-                                        <% } else { %>
-                                            <span class="status-chip badge-soft-info flex-shrink-0">Edit</span>
-                                        <% } %>
-                                    </div>
-                                    <div class="small text-muted text-truncate">
-                                        <i class="bi bi-person me-1" aria-hidden="true"></i>Submitted by <%= cat.createdBy ? cat.createdBy.firstName + ' ' + cat.createdBy.lastName : 'Unknown' %><% if (cat.createdAt) { %> &bull; <time datetime="<%= new Date(cat.createdAt).toISOString() %>"><%= new Date(cat.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) %></time><% } %>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <% if (isEditRequest) { %>
-                                <!-- Comparison View for Edit Requests -->
-                                <div class="row g-3 mb-3">
-                                    <div class="col-6">
-                                        <div class="diff-panel diff-panel--current">
-                                            <div class="small text-muted fw-bold mb-2">CURRENT</div>
-                                            <h6 class="fw-bold mb-1"><%= cat.name %></h6>
-                                            <p class="small text-muted mb-1"><%= cat.description || 'No description' %></p>
-                                            <small class="text-muted">
-                                                <%- lucideIcon(cat.icon || 'tag', 'me-1', 14) %><%= cat.icon || 'tag' %>
-                                            </small>
-                                        </div>
-                                    </div>
-                                    <div class="col-6">
-                                        <div class="diff-panel diff-panel--pending">
-                                            <div class="small diff-changed mb-2">REQUESTED</div>
-                                            <h6 class="fw-bold mb-1 <%= cat.pendingName && cat.pendingName !== cat.name ? 'diff-changed' : '' %>">
-                                                <%= cat.pendingName || cat.name %>
-                                                <% if (cat.pendingName && cat.pendingName !== cat.name) { %>
-                                                    <i class="bi bi-pencil-fill small" aria-hidden="true"></i>
-                                                <% } %>
-                                            </h6>
-                                            <p class="small mb-1 <%= cat.pendingDescription && cat.pendingDescription !== cat.description ? 'diff-changed' : 'text-muted' %>">
-                                                <%= cat.pendingDescription || cat.description || 'No description' %>
-                                            </p>
-                                            <small class="<%= cat.pendingIcon && cat.pendingIcon !== cat.icon ? 'diff-changed' : 'text-muted' %>">
-                                                <%- lucideIcon(cat.pendingIcon || cat.icon || 'tag', 'me-1', 14) %><%= cat.pendingIcon || cat.icon || 'tag' %>
-                                            </small>
-                                        </div>
-                                    </div>
-                                </div>
-                            <% } else { %>
-                                <!-- New Proposal View -->
-                                <div class="category-review-desc">
-                                    <div class="approval-block-label">Description</div>
-                                    <p class="text-preline mb-0"><%= cat.description || 'No description provided.' %></p>
-                                </div>
-                            <% } %>
-
-                            <!-- Actions -->
-                             <div class="d-flex gap-2 mt-auto pt-3 border-top">
-                                <form action="/admin/category/approve/<%= cat._id %>" method="POST" class="flex-grow-1">
-                                    <button type="submit" class="btn btn-uc-main w-100">
-                                        <i class="bi bi-check-lg me-2" aria-hidden="true"></i>Approve
-                                    </button>
-                                </form>
-                                <button type="button" class="btn btn-danger flex-grow-1"
-                                        data-bs-toggle="modal"
-                                        data-bs-target="#rejectCategoryModal<%= cat._id %>">
-                                    <i class="bi bi-x-lg me-2" aria-hidden="true"></i>Reject
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <%- include('../partials/reject-category-modal', {
-                        modalId: cat._id,
-                        action: '/admin/category/reject/' + cat._id,
-                        categoryName: cat.pendingName || cat.name
-                    }) %>
-                <% }) %>
-            </div>
-        <% } else { %>
-            <div class="admin-empty">
-                <div class="admin-empty-icon">
-                    <i class="bi bi-check2-circle" aria-hidden="true"></i>
-                </div>
-                <h5>No category proposals</h5>
-                <p>Student category suggestions will appear here for review.</p>
-                <a href="/admin/approvals?tab=categories" class="btn btn-uc-subtle px-4">
-                    <i class="bi bi-arrow-clockwise me-2" aria-hidden="true"></i>Refresh Proposals
-                </a>
-            </div>
-        <% } %>
-    </div>
-</div>
 
 <script>
     (() => {

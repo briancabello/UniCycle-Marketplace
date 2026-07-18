@@ -16,7 +16,14 @@ export const createMessageRoutes = ({ messageController, authMiddleware }) => {
         return next();
     };
 
-    router.get('/contact', messageController.getContact);
+    router.get('/contact', (req, res, next) => {
+        // Logged-in students get the tracked case flow instead of the
+        // anonymous one-way form.
+        if (req.session.userId && req.session.userRole === 'student') {
+            return res.redirect('/support/contact');
+        }
+        return next();
+    }, messageController.getContact);
     router.post('/contact', limitPublicContact, messageController.postContact);
 
     router.get(

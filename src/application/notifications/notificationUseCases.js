@@ -32,11 +32,7 @@ const notificationHref = (notification) => {
     }
 
     if (notification.targetType === NOTIFICATION_TARGET_TYPES.CATEGORY) {
-        if (notification.type === NOTIFICATION_TYPES.CATEGORY_APPROVED ||
-            notification.type === NOTIFICATION_TYPES.CATEGORY_REJECTED) {
-            return '/categories';
-        }
-        return '/admin/approvals?tab=categories';
+        return '/categories';
     }
 
     if (notification.targetType === NOTIFICATION_TARGET_TYPES.INQUIRY) {

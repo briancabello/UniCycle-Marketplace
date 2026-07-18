@@ -30,12 +30,7 @@
     border-bottom: 0.5px solid var(--UC-BORDER);
 }
 
-.support-hero-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.25fr) minmax(20rem, 0.62fr);
-    gap: clamp(3rem, 7vw, 7rem);
-    align-items: end;
-}
+
 
 .support-hero-copy h1,
 .support-page-header h1,
@@ -200,65 +195,7 @@
     padding: var(--UC-SPACE-4) var(--UC-SPACE-5);
 }
 
-.support-hero-desk {
-    border-top: 0.5px solid var(--UC-BORDER-STRONG);
-}
 
-.support-hero-desk > .support-desk-label {
-    padding: var(--UC-SPACE-4) 0;
-    border-bottom: 0.5px solid var(--UC-BORDER);
-}
-
-.support-desk-route {
-    display: grid;
-    grid-template-columns: 2rem minmax(0, 1fr) auto;
-    gap: var(--UC-SPACE-2) var(--UC-SPACE-4);
-    align-items: start;
-    border-bottom: 0.5px solid var(--UC-BORDER);
-    color: var(--UC-TEXT-MAIN);
-    padding: var(--UC-SPACE-5) 0;
-    text-decoration: none;
-}
-
-.support-desk-route > span {
-    grid-row: 1 / span 2;
-    color: var(--UC-TEXT-SOFT);
-    font-family: var(--UC-FONT-MONO);
-    font-size: var(--UC-TYPE-META);
-}
-
-.support-desk-route strong {
-    font-size: 1.05rem;
-}
-
-.support-desk-route small {
-    grid-column: 2;
-    color: var(--UC-TEXT-MUTED);
-    line-height: 1.45;
-}
-
-.support-desk-route > i {
-    grid-column: 3;
-    grid-row: 1 / span 2;
-    align-self: center;
-    transition: transform var(--UC-MOTION-FAST) var(--UC-EASE-OUT);
-}
-
-.support-desk-route:hover,
-.support-desk-route:focus-visible {
-    color: var(--UC-TEXT-MAIN);
-    background: var(--UC-SURFACE);
-}
-
-.support-desk-route:hover > i,
-.support-desk-route:focus-visible > i {
-    transform: translateX(0.2rem);
-}
-
-.support-desk-route--priority strong,
-.support-desk-route--priority > i {
-    color: var(--UC-DANGER);
-}
 
 .support-section {
     padding-block: clamp(4rem, 7vw, 7rem);
@@ -304,24 +241,7 @@
     color: var(--UC-TEXT-PRIMARY);
 }
 
-.support-category-index {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    border-top: 0.5px solid var(--UC-BORDER-STRONG);
-    border-left: 0.5px solid var(--UC-BORDER-STRONG);
-}
 
-.support-category-row {
-    display: grid;
-    grid-template-columns: 2.5rem minmax(0, 1fr) auto;
-    gap: var(--UC-SPACE-4);
-    min-height: 9.75rem;
-    border-right: 0.5px solid var(--UC-BORDER-STRONG);
-    border-bottom: 0.5px solid var(--UC-BORDER-STRONG);
-    color: var(--UC-TEXT-MAIN);
-    padding: clamp(1.25rem, 3vw, 2.25rem);
-    text-decoration: none;
-}
 
 .support-index-number {
     color: var(--UC-TEXT-SOFT);
@@ -331,36 +251,7 @@
     letter-spacing: 0.08em;
 }
 
-.support-category-row strong {
-    display: block;
-    margin-bottom: var(--UC-SPACE-2);
-    font-size: clamp(1.15rem, 2vw, 1.45rem);
-}
 
-.support-category-row small {
-    display: block;
-    max-width: 34rem;
-    color: var(--UC-TEXT-MUTED);
-    font-size: var(--UC-TYPE-SUPPORT);
-    line-height: 1.55;
-}
-
-.support-category-row > i {
-    color: var(--UC-TEXT-SOFT);
-    transition: transform var(--UC-MOTION-FAST) var(--UC-EASE-OUT);
-}
-
-.support-category-row:hover,
-.support-category-row:focus-visible {
-    background: var(--UC-SURFACE);
-    color: var(--UC-TEXT-MAIN);
-}
-
-.support-category-row:hover > i,
-.support-category-row:focus-visible > i {
-    color: var(--UC-TEXT-PRIMARY);
-    transform: translate(0.15rem, -0.15rem);
-}
 
 .support-article-ledger {
     border-top: 0.5px solid var(--UC-BORDER-STRONG);
@@ -798,7 +689,6 @@
 }
 
 @media (max-width: 991.98px) {
-    .support-hero-grid,
     .support-safety-title-grid,
     .support-warning-layout,
     .support-handoff-grid {
@@ -857,7 +747,6 @@
         margin: 0 var(--UC-SPACE-2) var(--UC-SPACE-2);
     }
 
-    .support-category-index,
     .support-safety-grid {
         grid-template-columns: 1fr;
     }
@@ -889,13 +778,7 @@
         width: min(100% - 1.25rem, var(--UC-LANDING-MAX-WIDTH));
     }
 
-    .support-category-row {
-        grid-template-columns: 2rem minmax(0, 1fr);
-    }
 
-    .support-category-row > i {
-        display: none;
-    }
 
     .support-topic-nav {
         grid-template-columns: 1fr;
@@ -913,8 +796,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .support-desk-route > i,
-    .support-category-row > i,
     .support-article-row > i {
         transition: none;
     }

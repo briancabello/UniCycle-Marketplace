@@ -1,5 +1,375 @@
 <%
-    const queueTitle = 'Support requests';
-    const queueDescription = 'Ordinary assistance, technical problems, and product feedback. Staff may request information, reply publicly, or resolve the request; enforcement is not part of this queue.';
+    const queueUrl = '/admin/support';
+    const selectedId = selectedCase ? String(selectedCase.id) : '';
+    const terminalStatuses = ['resolved', 'closed', 'withdrawn'];
+    const queueStatuses = statuses.filter((status) => [
+        'new',
+        'triaged',
+        'assigned',
+        'in_progress',
+        'waiting_on_requester',
+        'reopened',
+        'resolved',
+        'closed'
+    ].includes(status));
+    const assignableStaff = staff.filter((member) => [
+        'support_agent',
+        'moderator',
+        'senior_moderator',
+        'administrator'
+    ].includes(member.staffRole || 'administrator'));
+    const selectedCaseIsOpen = selectedCase && !terminalStatuses.includes(selectedCase.internalStatus);
+    const unconfirmedEvidenceCount = selectedCase?.attachments?.filter((attachment) => !attachment.receivedAt).length || 0;
+    const activeFilterCount = [filters.search, filters.status, filters.priority, filters.assignedTo].filter(Boolean).length;
+    const titleCase = (value) => String(value || '')
+        .replaceAll('_', ' ')
+        .replace(/\b\w/g, (letter) => letter.toUpperCase());
+    const caseTypeLabel = (item) => ({
+        support: 'Support request',
+        technical_issue: 'Technical issue',
+        feedback: 'Product feedback'
+    }[item.caseType] || titleCase(item.caseType));
+    const statusTone = (status) => {
+        if (['resolved', 'closed'].includes(status)) return 'is-resolved';
+        if (status === 'waiting_on_requester') return 'is-waiting';
+        if (['new', 'reopened'].includes(status)) return 'is-new';
+        return 'is-progress';
+    };
+    const requesterName = (item) => item?.creator
+        ? `${item.creator.firstName} ${item.creator.lastName}`
+        : 'External requester';
+    const requesterEmail = selectedCase?.creator?.email || selectedCase?.supportDetails?.contactEmail || '';
+    const selectedDueIsOverdue = selectedCase?.dueAt
+        && selectedCaseIsOpen
+        && new Date(selectedCase.dueAt).getTime() < Date.now();
 %>
-<%- include('queue', { queueTitle, queueDescription }) %>
+
+<section class="admin-support-page" aria-labelledby="admin-support-title">
+    <h1 id="admin-support-title" class="visually-hidden">Support</h1>
+
+    <nav class="admin-support-attention" aria-label="Support queue attention filters">
+        <a href="<%= queueUrl %>?attention=needs_review" class="admin-support-attention-item <%= filters.attention === 'needs_review' ? 'is-active' : '' %>" aria-label="<%= metrics.needsReview %> support requests need review">
+            <span class="admin-support-attention-icon is-review"><i class="bi bi-inbox" aria-hidden="true"></i></span>
+            <span><small>Needs review</small><strong><%= metrics.needsReview %></strong></span>
+        </a>
+        <a href="<%= queueUrl %>?priority=urgent" class="admin-support-attention-item <%= filters.priority === 'urgent' ? 'is-active' : '' %>" aria-label="<%= metrics.urgent %> urgent support requests">
+            <span class="admin-support-attention-icon is-urgent"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i></span>
+            <span><small>Urgent</small><strong><%= metrics.urgent %></strong></span>
+        </a>
+        <a href="<%= queueUrl %>?assignedTo=unassigned" class="admin-support-attention-item <%= filters.assignedTo === 'unassigned' ? 'is-active' : '' %>" aria-label="<%= metrics.unassigned %> unassigned support requests">
+            <span class="admin-support-attention-icon"><i class="bi bi-person-plus" aria-hidden="true"></i></span>
+            <span><small>Unassigned</small><strong><%= metrics.unassigned %></strong></span>
+        </a>
+    </nav>
+
+    <form action="<%= queueUrl %>" method="GET" class="admin-support-toolbar" aria-label="Filter support requests">
+        <label class="admin-support-search" for="supportQueueSearch">
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <span class="visually-hidden">Search support requests</span>
+            <input id="supportQueueSearch" name="search" type="search" value="<%= filters.search %>" placeholder="Search reference, subject, or student" autocomplete="off">
+        </label>
+        <label class="visually-hidden" for="supportStatusFilter">Status</label>
+        <select id="supportStatusFilter" name="status" class="form-select">
+            <option value="">All statuses</option>
+            <% queueStatuses.forEach((status) => { %>
+                <option value="<%= status %>" <%= filters.status === status ? 'selected' : '' %>><%= titleCase(status) %></option>
+            <% }) %>
+        </select>
+        <label class="visually-hidden" for="supportPriorityFilter">Priority</label>
+        <select id="supportPriorityFilter" name="priority" class="form-select">
+            <option value="">All priorities</option>
+            <% priorities.forEach((priority) => { %>
+                <option value="<%= priority %>" <%= filters.priority === priority ? 'selected' : '' %>><%= titleCase(priority) %></option>
+            <% }) %>
+        </select>
+        <label class="visually-hidden" for="supportAssigneeFilter">Assignee</label>
+        <select id="supportAssigneeFilter" name="assignedTo" class="form-select">
+            <option value="">All assignees</option>
+            <option value="unassigned" <%= filters.assignedTo === 'unassigned' ? 'selected' : '' %>>Unassigned</option>
+            <% assignableStaff.forEach((member) => { %>
+                <option value="<%= member.id %>" <%= String(filters.assignedTo) === String(member.id) ? 'selected' : '' %>><%= member.firstName %> <%= member.lastName %></option>
+            <% }) %>
+        </select>
+        <button class="btn btn-uc-subtle" type="submit"><i class="bi bi-funnel" aria-hidden="true"></i>Apply filters</button>
+        <% if (activeFilterCount || filters.attention) { %>
+            <a class="btn btn-uc-subtle admin-support-clear" href="<%= queueUrl %>"><i class="bi bi-x-lg" aria-hidden="true"></i>Clear</a>
+        <% } %>
+    </form>
+
+    <% if (!cases.length && !selectedCase) { %>
+        <div class="admin-support-empty">
+            <span class="admin-support-empty-icon"><i class="bi bi-inbox" aria-hidden="true"></i></span>
+            <h2><%= activeFilterCount || filters.attention ? 'No matching requests' : 'Support queue clear' %></h2>
+            <p><%= activeFilterCount || filters.attention ? 'Try a broader search or clear the active filters.' : 'New support requests will appear here when students need help.' %></p>
+            <% if (activeFilterCount || filters.attention) { %>
+                <a class="btn btn-uc-subtle" href="<%= queueUrl %>">Clear filters</a>
+            <% } %>
+        </div>
+    <% } else { %>
+        <div class="admin-support-workspace <%= selectedCase ? '' : 'is-selection-empty' %>">
+            <aside class="admin-support-list-pane" aria-label="Support requests">
+                <header class="admin-support-pane-head">
+                    <div>
+                        <h2>Requests</h2>
+                        <span><%= cases.length %> shown</span>
+                    </div>
+                </header>
+                <ul class="admin-support-request-list">
+                    <% cases.forEach((item) => {
+                        const isSelected = String(item.id) === selectedId;
+                        const isOverdue = item.dueAt
+                            && !terminalStatuses.includes(item.internalStatus)
+                            && new Date(item.dueAt).getTime() < Date.now();
+                        const itemActivity = item.lastPublicActivityAt || item.updatedAt || item.createdAt;
+                    %>
+                        <li>
+                            <a href="<%= queueUrl %>/<%= item.id %><%= filterQuery ? `?${filterQuery}` : '' %>"
+                               class="admin-support-request <%= isSelected ? 'is-active' : '' %>"
+                               <%= isSelected ? 'aria-current="page"' : '' %>>
+                                <span class="admin-support-request-topline">
+                                    <span class="case-reference"><%= item.reference %></span>
+                                    <span class="admin-support-status <%= statusTone(item.internalStatus) %>"><%= titleCase(item.internalStatus) %></span>
+                                </span>
+                                <strong class="admin-support-request-subject"><%= item.subject %></strong>
+                                <span class="admin-support-request-context">
+                                    <span><%= requesterName(item) %></span>
+                                    <span aria-hidden="true">·</span>
+                                    <span><%= caseTypeLabel(item) %></span>
+                                </span>
+                                <span class="admin-support-request-activity">
+                                    <span class="admin-support-priority <%= ['urgent', 'high'].includes(item.priority) ? 'is-elevated' : '' %>"><%= titleCase(item.priority) %></span>
+                                    <% if (isOverdue) { %>
+                                        <span class="admin-support-overdue"><i class="bi bi-clock-history" aria-hidden="true"></i>Overdue</span>
+                                    <% } else { %>
+                                        <time class="uc-temporal-meta" datetime="<%= new Date(itemActivity).toISOString() %>"><%= timeAgo(itemActivity) %></time>
+                                    <% } %>
+                                </span>
+                            </a>
+                        </li>
+                    <% }) %>
+                </ul>
+            </aside>
+
+            <article class="admin-support-detail-pane">
+                <% if (selectedCase) { %>
+                    <header class="admin-support-detail-head">
+                        <a href="<%= queueBackUrl %>" class="admin-support-back" aria-label="Back to support request list"><i class="bi bi-arrow-left" aria-hidden="true"></i></a>
+                        <div class="admin-support-detail-heading">
+                            <div class="admin-support-detail-meta">
+                                <span class="case-reference"><%= selectedCase.reference %></span>
+                                <span aria-hidden="true">·</span>
+                                <span><%= caseTypeLabel(selectedCase) %></span>
+                            </div>
+                            <h2><%= selectedCase.subject %></h2>
+                            <p>
+                                <span><%= requesterName(selectedCase) %></span>
+                                <% if (requesterEmail) { %><span aria-hidden="true">·</span><span><%= requesterEmail %></span><% } %>
+                            </p>
+                        </div>
+                        <span class="admin-support-status <%= statusTone(selectedCase.internalStatus) %>"><%= titleCase(selectedCase.internalStatus) %></span>
+                    </header>
+
+                    <div class="admin-support-detail-scroll">
+                        <div class="admin-support-case-layout">
+                            <main class="admin-support-conversation" aria-labelledby="support-conversation-title">
+                                <% if (selectedCase.subjects?.length) { %>
+                                    <section class="admin-support-linked-context" aria-labelledby="support-context-title">
+                                        <div class="admin-support-section-heading">
+                                            <span class="admin-support-section-icon"><i class="bi bi-link-45deg" aria-hidden="true"></i></span>
+                                            <div><h3 id="support-context-title">Linked context</h3><p>Marketplace records connected to this request.</p></div>
+                                        </div>
+                                        <div class="admin-support-context-list">
+                                            <% selectedCase.subjects.forEach((subject) => { %>
+                                                <div><span><%= titleCase(subject.subjectType) %> · #<%= subject.subjectId %></span><strong><%= subject.label %></strong></div>
+                                            <% }) %>
+                                        </div>
+                                    </section>
+                                <% } %>
+
+                                <section class="admin-support-thread" aria-labelledby="support-conversation-title">
+                                    <div class="admin-support-thread-head">
+                                        <div>
+                                            <h3 id="support-conversation-title">Conversation</h3>
+                                            <p>Messages visible to the requester and campus Support.</p>
+                                        </div>
+                                        <span><%= selectedCase.messages.length %> message<%= selectedCase.messages.length === 1 ? '' : 's' %></span>
+                                    </div>
+                                    <div class="admin-support-message-list">
+                                        <% selectedCase.messages.forEach((message) => {
+                                            const isStaff = message.authorType === 'staff';
+                                        %>
+                                            <article class="admin-support-message <%= isStaff ? 'is-staff' : 'is-requester' %>">
+                                                <span class="admin-support-message-avatar" aria-hidden="true"><i class="bi <%= isStaff ? 'bi-headset' : 'bi-person' %>" aria-hidden="true"></i></span>
+                                                <div class="admin-support-message-body">
+                                                    <header>
+                                                        <strong><%= isStaff ? 'Campus Support' : requesterName(selectedCase) %></strong>
+                                                        <time class="uc-temporal-meta" datetime="<%= new Date(message.createdAt).toISOString() %>"><%= formatDateTime(message.createdAt) %></time>
+                                                    </header>
+                                                    <p><%= message.body %></p>
+                                                </div>
+                                            </article>
+                                        <% }) %>
+                                    </div>
+                                </section>
+
+                                <% if (selectedCase.creator) { %>
+                                    <form action="/admin/support/<%= selectedCase.id %>/reply" method="POST" class="admin-support-reply">
+                                        <div class="admin-support-reply-head">
+                                            <div><label for="supportReplyBody">Reply to <%= selectedCase.creator.firstName %></label><span>Visible to the student</span></div>
+                                            <select id="supportReplyType" name="messageKind" class="form-select" aria-label="Reply type">
+                                                <option value="reply">Reply</option>
+                                                <option value="information_request">Request information</option>
+                                                <option value="resolution_summary">Resolution summary</option>
+                                            </select>
+                                        </div>
+                                        <textarea id="supportReplyBody" name="body" class="form-control" rows="4" maxlength="2000" placeholder="Write a clear response or ask for the information you need." required></textarea>
+                                        <div class="admin-support-reply-actions">
+                                            <span><i class="bi bi-eye" aria-hidden="true"></i>The requester can read this message.</span>
+                                            <button class="btn btn-uc-main" type="submit"><i class="bi bi-send" aria-hidden="true"></i>Send reply</button>
+                                        </div>
+                                    </form>
+                                <% } else { %>
+                                    <div class="admin-support-one-way-note" role="note">
+                                        <i class="bi bi-envelope" aria-hidden="true"></i>
+                                        <div><strong>External one-way request</strong><p>This requester has no signed-in case access. Resolve the case internally and use the recorded email outside UniCycle if a response is required.</p></div>
+                                    </div>
+                                <% } %>
+                            </main>
+
+                            <aside class="admin-support-operations" aria-label="Case operations">
+                                <section class="admin-support-ops-panel">
+                                    <div class="admin-support-ops-heading"><div><h3>Request details</h3><p>Current ownership and service state.</p></div></div>
+                                    <dl class="admin-support-facts">
+                                        <div><dt>Status</dt><dd><span class="admin-support-status <%= statusTone(selectedCase.internalStatus) %>"><%= titleCase(selectedCase.internalStatus) %></span></dd></div>
+                                        <div><dt>Priority</dt><dd><%= titleCase(selectedCase.priority) %></dd></div>
+                                        <div><dt>Assigned to</dt><dd><%= selectedCase.assignee ? `${selectedCase.assignee.firstName} ${selectedCase.assignee.lastName}` : 'Unassigned' %></dd></div>
+                                        <div><dt>Opened</dt><dd><time class="uc-temporal" datetime="<%= new Date(selectedCase.createdAt).toISOString() %>"><%= formatDateTime(selectedCase.createdAt) %></time></dd></div>
+                                        <div><dt>Service deadline</dt><dd><% if (selectedCase.dueAt) { %><time class="uc-temporal <%= selectedDueIsOverdue ? 'is-overdue' : '' %>" datetime="<%= new Date(selectedCase.dueAt).toISOString() %>"><%= formatDateTime(selectedCase.dueAt) %></time><% } else { %>Not configured<% } %></dd></div>
+                                    </dl>
+                                </section>
+
+                                <form action="/admin/support/<%= selectedCase.id %>/update" method="POST" class="admin-support-ops-panel admin-support-management" id="adminSupportUpdateForm">
+                                    <div class="admin-support-ops-heading"><div><h3>Manage request</h3><p>Staff-only workflow and notes.</p></div><i class="bi bi-lock" aria-hidden="true"></i></div>
+
+                                    <div class="admin-support-quick-actions" aria-label="Quick workflow actions">
+                                        <% if (selectedCase.internalStatus === 'new') { %>
+                                            <button type="button" class="btn btn-uc-subtle" data-workflow-status="triaged"><i class="bi bi-check-circle" aria-hidden="true"></i>Acknowledge</button>
+                                        <% } %>
+                                        <% if (['new', 'triaged', 'assigned'].includes(selectedCase.internalStatus)) { %>
+                                            <button type="button" class="btn btn-uc-subtle" data-workflow-status="in_progress"><i class="bi bi-play" aria-hidden="true"></i>Start work</button>
+                                        <% } %>
+                                        <% if (selectedCaseIsOpen) { %>
+                                            <button type="button" class="btn btn-uc-subtle" data-workflow-status="waiting_on_requester"><i class="bi bi-hourglass-split" aria-hidden="true"></i>Await requester</button>
+                                            <button type="button" class="btn btn-uc-main" data-workflow-status="resolved" <%= unconfirmedEvidenceCount > 0 ? 'disabled title="Confirm all private evidence before resolving"' : '' %>><i class="bi bi-check2" aria-hidden="true"></i>Resolve</button>
+                                        <% } else if (selectedCase.internalStatus === 'resolved') { %>
+                                            <button type="button" class="btn btn-uc-subtle" data-workflow-status="closed"><i class="bi bi-archive" aria-hidden="true"></i>Close</button>
+                                            <button type="button" class="btn btn-uc-main" data-workflow-status="reopened"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>Reopen</button>
+                                        <% } else if (selectedCase.internalStatus === 'closed') { %>
+                                            <button type="button" class="btn btn-uc-main" data-workflow-status="reopened"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>Reopen</button>
+                                        <% } %>
+                                    </div>
+
+                                    <div class="admin-support-field-grid">
+                                        <div><label class="form-label" for="supportCaseStatus">Status</label><select id="supportCaseStatus" name="status" class="form-select"><% queueStatuses.forEach((status) => { %><option value="<%= status %>" <%= selectedCase.internalStatus === status ? 'selected' : '' %> <%= status === 'resolved' && selectedCase.internalStatus !== 'resolved' && unconfirmedEvidenceCount > 0 ? 'disabled' : '' %>><%= titleCase(status) %></option><% }) %></select></div>
+                                        <div><label class="form-label" for="supportCasePriority">Priority</label><select id="supportCasePriority" name="priority" class="form-select"><% priorities.forEach((priority) => { %><option value="<%= priority %>" <%= selectedCase.priority === priority ? 'selected' : '' %>><%= titleCase(priority) %></option><% }) %></select></div>
+                                    </div>
+                                    <div><label class="form-label" for="supportCaseAssignee">Assignee</label><select id="supportCaseAssignee" name="assignedTo" class="form-select"><option value="">Unassigned</option><% assignableStaff.forEach((member) => { %><option value="<%= member.id %>" <%= String(selectedCase.assignedToId) === String(member.id) ? 'selected' : '' %>><%= member.firstName %> <%= member.lastName %> · <%= titleCase(member.staffRole || 'administrator') %></option><% }) %></select></div>
+                                    <div><label class="form-label" for="supportCaseReason">Change rationale</label><input id="supportCaseReason" name="reason" class="form-control" maxlength="255" placeholder="Required when priority changes"></div>
+                                    <div><label class="form-label" for="supportInternalNote">Internal note <span>Staff only</span></label><textarea id="supportInternalNote" name="internalNote" class="form-control" rows="3" maxlength="1000" placeholder="Record context for the next staff member."></textarea></div>
+                                    <button class="btn btn-uc-subtle admin-support-save" type="submit"><i class="bi bi-save" aria-hidden="true"></i>Save changes</button>
+                                </form>
+
+                                <% if (selectedCase.internalNotes.length) { %>
+                                    <section class="admin-support-ops-panel">
+                                        <div class="admin-support-ops-heading"><div><h3>Internal notes</h3><p>Visible only to staff.</p></div><span><%= selectedCase.internalNotes.length %></span></div>
+                                        <div class="admin-support-note-list">
+                                            <% selectedCase.internalNotes.forEach((note) => { %>
+                                                <article><header><strong><%= note.author ? `${note.author.firstName} ${note.author.lastName}` : 'Staff member' %></strong><time class="uc-temporal-meta" datetime="<%= new Date(note.createdAt).toISOString() %>"><%= formatDateTime(note.createdAt) %></time></header><p><%= note.body %></p></article>
+                                            <% }) %>
+                                        </div>
+                                    </section>
+                                <% } %>
+
+                                <section class="admin-support-ops-panel">
+                                    <div class="admin-support-ops-heading"><div><h3>Private evidence</h3><p>Files available only to authorized staff.</p></div><span><%= selectedCase.attachments.length %></span></div>
+                                    <% if (selectedCase.attachments.length) { %>
+                                        <ul class="admin-support-evidence-list">
+                                            <% selectedCase.attachments.forEach((attachment) => { %>
+                                                <li>
+                                                    <span class="admin-support-evidence-file"><i class="bi bi-paperclip" aria-hidden="true"></i><span><%= attachment.originalFilename %></span><small><%= Math.ceil(attachment.byteSize / 1024) %> KB</small></span>
+                                                    <span class="admin-support-evidence-actions">
+                                                        <% if (attachment.storageStatus === 'active') { %><a href="/support/evidence/<%= attachment.id %>" aria-label="Download <%= attachment.originalFilename %>"><i class="bi bi-download" aria-hidden="true"></i></a><% } %>
+                                                        <% if (attachment.receivedAt) { %><span class="is-confirmed" aria-label="Evidence confirmed" title="Evidence confirmed"><i class="bi bi-check-lg" aria-hidden="true"></i></span><% } else { %><form action="/admin/support/<%= selectedCase.id %>/evidence/<%= attachment.id %>/confirm" method="POST"><button type="submit" aria-label="Confirm receipt of <%= attachment.originalFilename %>" title="Confirm receipt"><i class="bi bi-check-lg" aria-hidden="true"></i></button></form><% } %>
+                                                        <button type="button" class="is-delete" data-bs-toggle="modal" data-bs-target="#deleteSupportEvidence<%= attachment.id %>" aria-label="Delete <%= attachment.originalFilename %>"><i class="bi bi-trash" aria-hidden="true"></i></button>
+                                                    </span>
+                                                </li>
+                                            <% }) %>
+                                        </ul>
+                                    <% } else { %>
+                                        <p class="admin-support-panel-empty">No private evidence attached.</p>
+                                    <% } %>
+                                    <% if (unconfirmedEvidenceCount > 0) { %><p class="admin-support-evidence-warning"><i class="bi bi-exclamation-circle" aria-hidden="true"></i>Confirm all evidence before resolving.</p><% } %>
+                                    <% if (selectedCaseIsOpen && selectedCase.attachments.length < 5) { %>
+                                        <form action="/admin/support/<%= selectedCase.id %>/evidence" method="POST" enctype="multipart/form-data" class="admin-support-evidence-upload"><label class="visually-hidden" for="supportEvidence">Choose evidence file</label><input id="supportEvidence" name="evidence" type="file" class="form-control" accept="image/jpeg,image/png,image/webp,application/pdf" required><button class="btn btn-uc-subtle" type="submit"><i class="bi bi-plus-lg" aria-hidden="true"></i>Add file</button></form>
+                                    <% } %>
+                                </section>
+
+                                <% if (selectedCase.relatedCases?.length) { %>
+                                    <section class="admin-support-ops-panel">
+                                        <div class="admin-support-ops-heading"><div><h3>Related cases</h3><p>Other records connected to this request.</p></div></div>
+                                        <ul class="admin-support-related-list"><% selectedCase.relatedCases.forEach((related) => { %><li><a href="/admin/<%= related.caseType === 'appeal' ? 'appeals' : related.caseType === 'report' ? 'reports' : 'support' %>/<%= related.id %>"><%= related.reference %><span><%= titleCase(related.internalStatus) %></span></a></li><% }) %></ul>
+                                    </section>
+                                <% } %>
+
+                                <% if (staffCapabilities.manageReports) { %>
+                                    <details class="admin-support-escalation">
+                                        <summary><span><i class="bi bi-shield-exclamation" aria-hidden="true"></i><span><strong>Safety escalation</strong><small>Create a linked restricted report.</small></span></span><i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
+                                        <form action="/admin/support/<%= selectedCase.id %>/convert-report" method="POST">
+                                            <p>The support request remains unchanged. Its conversation is preserved as evidence in the new report.</p>
+                                            <div><label class="form-label" for="supportConvertReason">Report reason</label><select id="supportConvertReason" name="reason" class="form-select" required><option value="">Choose reason</option><% reportReasons.forEach((reason) => { %><option value="<%= reason %>"><%= titleCase(reason) %></option><% }) %></select></div>
+                                            <div><label class="form-label" for="supportConvertContext">Internal rationale</label><input id="supportConvertContext" name="internalReason" class="form-control" maxlength="255" required></div>
+                                            <div class="form-check"><input id="supportImmediateDanger" name="immediateDanger" class="form-check-input" type="checkbox"><label for="supportImmediateDanger" class="form-check-label">Immediate safety concern</label></div>
+                                            <button class="btn btn-uc-subtle" type="submit"><i class="bi bi-link-45deg" aria-hidden="true"></i>Create linked report</button>
+                                        </form>
+                                    </details>
+                                <% } %>
+                            </aside>
+                        </div>
+
+                        <% selectedCase.attachments.forEach((attachment) => { %>
+                            <div class="modal fade" id="deleteSupportEvidence<%= attachment.id %>" tabindex="-1" aria-labelledby="deleteSupportEvidenceLabel<%= attachment.id %>" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+                                <div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-header"><div><h2 class="modal-title h5" id="deleteSupportEvidenceLabel<%= attachment.id %>">Delete private evidence?</h2><p class="mb-0 text-muted small">This file cannot be restored from the case.</p></div><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div><div class="modal-body"><p class="mb-0">Delete <strong><%= attachment.originalFilename %></strong>?</p></div><div class="modal-footer"><button type="button" class="btn btn-uc-subtle" data-bs-dismiss="modal">Cancel</button><form action="/admin/support/<%= selectedCase.id %>/evidence/<%= attachment.id %>/delete" method="POST"><button type="submit" class="btn btn-danger"><i class="bi bi-trash" aria-hidden="true"></i>Delete evidence</button></form></div></div></div>
+                            </div>
+                        <% }) %>
+                    </div>
+                <% } else { %>
+                    <div class="admin-support-selection-empty">
+                        <span><i class="bi bi-chat-square-text" aria-hidden="true"></i></span>
+                        <h2>Select a support request</h2>
+                        <p>Choose a request to review its conversation, ownership, and next action.</p>
+                    </div>
+                <% } %>
+            </article>
+        </div>
+    <% } %>
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const updateForm = document.getElementById('adminSupportUpdateForm');
+    const statusSelect = document.getElementById('supportCaseStatus');
+
+    document.querySelectorAll('[data-workflow-status]').forEach((button) => {
+        button.addEventListener('click', () => {
+            if (!updateForm || !statusSelect) return;
+
+            const nextStatus = button.dataset.workflowStatus;
+            if (nextStatus === 'resolved' && !window.confirm('Mark this support request as resolved? The student will be notified.')) return;
+            if (nextStatus === 'closed' && !window.confirm('Close this support request? It will move out of active work.')) return;
+
+            statusSelect.value = nextStatus;
+            updateForm.submit();
+        });
+    });
+});
+</script>

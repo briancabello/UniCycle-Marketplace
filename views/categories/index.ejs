@@ -1,18 +1,19 @@
 <div class="uc-page-header">
     <div>
-        <h1 class="h2 fw-bold mb-0">Marketplace Categories</h1>
+        <h1 class="h2 fw-bold mb-0"><%= canManageCategories ? 'Marketplace Categories' : 'Browse Categories' %></h1>
         <p class="text-muted small mb-0">
-            <%= (user && user.role === 'admin') ? `${categories.length} categor${categories.length === 1 ? 'y' : 'ies'} in the marketplace taxonomy.` : 'Browse items by category.' %>
+            <%= canManageCategories ? `${categories.length} categor${categories.length === 1 ? 'y' : 'ies'} in the managed marketplace taxonomy.` : 'Explore active marketplace categories.' %>
         </p>
     </div>
 
-    <a href="/categories/create" class="btn btn-uc-main px-4">
-        <i class="bi bi-plus-lg me-2" aria-hidden="true"></i>
-        <%= (user && user.role === 'admin') ? 'Add Category' : 'Suggest New Category' %>
-    </a>
+    <% if (canManageCategories) { %>
+        <a href="/categories/create" class="btn btn-uc-main px-4">
+            <i class="bi bi-plus-lg me-2" aria-hidden="true"></i>Add Category
+        </a>
+    <% } %>
 </div>
 
-<% if (!user || user.role !== 'admin') { %>
+<% if (!canManageCategories) { %>
     
     <% if (categories.length === 0) { %>
         <div class="ux-card--empty">
@@ -20,60 +21,44 @@
                 <i class="bi bi-tags" aria-hidden="true"></i>
             </div>
             <h5>No categories available yet</h5>
-            <p>Suggest a new category to help organize the marketplace.</p>
-            <a href="/categories/create" class="btn btn-uc-main px-4">
-                <i class="bi bi-lightbulb me-2" aria-hidden="true"></i>Suggest Category
+            <p>Active categories will appear here when they become available.</p>
+            <a href="/listings" class="btn btn-uc-subtle px-4">
+                <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Browse Marketplace
             </a>
         </div>
     <% } %>
 
     <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
         <% categories.forEach(cat => { %>
-            <% 
-                // Identity Check
-                let isCreator = false;
-                if (user && user._id && cat.createdBy) {
-                    const currentUserId = user._id.toString();
-                    const creatorId = (cat.createdBy.id || cat.createdBy._id || '').toString();
-                    if (currentUserId === creatorId) isCreator = true;
-                }
-            %>
+            <div class="col">
+                <a href="/categories/<%= cat._id %>" class="text-decoration-none">
+                    <div class="card h-100 category-card hover-lift">
+                        <div class="card-body p-4 d-flex align-items-center">
+                            <div class="icon-box me-3">
+                                <%- lucideIcon(cat.icon || 'tag', '', 26) %>
+                            </div>
 
-            <% if (cat.status === 'Active' || isCreator) { %>
-                <div class="col">
-                    <a href="/categories/<%= cat._id %>" class="text-decoration-none">
-                        <div class="card h-100 category-card hover-lift">
-                            <div class="card-body p-4 d-flex align-items-center">
-                                <div class="icon-box me-3">
-                                    <%- lucideIcon(cat.icon || 'tag', '', 26) %>
-                                </div>
-                                
-                                <div class="flex-grow-1">
-                                    <h5 class="fw-bold mb-1 text-dark"><%= cat.name %></h5>
-                                    
-                                    <div class="d-flex align-items-center flex-wrap gap-2">
-                                        <span class="badge-pill badge-soft-success">
-                                            <%= cat.listingCount || 0 %> Listings
-                                        </span>
-                                        
-                                        <% if (cat.status === 'Proposed') { %>
-                                            <span class="badge-pill badge-soft-warning">Under Review</span>
-                                        <% } %>
-                                    </div>
-                                </div>
+                            <div class="flex-grow-1">
+                                <h5 class="fw-bold mb-1 text-dark"><%= cat.name %></h5>
 
-                                <div class="arrow-icon opacity-25">
-                                    <i class="bi bi-chevron-right fs-4" aria-hidden="true"></i>
+                                <div class="d-flex align-items-center flex-wrap gap-2">
+                                    <span class="badge-pill badge-soft-success">
+                                        <%= cat.listingCount || 0 %> <%= Number(cat.listingCount || 0) === 1 ? 'Listing' : 'Listings' %>
+                                    </span>
                                 </div>
                             </div>
-                            
-                            <div class="card-footer bg-transparent border-top-0 pt-0 text-muted small">
-                                <%= cat.description ? cat.description.substring(0, 50) + (cat.description.length > 50 ? '...' : '') : 'Explore items...' %>
+
+                            <div class="arrow-icon opacity-25">
+                                <i class="bi bi-chevron-right fs-4" aria-hidden="true"></i>
                             </div>
                         </div>
-                    </a>
-                </div>
-            <% } %>
+
+                        <div class="card-footer bg-transparent border-top-0 pt-0 text-muted small">
+                            <%= cat.description ? cat.description.substring(0, 50) + (cat.description.length > 50 ? '...' : '') : 'Explore items...' %>
+                        </div>
+                    </div>
+                </a>
+            </div>
         <% }) %>
     </div>
 
@@ -162,6 +147,23 @@
                                         <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
                                     </button>
                                     <ul class="dropdown-menu dropdown-menu-end admin-action-menu uc-action-menu">
+                                        <% if (cat.reviewStatus !== 'Stable') { %>
+                                            <li>
+                                                <form action="/categories/approve/<%= cat._id %>" method="POST">
+                                                    <button type="submit" class="dropdown-item">
+                                                        <i class="bi bi-check-lg" aria-hidden="true"></i>Approve Legacy Review
+                                                    </button>
+                                                </form>
+                                            </li>
+                                            <li>
+                                                <button type="button" class="dropdown-item text-danger"
+                                                        data-bs-toggle="modal"
+                                                        data-bs-target="#rejectCategoryReviewModal-<%= cat._id %>">
+                                                    <i class="bi bi-x-lg" aria-hidden="true"></i>Reject Legacy Review
+                                                </button>
+                                            </li>
+                                            <li><hr class="dropdown-divider"></li>
+                                        <% } %>
                                         <li>
                                             <a class="dropdown-item" href="/categories/<%= cat._id %>">
                                                 <i class="bi bi-eye" aria-hidden="true"></i>View Category
@@ -205,6 +207,39 @@
 <% } %>
 
 <% categories.forEach(cat => { %>
+    <% if (cat.reviewStatus !== 'Stable') { %>
+        <div class="modal fade" id="rejectCategoryReviewModal-<%= cat._id %>" tabindex="-1"
+             aria-labelledby="rejectCategoryReviewModalLabel-<%= cat._id %>" aria-hidden="true"
+             data-bs-backdrop="static" data-bs-keyboard="false">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header border-0 pb-3 d-flex align-items-center gap-3">
+                        <div class="modal-alert-icon flex-shrink-0">
+                            <i class="bi bi-exclamation-triangle fs-5" aria-hidden="true"></i>
+                        </div>
+                        <div>
+                            <h5 class="modal-title fw-bold" id="rejectCategoryReviewModalLabel-<%= cat._id %>">Reject Legacy Category Review</h5>
+                            <p class="text-muted small mb-0">The record will be retained as Hidden.</p>
+                        </div>
+                    </div>
+                    <div class="modal-divider"></div>
+                    <div class="modal-body py-4">
+                        <p class="mb-0">Reject the pending review for <strong><%= cat.name %></strong>?</p>
+                    </div>
+                    <div class="modal-divider"></div>
+                    <div class="modal-footer border-0 pt-4 pb-3 d-flex justify-content-end align-items-center gap-2">
+                        <button type="button" class="btn btn-uc-subtle px-4" data-bs-dismiss="modal">Cancel</button>
+                        <form action="/categories/reject/<%= cat._id %>" method="POST" class="m-0">
+                            <button type="submit" class="btn btn-danger px-4">
+                                <i class="bi bi-x-lg me-2" aria-hidden="true"></i>Reject Review
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    <% } %>
+
     <div class="modal fade" id="deleteCategoryModal-<%= cat._id %>" tabindex="-1"
          aria-labelledby="deleteCategoryModalLabel-<%= cat._id %>" aria-hidden="true"
          data-bs-backdrop="static" data-bs-keyboard="false">

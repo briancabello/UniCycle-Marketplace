@@ -3,6 +3,69 @@
 Running log of the portal/admin UX rebuild. Newest first.
 Companion docs: `docs/UX-REBUILD-PLAN.md`, `docs/ADMIN-FINALIZATION-PLAN.md`, `DESIGN_DRIFT_LOG.md`.
 
+## 2026-07-15 — Session 12 (Fable): Trust & Support visual re-skin (correcting Session 11)
+
+Session 11 wrongly assessed the case workspace as visually premium from markup
+alone; rendered screenshots showed an undesigned skin. This pass re-skins it to
+the system without touching the (sound) structure:
+
+- **KPI strip**: auto-fit grid (no dead space beside 3-tile queues), soft
+  radius, hairline borders, hover surface, tuscan inset rule on active,
+  larger display metrics.
+- **Case list**: 3px tuscan left rule + surface on the active row, hover
+  surface, mono-soft references, 2-line subject clamp, nowrap meta (no more
+  mid-date wraps). Overdue marker converted from a red-outlined box to a
+  soft-danger chip (system vocabulary).
+- **Detail pane**: gray slabs → hairline cards. Stat strip (AGE/DEADLINE/
+  STATUS/PRIORITY) is one card with internal dividers. Conversation follows
+  the messaging pattern: requester = neutral card, staff = tuscan rail +
+  6% tuscan tint (10% in dark). Timeline = quiet mono log on a tuscan rail.
+  Panels/sections get card treatment.
+- **Rainbow buttons removed** (queue.ejs): btn-outline-primary/info/warning/
+  success/secondary/danger workflow actions → btn-uc-subtle with Mark Resolved
+  as the single btn-uc-main; "Clear filters" btn-link → btn-uc-subtle.
+- **Leaked Bootstrap blues**: related-case links and any case-page btn-link now
+  use accent tokens.
+- Implemented as a cascade-final override layer at the end of
+  public/css/pages/cases.css (structure rules untouched).
+
+## 2026-07-15 — Session 11 (Fable): Trust & Support de-duplication + anonymous-contact fix
+
+### Assessment (requested): keep the case workspace, keep the sidebar group
+- `views/admin/cases/queue.ejs` already implements the premium split-pane ops
+  pattern (clickable KPI strip, server-driven selection, role-gated queues) —
+  a ground-up rebuild was rejected as churn. The work was de-duplication.
+- Sidebar Trust & Support group verdict: **keep** — correct IA (permission-gated
+  queues + badge counts + reference page last). "Support Requests" → "Support"
+  (fixes the two-line wrap).
+
+### Redundancy removed
+- In-page queue tabs (`case-tabs`) deleted from `queue.ejs` — they duplicated
+  the sidebar's Trust & Support navigation (one navigation owner).
+- Dead legacy inquiry-era pages deleted: `views/admin/messages/support.ejs`
+  (414 lines) and `views/student/support.ejs` — both unrouted since caseRoutes
+  took over `/admin/support` and `/dashboard/support`. Their unrouted
+  messageController handlers (report/reply/support/updateInquiry) removed.
+
+### Bug fixed: anonymous /contact wrote into a black hole
+- `POST /contact` still wrote legacy `inquiries`, whose only reader was an
+  unrouted handler — anonymous submissions were invisible to staff.
+- New `caseUseCases.submitPublicContact`: creates an anonymous case
+  (`created_by NULL`, one-way per the existing ANONYMOUS_CASE_ONE_WAY guard),
+  stores the contact email on `support_case_details`
+  (`preferred_response_method='email'`), adds the initial message
+  (`sender_id NULL`), audit event, and admin notifications. `postContact`
+  repointed; legacy `inquiries` writes fully cease (read-only per roadmap).
+- `GET /contact` now redirects logged-in students to `/support/contact`
+  (the tracked case flow).
+
+### Staged cleanup (flagged, not done)
+- `messagingUseCases` legacy inquiry functions (submitInquiry,
+  listSupportInquiries, addSupportReply, getMySupportRequests,
+  submitListingReport) are now unreachable from any route. Removing them plus
+  their tests is a safe follow-up once the anonymous-contact flow is verified
+  in E2E.
+
 ## 2026-07-10 — Session 10c (Fable): Listing reports + two-way support (both approved)
 
 **Migration `005_add_support_conversations.sql` — run `npm run db:migrate`.**

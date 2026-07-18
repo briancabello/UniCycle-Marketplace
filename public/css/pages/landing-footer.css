@@ -1,10 +1,10 @@
 .landing-footer {
-    border-top: 0.5px solid color-mix(in srgb, var(--UC-GRAPHITE) 12%, transparent);
+    border-top: 0.5px solid var(--UC-BORDER);
     padding: clamp(1.55rem, 2.6vw, 2.25rem) 0 clamp(0.9rem, 1.8vw, 1.25rem);
 }
 
 .footer-wordmark {
-    color: var(--UC-GRAPHITE);
+    color: var(--UC-TEXT-MAIN);
     font-family: var(--UC-FONT-DISPLAY);
     font-size: clamp(2rem, 3.2vw, 3.1rem);
     font-weight: 700;
@@ -30,7 +30,7 @@
 .landing-footer p,
 .landing-footer a,
 .landing-footer span {
-    color: var(--UC-CHARCOAL);
+    color: var(--UC-TEXT-MUTED);
     font-size: 1rem;
     line-height: 1.55;
     text-decoration: none;
@@ -44,7 +44,7 @@
 
 .landing-footer a:hover,
 .landing-footer a:focus {
-    color: var(--UC-GRAPHITE);
+    color: var(--UC-TEXT-MAIN);
     box-shadow: inset 0 -2px 0 var(--UC-PRIMARY);
 }
 
@@ -63,7 +63,7 @@
 }
 
 .landing-footer strong {
-    color: var(--UC-GRAPHITE);
+    color: var(--UC-TEXT-MAIN);
     font-size: 0.78rem;
     font-weight: 800;
     letter-spacing: 0.34em;
@@ -74,7 +74,7 @@
 }
 
 .footer-contact a {
-    color: var(--UC-GRAPHITE);
+    color: var(--UC-TEXT-MAIN);
     font-weight: 600;
 }
 
@@ -84,12 +84,12 @@
     justify-content: space-between;
     gap: 1rem;
     margin-top: clamp(1.35rem, 2.8vw, 2.1rem);
-    border-top: 0.5px solid color-mix(in srgb, var(--UC-GRAPHITE) 12%, transparent);
+    border-top: 0.5px solid var(--UC-BORDER);
     padding-top: 1rem;
 }
 
 .landing-footer-bottom span {
-    color: var(--UC-CHARCOAL);
+    color: var(--UC-TEXT-MUTED);
     font-size: 0.95rem;
     font-weight: 500;
     letter-spacing: 0;

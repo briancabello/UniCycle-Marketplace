@@ -79,8 +79,6 @@ export const createContainer = () => {
     const categoryUseCases = createCategoryUseCases({
         categoryRepository,
         marketplaceReadRepository,
-        notificationRepository,
-        userRepository,
         unitOfWork: mysqlUnitOfWork
     });
     const profileUseCases = createProfileUseCases({
@@ -93,7 +91,6 @@ export const createContainer = () => {
         caseRepository,
         userRepository,
         listingRepository,
-        categoryRepository,
         marketplaceReadRepository,
         passwordHasher: bcryptPasswordHasher,
         unitOfWork: mysqlUnitOfWork

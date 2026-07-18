@@ -10,8 +10,6 @@ export const createAdminController = ({ adminUseCases }) => ({
             res.render('admin/approvals', {
                 title: 'Pending Approvals',
                 pendingListings: result.value.pendingListings,
-                pendingCategories: result.value.pendingCategories,
-                activeTab: req.query.tab === 'categories' ? 'categories' : 'listings',
                 user: getCurrentUser(req)
             });
         } catch (error) {
@@ -41,28 +39,6 @@ export const createAdminController = ({ adminUseCases }) => ({
             req.flash('error_msg', 'Error rejecting listing.');
         }
         res.redirect('/admin/approvals?tab=listings');
-    },
-
-    async approveCategory(req, res) {
-        try {
-            const result = await adminUseCases.approveCategory(req.params.id, req.session.userId);
-            req.flash(result.ok ? 'success_msg' : 'error_msg', result.ok ? 'Category approved.' : result.error.message);
-        } catch (error) {
-            console.error('Approve Category Error:', error);
-            req.flash('error_msg', 'Error approving category.');
-        }
-        res.redirect('/admin/approvals?tab=categories');
-    },
-
-    async rejectCategory(req, res) {
-        try {
-            const result = await adminUseCases.rejectCategory(req.params.id, req.session.userId);
-            req.flash(result.ok ? 'success_msg' : 'error_msg', result.ok ? result.value.message : result.error.message);
-        } catch (error) {
-            console.error('Reject Category Error:', error);
-            req.flash('error_msg', 'Error rejecting category.');
-        }
-        res.redirect('/admin/approvals?tab=categories');
     },
 
     async getUsers(req, res) {

@@ -20,7 +20,8 @@ const createHarness = ({
     receiptRecorded = true,
     pendingUnconfirmed = true,
     unconfirmedAttachmentCount = 0,
-    hasEnforcementAction = false
+    hasEnforcementAction = false,
+    adminCases = []
 } = {}) => {
     const calls = [];
     let nextId = 40;
@@ -66,11 +67,18 @@ const createHarness = ({
             return { id: caseId, internalStatus: CASE_STATUSES.WITHDRAWN };
         },
         async listActiveAdminUsers() { return activeStaff; },
+        async listForAdmin() { return adminCases; },
+        async countOpenByType() { return {}; },
         async findBySubmissionKeyForUser() { return existingSubmission; },
         async listMessages() { return []; },
         async listSubjects() { return []; },
+        async listParticipants() { return []; },
+        async listInternalNotes() { return []; },
+        async listEvidence() { return []; },
         async listAttachments() { return []; },
-        async listEvents() { return caseEvents; }
+        async listEvents() { return caseEvents; },
+        async listModerationActions() { return []; },
+        async listRelatedCasesForSubjects() { return []; }
     };
     const messagingRepository = {
         async createInquiry(data) { calls.push(['createInquiry', data]); return { id: 12, ...data }; },
@@ -287,6 +295,45 @@ test('staff cannot turn an anonymous public contact into a tracked conversation'
     assert.equal(result.ok, false);
     assert.equal(result.error.code, 'ANONYMOUS_CASE_ONE_WAY');
     assert.equal(calls.length, 0);
+});
+
+test('admin queue attention metrics exclude resolved and closed cases', async () => {
+    const adminCases = [
+        {
+            id: 70,
+            caseType: CASE_TYPES.SUPPORT,
+            internalStatus: CASE_STATUSES.NEW,
+            priority: CASE_PRIORITIES.URGENT,
+            assignedToId: null
+        },
+        {
+            id: 71,
+            caseType: CASE_TYPES.SUPPORT,
+            internalStatus: CASE_STATUSES.RESOLVED,
+            priority: CASE_PRIORITIES.URGENT,
+            assignedToId: null,
+            resolvedAt: new Date()
+        },
+        {
+            id: 72,
+            caseType: CASE_TYPES.SUPPORT,
+            internalStatus: CASE_STATUSES.CLOSED,
+            priority: CASE_PRIORITIES.URGENT,
+            assignedToId: null
+        }
+    ];
+    const { useCases } = createHarness({ adminCases });
+
+    const result = await useCases.listAdminCases('support', {}, {
+        id: 8,
+        role: 'admin',
+        staffRole: STAFF_ROLES.SUPPORT_AGENT
+    });
+
+    assert.equal(result.ok, true);
+    assert.equal(result.value.metrics.needsReview, 1);
+    assert.equal(result.value.metrics.urgent, 1);
+    assert.equal(result.value.metrics.unassigned, 1);
 });
 
 test('private evidence access is audited for authorized participants', async () => {

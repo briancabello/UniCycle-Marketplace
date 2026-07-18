@@ -1,7 +1,7 @@
 export const CATEGORY_STATUSES = Object.freeze({
     ACTIVE: 'Active',
     PROPOSED: 'Proposed',
-    INACTIVE: 'Inactive'
+    HIDDEN: 'Hidden'
 });
 
 export const CATEGORY_PENDING_STATUSES = Object.freeze({
@@ -15,3 +15,8 @@ export const getCategoryReviewStatus = (category) => {
     if (category.status === CATEGORY_STATUSES.PROPOSED) return 'New Proposal';
     return 'Stable';
 };
+
+export const isManagedCategoryStatus = (status) => [
+    CATEGORY_STATUSES.ACTIVE,
+    CATEGORY_STATUSES.HIDDEN
+].includes(status);

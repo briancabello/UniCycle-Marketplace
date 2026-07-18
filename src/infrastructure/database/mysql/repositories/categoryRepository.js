@@ -50,17 +50,6 @@ export const createCategoryRepository = (dbClient) => ({
         return rows.map(mapCategory);
     },
 
-    async findPendingCategories() {
-        const [rows] = await dbClient.query(
-            `SELECT ${categorySelect}
-             FROM categories c
-             ${categoryJoins}
-             WHERE c.status = 'Proposed' OR c.pending_status = 'Pending Review'
-             ORDER BY c.created_at ASC`
-        );
-        return rows.map(mapCategory);
-    },
-
     async findById(id) {
         const [rows] = await dbClient.query(
             `SELECT ${categorySelect}
@@ -143,23 +132,6 @@ export const createCategoryRepository = (dbClient) => ({
         );
     },
 
-    async submitPendingChanges(id, data) {
-        await dbClient.query(
-            `UPDATE categories
-             SET pending_name = ?,
-                 pending_description = ?,
-                 pending_icon = ?,
-                 pending_status = 'Pending Review'
-             WHERE id = ?`,
-            [
-                data.name,
-                data.description,
-                data.icon,
-                id
-            ]
-        );
-    },
-
     async countListings(id) {
         const [rows] = await dbClient.query(
             `SELECT COUNT(*) AS total
@@ -206,7 +178,8 @@ export const createCategoryRepository = (dbClient) => ({
     async rejectPendingChanges(id) {
         await dbClient.query(
             `UPDATE categories
-             SET pending_name = NULL,
+             SET status = CASE WHEN status = 'Proposed' THEN 'Hidden' ELSE status END,
+                 pending_name = NULL,
                  pending_description = NULL,
                  pending_icon = NULL,
                  pending_status = 'Rejected'

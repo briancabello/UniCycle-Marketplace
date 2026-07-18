@@ -445,6 +445,71 @@ export const createCaseUseCases = ({
         return ok({ case: supportCase, duplicate: Boolean(supportCase.wasDuplicate) });
     },
 
+    async submitPublicContact(input) {
+        // Anonymous public contact creates a one-way case (created_by NULL);
+        // staff replies are blocked by the ANONYMOUS_CASE_ONE_WAY guard, and the
+        // contact email is stored on support_case_details for manual follow-up.
+        const email = normalizeText(input.email).toLowerCase();
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            return fail('Please provide a valid email address.', 'INVALID_CONTACT_EMAIL');
+        }
+
+        const topic = normalizeText(input.topic) || SUPPORT_TOPICS.GENERAL;
+        const resolvedTopic = isValidSupportTopic(topic) ? topic : SUPPORT_TOPICS.GENERAL;
+        const subject = normalizeText(input.subject);
+        const body = normalizeText(input.body);
+        const validationMessage = validateCaseMessage({ subject, body });
+        if (validationMessage) return fail(validationMessage, 'INVALID_SUPPORT_CASE');
+
+        const caseType = supportCaseTypeForTopic(resolvedTopic);
+        const supportCase = await unitOfWork.run(async ({
+            caseRepository: transactionalCaseRepository,
+            notificationRepository: transactionalNotificationRepository,
+            userRepository: transactionalUserRepository
+        }) => {
+            const createdCase = await transactionalCaseRepository.createCase({
+                caseType,
+                internalStatus: CASE_STATUSES.NEW,
+                subject,
+                suggestedPriority: CASE_PRIORITIES.NORMAL,
+                createdBy: null,
+                submissionKey: null,
+                dueAt: dueAtForPriority(CASE_PRIORITIES.NORMAL)
+            });
+            await transactionalCaseRepository.addSupportDetails({
+                caseId: createdCase.id,
+                topic: resolvedTopic,
+                preferredResponseMethod: 'email',
+                contactEmail: email
+            });
+            await transactionalCaseRepository.addMessage({
+                caseId: createdCase.id,
+                senderId: null,
+                authorType: 'requester',
+                messageKind: 'initial',
+                body
+            });
+            await transactionalCaseRepository.addEvent({
+                caseId: createdCase.id,
+                actorId: null,
+                eventType: 'case_created',
+                afterData: { caseType, status: CASE_STATUSES.NEW, topic: resolvedTopic, anonymous: true }
+            });
+            const adminIds = await transactionalUserRepository.listActiveAdminIds();
+            await transactionalNotificationRepository.createForUsers({
+                userIds: adminIds,
+                type: NOTIFICATION_TYPES.CASE_CREATED,
+                actorId: null,
+                targetType: NOTIFICATION_TARGET_TYPES.CASE,
+                targetId: createdCase.id,
+                message: `New public contact case ${createdCase.reference}: "${subject}".`
+            });
+            return createdCase;
+        });
+
+        return ok({ case: supportCase });
+    },
+
     async submitListingReport(listingId, input, currentUser) {
         if (!currentUser?.id) return fail('Authentication is required.', 'AUTHENTICATION_REQUIRED');
         const submission = await resolveSubmission({ input, currentUser, caseRepository });
@@ -1239,12 +1304,13 @@ export const createCaseUseCases = ({
         ]);
         const now = Date.now();
         const terminal = new Set([CASE_STATUSES.RESOLVED, CASE_STATUSES.CLOSED, CASE_STATUSES.WITHDRAWN]);
+        const activeCases = allCases.filter((item) => !terminal.has(item.internalStatus));
         const metrics = {
-            needsReview: allCases.filter((item) => [CASE_STATUSES.NEW, CASE_STATUSES.TRIAGED].includes(item.internalStatus)).length,
-            urgent: allCases.filter((item) => item.priority === CASE_PRIORITIES.URGENT).length,
-            unassigned: allCases.filter((item) => !item.assignedToId).length,
-            waitingOnStudent: allCases.filter((item) => [CASE_STATUSES.WAITING_ON_REQUESTER, CASE_STATUSES.WAITING_ON_REPORTED_STUDENT].includes(item.internalStatus)).length,
-            overdue: allCases.filter((item) => item.dueAt && new Date(item.dueAt).getTime() < now && !terminal.has(item.internalStatus)).length,
+            needsReview: activeCases.filter((item) => [CASE_STATUSES.NEW, CASE_STATUSES.TRIAGED].includes(item.internalStatus)).length,
+            urgent: activeCases.filter((item) => item.priority === CASE_PRIORITIES.URGENT).length,
+            unassigned: activeCases.filter((item) => !item.assignedToId).length,
+            waitingOnStudent: activeCases.filter((item) => [CASE_STATUSES.WAITING_ON_REQUESTER, CASE_STATUSES.WAITING_ON_REPORTED_STUDENT].includes(item.internalStatus)).length,
+            overdue: activeCases.filter((item) => item.dueAt && new Date(item.dueAt).getTime() < now).length,
             resolvedThisWeek: allCases.filter((item) => item.resolvedAt && now - new Date(item.resolvedAt).getTime() <= 7 * 24 * 60 * 60 * 1000).length
         };
         return ok({

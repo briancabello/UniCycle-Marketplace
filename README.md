@@ -15,8 +15,8 @@ task-led dashboard (drafts to finish, rejections to fix); save items for later;
 message sellers per listing; manage profile and account.
 
 **Admins** — split-pane listing approvals with side-by-side diff review for edit
-requests (rejections require a reason, enforced server-side); category taxonomy
-management with proposal moderation and inline visibility toggles; paginated,
+requests (rejections require a reason, enforced server-side); Administrator-only
+category taxonomy management with direct Active/Hidden visibility controls; paginated,
 filterable user management with self-lockout guards; analytics with weekly
 signup/listing trends and moderation throughput; support-inquiry triage.
 

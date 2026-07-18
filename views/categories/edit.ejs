@@ -12,7 +12,7 @@
         <div class="ux-card">
             <form id="categoryForm" action="/categories/edit/<%= category._id %>" method="POST" class="needs-validation" novalidate>
 
-                <%- include('_form', { category: category }) %>
+                <%- include('_form', { category, canManageCategories }) %>
 
                 <hr class="my-4 border-secondary-subtle opacity-25">
 

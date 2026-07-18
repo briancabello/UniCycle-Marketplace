@@ -1,29 +1,41 @@
-import { CATEGORY_STATUSES, getCategoryReviewStatus } from '../../domain/categories/categoryRules.js';
 import {
-    NOTIFICATION_TARGET_TYPES,
-    NOTIFICATION_TYPES
-} from '../../domain/notifications/notificationRules.js';
+    CATEGORY_STATUSES,
+    getCategoryReviewStatus,
+    isManagedCategoryStatus
+} from '../../domain/categories/categoryRules.js';
 import { fail, ok } from '../../shared/result.js';
 import { STAFF_PERMISSIONS, hasStaffPermission } from '../../domain/users/userRules.js';
+
+const mayManageCategories = (currentUser) =>
+    hasStaffPermission(currentUser, STAFF_PERMISSIONS.MANAGE_CATEGORIES);
+
+const requireCategoryManager = (currentUser) => mayManageCategories(currentUser)
+    ? null
+    : fail('You do not have permission to manage categories.', 'STAFF_PERMISSION_REQUIRED');
+
+const managedStatus = (status, fallback = CATEGORY_STATUSES.ACTIVE) => status || fallback;
 
 export const createCategoryUseCases = ({
     categoryRepository,
     marketplaceReadRepository,
     unitOfWork
 }) => ({
-    async listCategories() {
+    async listCategories(currentUser = null) {
         const categories = await categoryRepository.findAllWithCounts();
+        const visibleCategories = mayManageCategories(currentUser)
+            ? categories
+            : categories.filter((category) => category.status === CATEGORY_STATUSES.ACTIVE);
         return ok({
-            categories: categories.map((category) => ({
+            categories: visibleCategories.map((category) => ({
                 ...category,
                 reviewStatus: getCategoryReviewStatus(category)
             }))
         });
     },
 
-    async viewCategory(id) {
+    async viewCategory(id, currentUser = null) {
         const category = await categoryRepository.findById(id);
-        if (!category) {
+        if (!category || (category.status !== CATEGORY_STATUSES.ACTIVE && !mayManageCategories(currentUser))) {
             return fail('Category not found.', 'CATEGORY_NOT_FOUND');
         }
 
@@ -32,8 +44,14 @@ export const createCategoryUseCases = ({
     },
 
     async createCategory(command, currentUser) {
+        const permissionError = requireCategoryManager(currentUser);
+        if (permissionError) return permissionError;
         if (!command.name) {
             return fail('Category Name is required.', 'INVALID_CATEGORY');
+        }
+        const status = managedStatus(command.status);
+        if (!isManagedCategoryStatus(status)) {
+            return fail('Choose Active or Hidden visibility.', 'INVALID_CATEGORY_STATUS');
         }
 
         const existing = await categoryRepository.findByName(command.name);
@@ -41,42 +59,22 @@ export const createCategoryUseCases = ({
             return fail(`Category "${command.name}" already exists.`, 'CATEGORY_ALREADY_EXISTS');
         }
 
-        const isAdmin = hasStaffPermission(currentUser, STAFF_PERMISSIONS.ENFORCE_REVERSIBLE);
-
-        await unitOfWork.run(async ({
-            categoryRepository: transactionalCategoryRepository,
-            notificationRepository: transactionalNotificationRepository,
-            userRepository: transactionalUserRepository
-        }) => {
-            const category = await transactionalCategoryRepository.create({
+        await unitOfWork.run(async ({ categoryRepository: transactionalCategoryRepository }) => {
+            await transactionalCategoryRepository.create({
                 ...command,
                 createdBy: currentUser.id,
-                status: isAdmin ? (command.status || CATEGORY_STATUSES.ACTIVE) : CATEGORY_STATUSES.PROPOSED,
-                approvedBy: isAdmin ? currentUser.id : null,
-                approvedAt: isAdmin ? new Date() : null
+                status,
+                approvedBy: currentUser.id,
+                approvedAt: new Date()
             });
-
-            if (!isAdmin) {
-                const adminIds = await transactionalUserRepository.listActiveAdminIds();
-                await transactionalNotificationRepository.createForUsers({
-                    userIds: adminIds,
-                    type: NOTIFICATION_TYPES.CATEGORY_PROPOSAL,
-                    actorId: currentUser.id,
-                    targetType: NOTIFICATION_TARGET_TYPES.CATEGORY,
-                    targetId: category.id,
-                    message: `New category proposal "${category.name}" needs review.`
-                });
-            }
         });
 
-        return ok({
-            message: isAdmin
-                ? 'Category created successfully.'
-                : 'Category suggestion submitted for review.'
-        });
+        return ok({ message: 'Category created successfully.' });
     },
 
-    async getEditableCategory(id) {
+    async getEditableCategory(id, currentUser) {
+        const permissionError = requireCategoryManager(currentUser);
+        if (permissionError) return permissionError;
         const category = await categoryRepository.findById(id);
         if (!category) {
             return fail('Category not found.', 'CATEGORY_NOT_FOUND');
@@ -86,6 +84,8 @@ export const createCategoryUseCases = ({
     },
 
     async updateCategory(id, command, currentUser) {
+        const permissionError = requireCategoryManager(currentUser);
+        if (permissionError) return permissionError;
         if (command.name) {
             const existing = await categoryRepository.findByName(command.name, id);
             if (existing) {
@@ -97,38 +97,23 @@ export const createCategoryUseCases = ({
         if (!category) {
             return fail('Category not found.', 'CATEGORY_NOT_FOUND');
         }
-
-        if (hasStaffPermission(currentUser, STAFF_PERMISSIONS.ENFORCE_REVERSIBLE)) {
-            await unitOfWork.run(async ({ categoryRepository: transactionalCategoryRepository }) => {
-                await transactionalCategoryRepository.updateDirect(id, {
-                    ...command,
-                    status: command.status || category.status
-                }, currentUser.id);
-            });
-
-            return ok({ message: 'Category updated successfully.' });
+        const status = managedStatus(command.status, category.status);
+        if (!isManagedCategoryStatus(status)) {
+            return fail('Choose Active or Hidden visibility.', 'INVALID_CATEGORY_STATUS');
         }
 
-        await unitOfWork.run(async ({
-            categoryRepository: transactionalCategoryRepository,
-            notificationRepository: transactionalNotificationRepository,
-            userRepository: transactionalUserRepository
-        }) => {
-            await transactionalCategoryRepository.submitPendingChanges(id, command);
-            const adminIds = await transactionalUserRepository.listActiveAdminIds();
-            await transactionalNotificationRepository.createForUsers({
-                userIds: adminIds,
-                type: NOTIFICATION_TYPES.CATEGORY_UPDATE,
-                actorId: currentUser.id,
-                targetType: NOTIFICATION_TARGET_TYPES.CATEGORY,
-                targetId: category.id,
-                message: `Category update for "${category.name}" needs review.`
-            });
+        await unitOfWork.run(async ({ categoryRepository: transactionalCategoryRepository }) => {
+            await transactionalCategoryRepository.updateDirect(id, {
+                ...command,
+                status
+            }, currentUser.id);
         });
-        return ok({ message: 'Changes submitted for review.' });
+        return ok({ message: 'Category updated successfully.' });
     },
 
-    async deleteCategory(id) {
+    async deleteCategory(id, currentUser) {
+        const permissionError = requireCategoryManager(currentUser);
+        if (permissionError) return permissionError;
         const category = await categoryRepository.findById(id);
         if (!category) {
             return fail('Category not found.', 'CATEGORY_NOT_FOUND');
@@ -146,6 +131,11 @@ export const createCategoryUseCases = ({
     },
 
     async updateCategoryStatus(id, status, currentUser) {
+        const permissionError = requireCategoryManager(currentUser);
+        if (permissionError) return permissionError;
+        if (!isManagedCategoryStatus(status)) {
+            return fail('Choose Active or Hidden visibility.', 'INVALID_CATEGORY_STATUS');
+        }
         await unitOfWork.run(async ({ categoryRepository: transactionalCategoryRepository }) => {
             await transactionalCategoryRepository.updateStatus(id, status, currentUser.id);
         });
@@ -153,6 +143,8 @@ export const createCategoryUseCases = ({
     },
 
     async approvePendingChanges(id, currentUser) {
+        const permissionError = requireCategoryManager(currentUser);
+        if (permissionError) return permissionError;
         const category = await categoryRepository.findById(id);
         if (!category) {
             return fail('Category not found.', 'CATEGORY_NOT_FOUND');
@@ -164,7 +156,13 @@ export const createCategoryUseCases = ({
         return ok();
     },
 
-    async rejectPendingChanges(id) {
+    async rejectPendingChanges(id, currentUser) {
+        const permissionError = requireCategoryManager(currentUser);
+        if (permissionError) return permissionError;
+        const category = await categoryRepository.findById(id);
+        if (!category) {
+            return fail('Category not found.', 'CATEGORY_NOT_FOUND');
+        }
         await unitOfWork.run(async ({ categoryRepository: transactionalCategoryRepository }) => {
             await transactionalCategoryRepository.rejectPendingChanges(id);
         });

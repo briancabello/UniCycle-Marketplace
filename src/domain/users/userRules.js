@@ -19,6 +19,7 @@ export const STAFF_PERMISSIONS = Object.freeze({
     ENFORCE_REVERSIBLE: 'enforce_reversible',
     ENFORCE_PERMANENT: 'enforce_permanent',
     REVIEW_APPEALS: 'review_appeals',
+    MANAGE_CATEGORIES: 'manage_categories',
     MANAGE_STAFF: 'manage_staff'
 });
 

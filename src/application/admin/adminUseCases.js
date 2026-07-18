@@ -127,7 +127,6 @@ const wouldRemoveLastActiveAdmin = async (userRepository, targetUser, changes) =
 export const createAdminUseCases = ({
     userRepository,
     listingRepository,
-    categoryRepository,
     marketplaceReadRepository,
     caseRepository = { getOperationalMetrics: async () => emptyTrustSupportMetrics },
     passwordHasher,
@@ -135,8 +134,7 @@ export const createAdminUseCases = ({
 }) => ({
     async getApprovals() {
         const pendingListings = await listingRepository.getPendingListings();
-        const pendingCategories = await categoryRepository.findPendingCategories();
-        return ok({ pendingListings, pendingCategories });
+        return ok({ pendingListings });
     },
 
     async approveListing(id, moderatorId) {
@@ -216,73 +214,6 @@ export const createAdminUseCases = ({
                 ? 'Listing modification rejected. Original listing unchanged.'
                 : 'Listing rejected.'
         });
-    },
-
-    async approveCategory(id, moderatorId) {
-        const category = await categoryRepository.findById(id);
-        if (!category) {
-            return fail('Category not found.', 'CATEGORY_NOT_FOUND');
-        }
-
-        const isUpdateRequest = category.pendingStatus === 'Pending Review' && category.status !== 'Proposed';
-        await unitOfWork.run(async ({
-            categoryRepository: transactionalCategoryRepository,
-            notificationRepository: transactionalNotificationRepository
-        }) => {
-            await transactionalCategoryRepository.approvePendingChanges(id, moderatorId);
-            await transactionalNotificationRepository.createForUsers({
-                userIds: [category.createdBy?.id],
-                type: NOTIFICATION_TYPES.CATEGORY_APPROVED,
-                actorId: moderatorId,
-                targetType: NOTIFICATION_TARGET_TYPES.CATEGORY,
-                targetId: category.id,
-                message: isUpdateRequest
-                    ? `Your changes to category "${category.name}" were approved.`
-                    : `Your category proposal "${category.name}" was approved.`
-            });
-        });
-        return ok();
-    },
-
-    async rejectCategory(id, moderatorId) {
-        const category = await categoryRepository.findById(id);
-        if (!category) {
-            return fail('Category not found.', 'CATEGORY_NOT_FOUND');
-        }
-
-        if (category.status === 'Proposed') {
-            await unitOfWork.run(async ({
-                categoryRepository: transactionalCategoryRepository,
-                notificationRepository: transactionalNotificationRepository
-            }) => {
-                await transactionalCategoryRepository.deleteById(id);
-                await transactionalNotificationRepository.createForUsers({
-                    userIds: [category.createdBy?.id],
-                    type: NOTIFICATION_TYPES.CATEGORY_REJECTED,
-                    actorId: moderatorId,
-                    targetType: NOTIFICATION_TARGET_TYPES.CATEGORY,
-                    targetId: category.id,
-                    message: `Your category proposal "${category.name}" was rejected.`
-                });
-            });
-            return ok({ message: 'Category proposal rejected and removed.' });
-        }
-
-        await unitOfWork.run(async ({
-            categoryRepository: transactionalCategoryRepository,
-            notificationRepository: transactionalNotificationRepository
-        }) => {
-            await transactionalCategoryRepository.rejectPendingChanges(id);
-            await transactionalNotificationRepository.createForUsers({
-                userIds: [category.createdBy?.id],
-                type: NOTIFICATION_TYPES.CATEGORY_REJECTED,
-                actorId: moderatorId,
-                targetType: NOTIFICATION_TARGET_TYPES.CATEGORY,
-                targetId: category.id,
-                message: `Your changes to category "${category.name}" were rejected.`
-            });
-        });
-        return ok({ message: 'Pending changes rejected.' });
     },
 
     async listUsers(filters) {

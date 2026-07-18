@@ -49,7 +49,7 @@
 
 <div class="row g-4">
     <!-- Moderation Queue -->
-    <div class="col-lg-8">
+    <div class="col-lg-12">
         <div class="admin-section-head">
             <h5 class="fw-bold mb-0">Moderation Queue</h5>
         </div>
@@ -147,82 +147,7 @@
         </div>
     </div>
 
-    <!-- Pending Categories + Quick Actions -->
-    <div class="col-lg-4">
-        <div class="admin-section-head">
-            <h5 class="fw-bold mb-0">Category Proposals</h5>
-        </div>
 
-        <% if (pendingCategories.length > 0) { %>
-            <div class="ux-card admin-queue">
-                <div class="list-group list-group-flush">
-                    <% pendingCategories.forEach(cat => { %>
-                        <div class="list-group-item d-flex align-items-center gap-3">
-                            <div class="icon-box icon-box--lg flex-shrink-0">
-                                <%- lucideIcon(cat.pendingIcon || cat.icon || 'tag', '', 20) %>
-                            </div>
-
-                            <div class="flex-grow-1 min-w-0 d-flex flex-column justify-content-between" style="height: 3rem;">
-                                <h6 class="fw-bold mb-0 text-truncate">
-                                    <%= cat.pendingName || cat.name %>
-                                    <% if (cat.status === 'Proposed') { %>
-                                        <span class="status-chip status-pending ms-1">New</span>
-                                    <% } else if (cat.pendingStatus === 'Pending Review') { %>
-                                        <span class="status-chip badge-soft-info ms-1">Edit</span>
-                                    <% } %>
-                                </h6>
-                                <small class="text-muted text-truncate mb-0">
-                                    By <%= cat.createdBy ? cat.createdBy.firstName : 'Unknown' %><% if (cat.createdAt) { %>
-                                    <span class="mx-1">&bull;</span><time datetime="<%= new Date(cat.createdAt).toISOString() %>"><%= new Date(cat.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) %></time><% } %>
-                                </small>
-                            </div>
-
-                            <div class="dropdown flex-shrink-0">
-                                <button type="button" class="btn btn-sm btn-uc-subtle admin-action-toggle"
-                                        data-bs-toggle="dropdown" data-bs-boundary="viewport" aria-expanded="false"
-                                        aria-label="Actions for <%= cat.pendingName || cat.name %>">
-                                    <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
-                                </button>
-                                <ul class="dropdown-menu dropdown-menu-end admin-action-menu uc-action-menu">
-                                    <li>
-                                        <form action="/admin/category/approve/<%= cat._id %>" method="POST">
-                                            <button type="submit" class="dropdown-item">
-                                                <i class="bi bi-check-lg" aria-hidden="true"></i><span>Approve</span>
-                                            </button>
-                                        </form>
-                                    </li>
-                                    <li>
-                                        <button type="button" class="dropdown-item text-danger"
-                                                data-bs-toggle="modal" data-bs-target="#rejectCategoryModal<%= cat._id %>">
-                                            <i class="bi bi-x-lg" aria-hidden="true"></i><span>Reject</span>
-                                        </button>
-                                    </li>
-                                </ul>
-                            </div>
-                        </div>
-
-                        <%- include('../partials/reject-category-modal', {
-                            modalId: cat._id,
-                            action: '/admin/category/reject/' + cat._id,
-                            categoryName: cat.pendingName || cat.name
-                        }) %>
-                    <% }) %>
-                </div>
-            </div>
-        <% } else { %>
-            <div class="admin-empty">
-                <div class="admin-empty-icon">
-                    <i class="bi bi-tags" aria-hidden="true"></i>
-                </div>
-                <h5>No pending proposals yet</h5>
-                <p>Student suggestions show up here for review.</p>
-                <a href="/dashboard" class="btn btn-uc-subtle px-4">
-                    <i class="bi bi-arrow-clockwise me-2" aria-hidden="true"></i>Refresh Proposals
-                </a>
-            </div>
-        <% } %>
-
-    </div>
 </div>
 
 <script>

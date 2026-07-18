@@ -187,7 +187,6 @@ export const createDashboardUseCases = ({
     async getDashboard(currentUser) {
         if (currentUser.role === 'admin') {
             const pendingListings = await marketplaceReadRepository.getPendingListings();
-            const pendingCategories = await marketplaceReadRepository.getPendingCategories();
             const [totalUsers, totalListings, soldListings, allListings, weeklySignups, weeklyNewListings, moderation, soldThisWeek] = await Promise.all([
                 userRepository.countAll(),
                 marketplaceReadRepository.countListingsByStatus('Active'),
@@ -209,8 +208,7 @@ export const createDashboardUseCases = ({
                 soldListings,        // completed sales
                 allListings,         // every listing, all statuses
                 pendingListings: pendingListings.length,
-                pendingCategories: pendingCategories.length,
-                totalPending: pendingListings.length + pendingCategories.length,
+                totalPending: pendingListings.length,
                 newUsersThisWeek,
                 newListingsThisWeek,
                 soldThisWeek
@@ -221,7 +219,6 @@ export const createDashboardUseCases = ({
                 title: 'Admin Panel',
                 data: {
                     queue: pendingListings,
-                    pendingCategories,
                     stats,
                     pulse: {
                         newUsersThisWeek,

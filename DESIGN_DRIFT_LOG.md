@@ -2177,3 +2177,33 @@ Files affected:
 `views/index.ejs`, `public/css/pages/landing.css`,
 `public/css/pages/responsive.css`, `public/css/ux-rebuild.css`,
 `.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
+
+## Admin Reports and Appeals moderation workspace (2026-07-18)
+
+Date: 2026-07-18
+Component/page: Admin Trust & Support Reports and Appeals queues.
+
+Observed inconsistency:
+Admin Support had moved to the compact operational workspace, while Reports and
+Appeals retained a repeated page heading, six-card KPI treatment, crowded flat
+filter row, generic case-list hierarchy, and Bootstrap surface utilities that
+did not reliably follow the project theme.
+
+Correction:
+Kept the existing admin routes, permissions, forms, and case contracts while
+rebuilding the shared Reports and Appeals queue presentation. Both now use the
+portal breadcrumb with a visually hidden page heading, a compact four-segment
+attention ledger, queue-aware filtering, a bordered case workspace, and
+token-driven evidence and decision surfaces. Reports retain taxonomy,
+Moderation History, and enforcement controls; Appeals use independent-review
+language and direct reviewers to the appeal-decision workflow.
+
+Rule updated:
+Admin moderation queues share layout rhythm and surface treatment, not identical
+workflows. Reports expose investigation and enforcement context, Appeals expose
+independent decision context, and all moderation selectors remain admin-scoped
+so student case and Support screens do not inherit these rules.
+
+Files affected:
+`views/admin/cases/queue.ejs`, `public/css/pages/cases.css`,
+`.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.

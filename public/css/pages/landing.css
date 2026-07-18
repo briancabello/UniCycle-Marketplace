@@ -14,7 +14,7 @@
     display: inline-flex;
     align-items: center;
     gap: 0.7rem;
-    color: var(--UC-CHARCOAL);
+    color: var(--UC-TEXT-MUTED);
     font-family: var(--UC-FONT-BODY);
     font-size: 0.72rem;
     font-weight: 700;
@@ -72,7 +72,7 @@
 
 .hero-title {
     margin: 0;
-    color: var(--UC-GRAPHITE);
+    color: var(--UC-TEXT-MAIN);
     font-family: var(--UC-FONT-DISPLAY);
     font-size: clamp(5.5rem, 10.8vw, 11.45rem);
     font-weight: 700;
@@ -144,14 +144,14 @@
     align-items: center;
     gap: 0.25rem;
     width: fit-content;
-    color: var(--UC-GRAPHITE);
+    color: var(--UC-TEXT-MUTED);
     line-height: 1.35;
     text-decoration: none;
 }
 
 .board-link {
     border-radius: 0;
-    color: color-mix(in srgb, var(--UC-GRAPHITE) 86%, transparent);
+    color: var(--UC-TEXT-MUTED);
     font-size: 0.95rem;
     font-weight: 500;
     padding-bottom: 0.2rem;
@@ -169,7 +169,7 @@
 
 .hero-text-link {
     border-radius: 0;
-    color: color-mix(in srgb, var(--UC-GRAPHITE) 86%, transparent);
+    color: var(--UC-TEXT-MUTED);
     font-size: 0.95rem;
     font-weight: 500;
     transition: color 0.18s ease;
@@ -185,7 +185,7 @@
 
 .hero-text-link:hover,
 .hero-text-link:focus {
-    color: var(--UC-GRAPHITE);
+    color: var(--UC-TEXT-MAIN);
 }
 
 .hero-text-link:hover .hero-text-link-label,
@@ -195,7 +195,7 @@
 
 .board-link:hover,
 .board-link:focus {
-    color: var(--UC-GRAPHITE);
+    color: var(--UC-TEXT-MAIN);
     box-shadow: inset 0 -2px 0 var(--UC-PRIMARY);
 }
 
@@ -204,7 +204,7 @@
     align-items: center;
     gap: 0.35rem;
     margin-top: 2rem;
-    color: var(--UC-CHARCOAL);
+    color: var(--UC-TEXT-MUTED);
     font-size: 0.84rem;
     letter-spacing: 0.08em;
 }
@@ -256,10 +256,10 @@
 .paper-card {
     position: relative;
     display: block;
-    border: 0.5px solid color-mix(in srgb, var(--UC-GRAPHITE) 17%, transparent);
+    border: 0.5px solid var(--UC-BORDER);
     border-radius: 0;
-    background: #fcfcf7;
-    color: var(--UC-GRAPHITE);
+    background: var(--UC-BG-CARD);
+    color: var(--UC-TEXT-MAIN);
     box-shadow: 0 20px 34px color-mix(in srgb, var(--UC-GRAPHITE) 14%, transparent);
     text-decoration: none;
     transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 350ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -323,7 +323,7 @@
     justify-content: space-between;
     gap: 0.8rem;
     margin-top: 0.65rem;
-    color: var(--UC-GRAPHITE);
+    color: var(--UC-TEXT-MAIN);
     font-size: 0.78rem;
 }
 
@@ -430,7 +430,7 @@
     grid-template-columns: 6rem minmax(0, 1fr) auto;
     gap: 1.7rem;
     align-items: end;
-    border-bottom: 0.5px solid color-mix(in srgb, var(--UC-GRAPHITE) 18%, transparent);
+    border-bottom: 0.5px solid var(--UC-BORDER);
     padding-bottom: 1.25rem;
 }
 
@@ -445,7 +445,7 @@
 .board-header h2 {
     max-width: 55rem;
     margin: 0.8rem 0 0;
-    color: var(--UC-GRAPHITE);
+    color: var(--UC-TEXT-MAIN);
     font-family: var(--UC-FONT-DISPLAY);
     font-size: clamp(3rem, 5.8vw, 5.35rem);
     font-weight: 700;
@@ -477,10 +477,10 @@
     gap: var(--UC-SPACE-2);
     min-height: 12rem;
     margin-top: 3.2rem;
-    border: 0.5px solid color-mix(in srgb, var(--UC-GRAPHITE) 16%, transparent);
+    border: 0.5px solid var(--UC-BORDER);
     background: color-mix(in srgb, var(--UC-BG-CARD) 72%, transparent);
     padding: var(--UC-SPACE-6);
-    color: var(--UC-GRAPHITE);
+    color: var(--UC-TEXT-MAIN);
     text-align: center;
     align-content: center;
 }
@@ -493,7 +493,7 @@
 
 .landing-category-empty span,
 .landing-listing-empty span {
-    color: color-mix(in srgb, var(--UC-GRAPHITE) 72%, transparent);
+    color: var(--UC-TEXT-MUTED);
     font-size: 0.95rem;
 }
 
@@ -569,7 +569,7 @@
 
 .polaroid-row small,
 .polaroid-count span {
-    color: var(--UC-CHARCOAL);
+    color: var(--UC-TEXT-MUTED);
     font-size: 0.72rem;
     font-weight: 800;
     letter-spacing: 0.22em;
@@ -578,7 +578,7 @@
 
 .polaroid-row strong {
     display: block;
-    color: var(--UC-GRAPHITE);
+    color: var(--UC-TEXT-MAIN);
     font-family: var(--UC-FONT-DISPLAY);
     font-size: 1.35rem;
     line-height: 1.1;
@@ -764,8 +764,8 @@
     position: relative;
     width: min(100%, 82rem);
     overflow: visible;
-    border: 0.5px solid color-mix(in srgb, var(--UC-GRAPHITE) 20%, transparent);
-    background: #fcfcf7;
+    border: 0.5px solid var(--UC-BORDER);
+    background: var(--UC-BG-CARD);
     box-shadow: none;
     padding: clamp(3.2rem, 6vw, 5.4rem) clamp(2.5rem, 7vw, 7rem);
     text-align: center;
@@ -779,7 +779,7 @@
 
 .cta-poster::before {
     inset: 1rem;
-    border: 0.5px solid color-mix(in srgb, var(--UC-GRAPHITE) 12%, transparent);
+    border: 0.5px solid var(--UC-BORDER);
 }
 
 .cta-poster::after {
@@ -822,7 +822,7 @@
 
 .cta-poster .landing-kicker {
     justify-content: center;
-    color: var(--UC-CHARCOAL);
+    color: var(--UC-TEXT-MUTED);
 }
 
 .cta-tape {
@@ -842,7 +842,7 @@
 .cta-board h2 {
     max-width: 66rem;
     margin: clamp(1.3rem, 2.5vw, 2rem) auto clamp(1.8rem, 3vw, 2.7rem);
-    color: var(--UC-GRAPHITE);
+    color: var(--UC-TEXT-MAIN);
     font-family: var(--UC-FONT-DISPLAY);
     font-size: clamp(3.4rem, 5.9vw, 5.65rem);
     font-weight: 700;

@@ -17,7 +17,6 @@ const buildUseCases = (overrides = {}) => createAdminUseCases({
             pendingStatus: null
         })
     },
-    categoryRepository: {},
     marketplaceReadRepository: {},
     passwordHasher: {},
     unitOfWork: {
@@ -27,7 +26,6 @@ const buildUseCases = (overrides = {}) => createAdminUseCases({
                 recordStatusEvent: async () => {}
             },
             userRepository: {},
-            categoryRepository: {},
             notificationRepository: { createForUsers: async () => {} }
         })
     },
@@ -169,84 +167,6 @@ test('approveListing notifies the owner after approving an edit request', async 
             targetType: NOTIFICATION_TARGET_TYPES.LISTING,
             targetId: 10,
             message: 'Your changes to "Desk Lamp" were approved.'
-        }]
-    ]);
-});
-
-test('approveCategory notifies the student who submitted the proposal', async () => {
-    let notification = null;
-    const adminUseCases = buildUseCases({
-        categoryRepository: {
-            findById: async () => ({
-                id: 14,
-                name: 'Dorm Gear',
-                status: 'Proposed',
-                pendingStatus: 'None',
-                createdBy: { id: 7 }
-            })
-        },
-        unitOfWork: {
-            run: (work) => work({
-                categoryRepository: {
-                    approvePendingChanges: async () => {}
-                },
-                notificationRepository: {
-                    createForUsers: async (data) => {
-                        notification = data;
-                    }
-                }
-            })
-        }
-    });
-
-    const result = await adminUseCases.approveCategory(14, 1);
-
-    assert.equal(result.ok, true);
-    assert.deepEqual(notification, {
-        userIds: [7],
-        type: NOTIFICATION_TYPES.CATEGORY_APPROVED,
-        actorId: 1,
-        targetType: NOTIFICATION_TARGET_TYPES.CATEGORY,
-        targetId: 14,
-        message: 'Your category proposal "Dorm Gear" was approved.'
-    });
-});
-
-test('rejectCategory notifies the student before removing a rejected proposal', async () => {
-    const events = [];
-    const adminUseCases = buildUseCases({
-        categoryRepository: {
-            findById: async () => ({
-                id: 14,
-                name: 'Dorm Gear',
-                status: 'Proposed',
-                createdBy: { id: 7 }
-            })
-        },
-        unitOfWork: {
-            run: (work) => work({
-                categoryRepository: {
-                    deleteById: async (id) => events.push(['deleted', id])
-                },
-                notificationRepository: {
-                    createForUsers: async (data) => events.push(['notification', data])
-                }
-            })
-        }
-    });
-
-    const result = await adminUseCases.rejectCategory(14, 1);
-
-    assert.equal(result.ok, true);
-    assert.deepEqual(events, [
-        ['deleted', 14],
-        ['notification', {
-            userIds: [7],
-            type: NOTIFICATION_TYPES.CATEGORY_REJECTED,
-            actorId: 1,
-            targetType: NOTIFICATION_TARGET_TYPES.CATEGORY,
-            targetId: 14,
-            message: 'Your category proposal "Dorm Gear" was rejected.'
         }]
     ]);
 });

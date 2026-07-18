@@ -75,8 +75,10 @@ export const createAuthMiddleware = ({
         }
 
         if (req.session.userRole !== 'admin') {
-            req.flash('error_msg', 'Access denied. Admins only.');
-            return res.redirect('/dashboard');
+            return res.status(404).render('404', {
+                title: 'Page Not Found',
+                user: req.user || null
+            });
         }
 
         next();
@@ -89,8 +91,10 @@ export const createAuthMiddleware = ({
         }
 
         if (!hasStaffPermission(req.user, permission)) {
-            req.flash('error_msg', 'You do not have permission to access that staff workspace.');
-            return res.redirect('/dashboard');
+            return res.status(404).render('404', {
+                title: 'Page Not Found',
+                user: req.user || null
+            });
         }
 
         return next();
@@ -123,15 +127,13 @@ export const createAuthMiddleware = ({
                 }
 
                 if (marketplaceReadRepository && req.session.userRole === 'admin') {
-                    const [pendingListings, pendingCategories, openCaseCounts, newSupportThisWeek] = await Promise.all([
+                    const [pendingListings, openCaseCounts, newSupportThisWeek] = await Promise.all([
                         marketplaceReadRepository.countPendingListings(),
-                        marketplaceReadRepository.countPendingCategories(),
                         caseRepository ? caseRepository.countOpenByType() : {},
                         caseRepository ? caseRepository.countCreatedSince(7) : 0
                     ]);
                     res.locals.pendingListingsCount = pendingListings;
-                    res.locals.pendingCategoriesCount = pendingCategories;
-                    res.locals.pendingApprovalsCount = pendingListings + pendingCategories;
+                    res.locals.pendingApprovalsCount = pendingListings;
                     res.locals.unresolvedSupportCount = (openCaseCounts.support || 0) +
                         (openCaseCounts.technical_issue || 0) + (openCaseCounts.feedback || 0);
                     res.locals.openReportsCount = openCaseCounts.report || 0;

@@ -11,8 +11,6 @@ export const createAdminRoutes = ({ adminController, authMiddleware }) => {
     router.get('/approvals', moderateMarketplace, adminController.getApprovals);
     router.post('/approve/:id', moderateMarketplace, adminController.approveListing);
     router.post('/reject/:id', moderateMarketplace, adminController.rejectListing);
-    router.post('/category/approve/:id', moderateMarketplace, adminController.approveCategory);
-    router.post('/category/reject/:id', moderateMarketplace, adminController.rejectCategory);
     const manageStaff = authMiddleware.requireStaffPermission(STAFF_PERMISSIONS.MANAGE_STAFF);
     router.get('/users', manageStaff, adminController.getUsers);
     router.get('/users/create', manageStaff, adminController.getCreateUser);

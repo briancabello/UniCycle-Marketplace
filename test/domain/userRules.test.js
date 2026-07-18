@@ -31,6 +31,7 @@ test('staff classifications enforce least privilege below the existing admin rol
     assert.equal(hasStaffPermission(moderator, STAFF_PERMISSIONS.ENFORCE_REVERSIBLE), true);
     assert.equal(hasStaffPermission(moderator, STAFF_PERMISSIONS.ENFORCE_PERMANENT), false);
     assert.equal(hasStaffPermission(senior, STAFF_PERMISSIONS.REVIEW_APPEALS), true);
+    assert.equal(hasStaffPermission(senior, STAFF_PERMISSIONS.MANAGE_CATEGORIES), false);
     assert.equal(hasStaffPermission({ role: 'student' }, STAFF_PERMISSIONS.VIEW_SUPPORT), false);
 });
 
@@ -38,4 +39,5 @@ test('legacy admins safely backfill to administrator behavior', () => {
     const legacyAdmin = { role: 'admin', staffRole: null };
     assert.equal(effectiveStaffRole(legacyAdmin), STAFF_ROLES.ADMINISTRATOR);
     assert.equal(hasStaffPermission(legacyAdmin, STAFF_PERMISSIONS.MANAGE_STAFF), true);
+    assert.equal(hasStaffPermission(legacyAdmin, STAFF_PERMISSIONS.MANAGE_CATEGORIES), true);
 });

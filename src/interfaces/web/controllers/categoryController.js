@@ -6,6 +6,7 @@ import {
 import { UserDTO } from '../dtos/UserDTO.js';
 import { getCurrentUser } from '../session/currentUser.js';
 import { prepareIconPickerItems } from '../view-helpers/lucideIcons.js';
+import { hasStaffPermission, STAFF_PERMISSIONS } from '../../../domain/users/userRules.js';
 
 const withCategoryViewModels = (categories) => {
     return categories.map((category) => ({
@@ -17,12 +18,14 @@ const withCategoryViewModels = (categories) => {
 export const createCategoryController = ({ categoryUseCases }) => ({
     async getIndex(req, res) {
         try {
-            const result = await categoryUseCases.listCategories();
+            const currentUser = getCurrentUser(req);
+            const result = await categoryUseCases.listCategories(currentUser);
 
             res.render('categories/index', {
                 title: 'Categories',
                 categories: withCategoryViewModels(result.value.categories),
-                user: getCurrentUser(req)
+                canManageCategories: hasStaffPermission(currentUser, STAFF_PERMISSIONS.MANAGE_CATEGORIES),
+                user: currentUser
             });
         } catch (error) {
             console.error('Category Index Error:', error);
@@ -33,7 +36,8 @@ export const createCategoryController = ({ categoryUseCases }) => ({
 
     async getDetails(req, res) {
         try {
-            const result = await categoryUseCases.viewCategory(req.params.id);
+            const currentUser = getCurrentUser(req);
+            const result = await categoryUseCases.viewCategory(req.params.id, currentUser);
 
             if (!result.ok) {
                 req.flash('error_msg', result.error.message);
@@ -44,7 +48,8 @@ export const createCategoryController = ({ categoryUseCases }) => ({
                 title: result.value.category.name,
                 category: result.value.category,
                 listings: result.value.listings,
-                user: getCurrentUser(req)
+                canManageCategories: hasStaffPermission(currentUser, STAFF_PERMISSIONS.MANAGE_CATEGORIES),
+                user: currentUser
             });
         } catch (error) {
             console.error('Category Details Error:', error);
@@ -58,6 +63,7 @@ export const createCategoryController = ({ categoryUseCases }) => ({
             title: 'Create Category',
             user: getCurrentUser(req),
             category: req.flash('formData')[0] || {},
+            canManageCategories: true,
             icons: prepareIconPickerItems(iconLibrary)
         });
     },
@@ -87,7 +93,7 @@ export const createCategoryController = ({ categoryUseCases }) => ({
 
     async getEdit(req, res) {
         try {
-            const result = await categoryUseCases.getEditableCategory(req.params.id);
+            const result = await categoryUseCases.getEditableCategory(req.params.id, getCurrentUser(req));
 
             if (!result.ok) {
                 req.flash('error_msg', result.error.message);
@@ -98,6 +104,7 @@ export const createCategoryController = ({ categoryUseCases }) => ({
                 title: 'Edit Category',
                 user: getCurrentUser(req),
                 category: req.flash('formData')[0] || result.value.category,
+                canManageCategories: true,
                 icons: prepareIconPickerItems(iconLibrary)
             });
         } catch (error) {
@@ -132,7 +139,7 @@ export const createCategoryController = ({ categoryUseCases }) => ({
 
     async deleteCategory(req, res) {
         try {
-            const result = await categoryUseCases.deleteCategory(req.params.id);
+            const result = await categoryUseCases.deleteCategory(req.params.id, getCurrentUser(req));
             req.flash(result.ok ? 'success_msg' : 'error_msg', result.ok ? 'Category deleted.' : result.error.message);
         } catch (error) {
             console.error('Category Delete Error:', error);
@@ -143,8 +150,8 @@ export const createCategoryController = ({ categoryUseCases }) => ({
 
     async updateStatus(req, res) {
         try {
-            await categoryUseCases.updateCategoryStatus(req.params.id, req.body.status, getCurrentUser(req));
-            req.flash('success_msg', 'Category status updated.');
+            const result = await categoryUseCases.updateCategoryStatus(req.params.id, req.body.status, getCurrentUser(req));
+            req.flash(result.ok ? 'success_msg' : 'error_msg', result.ok ? 'Category status updated.' : result.error.message);
         } catch (error) {
             console.error('Category Status Error:', error);
             req.flash('error_msg', 'Status update failed.');
@@ -155,7 +162,7 @@ export const createCategoryController = ({ categoryUseCases }) => ({
     async approvePendingChanges(req, res) {
         try {
             const result = await categoryUseCases.approvePendingChanges(req.params.id, getCurrentUser(req));
-            req.flash(result.ok ? 'success_msg' : 'error_msg', result.ok ? 'Pending changes approved.' : result.error.message);
+            req.flash(result.ok ? 'success_msg' : 'error_msg', result.ok ? 'Legacy category review approved.' : result.error.message);
         } catch (error) {
             console.error('Category Approve Error:', error);
             req.flash('error_msg', 'Approval failed.');
@@ -165,8 +172,8 @@ export const createCategoryController = ({ categoryUseCases }) => ({
 
     async rejectPendingChanges(req, res) {
         try {
-            await categoryUseCases.rejectPendingChanges(req.params.id);
-            req.flash('success_msg', 'Pending changes rejected.');
+            const result = await categoryUseCases.rejectPendingChanges(req.params.id, getCurrentUser(req));
+            req.flash(result.ok ? 'success_msg' : 'error_msg', result.ok ? 'Legacy category review rejected.' : result.error.message);
         } catch (error) {
             console.error('Category Reject Error:', error);
             req.flash('error_msg', 'Rejection failed.');

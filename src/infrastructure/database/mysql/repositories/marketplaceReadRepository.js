@@ -349,20 +349,6 @@ export const createMarketplaceReadRepository = (dbClient) => ({
         return rows.map(mapListing);
     },
 
-    async getPendingCategories() {
-        const [rows] = await dbClient.query(
-            `SELECT
-                c.*,
-                u.first_name AS creator_first_name,
-                u.last_name AS creator_last_name
-             FROM categories c
-             LEFT JOIN users u ON u.id = c.created_by
-             WHERE c.status = 'Proposed' OR c.pending_status = 'Pending Review'
-             ORDER BY c.created_at ASC`
-        );
-        return rows.map(mapCategory);
-    },
-
     async countListingsByStatus(status) {
         const [rows] = await dbClient.query('SELECT COUNT(*) AS total FROM listings WHERE status = ?', [status]);
         return Number(rows[0].total || 0);
@@ -383,20 +369,11 @@ export const createMarketplaceReadRepository = (dbClient) => ({
         return Number(rows[0].total || 0);
     },
 
-    // Lightweight counts for the approvals badge (match getPendingListings /
-    // getPendingCategories WHERE clauses).
+    // Lightweight count for the listing approvals badge.
     async countPendingListings() {
         const [rows] = await dbClient.query(
             `SELECT COUNT(*) AS total FROM listings
              WHERE status = 'Pending' OR pending_status = 'Pending Review'`
-        );
-        return Number(rows[0].total || 0);
-    },
-
-    async countPendingCategories() {
-        const [rows] = await dbClient.query(
-            `SELECT COUNT(*) AS total FROM categories
-             WHERE status = 'Proposed' OR pending_status = 'Pending Review'`
         );
         return Number(rows[0].total || 0);
     },

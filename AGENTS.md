@@ -48,6 +48,14 @@ Read these documents before related work:
 - Database-specific mapping stays in infrastructure repositories.
 - Keep server/client boundaries clear. EJS templates should not absorb application logic that belongs in controllers, use cases, command mappers, DTOs, or view models.
 
+## Category Governance
+
+- The marketplace taxonomy is Administrator-managed. `STAFF_PERMISSIONS.MANAGE_CATEGORIES` belongs only to the Administrator staff role.
+- Public and student users may browse Active categories and their listings, but they cannot create categories or submit category edits.
+- Authorized category creation and edits are applied directly as Active or Hidden; do not create new Proposed categories or Pending Review category changes.
+- The separate category-proposals queue is retired. Historical Proposed/Pending Review records remain reviewable from the Administrator Categories register until the database backlog is resolved.
+- Do not remove the legacy category status/pending columns or notification types without first confirming that no historical records or notifications still depend on them and obtaining approval for the schema change.
+
 ## UI and Design Rules
 
 - Follow `DESIGN.md` and `BrandGuidelines.md` before editing interface code.

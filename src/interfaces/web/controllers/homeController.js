@@ -44,10 +44,9 @@ export const createHomeController = ({ homeUseCases }) => ({
     },
 
     getSupportHub(req, res) {
-        if (req.session?.userId && req.session.userRole === 'student') {
-            return res.redirect('/support/cases');
-        }
-
+        // The Help Centre is for everyone. Logged-in students see the same hub
+        // (search, articles, safety) plus their own "My Support Cases" panel and
+        // an "View My Support Activity" link — the view already branches on `user`.
         const result = homeUseCases.getSupportHubPage();
         return res.render('public/support/index', {
             ...result.value,
