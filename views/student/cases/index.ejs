@@ -229,23 +229,35 @@
                 <div class="case-list-head">
                     <span class="visually-hidden" id="visibleCasesCount" aria-live="polite"><%= cases.length %> case<%= cases.length === 1 ? '' : 's' %></span>
                     <div class="case-list-tools">
-                        <label class="case-list-search" for="caseSearchInput">
-                            <i class="bi bi-search" aria-hidden="true"></i>
-                            <span class="visually-hidden">Search cases</span>
-                            <input id="caseSearchInput" type="search" placeholder="Search cases" autocomplete="off">
-                        </label>
-                        <details class="case-status-menu case-list-filter-menu" id="caseListFilterMenu">
-                            <summary>
+                        <div class="input-group admin-user-search-control uc-compact-search case-list-search">
+                            <label class="visually-hidden" for="caseSearchInput">Search cases</label>
+                            <span class="input-group-text" aria-hidden="true"><i class="bi bi-search" aria-hidden="true"></i></span>
+                            <input id="caseSearchInput" type="search" class="form-control" placeholder="Search cases" autocomplete="off">
+                            <button type="button"
+                                    class="uc-compact-search-clear case-list-search-clear"
+                                    data-case-search-clear
+                                    aria-label="Clear case search"
+                                    hidden>
+                                <i class="bi bi-x-lg" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                        <div class="dropdown case-list-filter-menu" id="caseListFilterMenu">
+                            <button type="button"
+                                    class="uc-compact-filter-toggle"
+                                    id="caseListFilterToggle"
+                                    data-bs-toggle="dropdown"
+                                    data-bs-auto-close="outside"
+                                    aria-expanded="false"
+                                    aria-label="Filter cases">
                                 <i class="bi bi-funnel" aria-hidden="true"></i>
-                                <span class="visually-hidden" id="caseFilterLabel">Filter cases</span>
-                                <span class="case-filter-active-indicator" aria-hidden="true"></span>
-                            </summary>
-                            <div class="case-status-menu-panel case-list-filter-panel">
+                                <span class="uc-compact-filter-indicator" aria-hidden="true"></span>
+                            </button>
+                            <div class="dropdown-menu dropdown-menu-end uc-compact-filter-menu case-list-filter-panel" aria-labelledby="caseListFilterToggle">
                                 <div class="case-list-filter-group" role="group" aria-labelledby="caseTypeFilterLabel">
                                     <span class="case-list-filter-group-label" id="caseTypeFilterLabel">Case type</span>
                                     <% caseTypeFilterOptions.forEach((option) => { %>
                                         <button type="button"
-                                                class="case-filter-type-btn <%= option.value === 'all' ? 'active' : '' %>"
+                                                class="dropdown-item uc-compact-filter-option case-filter-type-btn <%= option.value === 'all' ? 'active' : '' %>"
                                                 data-filter-type="<%= option.value %>"
                                                 aria-pressed="<%= option.value === 'all' ? 'true' : 'false' %>"><%= option.label %></button>
                                     <% }) %>
@@ -253,16 +265,16 @@
 
                                 <div class="case-list-filter-group" role="group" aria-labelledby="caseStatusFilterLabel">
                                     <span class="case-list-filter-group-label" id="caseStatusFilterLabel">Status</span>
-                                    <button type="button" class="case-filter-status-btn active" data-filter-status="all" aria-pressed="true">All statuses</button>
+                                    <button type="button" class="dropdown-item uc-compact-filter-option case-filter-status-btn active" data-filter-status="all" aria-pressed="true">All statuses</button>
                                     <% publicStatusFilterOptions.forEach((option) => { %>
                                         <button type="button"
-                                                class="case-filter-status-btn"
+                                                class="dropdown-item uc-compact-filter-option case-filter-status-btn"
                                                 data-filter-status="<%= option.value %>"
                                                 aria-pressed="false"><%= option.label %></button>
                                     <% }) %>
                                 </div>
                             </div>
-                        </details>
+                        </div>
                     </div>
                 </div>
                 <ul class="case-list" id="caseCardsContainer">
@@ -657,9 +669,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const caseCards = Array.from(document.querySelectorAll('.case-list-item'));
     const countSpan = document.getElementById('visibleCasesCount');
     const searchInput = document.getElementById('caseSearchInput');
+    const searchShell = searchInput ? searchInput.closest('.uc-compact-search') : null;
+    const searchClear = document.querySelector('[data-case-search-clear]');
     const emptyState = document.getElementById('caseFilterEmpty');
     const filterMenu = document.getElementById('caseListFilterMenu');
-    const filterLabel = document.getElementById('caseFilterLabel');
+    const filterToggle = document.getElementById('caseListFilterToggle');
     const workspace = document.getElementById('studentCaseWorkspace');
     const caseDetailBody = document.querySelector('[data-case-detail-body]');
     const evidenceList = document.querySelector('[data-evidence-list]');
@@ -689,12 +703,14 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         if (countSpan) countSpan.textContent = `${count} case${count === 1 ? '' : 's'}`;
         const activeFilterCount = Number(activeType !== 'all') + Number(activeStatus !== 'all');
-        if (filterLabel) {
-            filterLabel.textContent = activeFilterCount
+        if (filterToggle) {
+            filterToggle.setAttribute('aria-label', activeFilterCount
                 ? `Filter cases, ${activeFilterCount} active filter${activeFilterCount === 1 ? '' : 's'}`
-                : 'Filter cases';
+                : 'Filter cases');
         }
         filterMenu?.classList.toggle('has-active-filters', activeFilterCount > 0);
+        searchShell?.classList.toggle('has-query', Boolean(searchTerm));
+        if (searchClear) searchClear.hidden = !searchTerm;
         emptyState?.classList.toggle('d-none', count !== 0);
     };
 
@@ -729,16 +745,11 @@ document.addEventListener('DOMContentLoaded', () => {
         updateFilters();
     });
 
-    document.addEventListener('click', (event) => {
-        if (filterMenu?.open && !filterMenu.contains(event.target)) {
-            filterMenu.removeAttribute('open');
-        }
-    });
-
-    filterMenu?.addEventListener('keydown', (event) => {
-        if (event.key !== 'Escape') return;
-        filterMenu.removeAttribute('open');
-        filterMenu.querySelector('summary')?.focus();
+    searchClear?.addEventListener('click', () => {
+        searchInput.value = '';
+        searchTerm = '';
+        searchInput.focus();
+        updateFilters();
     });
 
     if (caseReply && caseReplyCharacterCount) {

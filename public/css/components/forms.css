@@ -420,3 +420,131 @@
     line-height: 1.3;
     color: var(--UC-TEXT-MUTED);
 }
+
+/* Shared compact list controls used by Student Support and Admin Approvals. */
+.uc-compact-search {
+    position: relative;
+    min-width: 0;
+    height: var(--UC-CONTROL-HEIGHT);
+}
+
+.uc-compact-search .input-group-text {
+    display: flex;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+}
+
+.uc-compact-search .form-control {
+    height: var(--UC-CONTROL-HEIGHT);
+    min-height: var(--UC-CONTROL-HEIGHT);
+    padding-block: 0;
+    line-height: 1.2;
+}
+
+.uc-compact-search input::placeholder {
+    color: var(--UC-TEXT-MUTED);
+    opacity: 1;
+}
+
+.uc-compact-search input::-webkit-search-cancel-button {
+    display: none;
+}
+
+.uc-compact-search.has-query .form-control {
+    padding-right: var(--UC-TOUCH-TARGET);
+}
+
+.uc-compact-search-clear {
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: 6;
+    display: grid;
+    width: var(--UC-TOUCH-TARGET);
+    height: 100%;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: var(--UC-RADIUS-SM);
+    background: transparent;
+    color: var(--UC-TEXT-MUTED);
+}
+
+.uc-compact-search-clear[hidden] {
+    display: none;
+}
+
+.uc-compact-search-clear:hover,
+.uc-compact-search-clear:focus-visible {
+    color: var(--UC-TEXT-MAIN);
+}
+
+.uc-compact-search-clear:focus-visible {
+    outline: 3px solid var(--UC-FOCUS-RING);
+    outline-offset: -3px;
+}
+
+.uc-compact-filter-toggle {
+    position: relative;
+    display: flex;
+    width: var(--UC-TOUCH-TARGET);
+    min-width: var(--UC-TOUCH-TARGET);
+    height: var(--UC-TOUCH-TARGET);
+    min-height: var(--UC-TOUCH-TARGET);
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0.5px solid var(--UC-CONTROL-BORDER);
+    border-radius: var(--UC-RADIUS-SM);
+    background: var(--UC-CONTROL-BG);
+    color: var(--UC-TEXT-MAIN);
+    cursor: pointer;
+}
+
+.uc-compact-filter-toggle:focus-visible {
+    outline: 3px solid var(--UC-FOCUS-RING);
+    outline-offset: 2px;
+}
+
+.uc-compact-filter-toggle[aria-expanded="true"],
+.has-active-filter .uc-compact-filter-toggle,
+.has-active-filters .uc-compact-filter-toggle {
+    border-color: var(--UC-BORDER-STRONG);
+}
+
+.uc-compact-filter-indicator {
+    position: absolute;
+    top: var(--UC-SPACE-1);
+    right: var(--UC-SPACE-1);
+    display: none;
+    width: 0.375rem;
+    height: 0.375rem;
+    border-radius: var(--UC-RADIUS-PILL);
+    background: var(--UC-PRIMARY);
+}
+
+.has-active-filter .uc-compact-filter-indicator,
+.has-active-filters .uc-compact-filter-indicator {
+    display: block;
+}
+
+.uc-compact-filter-menu {
+    width: max-content;
+    min-width: 10rem;
+    max-width: calc(100vw - (2 * var(--UC-SPACE-4)));
+}
+
+.uc-compact-filter-option.dropdown-item {
+    font-weight: var(--UC-FONT-WEIGHT-MEDIUM);
+    text-align: left;
+}
+
+.uc-compact-filter-option.dropdown-item.active {
+    font-weight: var(--UC-FONT-WEIGHT-SEMIBOLD);
+}
+
+.uc-compact-filter-option:focus-visible {
+    outline: 3px solid var(--UC-FOCUS-RING);
+    outline-offset: -3px;
+}

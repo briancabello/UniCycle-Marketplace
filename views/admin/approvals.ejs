@@ -15,27 +15,75 @@
                 <!-- Queue list -->
                 <aside class="approval-queue-panel" aria-label="Listing review queue">
                     <header class="approval-queue-head">
-                        <h2>Review Queue</h2>
-                        <p>Choose a listing to inspect its submission details.</p>
+                        <h2 class="visually-hidden">Review Queue</h2>
+                        <div class="approval-queue-tools">
+                            <div class="input-group admin-user-search-control uc-compact-search approval-queue-search">
+                                <label class="visually-hidden" for="approvalQueueSearch">Search listings, sellers, or categories</label>
+                                <span class="input-group-text" aria-hidden="true"><i class="bi bi-search" aria-hidden="true"></i></span>
+                                <input id="approvalQueueSearch"
+                                       type="search"
+                                       class="form-control"
+                                       placeholder="Search approvals"
+                                       autocomplete="off"
+                                       aria-controls="approvalQueueList">
+                                <button type="button"
+                                        class="uc-compact-search-clear approval-queue-search-clear"
+                                        data-approval-search-clear
+                                        aria-label="Clear approval search"
+                                        hidden>
+                                    <i class="bi bi-x-lg" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                            <div class="dropdown approval-queue-filter-menu" data-approval-filter-menu>
+                                <button type="button"
+                                        class="uc-compact-filter-toggle approval-queue-filter-toggle"
+                                        id="approvalQueueFilterToggle"
+                                        data-bs-toggle="dropdown"
+                                        aria-expanded="false"
+                                        aria-label="Filter approval queue">
+                                    <i class="bi bi-funnel" aria-hidden="true"></i>
+                                    <span class="uc-compact-filter-indicator" aria-hidden="true"></span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end uc-compact-filter-menu approval-queue-filter-panel" aria-labelledby="approvalQueueFilterToggle">
+                                    <li>
+                                        <button type="button" class="dropdown-item uc-compact-filter-option approval-queue-filter active" data-approval-filter="all" aria-pressed="true">
+                                            <span>All</span>
+                                            <span class="badge-pill badge-soft-warning"><%= pendingListings.length %></span>
+                                        </button>
+                                    </li>
+                                    <li>
+                                        <button type="button" class="dropdown-item uc-compact-filter-option approval-queue-filter" data-approval-filter="new" aria-pressed="false">
+                                            <span>New</span>
+                                            <span class="badge-pill badge-soft-warning"><%= newSubmissionCount %></span>
+                                        </button>
+                                    </li>
+                                    <li>
+                                        <button type="button" class="dropdown-item uc-compact-filter-option approval-queue-filter" data-approval-filter="edit" aria-pressed="false">
+                                            <span>Edits</span>
+                                            <span class="badge-pill badge-soft-warning"><%= editRequestCount %></span>
+                                        </button>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
                     </header>
-                    <div class="approval-queue-filters" aria-label="Filter review queue">
-                        <button type="button" class="approval-queue-filter is-active" data-approval-filter="all" aria-pressed="true">
-                            All <span class="badge-pill badge-soft-warning"><%= pendingListings.length %></span>
-                        </button>
-                        <button type="button" class="approval-queue-filter" data-approval-filter="new" aria-pressed="false">
-                            New <span class="badge-pill badge-soft-warning"><%= newSubmissionCount %></span>
-                        </button>
-                        <button type="button" class="approval-queue-filter" data-approval-filter="edit" aria-pressed="false">
-                            Edits <span class="badge-pill badge-soft-warning"><%= editRequestCount %></span>
-                        </button>
-                    </div>
                     <div class="approval-queue-list">
-                        <div class="list-group list-group-flush triage-list" role="tablist" aria-orientation="vertical" aria-label="Pending listings queue">
+                        <div class="list-group list-group-flush triage-list"
+                             id="approvalQueueList"
+                             role="tablist"
+                             aria-orientation="vertical"
+                             aria-label="Pending listings queue"
+                             aria-describedby="approvalQueueKeyboardHelp">
                             <% pendingListings.forEach((item, idx) => { %>
                                 <% const isEditRequest = item.pendingStatus === 'Pending Review' && item.status === 'Active'; %>
                                 <a class="list-group-item-action <%= idx === 0 ? 'active' : '' %>"
                                    id="queue-item-<%= item._id %>"
                                    data-approval-type="<%= isEditRequest ? 'edit' : 'new' %>"
+                                   data-approval-search="<%= [
+                                       item.pendingTitle || item.title,
+                                       item.owner ? item.owner.firstName + ' ' + item.owner.lastName : '',
+                                       item.pendingCategory ? item.pendingCategory.name : (item.category ? item.category.name : '')
+                                   ].filter(Boolean).join(' ') %>"
                                    data-bs-toggle="list"
                                    href="#review-<%= item._id %>"
                                    role="tab"
@@ -70,10 +118,10 @@
                                 </a>
                             <% }) %>
                         </div>
-                        <p class="approval-queue-filter-empty" role="status" hidden>No approvals match this filter.</p>
+                        <p class="approval-queue-filter-empty" role="status" hidden>No approvals match your search or filters.</p>
                     </div>
-                    <p class="approval-queue-help d-none d-lg-block">
-                        Use arrow keys to move.
+                    <p id="approvalQueueKeyboardHelp" class="visually-hidden">
+                        Use arrow keys to move between approval items.
                     </p>
                 </aside>
 
@@ -411,31 +459,69 @@
         const queueItems = Array.from(document.querySelectorAll('[data-approval-type]'));
         const detailPane = document.querySelector('.approval-detail-pane');
         const filterEmpty = document.querySelector('.approval-queue-filter-empty');
+        const searchInput = document.getElementById('approvalQueueSearch');
+        const searchShell = searchInput ? searchInput.closest('.approval-queue-search') : null;
+        const searchClear = document.querySelector('[data-approval-search-clear]');
+        const filterMenu = document.querySelector('[data-approval-filter-menu]');
+        const filterToggle = document.getElementById('approvalQueueFilterToggle');
+        const filterButtons = Array.from(document.querySelectorAll('[data-approval-filter]'));
+        let activeFilter = 'all';
 
-        document.querySelectorAll('[data-approval-filter]').forEach((filterButton) => {
+        const normalizeQueueValue = (value) => String(value || '').trim().toLowerCase();
+
+        const applyQueueFilters = () => {
+            const query = normalizeQueueValue(searchInput ? searchInput.value : '');
+            const visibleItems = queueItems.filter((item) => {
+                const matchesType = activeFilter === 'all' || item.dataset.approvalType === activeFilter;
+                const matchesSearch = !query || normalizeQueueValue(item.dataset.approvalSearch).includes(query);
+                return matchesType && matchesSearch;
+            });
+
+            queueItems.forEach((item) => {
+                item.hidden = !visibleItems.includes(item);
+            });
+
+            if (searchShell) searchShell.classList.toggle('has-query', Boolean(query));
+            if (searchClear) searchClear.hidden = !query;
+            if (filterMenu) filterMenu.classList.toggle('has-active-filter', activeFilter !== 'all');
+            if (filterToggle) {
+                filterToggle.setAttribute(
+                    'aria-label',
+                    activeFilter === 'all' ? 'Filter approval queue' : 'Filter approval queue, 1 filter active'
+                );
+            }
+            if (filterEmpty) filterEmpty.hidden = visibleItems.length > 0;
+            if (detailPane) detailPane.hidden = visibleItems.length === 0;
+
+            const activeItem = queueItems.find((item) => item.classList.contains('active'));
+            if (visibleItems.length > 0 && (!activeItem || activeItem.hidden)) {
+                bootstrap.Tab.getOrCreateInstance(visibleItems[0]).show();
+            }
+        };
+
+        filterButtons.forEach((filterButton) => {
             filterButton.addEventListener('click', () => {
-                const filter = filterButton.dataset.approvalFilter;
-                const visibleItems = queueItems.filter((item) => filter === 'all' || item.dataset.approvalType === filter);
+                activeFilter = filterButton.dataset.approvalFilter;
 
-                document.querySelectorAll('[data-approval-filter]').forEach((button) => {
+                filterButtons.forEach((button) => {
                     const isActive = button === filterButton;
-                    button.classList.toggle('is-active', isActive);
+                    button.classList.toggle('active', isActive);
                     button.setAttribute('aria-pressed', String(isActive));
                 });
 
-                queueItems.forEach((item) => {
-                    item.hidden = !visibleItems.includes(item);
-                });
-
-                if (filterEmpty) filterEmpty.hidden = visibleItems.length > 0;
-                if (detailPane) detailPane.hidden = visibleItems.length === 0;
-
-                const activeItem = queueItems.find((item) => item.classList.contains('active'));
-                if (visibleItems.length > 0 && (!activeItem || activeItem.hidden)) {
-                    bootstrap.Tab.getOrCreateInstance(visibleItems[0]).show();
-                }
+                applyQueueFilters();
             });
         });
+
+        if (searchInput) searchInput.addEventListener('input', applyQueueFilters);
+        if (searchClear) {
+            searchClear.addEventListener('click', () => {
+                searchInput.value = '';
+                searchInput.focus();
+                applyQueueFilters();
+            });
+        }
+        applyQueueFilters();
 
         document.querySelectorAll('[data-approval-changes-toggle]').forEach((toggle) => {
             const focusedComparison = document.getElementById(toggle.dataset.focusedTarget);

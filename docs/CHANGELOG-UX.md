@@ -3,6 +3,21 @@
 Running log of the portal/admin UX rebuild. Newest first.
 Companion docs: `docs/UX-REBUILD-PLAN.md`, `docs/ADMIN-FINALIZATION-PLAN.md`, `DESIGN_DRIFT_LOG.md`.
 
+## 2026-07-18 — Messages and Support workspace header alignment
+
+- Matched Messages Thread Tools to Student Support's Case List header with the
+  same 12px vertical and 16px horizontal tokenized inset, removing the
+  Messages-only 80px minimum-height inflation.
+- Set Conversation Header to the same compact 12px vertical and 16px horizontal
+  inset at every width; removed the incorrect 24px desktop top-padding override.
+- Added shared workspace-header spacing tokens and recorded the cross-panel rule
+  in the design system and assistant instructions so future rebuilds reuse the
+  reference measurements instead of approximating them.
+- Applied the existing `uc-compact-search` normalization to Messages so its
+  text and placeholder no longer sit bottom-heavy inside the field.
+- Normalized the Conversation thumbnail and text stack to the same 44px content
+  track as Thread Tools, producing aligned 68px header bands on both panes.
+
 ## 2026-07-18 — Admin Dashboard cleanup
 
 - Removed the repeated Admin Dashboard title and subtitle so the portal
@@ -25,15 +40,30 @@ Companion docs: `docs/UX-REBUILD-PLAN.md`, `docs/ADMIN-FINALIZATION-PLAN.md`, `D
 
 ## 2026-07-18 — Listing Approvals cleanup
 
+- Unified Student Support and Listing Approvals on one compact search-and-filter
+  component, including clear search, filter trigger, active indicator, elevated
+  dropdown surface, option spacing, and medium/selected-semibold hierarchy.
+- Gave Listing Approvals the Student Support remaining-viewport height contract,
+  an internally scrolling queue, and a decision bar anchored to the detail bottom;
+  tablet and mobile retain automatic page height with a 42rem detail minimum.
 - Removed the duplicate `Pending Approvals` heading; the portal breadcrumb now
   consistently identifies the route as Listing Approvals.
 - Kept the established listing review split pane, removed the redundant Pending
-  total, and added All/New/Edits filter tabs with real queue counts instead of a
-  separate KPI-card row.
-- Refined the narrow queue filters into minimalist flat tabs with the shared
-  `badge-pill` count treatment and a single active underline, and normalized
-  header, filter, row, and footer insets to the Student Support pane's spacing
-  rhythm.
+  total, and moved All/New/Edits with their real queue counts into one compact
+  filter disclosure instead of a separate tab rail or KPI-card row.
+- Replaced the visible Review Queue heading with the Student Support workspace's
+  search-and-filter pattern. Search covers listing titles, sellers, and categories;
+  the filter keeps the shared `badge-pill` count treatment and active-filter dot.
+- Aligned the search surface with Manage Users' continuous inset control and moved
+  the filter onto the shared Bootstrap dropdown surface and selection behavior;
+  approval counts retain their queue-specific trailing layout.
+- Corrected the queue search's optical vertical centering and removed the filter
+  menu's redundant heading, extra padding, active rail, and oversized option rows;
+  the menu now uses the standard compact dropdown item rhythm.
+- Corrected the filter hierarchy from semibold on every option to medium for
+  unselected options and semibold only for the selected option.
+- Normalized the control header and queue-row insets to the Student Support pane's
+  spacing rhythm, with a clear-search action and a combined no-results state.
 - Removed queue-row dividers in favor of the Case Workspace's restrained inter-row
   gap and existing hover/active surface shifts.
 - Combined Queue and Detail inside one Support-style border-defined workspace

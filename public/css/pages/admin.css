@@ -8,6 +8,10 @@
 .listing-approvals-page {
     --approval-pane-inset-block: var(--UC-SPACE-3);
     --approval-pane-inset-inline: var(--UC-SPACE-4);
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+    height: calc(100dvh - var(--UC-HEADER-HEIGHT, 4rem) - var(--UC-SPACE-6) - 2.5rem);
+    min-height: 42rem;
 }
 
 .listing-approvals-workspace {
@@ -19,12 +23,13 @@
     border: 0.5px solid var(--UC-BORDER-STRONG);
     border-radius: var(--UC-RADIUS-MD);
     background: var(--UC-BG-CARD);
+    min-height: 0;
 }
 
 .approval-queue-panel {
     display: flex;
     min-width: 0;
-    overflow: hidden;
+    overflow: visible;
     flex-direction: column;
     border: 0;
     border-right: 0.5px solid var(--UC-BORDER-STRONG);
@@ -33,72 +38,32 @@
 }
 
 .approval-queue-head {
+    position: relative;
+    z-index: 2;
     padding: var(--approval-pane-inset-block) var(--approval-pane-inset-inline);
     border-bottom: 0.5px solid var(--UC-BORDER);
 }
 
-.approval-queue-head h2 {
-    margin: 0;
-    font-family: var(--UC-FONT-BODY);
-    font-size: var(--UC-TYPE-COMPONENT);
-    font-weight: var(--UC-FONT-WEIGHT-BOLD);
-    color: var(--UC-TEXT-MAIN);
-}
-
-.approval-queue-head p {
-    margin: var(--UC-SPACE-1) 0 0;
-    color: var(--UC-TEXT-MUTED);
-    font-size: var(--UC-TYPE-LABEL);
-    line-height: 1.4;
-}
-
-.approval-queue-filters {
-    display: flex;
+.approval-queue-tools {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--UC-TOUCH-TARGET);
     align-items: center;
     gap: var(--UC-SPACE-2);
-    padding: 0 var(--approval-pane-inset-inline);
-    border-bottom: 0.5px solid var(--UC-BORDER);
-    background: transparent;
+}
+
+.approval-queue-filter-menu {
+    position: relative;
 }
 
 .approval-queue-filter {
-    display: flex;
-    flex: 1 1 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    justify-content: center;
     gap: var(--UC-SPACE-1);
-    min-width: 0;
-    min-height: var(--UC-TOUCH-TARGET);
-    padding: var(--UC-SPACE-2) var(--UC-SPACE-1);
-    border: 0;
-    border-bottom: 2px solid transparent;
-    border-radius: 0;
-    background: transparent;
-    color: var(--UC-TEXT-MUTED);
-    font-family: var(--UC-FONT-BODY);
-    font-size: var(--UC-TYPE-LABEL);
-    font-weight: var(--UC-FONT-WEIGHT-MEDIUM);
-    transition: border-color var(--UC-MOTION-FAST) var(--UC-EASE-STANDARD),
-        color var(--UC-MOTION-FAST) var(--UC-EASE-STANDARD);
+    width: 100%;
 }
 
-.approval-queue-filter:hover,
-.approval-queue-filter:focus-visible {
-    color: var(--UC-TEXT-MAIN);
-}
-
-.approval-queue-filter:focus-visible {
-    z-index: 1;
-    outline: 3px solid var(--UC-FOCUS-RING);
-    outline-offset: -3px;
-}
-
-.approval-queue-filter.is-active {
-    border-bottom-color: var(--UC-PRIMARY);
-    color: var(--UC-TEXT-MAIN);
-}
-
-.approval-queue-filter:not(.is-active) .badge-pill {
+.approval-queue-filter:not(.active) .badge-pill {
     background: var(--UC-SURFACE-2) !important;
     color: var(--UC-TEXT-MUTED) !important;
 }
@@ -135,6 +100,13 @@
     text-align: center;
 }
 
+.approval-queue-list {
+    display: flex;
+    flex: 1 1 auto;
+    min-height: 0;
+    flex-direction: column;
+}
+
 .approval-queue-help {
     margin: 0;
     padding: var(--UC-SPACE-2) var(--UC-SPACE-4);
@@ -145,8 +117,9 @@
 }
 
 .triage-list {
+    flex: 1 1 auto;
     gap: var(--UC-SPACE-1);
-    max-height: 70vh;
+    max-height: none;
     overflow-y: auto;
     padding: var(--UC-SPACE-1) 0;
 }
@@ -175,15 +148,29 @@
 }
 
 .triage-detail {
-    min-height: 20rem;
+    display: flex;
+    height: 100%;
+    min-height: 100%;
+    flex-direction: column;
     border: 0 !important;
     border-radius: 0 !important;
     padding: var(--approval-pane-inset-block) var(--approval-pane-inset-inline) var(--UC-SPACE-4) !important;
 }
 
+.approval-detail-pane > .tab-content,
+.approval-detail-pane > .tab-content > .tab-pane.active {
+    height: 100%;
+}
+
 @media (max-width: 991.98px) {
+    .listing-approvals-page {
+        height: auto;
+        min-height: 0;
+    }
+
     .listing-approvals-workspace {
         grid-template-columns: minmax(0, 1fr);
+        min-height: 42rem;
     }
 
     .approval-queue-panel {
@@ -193,6 +180,16 @@
 
     .triage-list {
         max-height: 40vh;
+    }
+
+    .triage-detail {
+        height: auto;
+        min-height: 42rem;
+    }
+
+    .approval-detail-pane > .tab-content,
+    .approval-detail-pane > .tab-content > .tab-pane.active {
+        height: auto;
     }
 }
 
@@ -1219,7 +1216,7 @@
     display: flex;
     align-items: center;
     gap: 0.6rem;
-    margin-top: 1.25rem;
+    margin-top: auto;
     padding-top: 1rem;
     border-top: 0.5px solid var(--UC-BORDER);
 }

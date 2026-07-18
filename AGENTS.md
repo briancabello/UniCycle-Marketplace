@@ -63,6 +63,7 @@ Read these documents before related work:
 - `public/css/style.css` is the main stylesheet entry point.
 - Keep public pages in the campus bulletin-board direction and authenticated workspace pages in the flat operational direction.
 - Use semantic tokens for colors, spacing, radius, motion, focus, controls, and status states.
+- When a redesign names another project panel as the visual reference, inspect both implementations and encode the shared measurements as reusable tokens or component rules. Do not approximate the reference with page-specific numeric values.
 - Treat temporal data as one cross-project typography role. Dates, clock times, relative times, durations, weekday/date separators, date ranges, and lifecycle timestamps use `--UC-FONT-MONO` with tabular numerals, normal tracking, sentence case, and no forced uppercase. Prefer semantic `<time datetime="…">`; use `.uc-temporal`, `.uc-temporal-meta`, or `.uc-temporal-group` when the documented role requires it.
 - Do not introduce arbitrary colors, gradients, glows, glassmorphism, decorative shadows, or default pill buttons.
 - Portal screens should use borders and surface shifts, not shadows.

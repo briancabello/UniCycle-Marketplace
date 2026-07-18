@@ -4,6 +4,25 @@ Date: 2026-07-07
 
 This log records recurring visual inconsistencies and the permanent rules added to prevent them from returning.
 
+## Split-workspace header padding drift
+
+Date: 2026-07-18
+
+Observed:
+Student Messages gave Thread Tools and Conversation Header a page-specific `1rem` inset, while Thread Tools also forced a `5rem` minimum height. The corresponding Student Support list and detail headers used a more compact, intentionally asymmetric workspace rhythm.
+
+Root cause:
+The two workspaces copied similar padding values into page styles instead of sharing a named layout contract, so matching panels could drift while still appearing superficially similar.
+
+Correction:
+Added shared workspace-header padding tokens, removed the Messages-only minimum-height inflation, and made Messages and Student Support consume the same tokens at the same responsive breakpoints. Messages now also uses the existing `uc-compact-search` normalization so Bootstrap input padding cannot recreate the bottom-heavy search text alignment. Its Conversation thumbnail was normalized from 48px to the shared 44px control height so equal padding produces equal header bands rather than a four-pixel divider mismatch.
+
+Permanent rule:
+Split-workspace list tool headers and the Messages Conversation Header use `--UC-WORKSPACE-HEADER-PADDING-BLOCK` and `--UC-WORKSPACE-HEADER-PADDING-INLINE` without a desktop override. Compact search fields reuse `uc-compact-search` for height, block padding, line-height, and optical centering. Parallel header bands must normalize their tallest child to the same semantic content height; Messages uses `--UC-CONTROL-HEIGHT` on both sides, producing a 68px band with the shared insets. Student Support Case Details alone changes its tablet/desktop top inset to `--UC-WORKSPACE-DETAIL-HEADER-PADDING-BLOCK-START` for the documented three-rail alignment. New panels reuse these contracts rather than copying numeric padding.
+
+Files affected:
+`public/css/tokens.css`, `public/css/pages/messaging.css`, `public/css/pages/cases.css`, `DESIGN.md`, `.interface-design/system.md`, `AGENTS.md`.
+
 ## Hidden override layer
 
 Observed:
@@ -2222,20 +2241,33 @@ border-first depth contract.
 
 Correction:
 Made Listing Approvals the breadcrumb and accessible page name, replaced the
-redundant pending total with All/New/Edits queue filters, aligned the queue and
-detail card headers, and fixed New/Edit chips to their far-right tracks. Edit
-requests now default to a focused Previous/Updated table containing only changed
-fields, with a labelled switch that reveals the established full comparison.
+redundant pending total with a compact search field and a single filter disclosure
+containing All/New/Edits and their queue counts, aligned the queue and detail card
+headers, and fixed New/Edit chips to their far-right tracks. Student Support and
+Listing Approvals now reuse one compact search, clear action, filter trigger,
+active indicator, elevated dropdown surface, and option-weight contract while
+preserving their workflow-specific groups and counts. Removed the filter's
+redundant internal heading, extra panel padding,
+active rail, and forced 44px option rows so it follows the compact shared dropdown
+rhythm. Unselected filter labels use medium weight and reserve semibold for the
+selected option; the search input removes block padding to center its text optically.
+Listing Approvals also adopts Student Support's remaining-viewport desktop height,
+internal queue scrolling, and bottom-anchored decision bar. Edit requests now
+default to a focused Previous/Updated table containing
+only changed fields, with a labelled switch that reveals the established full comparison.
 Preserved the split-pane moderation workflow, removed stale tab query strings,
 and returned thumbnail selection to a border/outline treatment. Removed
 approval-specific CSS that no longer had any rendered consumer.
 
 Rule updated:
-Listing Approvals begins directly with its split-pane workspace. The queue filter
-tabs own its counts; the route does not add a duplicate Pending badge, heading,
-or decorative KPI cards. Queue and detail headers align, type chips stay at the
-far right, and edit review starts with changed fields only while preserving the
-full-detail comparison behind a switch. Listing-review destinations use
+Listing Approvals begins directly with its split-pane workspace. The queue's
+search and filter use the same shared compact controls as Student Support while
+retaining role-specific groups and count rows. The filter disclosure owns its counts;
+the route does not add a duplicate Pending badge, visible queue heading, tab rail,
+or decorative KPI cards. Desktop uses the remaining portal viewport with a 42rem
+minimum; tablet and mobile return to automatic page height. Queue and detail headers
+align, type chips stay at the far right, and edit review starts with changed fields only while
+preserving the full-detail comparison behind a switch. Listing-review destinations use
 `/admin/approvals` without retired tab parameters.
 
 Files affected:
