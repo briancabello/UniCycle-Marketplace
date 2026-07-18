@@ -243,7 +243,7 @@
    height is content-driven; radius uses the standard --UC-RADIUS-MD token. */
 .stat-card-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 1rem;
     margin-bottom: 1.75rem;
 }
@@ -387,14 +387,112 @@
     --stat-border-hover: var(--UC-BORDER-STRONG);
 }
 
+/* ---------- Admin dashboard flow + task-led moderation surface ---------- */
+.admin-dashboard-flow {
+    display: grid;
+    gap: var(--UC-SPACE-4);
+}
+
+.admin-dashboard-flow > * {
+    min-width: 0;
+}
+
+.admin-dashboard-flow .stat-card-grid {
+    margin-bottom: 0;
+}
+
+.admin-dashboard-moderation {
+    overflow: hidden;
+    border: 0.5px solid var(--UC-BORDER-STRONG);
+    border-radius: var(--UC-RADIUS-MD);
+    background: var(--UC-BG-CARD);
+}
+
+.admin-dashboard-moderation-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--UC-SPACE-3) var(--UC-SPACE-4);
+    padding: var(--UC-SPACE-3) var(--UC-SPACE-4);
+    border-bottom: 0.5px solid var(--UC-BORDER);
+}
+
+.admin-dashboard-moderation-head > div {
+    min-width: 0;
+}
+
+.admin-dashboard-moderation-head h2 {
+    margin: 0;
+    color: var(--UC-TEXT-MAIN);
+    font-family: var(--UC-FONT-BODY);
+    font-size: var(--UC-TYPE-COMPONENT);
+    font-weight: var(--UC-FONT-WEIGHT-BOLD);
+}
+
+.admin-dashboard-moderation-head p {
+    margin: var(--UC-SPACE-1) 0 0;
+    color: var(--UC-TEXT-MUTED);
+    font-size: var(--UC-TYPE-LABEL);
+    line-height: 1.4;
+}
+
+.admin-dashboard-moderation-head .board-link {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+.admin-dashboard-moderation .admin-queue {
+    max-height: 60vh;
+    border: 0;
+    border-radius: 0;
+}
+
+.admin-dashboard-moderation .admin-queue .list-group-item:first-child,
+.admin-dashboard-moderation .admin-queue .list-group-item:last-child {
+    border-radius: 0;
+}
+
+.admin-queue-copy {
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 3rem;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.admin-queue-item-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--UC-SPACE-2);
+    min-width: 0;
+}
+
+.admin-queue-item-title {
+    overflow: hidden;
+    margin: 0;
+    color: var(--UC-TEXT-MAIN);
+    font-size: var(--UC-TYPE-SUPPORT);
+    font-weight: var(--UC-FONT-WEIGHT-BOLD);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.admin-dashboard-moderation-empty {
+    border: 0;
+    border-radius: 0;
+}
+
 /* ---------- Moderation throughput strip (under the Moderation Queue) ---------- */
 .admin-pulse-mod {
     display: flex;
     align-items: center;
     gap: 1rem;
     padding: 0.7rem 0.95rem;
-    background: var(--UC-SURFACE);
-    border-radius: var(--UC-RADIUS-MD);
+    border-top: 0.5px solid var(--UC-BORDER);
+    background: transparent;
+    border-radius: 0;
     font-size: 0.82rem;
     color: var(--UC-TEXT-MAIN);
 }
@@ -421,17 +519,6 @@
 
 .admin-dot--ok { background: var(--UC-SUCCESS); }
 .admin-dot--bad { background: var(--UC-DANGER); }
-
-/* ---------- Section headers (consistent panel heads) ---------- */
-.admin-section-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    margin-bottom: 1rem;
-    padding-bottom: 0.75rem;
-    border-bottom: 0.5px solid var(--UC-BORDER);
-}
 
 /* ---------- Moderation queue panel ---------- */
 .admin-queue {

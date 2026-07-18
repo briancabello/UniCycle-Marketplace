@@ -3,6 +3,19 @@
 Running log of the portal/admin UX rebuild. Newest first.
 Companion docs: `docs/UX-REBUILD-PLAN.md`, `docs/ADMIN-FINALIZATION-PLAN.md`, `DESIGN_DRIFT_LOG.md`.
 
+## 2026-07-18 — Admin Dashboard cleanup
+
+- Removed the repeated Admin Dashboard title and subtitle so the portal
+  breadcrumb remains the visible page locator.
+- Restored the documented marketplace-health KPI set: Total Users, Active
+  Listings, Items Sold, and Total Listings. Removed the mislabeled Reports card
+  that was backed by Support counts and routed to Support.
+- Consolidated the Moderation Queue heading, listing rows, and 30-day outcomes
+  into one border-defined operational panel with the shared text-only View all
+  section link.
+- Replaced the queue row's inline height with scoped CSS, aligned New/Edit chips
+  to the copy track, and used pending imagery for edit requests when available.
+
 ## 2026-07-18 — Student listing-card action correction
 
 - Prevented the paired Edit and Mark as Sold controls from wrapping in compact

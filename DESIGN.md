@@ -554,6 +554,19 @@ Dashboard stat cards / KPIs (added 2026-07-10):
 - **No charts/sparklines on KPI cards.** A KPI card answers "how many"; trends
   live on the Analytics page (`/admin/stats`, which has the `.trend-bars`
   pattern). Keep the cards to number + delta.
+- The Admin Dashboard uses `Admin Dashboard` in the portal breadcrumb and keeps
+  only a visually hidden `h1`; do not restore a second title/subtitle block.
+  `.admin-dashboard-flow` owns one `--UC-SPACE-4` gap between the shrink-safe KPI
+  row and the moderation surface. Preserve the marketplace-health KPI set and
+  order: Total Users, Active Listings, Items Sold, Total Listings. Support,
+  Reports, Appeals, and pending approvals stay in their task queues rather than
+  being relabelled or duplicated as health KPIs.
+- Admin Dashboard moderation uses one border-defined panel. Its compact header
+  owns the queue title, supporting copy, and text-only View all link matching the
+  Student Dashboard section pattern; queue rows keep the
+  3rem thumbnail/copy rhythm with the New/Edit chip on the far-right copy track;
+  and the 30-day approved/rejected outcome summary is the panel footer. Do not
+  separate those three regions into detached cards or strips.
 - Student KPI deltas come from durable listing status/activity events, never
   `updated_at` approximations. Student cards stop after the value and optional
   event-backed delta; they do not include a second metadata line.

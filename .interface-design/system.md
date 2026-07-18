@@ -87,6 +87,20 @@ UniCycle v2 uses a flat campus-market workspace language: practical, student-foc
 - The admin Trust & Support sidebar contains actionable, permission-gated queues only: Support, Reports, and Appeals. Keep the short Support label and show a queue badge only when its open count is positive. Moderation History is an archival secondary destination reached from the Reports page header, not a permanent sidebar item. Admin Support uses the portal breadcrumb as its visible page locator and retains only a visually hidden `h1`. Its first surface is one compact, border-defined attention ledger for Needs Review, Urgent, and Unassigned; these are filter links, not dashboard cards, and their counts exclude resolved, closed, and withdrawn cases. The filter toolbar and support workspace follow with one `--UC-SPACE-4` gap each.
 - Admin Reports and Appeals use the same breadcrumb-led moderation workspace without a repeated visible page heading. Both begin with a compact Needs Review, Urgent, Unassigned, and Overdue attention ledger, followed by queue-specific controls and a two-pane case workspace. Reports keep subject/context tabs, advanced evidence filters, and Moderation History; Appeals omit report taxonomy and lead reviewers toward independent review and the dedicated appeal-decision form. Use admin-scoped selectors for this pattern so student case and Support surfaces do not inherit moderation styling.
 
+## Admin Dashboard
+
+- Use `Admin Dashboard` as the portal breadcrumb and keep the semantic `h1`
+  visually hidden. The breadcrumb is the visible route locator; do not repeat it
+  with a title/subtitle block.
+- The marketplace-health KPI order is Total Users, Active Listings, Items Sold,
+  and Total Listings. Pending approvals and Trust & Support work belong in their
+  queues and notification surfaces, never in a mislabeled or duplicate KPI.
+- `.admin-dashboard-flow` owns the shared `--UC-SPACE-4` section rhythm. The
+  Moderation Queue is one border-defined surface containing a compact header,
+  scanable listing rows, and a 30-day outcome footer. New/Edit chips occupy the
+  far-right copy track, while the row action menu retains its fixed Popper
+  strategy so it is not clipped by the bounded panel.
+
 ## Admin Register Tables
 
 - Collection pages rely on the portal sidebar; reserve Back for detail, create, and edit flows.

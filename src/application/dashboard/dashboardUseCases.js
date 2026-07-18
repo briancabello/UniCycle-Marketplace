@@ -216,7 +216,7 @@ export const createDashboardUseCases = ({
 
             return ok({
                 view: 'admin/dashboard',
-                title: 'Admin Panel',
+                title: 'Admin Dashboard',
                 data: {
                     queue: pendingListings,
                     stats,

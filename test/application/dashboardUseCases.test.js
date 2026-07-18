@@ -2,6 +2,41 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createDashboardUseCases } from '../../src/application/dashboard/dashboardUseCases.js';
 
+test('admin dashboard returns the marketplace-health snapshot and dashboard title', async () => {
+    const useCases = createDashboardUseCases({
+        userRepository: {
+            countAll: async () => 17
+        },
+        favoriteRepository: {},
+        messagingRepository: {},
+        marketplaceReadRepository: {
+            getPendingListings: async () => [{ id: 8, status: 'Pending' }],
+            countListingsByStatus: async (status) => status === 'Active' ? 21 : 5,
+            countAllListings: async () => 31,
+            getWeeklySignups: async () => [{ total: 6 }],
+            getWeeklyNewListings: async () => [{ total: 1 }],
+            getModerationSummary: async () => ({ approved: 25, rejected: 1 }),
+            countSoldSince: async () => 4
+        }
+    });
+
+    const result = await useCases.getDashboard({ id: 1, role: 'admin' });
+
+    assert.equal(result.ok, true);
+    assert.equal(result.value.title, 'Admin Dashboard');
+    assert.deepEqual(result.value.data.stats, {
+        totalUsers: 17,
+        totalListings: 21,
+        soldListings: 5,
+        allListings: 31,
+        pendingListings: 1,
+        totalPending: 1,
+        newUsersThisWeek: 6,
+        newListingsThisWeek: 1,
+        soldThisWeek: 4
+    });
+});
+
 test('student dashboard returns trustworthy weekly metrics and history-aware seller activity', async () => {
     const weekly = { activated: 1, submitted: 2, sold: 1, saved: 3 };
     const useCases = createDashboardUseCases({

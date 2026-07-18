@@ -1,9 +1,6 @@
-<div class="uc-page-header">
-    <div>
-        <h2 class="fw-bold mb-0">Admin Dashboard</h2>
-        <p class="text-muted small mb-0">Manage marketplace content and user activity.</p>
-    </div>
-</div>
+<h1 class="visually-hidden">Admin Dashboard</h1>
+
+<div class="admin-dashboard-flow">
 
 <!-- KPI row: marketplace-health reference metrics (pending work lives in the
      queues below + the notification bell, so it's not duplicated here). -->
@@ -12,7 +9,7 @@
         href: '/admin/users',
         icon: 'bi-people',
         value: stats.totalUsers,
-        label: 'Users',
+        label: 'Total Users',
         variant: stats.newUsersThisWeek > 0 ? 'positive' : 'neutral',
         delta: stats.newUsersThisWeek > 0 ? ('+' + stats.newUsersThisWeek + ' This Week') : null
     } }) %>
@@ -36,118 +33,120 @@
     } }) %>
 
     <%- include('../partials/admin-stat-card', { card: {
-        href: '/admin/support',
-        icon: 'bi-flag',
-        value: (typeof unresolvedSupportCount !== 'undefined' ? unresolvedSupportCount : 0),
-        label: 'Reports',
-        variant: (typeof unresolvedSupportCount !== 'undefined' && unresolvedSupportCount > 0) ? 'attention' : 'neutral',
-        delta: (typeof newSupportThisWeek !== 'undefined' && newSupportThisWeek > 0)
-            ? ('+' + newSupportThisWeek + ' This Week')
-            : 'None This Week'
+        href: '/admin/stats',
+        icon: 'bi-collection',
+        value: stats.allListings,
+        label: 'Total Listings',
+        variant: 'neutral'
     } }) %>
 </div>
 
-<div class="row g-4">
-    <!-- Moderation Queue -->
-    <div class="col-lg-12">
-        <div class="admin-section-head">
-            <h5 class="fw-bold mb-0">Moderation Queue</h5>
+<!-- Moderation Queue -->
+<section class="admin-dashboard-moderation" aria-labelledby="adminModerationQueueTitle">
+    <header class="admin-dashboard-moderation-head">
+        <div>
+            <h2 id="adminModerationQueueTitle">Moderation Queue</h2>
+            <p>Review new listings and edit requests.</p>
         </div>
+        <a href="/admin/approvals" class="board-link">View all</a>
+    </header>
 
-        <% if (queue.length > 0) { %>
-            <div class="ux-card admin-queue">
-                <div class="list-group list-group-flush">
-                    <% queue.forEach(item => { %>
-                        <% const isEditRequest = item.pendingStatus === 'Pending Review' && item.status === 'Active'; %>
-                        <div class="list-group-item d-flex align-items-center gap-3">
-                            <% const adminQueueImg = item.images && item.images[0] ? item.images[0].path : null; %>
-                            <span class="listing-thumb--queue-wrap <%= adminQueueImg ? '' : 'is-empty' %>">
-                                <span class="listing-thumb--queue-fallback" aria-hidden="true"><i class="bi bi-image" aria-hidden="true"></i></span>
-                                <% if (adminQueueImg) { %>
-                                    <img src="<%= adminQueueImg %>"
-                                         class="listing-thumb listing-thumb--queue"
-                                         alt="<%= item.title %>"
-                                         onerror="this.closest('.listing-thumb--queue-wrap').classList.add('is-empty');">
+    <% if (queue.length > 0) { %>
+        <div class="admin-queue">
+            <div class="list-group list-group-flush">
+                <% queue.forEach(item => { %>
+                    <% const isEditRequest = item.pendingStatus === 'Pending Review' && item.status === 'Active'; %>
+                    <div class="list-group-item d-flex align-items-center gap-3">
+                        <%
+                            const adminQueueImg = isEditRequest && item.pendingImages && item.pendingImages[0]
+                                ? item.pendingImages[0].path
+                                : (item.images && item.images[0] ? item.images[0].path : null);
+                        %>
+                        <span class="listing-thumb--queue-wrap <%= adminQueueImg ? '' : 'is-empty' %>">
+                            <span class="listing-thumb--queue-fallback" aria-hidden="true"><i class="bi bi-image" aria-hidden="true"></i></span>
+                            <% if (adminQueueImg) { %>
+                                <img src="<%= adminQueueImg %>"
+                                     class="listing-thumb listing-thumb--queue"
+                                     alt="<%= item.pendingTitle || item.title %>"
+                                     onerror="this.closest('.listing-thumb--queue-wrap').classList.add('is-empty');">
+                            <% } %>
+                        </span>
+
+                        <div class="admin-queue-copy">
+                            <div class="admin-queue-item-head">
+                                <h3 class="admin-queue-item-title"><%= item.pendingTitle || item.title %></h3>
+                                <% if (isEditRequest) { %>
+                                    <span class="status-chip badge-soft-info">Edit</span>
+                                <% } else { %>
+                                    <span class="status-chip status-pending">New</span>
                                 <% } %>
-                            </span>
-
-                            <div class="flex-grow-1 min-w-0 d-flex flex-column justify-content-between" style="height: 3rem;">
-                                <div class="d-flex align-items-center gap-2 text-truncate">
-                                    <h6 class="fw-bold mb-0 text-truncate"><%= item.pendingTitle || item.title %></h6>
-                                    <% if (isEditRequest) { %>
-                                        <span class="status-chip badge-soft-info flex-shrink-0">Edit</span>
-                                    <% } else { %>
-                                        <span class="status-chip status-pending flex-shrink-0">New</span>
-                                    <% } %>
-                                </div>
-                                <p class="text-muted small mb-0 text-truncate">
-                                    <%= item.owner ? item.owner.firstName + ' ' + item.owner.lastName : 'Unknown' %>
-                                    <span class="mx-1">&bull;</span>
-                                    <span class="price-mark">$<%= item.pendingPrice && item.pendingPrice.asking ? item.pendingPrice.asking : item.price.asking %></span>
-                                </p>
                             </div>
-
-                            <div class="dropdown flex-shrink-0">
-                                <button type="button" class="btn btn-sm btn-uc-subtle admin-action-toggle"
-                                        data-bs-toggle="dropdown" data-bs-boundary="viewport" aria-expanded="false"
-                                        aria-label="Actions for <%= item.title %>">
-                                    <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
-                                </button>
-                                <ul class="dropdown-menu dropdown-menu-end admin-action-menu uc-action-menu">
-                                    <li>
-                                        <a class="dropdown-item" href="<%= listingUrl(item) %>" target="_blank" rel="noopener">
-                                            <i class="bi bi-eye" aria-hidden="true"></i><span>Preview</span>
-                                        </a>
-                                    </li>
-                                    <li>
-                                        <form action="/admin/approve/<%= item._id %>" method="POST">
-                                            <button type="submit" class="dropdown-item">
-                                                <i class="bi bi-check-lg" aria-hidden="true"></i><span>Approve</span>
-                                            </button>
-                                        </form>
-                                    </li>
-                                    <li>
-                                        <button type="button" class="dropdown-item text-danger"
-                                                data-bs-toggle="modal" data-bs-target="#rejectModal<%= item._id %>">
-                                            <i class="bi bi-x-lg" aria-hidden="true"></i><span>Reject</span>
-                                        </button>
-                                    </li>
-                                </ul>
-                            </div>
+                            <p class="text-muted small mb-0 text-truncate">
+                                <%= item.owner ? item.owner.firstName + ' ' + item.owner.lastName : 'Unknown' %>
+                                <span class="mx-1">&bull;</span>
+                                <span class="price-mark">$<%= item.pendingPrice && item.pendingPrice.asking ? item.pendingPrice.asking : item.price.asking %></span>
+                            </p>
                         </div>
 
-                        <%- include('../partials/reject-modal', {
-                            modalId: item._id,
-                            action: '/admin/reject/' + item._id,
-                            heading: isEditRequest ? 'Reject modification' : 'Reject listing',
-                            rejectLabel: isEditRequest ? 'modification' : 'listing'
-                        }) %>
-                    <% }) %>
-                </div>
-            </div>
-        <% } else { %>
-            <div class="admin-empty">
-                <div class="admin-empty-icon">
-                    <i class="bi bi-check2-circle" aria-hidden="true"></i>
-                </div>
-                <h5>You're all caught up</h5>
-                <p>New submissions and edit requests will land here for review.</p>
-                <a href="/dashboard" class="btn btn-uc-subtle px-4">
-                    <i class="bi bi-arrow-clockwise me-2" aria-hidden="true"></i>Refresh Queue
-                </a>
-            </div>
-        <% } %>
+                        <div class="dropdown flex-shrink-0">
+                            <button type="button" class="btn btn-sm btn-uc-subtle admin-action-toggle"
+                                    data-bs-toggle="dropdown" data-bs-boundary="viewport" aria-expanded="false"
+                                    aria-label="Actions for <%= item.pendingTitle || item.title %>">
+                                <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end admin-action-menu uc-action-menu">
+                                <li>
+                                    <a class="dropdown-item" href="<%= listingUrl(item) %>" target="_blank" rel="noopener">
+                                        <i class="bi bi-eye" aria-hidden="true"></i><span>Preview</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <form action="/admin/approve/<%= item._id %>" method="POST">
+                                        <button type="submit" class="dropdown-item">
+                                            <i class="bi bi-check-lg" aria-hidden="true"></i><span>Approve</span>
+                                        </button>
+                                    </form>
+                                </li>
+                                <li>
+                                    <button type="button" class="dropdown-item text-danger"
+                                            data-bs-toggle="modal" data-bs-target="#rejectModal<%= item._id %>">
+                                        <i class="bi bi-x-lg" aria-hidden="true"></i><span>Reject</span>
+                                    </button>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
 
-        <!-- Moderation throughput (unique signal; the weekly new-listing/member
-             counts already live in the KPI cards, so only this remains). -->
-        <div class="admin-pulse-mod mt-3">
-            <span class="admin-pulse-mod-item"><span class="admin-dot admin-dot--ok"></span><%= pulse.approved %> approved</span>
-            <span class="admin-pulse-mod-item"><span class="admin-dot admin-dot--bad"></span><%= pulse.rejected %> rejected</span>
-            <span class="admin-pulse-mod-note">Moderated · 30d</span>
+                    <%- include('../partials/reject-modal', {
+                        modalId: item._id,
+                        action: '/admin/reject/' + item._id,
+                        heading: isEditRequest ? 'Reject modification' : 'Reject listing',
+                        rejectLabel: isEditRequest ? 'modification' : 'listing'
+                    }) %>
+                <% }) %>
+            </div>
         </div>
-    </div>
+    <% } else { %>
+        <div class="admin-empty admin-dashboard-moderation-empty">
+            <div class="admin-empty-icon">
+                <i class="bi bi-check2-circle" aria-hidden="true"></i>
+            </div>
+            <h2>You're all caught up</h2>
+            <p>New submissions and edit requests will land here for review.</p>
+            <a href="/dashboard" class="btn btn-uc-subtle px-4">
+                <i class="bi bi-arrow-clockwise me-2" aria-hidden="true"></i>Refresh Queue
+            </a>
+        </div>
+    <% } %>
 
-
+    <!-- Moderation throughput stays unique to this panel; weekly marketplace
+         totals already live in the KPI row. -->
+    <footer class="admin-pulse-mod" aria-label="Moderation outcomes for the last 30 days">
+        <span class="admin-pulse-mod-item"><span class="admin-dot admin-dot--ok"></span><%= pulse.approved %> approved</span>
+        <span class="admin-pulse-mod-item"><span class="admin-dot admin-dot--bad"></span><%= pulse.rejected %> rejected</span>
+        <span class="admin-pulse-mod-note uc-temporal-meta">Last 30 days</span>
+    </footer>
+</section>
 </div>
 
 <script>

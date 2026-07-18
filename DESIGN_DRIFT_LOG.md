@@ -2243,3 +2243,34 @@ Files affected:
 `src/interfaces/web/controllers/adminController.js`,
 `src/application/notifications/notificationUseCases.js`, `DESIGN.md`, and
 `docs/CHANGELOG-UX.md`.
+
+## Admin Dashboard route hierarchy and moderation surface (2026-07-18)
+
+Date: 2026-07-18
+Component/page: Admin Dashboard.
+
+Observed inconsistency:
+The portal breadcrumb said Admin Panel while a second visible Admin Dashboard
+heading and generic subtitle repeated the route. The fourth health KPI was
+labelled Reports even though it displayed Support-only counts and linked to
+Support. Moderation Queue then split its heading, rows, and 30-day outcomes into
+three detached visual layers.
+
+Correction:
+Changed the route title to Admin Dashboard and retained only a visually hidden
+page `h1`. Restored the documented marketplace-health KPI set with Total
+Listings as the fourth unique metric. Consolidated moderation into one
+border-defined surface containing a compact header, aligned listing rows, and
+an integrated historical-outcome footer. Removed the queue copy's inline height
+and reused pending edit imagery when it exists.
+
+Rule updated:
+The Admin Dashboard uses its breadcrumb as the visible page locator, keeps
+actionable Support and moderation counts in their real queues, and presents one
+coherent moderation surface beneath a shrink-safe health KPI row.
+
+Files affected:
+`views/admin/dashboard.ejs`, `public/css/pages/admin.css`,
+`src/application/dashboard/dashboardUseCases.js`,
+`test/application/dashboardUseCases.test.js`, `.interface-design/system.md`,
+`DESIGN.md`, `DESIGN_DRIFT_LOG.md`, and `docs/CHANGELOG-UX.md`.
