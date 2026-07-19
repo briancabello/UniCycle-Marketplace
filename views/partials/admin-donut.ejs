@@ -1,0 +1,46 @@
+<%
+    // Reusable composition donut (same SVG technique as the student Sales Overview
+    // donut: pathLength=100 normalises each segment to a percentage, dashoffset
+    // stacks them clockwise from 12 o'clock). Expects:
+    //   donut = {
+    //     centerValue, centerLabel, ariaLabel,
+    //     segments: [{ label, value, color }]   // color = a CSS colour/token
+    //   }
+    const donutSegments = donut.segments.filter(s => (s.value || 0) > 0);
+    const donutTotal = donut.segments.reduce((sum, s) => sum + (s.value || 0), 0);
+    // Center defaults to the segment sum so the ring and the number always agree.
+    const donutCenterValue = donut.centerValue != null ? donut.centerValue : donutTotal;
+    let donutAcc = 0;
+%>
+<div class="admin-donut-figure">
+    <div class="admin-donut" role="img" aria-label="<%= donut.ariaLabel %>">
+        <svg viewBox="0 0 120 120"
+             data-uc-visualization="admin-composition"
+             aria-hidden="true" focusable="false">
+            <circle class="admin-donut__track" cx="60" cy="60" r="48" pathLength="100"></circle>
+            <% donutSegments.forEach(seg => {
+                const share = donutTotal > 0 ? (seg.value / donutTotal) * 100 : 0;
+                const offset = donutAcc;
+                donutAcc += share;
+            %>
+                <circle class="admin-donut__segment" cx="60" cy="60" r="48" pathLength="100"
+                        style="stroke: <%= seg.color %>;"
+                        stroke-dasharray="<%= share.toFixed(2) %> <%= (100 - share).toFixed(2) %>"
+                        stroke-dashoffset="-<%= offset.toFixed(2) %>"></circle>
+            <% }) %>
+        </svg>
+        <span class="admin-donut__center" aria-hidden="true">
+            <strong><%= donutCenterValue.toLocaleString() %></strong>
+            <span><%= donut.centerLabel %></span>
+        </span>
+    </div>
+
+    <dl class="admin-donut-legend">
+        <% donut.segments.forEach(seg => { %>
+            <div class="admin-donut-legend__item">
+                <dt><span class="admin-donut-legend__dot" style="background: <%= seg.color %>;" aria-hidden="true"></span><%= seg.label %></dt>
+                <dd><%= (seg.value || 0).toLocaleString() %></dd>
+            </div>
+        <% }) %>
+    </dl>
+</div>

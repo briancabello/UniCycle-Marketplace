@@ -9,7 +9,6 @@
         const d = new Date(weekStart);
         return `${d.getMonth() + 1}/${d.getDate()}`;
     };
-    const maxOf = (series) => Math.max(1, ...series.map(w => w.total));
 %>
 
 <!-- Visible page title comes from the portal-header breadcrumb (title = "Analytics").
@@ -56,78 +55,52 @@
         } }) %>
     </div>
 
-    <!-- Breakdown cards: grouped counts by domain. -->
+    <!-- Composition donuts: each card visualises how a domain's total splits by
+         status (reuses the student Sales Overview donut technique). -->
     <div class="admin-metric-grid">
         <article class="admin-metric-card">
             <div class="admin-metric-card__head">
                 <h3 class="admin-metric-card__title">User Accounts</h3>
             </div>
-            <div class="admin-metric-card__stats">
-                <div class="admin-metric-card__stat">
-                    <span class="admin-metric-card__value"><%= stats.users.total %></span>
-                    <span class="admin-metric-card__label">Total</span>
-                </div>
-                <div class="admin-metric-card__stat">
-                    <span class="admin-metric-card__value"><%= stats.users.students %></span>
-                    <span class="admin-metric-card__label">Students</span>
-                </div>
-                <div class="admin-metric-card__stat">
-                    <span class="admin-metric-card__value"><%= stats.users.admins %></span>
-                    <span class="admin-metric-card__label">Admins</span>
-                </div>
-            </div>
-            <div class="admin-metric-card__foot admin-metric-card__foot--chips">
-                <span class="status-chip status-active">Active: <%= stats.users.active %></span>
-                <span class="status-chip status-rejected">Blocked: <%= stats.users.blocked %></span>
-                <span class="status-chip status-inactive">Inactive: <%= stats.users.deactivated %></span>
-            </div>
+            <%- include('../partials/admin-donut', { donut: {
+                centerLabel: 'Users',
+                ariaLabel: `User accounts by status: ${stats.users.active} active, ${stats.users.blocked} blocked, ${stats.users.deactivated} inactive.`,
+                segments: [
+                    { label: 'Active', value: stats.users.active, color: 'var(--UC-SUCCESS)' },
+                    { label: 'Blocked', value: stats.users.blocked, color: 'var(--UC-DANGER)' },
+                    { label: 'Inactive', value: stats.users.deactivated, color: 'var(--UC-TEXT-SOFT)' }
+                ]
+            } }) %>
         </article>
 
         <article class="admin-metric-card">
             <div class="admin-metric-card__head">
                 <h3 class="admin-metric-card__title">Marketplace Listings</h3>
             </div>
-            <div class="admin-metric-card__stats">
-                <div class="admin-metric-card__stat">
-                    <span class="admin-metric-card__value"><%= stats.listings.active %></span>
-                    <span class="admin-metric-card__label">Active</span>
-                </div>
-                <div class="admin-metric-card__stat">
-                    <span class="admin-metric-card__value"><%= stats.listings.pending %></span>
-                    <span class="admin-metric-card__label">Pending</span>
-                </div>
-                <div class="admin-metric-card__stat">
-                    <span class="admin-metric-card__value"><%= stats.listings.sold %></span>
-                    <span class="admin-metric-card__label">Sold</span>
-                </div>
-            </div>
-            <div class="admin-metric-card__foot admin-metric-card__foot--chips">
-                <span class="status-chip status-inactive">Drafts: <%= stats.listings.drafts %></span>
-                <span class="status-chip status-neutral">Total: <%= stats.listings.total %></span>
-            </div>
+            <%- include('../partials/admin-donut', { donut: {
+                centerLabel: 'Listings',
+                ariaLabel: `Listings by status: ${stats.listings.active} active, ${stats.listings.pending} pending, ${stats.listings.sold} sold, ${stats.listings.drafts} drafts.`,
+                segments: [
+                    { label: 'Active', value: stats.listings.active, color: 'var(--UC-SUCCESS)' },
+                    { label: 'Pending', value: stats.listings.pending, color: 'var(--UC-PRIMARY)' },
+                    { label: 'Sold', value: stats.listings.sold, color: 'var(--UC-INK)' },
+                    { label: 'Drafts', value: stats.listings.drafts, color: 'var(--UC-TEXT-SOFT)' }
+                ]
+            } }) %>
         </article>
 
         <article class="admin-metric-card">
             <div class="admin-metric-card__head">
                 <h3 class="admin-metric-card__title">Product Categories</h3>
             </div>
-            <div class="admin-metric-card__stats">
-                <div class="admin-metric-card__stat">
-                    <span class="admin-metric-card__value"><%= stats.categories.total %></span>
-                    <span class="admin-metric-card__label">Total</span>
-                </div>
-                <div class="admin-metric-card__stat">
-                    <span class="admin-metric-card__value"><%= stats.categories.active %></span>
-                    <span class="admin-metric-card__label">Active</span>
-                </div>
-                <div class="admin-metric-card__stat">
-                    <span class="admin-metric-card__value"><%= stats.categories.inactive %></span>
-                    <span class="admin-metric-card__label">Inactive</span>
-                </div>
-            </div>
-            <div class="admin-metric-card__foot">
-                <span class="admin-metric-card__note">System categories configured for student safety.</span>
-            </div>
+            <%- include('../partials/admin-donut', { donut: {
+                centerLabel: 'Categories',
+                ariaLabel: `Categories by status: ${stats.categories.active} active, ${stats.categories.inactive} inactive.`,
+                segments: [
+                    { label: 'Active', value: stats.categories.active, color: 'var(--UC-SUCCESS)' },
+                    { label: 'Inactive', value: stats.categories.inactive, color: 'var(--UC-TEXT-SOFT)' }
+                ]
+            } }) %>
         </article>
     </div>
 
@@ -172,15 +145,12 @@
                 <span class="admin-metric-card__meta uc-temporal">8 weeks</span>
             </div>
             <% if (trends.weeklySignups.length > 0) { %>
-                <% const maxSignups = maxOf(trends.weeklySignups); %>
-                <div class="trend-bars" role="img" aria-label="Weekly signups: <%= trends.weeklySignups.map(w => w.total).join(', ') %>">
-                    <% trends.weeklySignups.forEach(week => { %>
-                        <div class="trend-bar" title="Week of <%= renderWeekLabel(week.weekStart) %>: <%= week.total %>">
-                            <div class="trend-bar__fill" style="height: <%= Math.round((week.total / maxSignups) * 100) %>%"></div>
-                            <div class="trend-bar__label"><time datetime="<%= new Date(week.weekStart).toISOString() %>"><%= renderWeekLabel(week.weekStart) %></time></div>
-                        </div>
-                    <% }) %>
-                </div>
+                <%- include('../partials/admin-trendline', { trendline: {
+                    series: trends.weeklySignups,
+                    color: 'var(--UC-GLAUCOUS)',
+                    ariaLabel: `Weekly signups over the last 8 weeks: ${trends.weeklySignups.map(w => w.total).join(', ')}.`,
+                    formatLabel: renderWeekLabel
+                } }) %>
             <% } else { %>
                 <p class="admin-metric-card__note mb-0">No signups in the last 8 weeks.</p>
             <% } %>
@@ -192,15 +162,12 @@
                 <span class="admin-metric-card__meta uc-temporal">8 weeks</span>
             </div>
             <% if (trends.weeklyNewListings.length > 0) { %>
-                <% const maxListings = maxOf(trends.weeklyNewListings); %>
-                <div class="trend-bars trend-bars--primary" role="img" aria-label="Weekly new listings: <%= trends.weeklyNewListings.map(w => w.total).join(', ') %>">
-                    <% trends.weeklyNewListings.forEach(week => { %>
-                        <div class="trend-bar" title="Week of <%= renderWeekLabel(week.weekStart) %>: <%= week.total %>">
-                            <div class="trend-bar__fill" style="height: <%= Math.round((week.total / maxListings) * 100) %>%"></div>
-                            <div class="trend-bar__label"><time datetime="<%= new Date(week.weekStart).toISOString() %>"><%= renderWeekLabel(week.weekStart) %></time></div>
-                        </div>
-                    <% }) %>
-                </div>
+                <%- include('../partials/admin-trendline', { trendline: {
+                    series: trends.weeklyNewListings,
+                    color: 'var(--UC-PRIMARY)',
+                    ariaLabel: `Weekly new listings over the last 8 weeks: ${trends.weeklyNewListings.map(w => w.total).join(', ')}.`,
+                    formatLabel: renderWeekLabel
+                } }) %>
             <% } else { %>
                 <p class="admin-metric-card__note mb-0">No new listings in the last 8 weeks.</p>
             <% } %>
@@ -213,16 +180,14 @@
             </div>
             <% const totalModerated = trends.moderation.approved + trends.moderation.rejected; %>
             <% if (totalModerated > 0) { %>
-                <div class="admin-metric-card__stats admin-metric-card__stats--pair">
-                    <div class="admin-metric-card__stat admin-metric-card__stat--start">
-                        <span class="admin-metric-card__value"><%= trends.moderation.approved %></span>
-                        <span class="status-chip status-active">Approved</span>
-                    </div>
-                    <div class="admin-metric-card__stat admin-metric-card__stat--start">
-                        <span class="admin-metric-card__value"><%= trends.moderation.rejected %></span>
-                        <span class="status-chip status-rejected">Rejected</span>
-                    </div>
-                </div>
+                <%- include('../partials/admin-donut', { donut: {
+                    centerLabel: 'Decisions',
+                    ariaLabel: `Moderation decisions in the last 30 days: ${trends.moderation.approved} approved, ${trends.moderation.rejected} rejected.`,
+                    segments: [
+                        { label: 'Approved', value: trends.moderation.approved, color: 'var(--UC-SUCCESS)' },
+                        { label: 'Rejected', value: trends.moderation.rejected, color: 'var(--UC-DANGER)' }
+                    ]
+                } }) %>
             <% } else { %>
                 <p class="admin-metric-card__note mb-0">No moderation decisions in the last 30 days.</p>
             <% } %>

@@ -127,7 +127,9 @@ const allowedInlineSvgFiles = new Set([
 ]);
 
 const approvedDataVisualizations = new Map([
-    ['views/student/dashboard.ejs', ['sales-overview']]
+    ['views/student/dashboard.ejs', ['sales-overview']],
+    ['views/partials/admin-donut.ejs', ['admin-composition']],
+    ['views/partials/admin-trendline.ejs', ['admin-trend']]
 ]);
 
 const stripApprovedDataVisualizations = (file, source) => {

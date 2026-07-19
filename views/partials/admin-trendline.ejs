@@ -1,0 +1,33 @@
+<%
+    // Reusable area/line sparkline (inline SVG, same sanctioned technique as the
+    // donut). Degrades gracefully with few points, unlike bars. Expects:
+    //   trendline = { series: [{ weekStart, total }], color, ariaLabel, formatLabel }
+    const tlSeries = trendline.series || [];
+    const tlW = 300, tlH = 88, tlPad = 10;
+    const tlMax = Math.max(1, ...tlSeries.map(p => p.total || 0));
+    const tlN = tlSeries.length;
+    const tlX = (i) => tlN <= 1 ? tlW / 2 : (i / (tlN - 1)) * tlW;
+    const tlY = (v) => tlH - tlPad - ((v || 0) / tlMax) * (tlH - tlPad * 2);
+    const tlPoints = tlSeries.map((p, i) => ({ x: tlX(i), y: tlY(p.total), weekStart: p.weekStart, total: p.total }));
+    const tlLine = tlPoints.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+    const tlArea = tlPoints.length
+        ? `M ${tlPoints[0].x.toFixed(1)} ${tlH} ` +
+          tlPoints.map(p => `L ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ') +
+          ` L ${tlPoints[tlPoints.length - 1].x.toFixed(1)} ${tlH} Z`
+        : '';
+    const tlFirst = tlSeries[0];
+    const tlLast = tlSeries[tlSeries.length - 1];
+%>
+<div class="admin-trendline" style="--tl-color: <%= trendline.color %>;">
+    <div class="admin-trendline__plot" role="img" aria-label="<%= trendline.ariaLabel %>">
+        <svg data-uc-visualization="admin-trend" viewBox="0 0 300 88" preserveAspectRatio="none"
+             aria-hidden="true" focusable="false">
+            <path class="admin-trendline__area" d="<%= tlArea %>"></path>
+            <path class="admin-trendline__line" d="<%= tlLine %>" vector-effect="non-scaling-stroke"></path>
+        </svg>
+    </div>
+    <div class="admin-trendline__labels">
+        <time class="uc-temporal" datetime="<%= new Date(tlFirst.weekStart).toISOString() %>"><%= trendline.formatLabel(tlFirst.weekStart) %></time>
+        <time class="uc-temporal" datetime="<%= new Date(tlLast.weekStart).toISOString() %>"><%= trendline.formatLabel(tlLast.weekStart) %></time>
+    </div>
+</div>
