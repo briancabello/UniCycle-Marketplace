@@ -1,7 +1,10 @@
 .contact-page {
+    /* Constrain to the shared shell like every other public page (was full-width). */
+    width: min(100% - 2rem, var(--UC-LANDING-MAX-WIDTH));
+    margin-inline: auto;
     display: grid;
     gap: clamp(1.5rem, 3vw, 2.5rem);
-    padding-block: clamp(2rem, 4vw, 4rem);
+    padding-block: var(--hero-section-y);
 }
 
 .contact-hero {
@@ -55,10 +58,12 @@
 }
 
 .contact-note-index {
+    /* Campus-board editorial number (matches How It Works / Safety). */
     color: var(--UC-PRIMARY-DARK);
-    font-family: var(--UC-FONT-MONO, monospace);
-    font-size: 0.78rem;
+    font-family: var(--UC-FONT-BODY);
+    font-size: 0.82rem;
     font-weight: 800;
+    letter-spacing: 0.2em;
 }
 
 .contact-note-panel h2 {
