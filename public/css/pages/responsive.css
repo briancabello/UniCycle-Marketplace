@@ -1,7 +1,7 @@
 @media (prefers-reduced-motion: no-preference) {
     .paper-card:hover {
         transform: rotate(0deg) translateY(-4px);
-        box-shadow: 0 24px 42px color-mix(in srgb, var(--UC-GRAPHITE) 20%, transparent);
+        box-shadow: none;
     }
 
     .hero-primary i,

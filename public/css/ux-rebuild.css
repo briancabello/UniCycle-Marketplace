@@ -794,7 +794,7 @@ small,
 .nav-tabs .nav-link.active {
     color: var(--UC-TEXT-MAIN) !important;
     background: var(--UC-BG-CARD) !important;
-    box-shadow: 0 1px 2px color-mix(in srgb, var(--UC-GRAPHITE) 12%, transparent) !important;
+    box-shadow: none !important;
 }
 
 /* Inline "Sort by <value> v" dropdown toggle: borderless, chevron always sits

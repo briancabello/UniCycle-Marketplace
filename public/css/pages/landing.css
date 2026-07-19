@@ -264,7 +264,7 @@
     border-radius: 0;
     background: var(--UC-BG-CARD);
     color: var(--UC-TEXT-MAIN);
-    box-shadow: 0 20px 34px color-mix(in srgb, var(--UC-GRAPHITE) 14%, transparent);
+    box-shadow: none;
     text-decoration: none;
     transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 350ms cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -279,7 +279,7 @@
     border-left: 1px dashed color-mix(in srgb, var(--UC-GRAPHITE) 35%, transparent);
     border-right: 1px dashed color-mix(in srgb, var(--UC-GRAPHITE) 35%, transparent);
     background: color-mix(in srgb, var(--UC-TUSCAN-SUN) 62%, transparent);
-    box-shadow: 0 1px 0 color-mix(in srgb, var(--UC-GRAPHITE) 8%, transparent);
+    box-shadow: none;
 }
 
 .pattern-block {
@@ -351,7 +351,7 @@
     height: 7rem;
     background: var(--UC-PRIMARY);
     color: var(--UC-GRAPHITE);
-    box-shadow: 0 14px 24px color-mix(in srgb, var(--UC-GRAPHITE) 16%, transparent);
+    box-shadow: none;
     font-family: var(--UC-FONT-DISPLAY);
     text-align: center;
     text-transform: uppercase;

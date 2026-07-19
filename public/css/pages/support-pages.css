@@ -8,10 +8,11 @@
 .support-updated {
     display: block;
     color: var(--UC-TEXT-MUTED);
-    font-family: var(--UC-FONT-MONO);
-    font-size: var(--UC-TYPE-META);
-    font-weight: var(--UC-FONT-WEIGHT-SEMIBOLD);
-    letter-spacing: 0.12em;
+    /* Match the landing/campus-board kicker (body font, wide tracking). */
+    font-family: var(--UC-FONT-BODY);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.28em;
     line-height: 1.4;
     text-transform: uppercase;
 }
@@ -244,11 +245,12 @@
 
 
 .support-index-number {
-    color: var(--UC-TEXT-SOFT);
-    font-family: var(--UC-FONT-MONO);
-    font-size: var(--UC-TYPE-META);
-    font-weight: var(--UC-FONT-WEIGHT-SEMIBOLD);
-    letter-spacing: 0.08em;
+    /* Match the campus-board editorial number (How It Works step index). */
+    color: var(--UC-PRIMARY-DARK);
+    font-family: var(--UC-FONT-BODY);
+    font-size: 0.82rem;
+    font-weight: 800;
+    letter-spacing: 0.2em;
 }
 
 
@@ -918,7 +920,9 @@
     gap: var(--UC-SPACE-3);
     color: var(--UC-TEXT-MAIN);
     text-decoration: none;
-    transition: all var(--UC-MOTION-FAST) var(--UC-EASE-OUT);
+    /* Flat / border-first — no shadow (matches the token-card convention). */
+    transition: border-color var(--UC-MOTION-FAST) var(--UC-EASE-OUT),
+                background-color var(--UC-MOTION-FAST) var(--UC-EASE-OUT);
 }
 
 .support-quick-card:hover,
@@ -946,9 +950,16 @@
     color: var(--UC-PRIMARY);
 }
 
-.support-quick-card i.bi-quick-icon {
-    font-size: 1.75rem;
+/* Icon tile matching How It Works' step icons (graphite disc + gold glyph). */
+.support-quick-card .quick-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: 50%;
+    background: var(--UC-GRAPHITE);
     color: var(--UC-PRIMARY);
+    font-size: 1.15rem;
 }
 
 .support-quick-card strong {
