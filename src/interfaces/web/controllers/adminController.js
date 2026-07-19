@@ -192,9 +192,8 @@ export const createAdminController = ({ adminUseCases }) => ({
             res.render('admin/stats', {
                 title: 'System Statistics',
                 stats: result.value.stats,
-                recentListings: result.value.recentListings,
-                recentUsers: result.value.recentUsers,
                 trends: result.value.trends,
+                kpis: result.value.kpis,
                 user: getCurrentUser(req)
             });
         } catch (error) {

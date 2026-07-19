@@ -463,15 +463,33 @@ export const createAdminUseCases = ({
             trustSupport: await caseRepository.getOperationalMetrics()
         };
 
-        const recentListings = await marketplaceReadRepository.getRecentListings(5);
-        const recentUsers = await userRepository.getRecentUsers(5);
-
         const trends = {
             weeklySignups: await marketplaceReadRepository.getWeeklySignups(8),
             weeklyNewListings: await marketplaceReadRepository.getWeeklyNewListings(8),
             moderation: await marketplaceReadRepository.getModerationSummary(30)
         };
 
-        return ok({ stats, recentListings, recentUsers, trends });
+        // Derived marketplace-health KPIs (no new queries — computed from the
+        // counts above). Recent-activity feeds now live on the admin dashboard.
+        const listedPool = stats.listings.active + stats.listings.sold;
+        const moderatedTotal = trends.moderation.approved + trends.moderation.rejected;
+        const kpis = {
+            // Share of listed inventory that actually sold.
+            sellThroughRate: listedPool > 0
+                ? Math.round((stats.listings.sold / listedPool) * 100)
+                : null,
+            // Approve/reject split over the last 30 days.
+            approvalRate: moderatedTotal > 0
+                ? Math.round((trends.moderation.approved / moderatedTotal) * 100)
+                : null,
+            // Active listings per student — supply-vs-demand signal (1 decimal).
+            listingLiquidity: stats.users.students > 0
+                ? Math.round((stats.listings.active / stats.users.students) * 10) / 10
+                : null,
+            // Trust & Support responsiveness (minutes to first reply).
+            avgFirstResponseMinutes: stats.trustSupport.averageFirstResponseMinutes
+        };
+
+        return ok({ stats, trends, kpis });
     }
 });

@@ -147,6 +147,79 @@
         <span class="admin-pulse-mod-note uc-temporal-meta">Last 30 days</span>
     </footer>
 </section>
+
+<!-- Recent activity: glanceable "what just happened" feeds. Deeper trends and
+     health KPIs live on the Analytics page. -->
+<div class="admin-activity-grid">
+    <section class="admin-board-panel" aria-labelledby="adminRecentListingsTitle">
+        <header class="admin-board-panel__head">
+            <div>
+                <h2 id="adminRecentListingsTitle">Recent Listings</h2>
+                <p>Latest submissions across the marketplace.</p>
+            </div>
+            <a href="/listings" class="board-link">View all</a>
+        </header>
+        <% if (recentListings.length > 0) { %>
+            <div class="list-group list-group-flush admin-board-list">
+                <% recentListings.forEach(listing => { %>
+                    <div class="list-group-item admin-board-item">
+                        <div class="admin-board-item__copy">
+                            <span class="admin-board-item__title"><%= listing.title %></span>
+                            <span class="admin-board-item__meta">
+                                by <%= listing.owner ? listing.owner.firstName : 'Unknown' %>
+                                <span class="mx-1">&bull;</span>
+                                <span class="price-mark">$<%= listing.price.asking %></span>
+                            </span>
+                        </div>
+                        <span class="status-chip
+                            <%= listing.status === 'Active' ? 'status-active' : '' %>
+                            <%= listing.status === 'Pending' ? 'status-pending' : '' %>
+                            <%= listing.status === 'Draft' ? 'status-inactive' : '' %>
+                            <%= listing.status === 'Sold' ? 'status-sold' : '' %>">
+                            <%= listing.status %>
+                        </span>
+                    </div>
+                <% }) %>
+            </div>
+        <% } else { %>
+            <div class="admin-board-empty">No recent listings.</div>
+        <% } %>
+    </section>
+
+    <section class="admin-board-panel" aria-labelledby="adminNewUsersTitle">
+        <header class="admin-board-panel__head">
+            <div>
+                <h2 id="adminNewUsersTitle">New Users</h2>
+                <p>Most recent accounts to join.</p>
+            </div>
+            <a href="/admin/users" class="board-link">View all</a>
+        </header>
+        <% if (recentUsers.length > 0) { %>
+            <div class="list-group list-group-flush admin-board-list">
+                <% recentUsers.forEach(u => { %>
+                    <div class="list-group-item admin-board-item">
+                        <div class="admin-board-item__user">
+                            <%- include('../partials/user-avatar', {
+                                avatar: u.avatar,
+                                name: `${u.firstName || ''} ${u.lastName || ''}`,
+                                userId: u._id || u.id,
+                                avatarClass: '',
+                                alt: ''
+                            }) %>
+                            <div class="admin-board-item__copy">
+                                <span class="admin-board-item__title"><%= u.firstName %> <%= u.lastName %></span>
+                                <span class="admin-board-item__meta text-truncate"><%= u.email %></span>
+                            </div>
+                        </div>
+                        <time class="admin-board-item__date uc-temporal" datetime="<%= new Date(u.createdAt).toISOString() %>"><%= new Date(u.createdAt).toLocaleDateString() %></time>
+                    </div>
+                <% }) %>
+            </div>
+        <% } else { %>
+            <div class="admin-board-empty">No recent users.</div>
+        <% } %>
+    </section>
+</div>
 </div>
 
 <script>

@@ -250,6 +250,261 @@
     text-overflow: ellipsis;
 }
 
+/* ---------- Analytics (admin /stats) — metric cards + trends layout ----------
+   Token-driven rebuild: flat, border-first cards that match the dashboard stat
+   cards. No generic .ux-card chrome, no shadows, no Bootstrap grid. */
+.admin-metrics-flow {
+    display: grid;
+    gap: var(--UC-SPACE-4);
+}
+
+.admin-metrics-flow > * { min-width: 0; }
+.admin-metrics-flow .stat-card-grid { margin-bottom: 0; }
+
+.admin-metric-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+@media (max-width: 991.98px) {
+    .admin-metric-grid { grid-template-columns: 1fr; }
+}
+
+.admin-metric-card {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1.25rem;
+    background: var(--UC-BG-CARD);
+    border: 0.5px solid var(--UC-BORDER);
+    border-radius: var(--UC-RADIUS-SM);
+}
+
+.admin-metric-card__head { min-width: 0; }
+
+.admin-metric-card__head--split {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--UC-SPACE-2) var(--UC-SPACE-3);
+}
+
+.admin-metric-card__title {
+    margin: 0;
+    color: var(--UC-TEXT-MAIN);
+    font-family: var(--UC-FONT-BODY);
+    font-size: var(--UC-TYPE-COMPONENT);
+    font-weight: var(--UC-FONT-WEIGHT-BOLD);
+}
+
+.admin-metric-card__subtitle {
+    margin: var(--UC-SPACE-1) 0 0;
+    color: var(--UC-TEXT-MUTED);
+    font-size: var(--UC-TYPE-LABEL);
+    line-height: 1.4;
+}
+
+.admin-metric-card__meta {
+    color: var(--UC-TEXT-SOFT);
+    font-size: 0.74rem;
+    white-space: nowrap;
+}
+
+.admin-metric-card__stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+
+.admin-metric-card__stats--wide { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+
+@media (max-width: 575.98px) {
+    .admin-metric-card__stats--wide {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        row-gap: 1rem;
+    }
+}
+
+.admin-metric-card__stats--pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+}
+
+.admin-metric-card__stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    min-width: 0;
+    text-align: center;
+}
+
+.admin-metric-card__stat--start {
+    align-items: flex-start;
+    text-align: left;
+}
+
+.admin-metric-card__value {
+    font-family: var(--UC-FONT-DISPLAY);
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--UC-TEXT-MAIN);
+    font-variant-numeric: tabular-nums;
+}
+
+.admin-metric-card__label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--UC-TEXT-MUTED);
+}
+
+.admin-metric-card__foot {
+    margin-top: auto;
+    padding-top: 0.85rem;
+    border-top: 0.5px solid var(--UC-BORDER);
+}
+
+.admin-metric-card__foot--chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.4rem;
+}
+
+.admin-metric-card__note {
+    color: var(--UC-TEXT-SOFT);
+    font-size: var(--UC-TYPE-LABEL);
+    line-height: 1.4;
+}
+
+/* ---------- Admin dashboard — recent activity feeds ----------
+   Reuses the moderation-panel recipe (card wrapper + bordered head + list rows
+   with top-border dividers and a subtle hover). */
+.admin-activity-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--UC-SPACE-4);
+}
+
+@media (max-width: 991.98px) {
+    .admin-activity-grid { grid-template-columns: 1fr; }
+}
+
+.admin-board-panel {
+    overflow: hidden;
+    background: var(--UC-BG-CARD);
+    border: 0.5px solid var(--UC-BORDER-STRONG);
+    border-radius: var(--UC-RADIUS-SM);
+}
+
+.admin-board-panel__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--UC-SPACE-3) var(--UC-SPACE-4);
+    padding: var(--UC-SPACE-3) var(--UC-SPACE-4);
+    border-bottom: 0.5px solid var(--UC-BORDER);
+}
+
+.admin-board-panel__head > div { min-width: 0; }
+
+.admin-board-panel__head h2 {
+    margin: 0;
+    color: var(--UC-TEXT-MAIN);
+    font-family: var(--UC-FONT-BODY);
+    font-size: var(--UC-TYPE-COMPONENT);
+    font-weight: var(--UC-FONT-WEIGHT-BOLD);
+}
+
+.admin-board-panel__head p {
+    margin: var(--UC-SPACE-1) 0 0;
+    color: var(--UC-TEXT-MUTED);
+    font-size: var(--UC-TYPE-LABEL);
+    line-height: 1.4;
+}
+
+.admin-board-panel__head .board-link { flex: 0 0 auto; white-space: nowrap; }
+
+.admin-board-list {
+    max-height: 22rem;
+    overflow-y: auto;
+}
+
+/* Read-only glance rows. These MUST override the global .list-group-item flush
+   rules in components/cards.css, which apply here because the rows carry the
+   Bootstrap .list-group-item class and out-specify a bare .admin-board-item:
+     - .list-group-item:hover      → a hover background (these rows aren't
+                                      interactive, so we cancel it)
+     - .list-group-item:last-child → padding-bottom:0 (would crush the last row)
+     - .list-group-item:first-child→ padding-top:0
+   The overrides below match that specificity and admin.css loads after
+   cards.css, so they win without !important. */
+.admin-board-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--UC-SPACE-3);
+    padding: 0.85rem var(--UC-SPACE-4);
+    background: transparent;
+    border: 0 !important;
+    border-top: 0.5px solid var(--UC-BORDER) !important;
+}
+
+.admin-board-item:first-child { padding-top: 0.85rem; border-top: 0 !important; }
+.admin-board-item:last-child { padding-bottom: 0.85rem; }
+.admin-board-item:hover { background: transparent; }
+
+.admin-board-item__user {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+}
+
+.admin-board-item__copy {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    min-width: 0;
+}
+
+.admin-board-item__title {
+    color: var(--UC-TEXT-MAIN);
+    font-size: var(--UC-TYPE-SUPPORT);
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.admin-board-item__meta {
+    max-width: 100%;
+    color: var(--UC-TEXT-MUTED);
+    font-size: var(--UC-TYPE-LABEL);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.admin-board-item__date {
+    flex: 0 0 auto;
+    color: var(--UC-TEXT-SOFT);
+    font-size: var(--UC-TYPE-LABEL);
+    white-space: nowrap;
+}
+
+.admin-board-item .status-chip { flex: 0 0 auto; }
+
+.admin-board-empty {
+    padding: 2rem 1rem;
+    color: var(--UC-TEXT-SOFT);
+    font-size: var(--UC-TYPE-SUPPORT);
+    text-align: center;
+}
+
 /* ---------- Admin dashboard stat cards (compact, flat, data-driven) ----------
    Reusable component: views/partials/admin-stat-card.ejs. Variants:
    --attention (subtle warm border + amber icon), --positive (cool delta
