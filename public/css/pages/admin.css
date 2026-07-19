@@ -823,6 +823,9 @@
 }
 
 .admin-dashboard-moderation {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
     overflow: hidden;
     border: 0.5px solid var(--UC-BORDER-STRONG);
     border-radius: var(--UC-RADIUS-SM);
@@ -830,6 +833,7 @@
 }
 
 .admin-dashboard-moderation-head {
+    flex: 0 0 auto;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -863,6 +867,7 @@
 }
 
 .admin-dashboard-moderation .admin-queue {
+    flex: 1 1 auto;
     max-height: 60vh;
     border: 0;
     border-radius: 0;
@@ -901,12 +906,14 @@
 }
 
 .admin-dashboard-moderation-empty {
+    flex: 1 1 auto;
     border: 0;
     border-radius: 0;
 }
 
 /* ---------- Moderation throughput strip (under the Moderation Queue) ---------- */
 .admin-pulse-mod {
+    flex: 0 0 auto;
     display: flex;
     align-items: center;
     gap: 1rem;
