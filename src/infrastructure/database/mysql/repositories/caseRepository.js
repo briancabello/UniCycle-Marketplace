@@ -1233,6 +1233,22 @@ export const createCaseRepository = (dbClient) => ({
         return Number(rows[0].total || 0);
     },
 
+    // Weekly inflow grouped by case_type (report / appeal / support types), for the
+    // admin dashboard "N new this week" queue signals. Mirrors countOpenByType().
+    async countCreatedSinceByType(days = 7) {
+        const [rows] = await dbClient.query(
+            `SELECT case_type, COUNT(*) AS total
+             FROM cases
+             WHERE created_at >= DATE_SUB(NOW(), INTERVAL ? DAY)
+             GROUP BY case_type`,
+            [days]
+        );
+        return rows.reduce((counts, row) => ({
+            ...counts,
+            [row.case_type]: Number(row.total || 0)
+        }), {});
+    },
+
     async getOperationalMetrics() {
         const [[summaryRows], [timingRows], [eventRows]] = await Promise.all([
             dbClient.query(

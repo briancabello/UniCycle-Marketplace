@@ -2586,3 +2586,20 @@ Files affected:
 Category views and controller, `public/css/components/forms.css`,
 `public/css/pages/admin.css`, `public/css/ux-rebuild.css`,
 `public/js/icon-picker.js`, and category design documentation.
+
+## Admin Dashboard task-led operational KPIs update (2026-07-18)
+
+Date: 2026-07-18
+Component/page: Admin Dashboard KPIs.
+
+Observed inconsistency:
+The Admin Dashboard displayed macro marketplace-health KPIs (Total Users, Active Listings, Items Sold, and Total Listings) which did not provide actionable real-time workload indicator values for administrators. Work queue totals like approvals, reports, appeals, and unresolved support were separate.
+
+Correction:
+Updated the Admin Dashboard KPI row to display task-led operational queues (Pending Approvals, Open Reports, Open Appeals, and Unresolved Support). This ensures the dashboard serves as a real-time workstation for admins. Macro-health reference metrics now live exclusively on the Analytics page.
+
+Rule updated:
+The Admin Dashboard KPI row displays real-time operational queues rather than static marketplace-health metrics, which are reserved for the Analytics page.
+
+Files affected:
+`views/admin/dashboard.ejs`, `src/application/dashboard/dashboardUseCases.js`, `test/application/dashboardUseCases.test.js`, `.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.

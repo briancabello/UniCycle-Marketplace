@@ -2,21 +2,17 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createDashboardUseCases } from '../../src/application/dashboard/dashboardUseCases.js';
 
-test('admin dashboard returns the marketplace-health snapshot and dashboard title', async () => {
+test('admin dashboard returns the moderation queue, recent activity, and dashboard title', async () => {
     const useCases = createDashboardUseCases({
         userRepository: {
-            countAll: async () => 17
+            getRecentUsers: async (limit) => [{ id: 1, firstName: 'Alice', lastName: 'Smith', createdAt: new Date() }]
         },
         favoriteRepository: {},
         messagingRepository: {},
         marketplaceReadRepository: {
-            getPendingListings: async () => [{ id: 8, status: 'Pending' }],
-            countListingsByStatus: async (status) => status === 'Active' ? 21 : 5,
-            countAllListings: async () => 31,
-            getWeeklySignups: async () => [{ total: 6 }],
-            getWeeklyNewListings: async () => [{ total: 1 }],
+            getPendingListings: async () => [{ id: 8, status: 'Pending', createdAt: new Date() }],
             getModerationSummary: async () => ({ approved: 25, rejected: 1 }),
-            countSoldSince: async () => 4
+            getRecentListings: async (limit) => [{ id: 10, title: 'Item 10', price: { asking: 100 }, status: 'Active' }]
         }
     });
 
@@ -24,16 +20,14 @@ test('admin dashboard returns the marketplace-health snapshot and dashboard titl
 
     assert.equal(result.ok, true);
     assert.equal(result.value.title, 'Admin Dashboard');
-    assert.deepEqual(result.value.data.stats, {
-        totalUsers: 17,
-        totalListings: 21,
-        soldListings: 5,
-        allListings: 31,
-        pendingListings: 1,
-        totalPending: 1,
-        newUsersThisWeek: 6,
-        newListingsThisWeek: 1,
-        soldThisWeek: 4
+    assert.equal(result.value.view, 'admin/dashboard');
+    assert.equal(result.value.data.queue.length, 1);
+    assert.equal(result.value.data.recentListings.length, 1);
+    assert.equal(result.value.data.recentUsers.length, 1);
+    assert.equal(result.value.data.newApprovalsThisWeek, 1);
+    assert.deepEqual(result.value.data.pulse, {
+        approved: 25,
+        rejected: 1
     });
 });
 

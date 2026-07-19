@@ -2,43 +2,33 @@
 
 <div class="admin-dashboard-flow">
 
-<!-- KPI row: marketplace-health reference metrics (pending work lives in the
-     queues below + the notification bell, so it's not duplicated here). -->
+<%
+    // Task-led KPIs: the queues that need clearing. Counts come from res.locals
+    // (authMiddleware sets these for every admin page + the sidebar badges), so
+    // the dashboard needs no query of its own. Reference/growth numbers live on
+    // Analytics; this row is purely "what needs me right now".
+    const queueKpis = [
+        { count: locals.pendingApprovalsCount || 0, inflow: locals.newApprovalsThisWeek || 0, label: 'Pending Approvals', icon: 'bi-hourglass-split', href: '/admin/approvals' },
+        { count: locals.openReportsCount || 0,      inflow: locals.newReportsThisWeek || 0,   label: 'Open Reports',       icon: 'bi-flag',            href: '/admin/reports' },
+        { count: locals.openAppealsCount || 0,      inflow: locals.newAppealsThisWeek || 0,   label: 'Open Appeals',       icon: 'bi-shield-exclamation', href: '/admin/appeals' },
+        { count: locals.unresolvedSupportCount || 0, inflow: locals.newSupportThisWeek || 0,  label: 'Unresolved Support', icon: 'bi-life-preserver',  href: '/admin/support' }
+    ];
+%>
+<!-- KPI row: task-led queue counts. The number is the live backlog; the delta
+     is this week's inflow (neutral — more isn't "good"), or "All clear" when the
+     queue is empty. A card turns "attention" gold whenever it has work waiting. -->
 <div class="stat-card-grid">
-    <%- include('../partials/admin-stat-card', { card: {
-        href: '/admin/users',
-        icon: 'bi-people',
-        value: stats.totalUsers,
-        label: 'Total Users',
-        variant: stats.newUsersThisWeek > 0 ? 'positive' : 'neutral',
-        delta: stats.newUsersThisWeek > 0 ? ('+' + stats.newUsersThisWeek + ' This Week') : null
-    } }) %>
-
-    <%- include('../partials/admin-stat-card', { card: {
-        href: '/listings',
-        icon: 'bi-grid',
-        value: stats.totalListings,
-        label: 'Active Listings',
-        variant: stats.newListingsThisWeek > 0 ? 'positive' : 'neutral',
-        delta: stats.newListingsThisWeek > 0 ? ('+' + stats.newListingsThisWeek + ' This Week') : null
-    } }) %>
-
-    <%- include('../partials/admin-stat-card', { card: {
-        href: '/admin/stats',
-        icon: 'bi-bag-check',
-        value: stats.soldListings,
-        label: 'Items Sold',
-        variant: (stats.soldThisWeek > 0) ? 'positive' : 'neutral',
-        delta: (stats.soldThisWeek > 0) ? ('+' + stats.soldThisWeek + ' This Week') : 'None This Week'
-    } }) %>
-
-    <%- include('../partials/admin-stat-card', { card: {
-        href: '/admin/stats',
-        icon: 'bi-collection',
-        value: stats.allListings,
-        label: 'Total Listings',
-        variant: 'neutral'
-    } }) %>
+    <% queueKpis.forEach(item => { %>
+        <%- include('../partials/admin-stat-card', { card: {
+            href: item.href,
+            icon: item.icon,
+            value: item.count,
+            label: item.label,
+            variant: item.count > 0 ? 'attention' : 'neutral',
+            delta: item.count === 0 ? 'All clear' : (item.inflow > 0 ? ('+' + item.inflow + ' this week') : 'No new this week'),
+            deltaTone: item.count === 0 ? 'positive' : 'neutral'
+        } }) %>
+    <% }) %>
 </div>
 
 <!-- Moderation Queue -->

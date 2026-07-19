@@ -186,47 +186,33 @@ export const createDashboardUseCases = ({
 }) => ({
     async getDashboard(currentUser) {
         if (currentUser.role === 'admin') {
+            // The dashboard leads with the moderation queue + task-led KPIs (queue
+            // counts come from res.locals via authMiddleware). Reference/growth
+            // metrics now live on Analytics, so we only fetch what this view renders:
+            // the pending queue, the 30-day moderation split, and the activity feeds.
             const pendingListings = await marketplaceReadRepository.getPendingListings();
-            const [totalUsers, totalListings, soldListings, allListings, weeklySignups, weeklyNewListings, moderation, soldThisWeek, recentListings, recentUsers] = await Promise.all([
-                userRepository.countAll(),
-                marketplaceReadRepository.countListingsByStatus('Active'),
-                marketplaceReadRepository.countListingsByStatus('Sold'),
-                marketplaceReadRepository.countAllListings(),
-                marketplaceReadRepository.getWeeklySignups(1),
-                marketplaceReadRepository.getWeeklyNewListings(1),
+            const [moderation, recentListings, recentUsers] = await Promise.all([
                 marketplaceReadRepository.getModerationSummary(30),
-                marketplaceReadRepository.countSoldSince(7),
                 marketplaceReadRepository.getRecentListings(5),
                 userRepository.getRecentUsers(5)
             ]);
 
-            const sumTotals = (rows) => rows.reduce((sum, row) => sum + (row.total || 0), 0);
-            const newUsersThisWeek = sumTotals(weeklySignups);
-            const newListingsThisWeek = sumTotals(weeklyNewListings);
-
-            const stats = {
-                totalUsers,
-                totalListings,       // active listings (label: "Active Listings")
-                soldListings,        // completed sales
-                allListings,         // every listing, all statuses
-                pendingListings: pendingListings.length,
-                totalPending: pendingListings.length,
-                newUsersThisWeek,
-                newListingsThisWeek,
-                soldThisWeek
-            };
+            // Approvals inflow this week — derived from the already-loaded queue, so
+            // no extra query. (Report/appeal/support inflow comes from res.locals.)
+            const weekAgo = new Date(clock().getTime() - 7 * 24 * 60 * 60 * 1000);
+            const newApprovalsThisWeek = pendingListings.filter(
+                (listing) => listing.createdAt && new Date(listing.createdAt) >= weekAgo
+            ).length;
 
             return ok({
                 view: 'admin/dashboard',
                 title: 'Admin Dashboard',
                 data: {
                     queue: pendingListings,
-                    stats,
                     recentListings,
                     recentUsers,
+                    newApprovalsThisWeek,
                     pulse: {
-                        newUsersThisWeek,
-                        newListingsThisWeek,
                         approved: moderation.approved,
                         rejected: moderation.rejected
                     }

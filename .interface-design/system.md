@@ -139,9 +139,7 @@ UniCycle v2 uses a flat campus-market workspace language: practical, student-foc
 - Use `Admin Dashboard` as the portal breadcrumb and keep the semantic `h1`
   visually hidden. The breadcrumb is the visible route locator; do not repeat it
   with a title/subtitle block.
-- The marketplace-health KPI order is Total Users, Active Listings, Items Sold,
-  and Total Listings. Pending approvals and Trust & Support work belong in their
-  queues and notification surfaces, never in a mislabeled or duplicate KPI.
+- The KPI row consists of task-led queues: Pending Approvals, Open Reports, Open Appeals, and Unresolved Support. Marketplace-health reference metrics (Total Users, Active Listings, Items Sold, and Total Listings) live on the Analytics page rather than being duplicated as dashboard KPIs.
 - `.admin-dashboard-flow` owns the shared `--UC-SPACE-4` section rhythm. The
   Moderation Queue is one border-defined surface containing a compact header,
   scanable listing rows, and a 30-day outcome footer. New/Edit chips occupy the

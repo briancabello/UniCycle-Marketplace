@@ -591,8 +591,8 @@ Dashboard stat cards / KPIs (added 2026-07-10):
   never colour-only (the text carries it).
 - **KPIs carry unique numbers only.** Pending/actionable work belongs in the
   queues + the notification bell, NOT duplicated as KPI cards; the KPI row is the
-  marketplace-health snapshot (Total Users, Active Listings, Items Sold, Total
-  Listings on admin; Active Listings, Unread Messages, Items Sold, and Saved
+  operational backlog snapshot (Pending Approvals, Open Reports, Open Appeals, and
+  Unresolved Support on admin; Active Listings, Unread Messages, Items Sold, and Saved
   Items on the Student Dashboard). The Unread Messages card deliberately mirrors
   the sidebar badge because both are navigation surfaces backed by one global
   unread count; it links to Messages and has no delta or metadata line.
@@ -602,10 +602,11 @@ Dashboard stat cards / KPIs (added 2026-07-10):
 - The Admin Dashboard uses `Admin Dashboard` in the portal breadcrumb and keeps
   only a visually hidden `h1`; do not restore a second title/subtitle block.
   `.admin-dashboard-flow` owns one `--UC-SPACE-4` gap between the shrink-safe KPI
-  row and the moderation surface. Preserve the marketplace-health KPI set and
-  order: Total Users, Active Listings, Items Sold, Total Listings. Support,
-  Reports, Appeals, and pending approvals stay in their task queues rather than
-  being relabelled or duplicated as health KPIs.
+  row and the moderation surface. The KPI row consists of task-led queues:
+  Pending Approvals, Open Reports, Open Appeals, and Unresolved Support.
+  Marketplace-health reference metrics (Total Users, Active Listings, Items Sold,
+  and Total Listings) live exclusively on the Analytics page rather than being
+  duplicated as dashboard KPIs.
 - Admin Dashboard moderation uses one border-defined panel. Its compact header
   owns the queue title, supporting copy, and text-only View all link matching the
   Student Dashboard section pattern; queue rows keep the

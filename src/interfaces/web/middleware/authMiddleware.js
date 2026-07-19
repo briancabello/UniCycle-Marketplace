@@ -127,10 +127,10 @@ export const createAuthMiddleware = ({
                 }
 
                 if (marketplaceReadRepository && req.session.userRole === 'admin') {
-                    const [pendingListings, openCaseCounts, newSupportThisWeek] = await Promise.all([
+                    const [pendingListings, openCaseCounts, newCaseCounts] = await Promise.all([
                         marketplaceReadRepository.countPendingListings(),
                         caseRepository ? caseRepository.countOpenByType() : {},
-                        caseRepository ? caseRepository.countCreatedSince(7) : 0
+                        caseRepository ? caseRepository.countCreatedSinceByType(7) : {}
                     ]);
                     res.locals.pendingListingsCount = pendingListings;
                     res.locals.pendingApprovalsCount = pendingListings;
@@ -138,7 +138,11 @@ export const createAuthMiddleware = ({
                         (openCaseCounts.technical_issue || 0) + (openCaseCounts.feedback || 0);
                     res.locals.openReportsCount = openCaseCounts.report || 0;
                     res.locals.openAppealsCount = openCaseCounts.appeal || 0;
-                    res.locals.newSupportThisWeek = newSupportThisWeek;
+                    // Weekly inflow per queue (dashboard "N new this week" signals).
+                    res.locals.newReportsThisWeek = newCaseCounts.report || 0;
+                    res.locals.newAppealsThisWeek = newCaseCounts.appeal || 0;
+                    res.locals.newSupportThisWeek = (newCaseCounts.support || 0) +
+                        (newCaseCounts.technical_issue || 0) + (newCaseCounts.feedback || 0);
                 }
             } catch (error) {
                 console.error('attachUser Error:', error);
