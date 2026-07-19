@@ -161,10 +161,6 @@
                                 <span><%= caseTypeLabel(selectedCase) %></span>
                             </div>
                             <h2><%= selectedCase.subject %></h2>
-                            <p>
-                                <span><%= requesterName(selectedCase) %></span>
-                                <% if (requesterEmail) { %><span aria-hidden="true">·</span><span><%= requesterEmail %></span><% } %>
-                            </p>
                         </div>
                         <span class="admin-support-status <%= statusTone(selectedCase.internalStatus) %>"><%= titleCase(selectedCase.internalStatus) %></span>
                     </header>
@@ -240,6 +236,10 @@
                                 <section class="admin-support-ops-panel">
                                     <div class="admin-support-ops-heading"><div><h3>Request details</h3><p>Current ownership and service state.</p></div></div>
                                     <dl class="admin-support-facts">
+                                        <div><dt>Requester</dt><dd><%= requesterName(selectedCase) %></dd></div>
+                                        <% if (requesterEmail) { %>
+                                            <div><dt>Email</dt><dd><%= requesterEmail %></dd></div>
+                                        <% } %>
                                         <div><dt>Status</dt><dd><span class="admin-support-status <%= statusTone(selectedCase.internalStatus) %>"><%= titleCase(selectedCase.internalStatus) %></span></dd></div>
                                         <div><dt>Priority</dt><dd><%= titleCase(selectedCase.priority) %></dd></div>
                                         <div><dt>Assigned to</dt><dd><%= selectedCase.assignee ? `${selectedCase.assignee.firstName} ${selectedCase.assignee.lastName}` : 'Unassigned' %></dd></div>

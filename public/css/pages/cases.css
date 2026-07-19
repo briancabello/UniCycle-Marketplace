@@ -1222,11 +1222,11 @@
 }
 
 .case-page--student .case-list-item {
-    border-bottom: 0;
+    border-bottom: 0.5px solid var(--UC-BORDER);
 }
 
 .case-page--student .case-list-item + .case-list-item {
-    margin-top: var(--UC-SPACE-1);
+    margin-top: 0;
 }
 
 .case-page--student .case-list-link {
@@ -3216,10 +3216,12 @@
 }
 
 .admin-support-detail-head {
+    align-items: center;
     border-bottom: 0.5px solid var(--UC-BORDER-STRONG);
+    display: flex;
     gap: var(--UC-SPACE-3);
-    min-height: 6.75rem;
-    padding: var(--UC-SPACE-3) var(--UC-SPACE-4);
+    min-height: 4.25rem;
+    padding: 0 var(--UC-SPACE-4);
 }
 
 .admin-support-back {
@@ -3250,8 +3252,8 @@
 
 .admin-support-detail-heading h2 {
     font-family: var(--UC-FONT-BODY);
-    font-size: 1.15rem;
-    margin: var(--UC-SPACE-1) 0;
+    font-size: 1rem;
+    margin: 0;
     overflow-wrap: anywhere;
     text-wrap: pretty;
 }
@@ -3271,8 +3273,8 @@
 }
 
 .admin-support-detail-scroll {
-    max-height: calc(100dvh - 20.75rem);
-    min-height: 34rem;
+    max-height: calc(100dvh - 18.25rem);
+    min-height: 28rem;
     overflow-y: auto;
 }
 

@@ -6,8 +6,8 @@
         <p class="mb-0 mt-2"><%= action.studentExplanation %></p>
     </div>
     <dl class="row">
-        <dt class="col-sm-4">Started</dt><dd class="col-sm-8"><time datetime="<%= new Date(action.startsAt).toISOString() %>"><%= formatDateTime(action.startsAt) %></time></dd>
-        <% if (action.endsAt) { %><dt class="col-sm-4">Ends</dt><dd class="col-sm-8"><time datetime="<%= new Date(action.endsAt).toISOString() %>"><%= formatDateTime(action.endsAt) %></time></dd><% } %>
+        <dt class="col-sm-4">Started</dt><dd class="col-sm-8"><time class="uc-temporal" datetime="<%= new Date(action.startsAt).toISOString() %>"><%= formatDateTime(action.startsAt) %></time></dd>
+        <% if (action.endsAt) { %><dt class="col-sm-4">Ends</dt><dd class="col-sm-8"><time class="uc-temporal" datetime="<%= new Date(action.endsAt).toISOString() %>"><%= formatDateTime(action.endsAt) %></time></dd><% } %>
         <dt class="col-sm-4">Status</dt><dd class="col-sm-8 text-capitalize"><%= action.actionStatus %></dd>
     </dl>
     <% if (action.isAppealable) { %>
