@@ -251,13 +251,63 @@
     justify-content: flex-end;
 }
 
-.market-filter-tags span {
-    border: 0.5px solid color-mix(in srgb, var(--UC-GRAPHITE) 16%, transparent);
-    background: rgba(255, 255, 255, 0.28);
+/* Removable active-filter chips (search / category / condition / price + clear).
+   Each is a link that reloads the board without that facet. */
+.market-filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    border: 0.5px solid color-mix(in srgb, var(--UC-GRAPHITE) 18%, transparent);
+    background: rgba(255, 255, 255, 0.35);
     color: var(--UC-GRAPHITE);
-    padding: 0.4rem 0.55rem;
+    padding: 0.34rem 0.5rem 0.34rem 0.6rem;
     font-size: 0.68rem;
+    text-decoration: none;
+    transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.market-filter-chip:hover,
+.market-filter-chip:focus-visible {
+    border-color: var(--UC-PRIMARY-DARK);
+    background: rgba(255, 255, 255, 0.7);
+}
+
+.market-filter-chip__key {
+    color: color-mix(in srgb, var(--UC-GRAPHITE) 55%, transparent);
+    font-size: 0.56rem;
     font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+
+.market-filter-chip__val {
+    font-weight: 800;
+}
+
+.market-filter-chip__x {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 0.95rem;
+    height: 0.95rem;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--UC-GRAPHITE) 10%, transparent);
+    color: color-mix(in srgb, var(--UC-GRAPHITE) 60%, transparent);
+    font-size: 0.9rem;
+    line-height: 1;
+}
+
+.market-filter-chip:hover .market-filter-chip__x,
+.market-filter-chip:focus-visible .market-filter-chip__x {
+    background: var(--UC-PRIMARY);
+    color: var(--UC-GRAPHITE);
+}
+
+.market-filter-chip--clear {
+    border-style: dashed;
+    background: transparent;
+    font-weight: 800;
+    letter-spacing: 0.04em;
 }
 
 .market-listing-board {
