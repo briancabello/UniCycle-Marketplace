@@ -93,8 +93,8 @@
                                         </a>
                                     </li>
                                     <li>
-                                        <form action="/admin/approve/<%= item._id %>" method="POST">
-                                            <button type="submit" class="dropdown-item">
+                                        <form action="/admin/approve/<%= item._id %>" method="POST" class="d-inline">
+                                            <button type="submit" class="dropdown-item text-success">
                                                 <i class="bi bi-check-lg" aria-hidden="true"></i><span>Approve</span>
                                             </button>
                                         </form>
@@ -108,16 +108,18 @@
                                 </ul>
                             </div>
                         </div>
-
-                        <%- include('../partials/reject-modal', {
-                            modalId: item._id,
-                            action: '/admin/reject/' + item._id,
-                            heading: isEditRequest ? 'Reject modification' : 'Reject listing',
-                            rejectLabel: isEditRequest ? 'modification' : 'listing'
-                        }) %>
                     <% }) %>
                 </div>
             </div>
+            <% queue.forEach(item => { %>
+                <% const isEditRequest = item.pendingStatus === 'Pending Review' && item.status === 'Active'; %>
+                <%- include('../partials/reject-modal', {
+                    modalId: item._id,
+                    action: '/admin/reject/' + item._id,
+                    heading: isEditRequest ? 'Reject modification' : 'Reject listing',
+                    rejectLabel: isEditRequest ? 'modification' : 'listing'
+                }) %>
+            <% }) %>
         <% } else { %>
             <div class="admin-empty admin-dashboard-moderation-empty">
                 <div class="admin-empty-icon">
