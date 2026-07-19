@@ -37,6 +37,14 @@ export const createCategoryController = ({ categoryUseCases }) => ({
     async getDetails(req, res) {
         try {
             const currentUser = getCurrentUser(req);
+
+            // Public model: a category = a filter on the marketplace board. Non-managers
+            // are sent to the filtered browse (the canonical surface); managers keep the
+            // detail page for category management.
+            if (!hasStaffPermission(currentUser, STAFF_PERMISSIONS.MANAGE_CATEGORIES)) {
+                return res.redirect(`/listings?category=${encodeURIComponent(req.params.id)}`);
+            }
+
             const result = await categoryUseCases.viewCategory(req.params.id, currentUser);
 
             if (!result.ok) {

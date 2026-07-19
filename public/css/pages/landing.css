@@ -1,5 +1,8 @@
 :root {
-    --landing-section-y: clamp(3.5rem, 5vw, 5rem);
+    /* One consistent vertical rhythm for every public section: 56px top/bottom
+       on desktop (the value set on the landing hero), scaling down on small
+       screens. Both tokens resolve to the same rhythm so sections never jump. */
+    --landing-section-y: clamp(2.5rem, 4vw, 3.5rem);
     --landing-section-y-compact: clamp(2.5rem, 4vw, 3.5rem);
     --hero-section-y: var(--landing-section-y-compact);
     --hero-content-gap: clamp(2.35rem, 4.5vw, 4rem);

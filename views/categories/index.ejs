@@ -27,7 +27,7 @@
     <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
         <% categories.forEach(cat => { %>
             <div class="col">
-                <a href="/categories/<%= cat._id %>" class="text-decoration-none">
+                <a href="/listings?category=<%= cat._id %>" class="text-decoration-none">
                     <div class="card h-100 category-card hover-lift">
                         <div class="card-body p-4 d-flex align-items-center">
                             <div class="icon-box me-3">

@@ -26,7 +26,7 @@
 }
 
 .support-hero {
-    padding-block: clamp(4.5rem, 8vw, 8rem);
+    padding-block: var(--hero-section-y);
     border-bottom: 0.5px solid var(--UC-BORDER);
 }
 
@@ -198,7 +198,7 @@
 
 
 .support-section {
-    padding-block: clamp(4rem, 7vw, 7rem);
+    padding-block: var(--landing-section-y);
 }
 
 .support-section--surface {
@@ -309,7 +309,7 @@
 }
 
 .support-handoff {
-    padding-block: clamp(4rem, 7vw, 7rem);
+    padding-block: var(--landing-section-y);
     border-top: 0.5px solid var(--UC-BORDER);
 }
 
@@ -360,7 +360,7 @@
 
 .support-page-header,
 .support-safety-hero {
-    padding-block: clamp(3.5rem, 7vw, 6.5rem);
+    padding-block: var(--hero-section-y);
     border-bottom: 0.5px solid var(--UC-BORDER);
 }
 
@@ -455,7 +455,7 @@
 
 .support-empty-state {
     border-bottom: 0.5px solid var(--UC-BORDER-STRONG);
-    padding-block: clamp(3rem, 6vw, 6rem);
+    padding-block: var(--landing-section-y);
 }
 
 .support-empty-state h2 {
@@ -808,7 +808,7 @@
     grid-template-columns: minmax(0, 1.35fr) minmax(18rem, 0.65fr);
     gap: clamp(2rem, 5vw, 5rem);
     align-items: start;
-    padding-bottom: clamp(4rem, 7vw, 7rem);
+    padding-bottom: var(--landing-section-y);
 }
 
 .support-sub-section {

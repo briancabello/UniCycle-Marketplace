@@ -28,9 +28,19 @@
             <a href="/listings/create" class="board-link">List an item <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
         </div>
 
+        <%
+            // Visual only: map each step number to an icon (content unchanged).
+            const stepIcons = {
+                '01': 'bi-plus-square',
+                '02': 'bi-shield-check',
+                '03': 'bi-chat-dots',
+                '04': 'bi-geo-alt'
+            };
+        %>
         <div class="info-step-grid">
             <% steps.forEach((step) => { %>
                 <article class="info-step-card">
+                    <span class="info-step-icon"><i class="bi <%= stepIcons[step.number] || 'bi-dot' %>" aria-hidden="true"></i></span>
                     <span><%= step.number %></span>
                     <h3><%= step.title %></h3>
                     <p><%= step.body %></p>
