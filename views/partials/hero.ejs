@@ -8,13 +8,29 @@
             </h1>
 
             <div class="hero-action-row">
-                <a href="<%= hero.primaryBtn.link %>" class="btn btn-uc-main hero-primary">
-                    <%= hero.primaryBtn.text %>
-                    <i class="bi bi-arrow-right-short" aria-hidden="true"></i>
-                </a>
-                <a href="<%= hero.secondaryBtn.link %>" class="hero-text-link">
-                    <span class="hero-text-link-label"><%= hero.secondaryBtn.text %></span>
-                </a>
+                <% if (userId) { %>
+                    <a href="/listings" class="btn btn-uc-main hero-primary">
+                        Browse the board
+                        <i class="bi bi-arrow-right-short" aria-hidden="true"></i>
+                    </a>
+                    <% if (userRole === 'student') { %>
+                        <a href="/listings/create" class="hero-text-link">
+                            <span class="hero-text-link-label">List an item</span>
+                        </a>
+                    <% } else { %>
+                        <a href="/dashboard" class="hero-text-link">
+                            <span class="hero-text-link-label">Go to Dashboard</span>
+                        </a>
+                    <% } %>
+                <% } else { %>
+                    <a href="<%= hero.primaryBtn.link %>" class="btn btn-uc-main hero-primary">
+                        <%= hero.primaryBtn.text %>
+                        <i class="bi bi-arrow-right-short" aria-hidden="true"></i>
+                    </a>
+                    <a href="<%= hero.secondaryBtn.link %>" class="hero-text-link">
+                        <span class="hero-text-link-label"><%= hero.secondaryBtn.text %></span>
+                    </a>
+                <% } %>
             </div>
 
             <div class="hero-social-proof" aria-label="UniCycle community rating">
