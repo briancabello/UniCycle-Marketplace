@@ -20,6 +20,8 @@
 
 <div class="admin-metrics-flow">
 
+
+
     <!-- Volume KPIs: raw marketplace-health counts -->
     <div class="stat-card-grid">
         <%- include('../partials/admin-stat-card', { card: {
@@ -183,3 +185,61 @@
     </div>
 
 </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('.admin-trendline').forEach(function (trendline) {
+            const plot = trendline.querySelector('.admin-trendline__plot');
+            const tooltip = trendline.querySelector('.admin-trendline__tooltip');
+            const tooltipLabel = tooltip.querySelector('.admin-trendline__tooltip-header');
+            const tooltipVal = tooltip.querySelector('.admin-trendline__tooltip-value');
+            const guideLine = trendline.querySelector('.admin-trendline__guide');
+            const dots = trendline.querySelectorAll('.admin-trendline__dot');
+
+            trendline.querySelectorAll('.admin-trendline__hover-target').forEach(function (target) {
+                target.addEventListener('mouseenter', function () {
+                    const value = target.getAttribute('data-value');
+                    const label = target.getAttribute('data-label');
+                    const index = target.getAttribute('data-index');
+                    const x = target.getAttribute('data-x');
+                    const y = target.getAttribute('data-y');
+
+                    // Set text values
+                    tooltipLabel.textContent = label;
+                    tooltipVal.textContent = value;
+
+                    // Calculate point position relative to the plot container using coordinate ratios
+                    const plotRect = plot.getBoundingClientRect();
+                    const left = (x / 300) * plotRect.width;
+                    const top = (y / 88) * plotRect.height;
+
+                    tooltip.style.left = left + 'px';
+                    tooltip.style.top = top + 'px';
+                    tooltip.classList.add('is-visible');
+
+                    // Position and reveal guide line
+                    guideLine.setAttribute('x1', x);
+                    guideLine.setAttribute('x2', x);
+                    guideLine.style.opacity = '1';
+
+                    // Toggle active class on dots
+                    dots.forEach(function (dot, i) {
+                        if (i == index) {
+                            dot.classList.add('is-active');
+                        } else {
+                            dot.classList.remove('is-active');
+                        }
+                    });
+                });
+
+                target.addEventListener('mouseleave', function () {
+                    tooltip.classList.remove('is-visible');
+                    guideLine.style.opacity = '0';
+                    dots.forEach(function (dot) {
+                        dot.classList.remove('is-active');
+                    });
+                });
+            });
+        });
+    });
+</script>

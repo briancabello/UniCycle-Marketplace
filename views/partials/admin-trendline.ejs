@@ -1,6 +1,5 @@
 <%
-    // Reusable area/line sparkline (inline SVG, same sanctioned technique as the
-    // donut). Degrades gracefully with few points, unlike bars. Expects:
+    // Reusable premium area/line graph (inline SVG). Expects:
     //   trendline = { series: [{ weekStart, total }], color, ariaLabel, formatLabel }
     const tlSeries = trendline.series || [];
     const tlW = 300, tlH = 88, tlPad = 10;
@@ -9,25 +8,125 @@
     const tlX = (i) => tlN <= 1 ? tlW / 2 : (i / (tlN - 1)) * tlW;
     const tlY = (v) => tlH - tlPad - ((v || 0) / tlMax) * (tlH - tlPad * 2);
     const tlPoints = tlSeries.map((p, i) => ({ x: tlX(i), y: tlY(p.total), weekStart: p.weekStart, total: p.total }));
-    const tlLine = tlPoints.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
-    const tlArea = tlPoints.length
-        ? `M ${tlPoints[0].x.toFixed(1)} ${tlH} ` +
-          tlPoints.map(p => `L ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ') +
-          ` L ${tlPoints[tlPoints.length - 1].x.toFixed(1)} ${tlH} Z`
+    
+    // Generate smooth Bezier curve line path
+    const tlLineSmooth = tlPoints.map((p, i) => {
+        if (i === 0) return `M ${p.x.toFixed(1)} ${p.y.toFixed(1)}`;
+        const prev = tlPoints[i - 1];
+        const cpX1 = prev.x + (p.x - prev.x) / 3;
+        const cpY1 = prev.y;
+        const cpX2 = p.x - (p.x - prev.x) / 3;
+        const cpY2 = p.y;
+        return `C ${cpX1.toFixed(1)} ${cpY1.toFixed(1)}, ${cpX2.toFixed(1)} ${cpY2.toFixed(1)}, ${p.x.toFixed(1)} ${p.y.toFixed(1)}`;
+    }).join(' ');
+
+    // Generate smooth Bezier curve area path closed at the bottom axis
+    const tlAreaSmooth = tlPoints.length
+        ? `M ${tlPoints[0].x.toFixed(1)} ${tlH - tlPad} ` +
+          `L ${tlPoints[0].x.toFixed(1)} ${tlPoints[0].y.toFixed(1)} ` +
+          tlPoints.map((p, i) => {
+              if (i === 0) return '';
+              const prev = tlPoints[i - 1];
+              const cpX1 = prev.x + (p.x - prev.x) / 3;
+              const cpY1 = prev.y;
+              const cpX2 = p.x - (p.x - prev.x) / 3;
+              const cpY2 = p.y;
+              return `C ${cpX1.toFixed(1)} ${cpY1.toFixed(1)}, ${cpX2.toFixed(1)} ${cpY2.toFixed(1)}, ${p.x.toFixed(1)} ${p.y.toFixed(1)}`;
+          }).join(' ') +
+          ` L ${tlPoints[tlPoints.length - 1].x.toFixed(1)} ${tlH - tlPad} Z`
         : '';
-    const tlFirst = tlSeries[0];
-    const tlLast = tlSeries[tlSeries.length - 1];
+
+    const colW = tlN <= 1 ? tlW : tlW / (tlN - 1);
+    const gradId = 'gradient-' + trendline.color.replace(/[^a-zA-Z0-9]/g, '');
 %>
 <div class="admin-trendline" style="--tl-color: <%= trendline.color %>;">
-    <div class="admin-trendline__plot" role="img" aria-label="<%= trendline.ariaLabel %>">
-        <svg data-uc-visualization="admin-trend" viewBox="0 0 300 88" preserveAspectRatio="none"
-             aria-hidden="true" focusable="false">
-            <path class="admin-trendline__area" d="<%= tlArea %>"></path>
-            <path class="admin-trendline__line" d="<%= tlLine %>" vector-effect="non-scaling-stroke"></path>
-        </svg>
+    
+    <!-- Flex row containing Y-axis labels and the Plot Area -->
+    <div style="display: flex; gap: var(--UC-SPACE-3); align-items: stretch; height: <%= tlH %>px;">
+        
+        <!-- Y-Axis Labels -->
+        <div class="admin-trendline__y-axis" style="display: flex; flex-direction: column; justify-content: space-between; font-family: var(--UC-FONT-MONO); font-size: 0.6rem; color: var(--UC-TEXT-SOFT); text-align: right; width: 24px; pointer-events: none; user-select: none;">
+            <div><%= tlMax %></div>
+            <div><%= Math.round(tlMax * 0.67) %></div>
+            <div><%= Math.round(tlMax * 0.33) %></div>
+            <div>0</div>
+        </div>
+
+        <!-- Bounded relative plot wrapper -->
+        <div class="admin-trendline__plot" style="flex: 1; position: relative; border-bottom: 0.5px solid var(--UC-BORDER-STRONG); border-left: 0.5px solid var(--UC-BORDER-WEAK);">
+            
+            <svg data-uc-visualization="admin-trend" viewBox="0 0 300 88" preserveAspectRatio="none" aria-hidden="true" focusable="false" style="display: block; width: 100%; height: 100%; overflow: visible;">
+                <defs>
+                    <!-- Fading Area Gradient -->
+                    <linearGradient id="<%= gradId %>" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="var(--tl-color)" stop-opacity="0.25" />
+                        <stop offset="100%" stop-color="var(--tl-color)" stop-opacity="0.00" />
+                    </linearGradient>
+                </defs>
+
+                <!-- Horizontal Grid Lines -->
+                <line x1="0" y1="<%= tlPad %>" x2="300" y2="<%= tlPad %>" stroke="var(--UC-BORDER-WEAK)" stroke-width="0.5" stroke-dasharray="2 2"></line>
+                <line x1="0" y1="<%= tlPad + (tlH - tlPad * 2) * 0.33 %>" x2="300" y2="<%= tlPad + (tlH - tlPad * 2) * 0.33 %>" stroke="var(--UC-BORDER-WEAK)" stroke-width="0.5" stroke-dasharray="2 2"></line>
+                <line x1="0" y1="<%= tlPad + (tlH - tlPad * 2) * 0.67 %>" x2="300" y2="<%= tlPad + (tlH - tlPad * 2) * 0.67 %>" stroke="var(--UC-BORDER-WEAK)" stroke-width="0.5" stroke-dasharray="2 2"></line>
+                <line x1="0" y1="<%= tlH - tlPad %>" x2="300" y2="<%= tlH - tlPad %>" stroke="var(--UC-BORDER-WEAK)" stroke-width="0.5"></line>
+
+                <!-- Spline area fill -->
+                <path d="<%= tlAreaSmooth %>" fill="url(#<%= gradId %>)"></path>
+
+                <!-- Spline line -->
+                <path class="admin-trendline__line" d="<%= tlLineSmooth %>" vector-effect="non-scaling-stroke"></path>
+                
+                <!-- Vertical guide line (crosshair) -->
+                <line class="admin-trendline__guide" x1="0" y1="0" x2="0" y2="88" stroke="var(--UC-BORDER-STRONG)" stroke-width="0.75" stroke-dasharray="2 2" style="opacity: 0; pointer-events: none; transition: opacity 0.1s var(--UC-EASE-OUT);"></line>
+
+                <!-- Permanent dots (always visible, highlight on active) -->
+                <g class="admin-trendline__dots">
+                    <% tlPoints.forEach(p => { %>
+                        <circle cx="<%= p.x.toFixed(1) %>" cy="<%= p.y.toFixed(1) %>" r="2.5" class="admin-trendline__dot" fill="var(--tl-color)" stroke="var(--UC-BG-CARD)" stroke-width="1" style="transform-origin: <%= p.x.toFixed(1) %>px <%= p.y.toFixed(1) %>px; opacity: 0.55; transition: opacity 0.15s var(--UC-EASE-OUT), transform 0.15s var(--UC-EASE-OUT), r 0.15s var(--UC-EASE-OUT);"></circle>
+                    <% }) %>
+                </g>
+
+                <!-- Interactive Hover Targets centered exactly on the dots -->
+                <g class="admin-trendline__hover-targets">
+                    <% tlPoints.forEach((p, i) => { %>
+                        <circle class="admin-trendline__hover-target" 
+                                cx="<%= p.x.toFixed(1) %>" 
+                                cy="<%= p.y.toFixed(1) %>" 
+                                r="14" 
+                                fill="transparent" 
+                                style="cursor: pointer;"
+                                data-index="<%= i %>"
+                                data-value="<%= p.total %>"
+                                data-label="Week <%= trendline.formatLabel(p.weekStart) %>"
+                                data-x="<%= p.x.toFixed(1) %>"
+                                data-y="<%= p.y.toFixed(1) %>">
+                        </circle>
+                    <% }) %>
+                </g>
+            </svg>
+
+            <!-- Absolute positioned premium tooltip bubble inside relative plot box -->
+            <div class="admin-trendline__tooltip" style="position: absolute; transform: translate(-50%, -115%) scale(0.95); opacity: 0; pointer-events: none; transition: opacity 0.12s var(--UC-EASE-OUT), transform 0.12s var(--UC-EASE-OUT), left 0.1s linear, top 0.1s linear; z-index: 10; background: var(--UC-BG-ELEVATED); border: 0.5px solid var(--UC-BORDER-STRONG); padding: 0.4rem 0.6rem; border-radius: var(--UC-RADIUS-SM); box-shadow: var(--UC-SHADOW-SM); min-width: 110px;">
+                <div class="admin-trendline__tooltip-header uc-temporal-meta" style="font-size: 0.65rem; color: var(--UC-TEXT-MUTED); margin-bottom: 0.15rem; text-transform: uppercase;"></div>
+                <div class="admin-trendline__tooltip-body d-flex align-items-center gap-2">
+                    <span class="admin-trendline__tooltip-indicator" style="width: 7px; height: 7px; border-radius: 50%; background: var(--tl-color); display: inline-block; box-shadow: 0 0 0 2.5px var(--UC-BG-ELEVATED), 0 0 0 4px color-mix(in srgb, var(--tl-color) 40%, transparent);"></span>
+                    <span class="admin-trendline__tooltip-value fw-bold uc-temporal" style="font-size: 0.85rem; color: var(--UC-TEXT-MAIN);"></span>
+                </div>
+            </div>
+            
+        </div>
     </div>
-    <div class="admin-trendline__labels">
-        <time class="uc-temporal" datetime="<%= new Date(tlFirst.weekStart).toISOString() %>"><%= trendline.formatLabel(tlFirst.weekStart) %></time>
-        <time class="uc-temporal" datetime="<%= new Date(tlLast.weekStart).toISOString() %>"><%= trendline.formatLabel(tlLast.weekStart) %></time>
+
+    <!-- X-axis Labels Row (aligned with the plot container via padding offset) -->
+    <div style="display: flex; gap: var(--UC-SPACE-3); align-items: center;">
+        <div style="width: 24px; flex: 0 0 auto;"></div> <!-- Matches Y-axis width -->
+        <div class="admin-trendline__labels" style="flex: 1; position: relative; height: 1.25rem;">
+            <% tlPoints.forEach((p, i) => { %>
+                <time class="uc-temporal" datetime="<%= new Date(p.weekStart).toISOString() %>" style="position: absolute; left: <%= (p.x / tlW * 100).toFixed(1) %>%; transform: translateX(-50%); font-size: 0.6rem; white-space: nowrap;">
+                    <%= trendline.formatLabel(p.weekStart) %>
+                </time>
+            <% }) %>
+        </div>
     </div>
+
 </div>

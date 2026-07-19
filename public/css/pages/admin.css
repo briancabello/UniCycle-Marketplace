@@ -512,6 +512,26 @@
     font-size: 0.62rem;
 }
 
+.admin-trendline__dot.is-active {
+    opacity: 1 !important;
+    fill: var(--UC-BG-CARD) !important;
+    stroke: var(--tl-color) !important;
+    stroke-width: 2.2px !important;
+    r: 4.5 !important;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
+}
+
+.admin-trendline__tooltip.is-visible {
+    opacity: 1 !important;
+    transform: translate(-50%, -115%) scale(1) !important;
+}
+
+@media (max-width: 575.98px) {
+    .admin-trendline__labels time:nth-child(even) {
+        display: none;
+    }
+}
+
 /* ---------- Admin dashboard — recent activity feeds ----------
    Reuses the moderation-panel recipe (card wrapper + bordered head + list rows
    with top-border dividers and a subtle hover). */

@@ -191,8 +191,14 @@ export const createDashboardUseCases = ({
             // counts come from res.locals via authMiddleware). Reference/growth
             // metrics now live on Analytics, so we only fetch what this view renders:
             // the pending queue, the 30-day moderation split, the activity feeds, and open cases.
-            const pendingListings = await marketplaceReadRepository.getPendingListings();
-            const [moderation, recentListings, recentUsers, allCases] = await Promise.all([
+            const [
+                pendingListings,
+                moderation,
+                recentListings,
+                recentUsers,
+                allCases
+            ] = await Promise.all([
+                marketplaceReadRepository.getPendingListings(),
                 marketplaceReadRepository.getModerationSummary(30),
                 marketplaceReadRepository.getRecentListings(5),
                 userRepository.getRecentUsers(5),
