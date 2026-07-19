@@ -1,8 +1,9 @@
 :root {
-    --landing-section-y: clamp(5rem, 7vw, 7rem);
-    --landing-section-y-compact: clamp(4rem, 6vw, 5.5rem);
+    --landing-section-y: clamp(3.5rem, 5vw, 5rem);
+    --landing-section-y-compact: clamp(2.5rem, 4vw, 3.5rem);
     --hero-section-y: var(--landing-section-y-compact);
     --hero-content-gap: clamp(2.35rem, 4.5vw, 4rem);
+    --landing-content-gap: var(--UC-SPACE-7);
 }
 
 .landing-shell {
@@ -426,6 +427,10 @@
     background: color-mix(in srgb, var(--UC-ASH-GREY) 42%, transparent);
 }
 
+.board-section--categories {
+    padding-bottom: 0;
+}
+
 .board-header {
     display: grid;
     grid-template-columns: 6rem minmax(0, 1fr) auto;
@@ -467,11 +472,11 @@
 .listing-board {
     position: relative;
     min-height: 40rem;
-    margin-top: 3.2rem;
+    margin-top: var(--landing-content-gap);
 }
 
 .category-board {
-    margin-top: 3.2rem;
+    margin-top: var(--landing-content-gap);
 }
 
 .landing-category-empty,
@@ -480,7 +485,7 @@
     justify-items: center;
     gap: var(--UC-SPACE-2);
     min-height: 12rem;
-    margin-top: 3.2rem;
+    margin-top: var(--landing-content-gap);
     border: 0.5px solid var(--UC-BORDER);
     background: color-mix(in srgb, var(--UC-BG-CARD) 72%, transparent);
     padding: var(--UC-SPACE-6);
@@ -579,7 +584,7 @@
     overflow: hidden;
     background: var(--UC-GRAPHITE);
     color: #f8f8f3;
-    padding: var(--landing-section-y) 0 var(--landing-section-y-compact);
+    padding: var(--landing-section-y) 0;
 }
 
 .board-header--dark {
@@ -601,7 +606,7 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 1.5rem;
     align-items: end;
-    margin-top: 2.2rem;
+    margin-top: var(--landing-content-gap);
 }
 
 .steps-grid article {
@@ -710,7 +715,7 @@
 .cta-board {
     position: relative;
     overflow: hidden;
-    padding: clamp(5.5rem, 8vw, 8rem) 0 clamp(6.5rem, 9vw, 9rem);
+    padding: var(--landing-section-y) 0 var(--landing-section-y-compact);
 }
 
 .cta-board::before,
