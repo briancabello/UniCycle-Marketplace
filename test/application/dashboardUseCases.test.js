@@ -2,13 +2,19 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createDashboardUseCases } from '../../src/application/dashboard/dashboardUseCases.js';
 
-test('admin dashboard returns the moderation queue, recent activity, and dashboard title', async () => {
+test('admin dashboard returns the moderation queue, recent activity, open cases, and dashboard title', async () => {
     const useCases = createDashboardUseCases({
         userRepository: {
             getRecentUsers: async (limit) => [{ id: 1, firstName: 'Alice', lastName: 'Smith', createdAt: new Date() }]
         },
         favoriteRepository: {},
         messagingRepository: {},
+        caseRepository: {
+            listForAdmin: async (filters) => [
+                { id: 101, caseReference: 'UC-2026-000101', caseType: 'report', internalStatus: 'new', suggestedPriority: 'high', subject: 'Spam listing', createdAt: new Date() },
+                { id: 102, caseReference: 'UC-2026-000102', caseType: 'support', internalStatus: 'resolved', suggestedPriority: 'normal', subject: 'Forgot password', createdAt: new Date(), resolvedAt: new Date() }
+            ]
+        },
         marketplaceReadRepository: {
             getPendingListings: async () => [{ id: 8, status: 'Pending', createdAt: new Date() }],
             getModerationSummary: async () => ({ approved: 25, rejected: 1 }),
@@ -25,9 +31,14 @@ test('admin dashboard returns the moderation queue, recent activity, and dashboa
     assert.equal(result.value.data.recentListings.length, 1);
     assert.equal(result.value.data.recentUsers.length, 1);
     assert.equal(result.value.data.newApprovalsThisWeek, 1);
+    assert.equal(result.value.data.openCases.length, 1);
+    assert.equal(result.value.data.openCases[0].id, 101); // 102 is resolved and should be filtered out
     assert.deepEqual(result.value.data.pulse, {
         approved: 25,
         rejected: 1
+    });
+    assert.deepEqual(result.value.data.casesPulse, {
+        resolved: 1
     });
 });
 

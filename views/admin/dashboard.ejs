@@ -31,112 +31,199 @@
     <% }) %>
 </div>
 
-<!-- Moderation Queue -->
-<section class="admin-dashboard-moderation" aria-labelledby="adminModerationQueueTitle">
-    <header class="admin-dashboard-moderation-head">
-        <div>
-            <h2 id="adminModerationQueueTitle">Moderation Queue</h2>
-            <p>Review new listings and edit requests.</p>
-        </div>
-        <a href="/admin/approvals" class="board-link">View all</a>
-    </header>
+<!-- Operations Grid: Moderation Queue next to Open Cases -->
+<div class="admin-activity-grid">
+    <!-- Moderation Queue -->
+    <section class="admin-dashboard-moderation" aria-labelledby="adminModerationQueueTitle">
+        <header class="admin-dashboard-moderation-head">
+            <div>
+                <h2 id="adminModerationQueueTitle">Moderation Queue</h2>
+                <p>Review new listings and edit requests.</p>
+            </div>
+            <a href="/admin/approvals" class="board-link">View all</a>
+        </header>
 
-    <% if (queue.length > 0) { %>
-        <div class="admin-queue">
-            <div class="list-group list-group-flush">
-                <% queue.forEach(item => { %>
-                    <% const isEditRequest = item.pendingStatus === 'Pending Review' && item.status === 'Active'; %>
-                    <div class="list-group-item d-flex align-items-center gap-3">
-                        <%
-                            const adminQueueImg = isEditRequest && item.pendingImages && item.pendingImages[0]
-                                ? item.pendingImages[0].path
-                                : (item.images && item.images[0] ? item.images[0].path : null);
-                        %>
-                        <span class="listing-thumb--queue-wrap <%= adminQueueImg ? '' : 'is-empty' %>">
-                            <span class="listing-thumb--queue-fallback" aria-hidden="true"><i class="bi bi-image" aria-hidden="true"></i></span>
-                            <% if (adminQueueImg) { %>
-                                <img src="<%= adminQueueImg %>"
-                                     class="listing-thumb listing-thumb--queue"
-                                     alt="<%= item.pendingTitle || item.title %>"
-                                     onerror="this.closest('.listing-thumb--queue-wrap').classList.add('is-empty');">
-                            <% } %>
-                        </span>
-
-                        <div class="admin-queue-copy">
-                            <div class="admin-queue-item-head">
-                                <h3 class="admin-queue-item-title"><%= item.pendingTitle || item.title %></h3>
-                                <% if (isEditRequest) { %>
-                                    <span class="status-chip badge-soft-info">Edit</span>
-                                <% } else { %>
-                                    <span class="status-chip status-pending">New</span>
+        <% if (queue.length > 0) { %>
+            <div class="admin-queue">
+                <div class="list-group list-group-flush">
+                    <% queue.forEach(item => { %>
+                        <% const isEditRequest = item.pendingStatus === 'Pending Review' && item.status === 'Active'; %>
+                        <div class="list-group-item d-flex align-items-center gap-3">
+                            <%
+                                const adminQueueImg = isEditRequest && item.pendingImages && item.pendingImages[0]
+                                    ? item.pendingImages[0].path
+                                    : (item.images && item.images[0] ? item.images[0].path : null);
+                            %>
+                            <span class="listing-thumb--queue-wrap <%= adminQueueImg ? '' : 'is-empty' %>">
+                                <span class="listing-thumb--queue-fallback" aria-hidden="true"><i class="bi bi-image" aria-hidden="true"></i></span>
+                                <% if (adminQueueImg) { %>
+                                    <img src="<%= adminQueueImg %>"
+                                         class="listing-thumb listing-thumb--queue"
+                                         alt="<%= item.pendingTitle || item.title %>"
+                                         onerror="this.closest('.listing-thumb--queue-wrap').classList.add('is-empty');">
                                 <% } %>
+                            </span>
+
+                            <div class="admin-queue-copy">
+                                <div class="admin-queue-item-head">
+                                    <h3 class="admin-queue-item-title"><%= item.pendingTitle || item.title %></h3>
+                                    <% if (isEditRequest) { %>
+                                        <span class="status-chip badge-soft-info">Edit</span>
+                                    <% } else { %>
+                                        <span class="status-chip status-pending">New</span>
+                                    <% } %>
+                                </div>
+                                <p class="text-muted small mb-0 text-truncate">
+                                    <%= item.owner ? item.owner.firstName + ' ' + item.owner.lastName : 'Unknown' %>
+                                    <span class="mx-1">&bull;</span>
+                                    <span class="price-mark">$<%= item.pendingPrice && item.pendingPrice.asking ? item.pendingPrice.asking : item.price.asking %></span>
+                                </p>
                             </div>
-                            <p class="text-muted small mb-0 text-truncate">
-                                <%= item.owner ? item.owner.firstName + ' ' + item.owner.lastName : 'Unknown' %>
-                                <span class="mx-1">&bull;</span>
-                                <span class="price-mark">$<%= item.pendingPrice && item.pendingPrice.asking ? item.pendingPrice.asking : item.price.asking %></span>
-                            </p>
-                        </div>
 
-                        <div class="dropdown flex-shrink-0">
-                            <button type="button" class="btn btn-sm btn-uc-subtle admin-action-toggle"
-                                    data-bs-toggle="dropdown" data-bs-boundary="viewport" aria-expanded="false"
-                                    aria-label="Actions for <%= item.pendingTitle || item.title %>">
-                                <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
-                            </button>
-                            <ul class="dropdown-menu dropdown-menu-end admin-action-menu uc-action-menu">
-                                <li>
-                                    <a class="dropdown-item" href="<%= listingUrl(item) %>" target="_blank" rel="noopener">
-                                        <i class="bi bi-eye" aria-hidden="true"></i><span>Preview</span>
-                                    </a>
-                                </li>
-                                <li>
-                                    <form action="/admin/approve/<%= item._id %>" method="POST">
-                                        <button type="submit" class="dropdown-item">
-                                            <i class="bi bi-check-lg" aria-hidden="true"></i><span>Approve</span>
+                            <div class="dropdown flex-shrink-0">
+                                <button type="button" class="btn btn-sm btn-uc-subtle admin-action-toggle"
+                                        data-bs-toggle="dropdown" data-bs-boundary="viewport" aria-expanded="false"
+                                        aria-label="Actions for <%= item.pendingTitle || item.title %>">
+                                    <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end admin-action-menu uc-action-menu">
+                                    <li>
+                                        <a class="dropdown-item" href="<%= listingUrl(item) %>" target="_blank" rel="noopener">
+                                            <i class="bi bi-eye" aria-hidden="true"></i><span>Preview</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <form action="/admin/approve/<%= item._id %>" method="POST">
+                                            <button type="submit" class="dropdown-item">
+                                                <i class="bi bi-check-lg" aria-hidden="true"></i><span>Approve</span>
+                                            </button>
+                                        </form>
+                                    </li>
+                                    <li>
+                                        <button type="button" class="dropdown-item text-danger"
+                                                data-bs-toggle="modal" data-bs-target="#rejectModal<%= item._id %>">
+                                            <i class="bi bi-x-lg" aria-hidden="true"></i><span>Reject</span>
                                         </button>
-                                    </form>
-                                </li>
-                                <li>
-                                    <button type="button" class="dropdown-item text-danger"
-                                            data-bs-toggle="modal" data-bs-target="#rejectModal<%= item._id %>">
-                                        <i class="bi bi-x-lg" aria-hidden="true"></i><span>Reject</span>
-                                    </button>
-                                </li>
-                            </ul>
+                                    </li>
+                                </ul>
+                            </div>
                         </div>
-                    </div>
 
-                    <%- include('../partials/reject-modal', {
-                        modalId: item._id,
-                        action: '/admin/reject/' + item._id,
-                        heading: isEditRequest ? 'Reject modification' : 'Reject listing',
-                        rejectLabel: isEditRequest ? 'modification' : 'listing'
-                    }) %>
-                <% }) %>
+                        <%- include('../partials/reject-modal', {
+                            modalId: item._id,
+                            action: '/admin/reject/' + item._id,
+                            heading: isEditRequest ? 'Reject modification' : 'Reject listing',
+                            rejectLabel: isEditRequest ? 'modification' : 'listing'
+                        }) %>
+                    <% }) %>
+                </div>
             </div>
-        </div>
-    <% } else { %>
-        <div class="admin-empty admin-dashboard-moderation-empty">
-            <div class="admin-empty-icon">
-                <i class="bi bi-check2-circle" aria-hidden="true"></i>
+        <% } else { %>
+            <div class="admin-empty admin-dashboard-moderation-empty">
+                <div class="admin-empty-icon">
+                    <i class="bi bi-check2-circle" aria-hidden="true"></i>
+                </div>
+                <h2>You're all caught up</h2>
+                <p>New submissions and edit requests will land here for review.</p>
+                <a href="/dashboard" class="btn btn-uc-subtle px-4">
+                    <i class="bi bi-arrow-clockwise me-2" aria-hidden="true"></i>Refresh Queue
+                </a>
             </div>
-            <h2>You're all caught up</h2>
-            <p>New submissions and edit requests will land here for review.</p>
-            <a href="/dashboard" class="btn btn-uc-subtle px-4">
-                <i class="bi bi-arrow-clockwise me-2" aria-hidden="true"></i>Refresh Queue
-            </a>
-        </div>
-    <% } %>
+        <% } %>
 
-    <!-- Moderation throughput stays unique to this panel; weekly marketplace
-         totals already live in the KPI row. -->
-    <footer class="admin-pulse-mod" aria-label="Moderation outcomes for the last 30 days">
-        <span class="admin-pulse-mod-item"><span class="admin-dot admin-dot--ok"></span><%= pulse.approved %> approved</span>
-        <span class="admin-pulse-mod-item"><span class="admin-dot admin-dot--bad"></span><%= pulse.rejected %> rejected</span>
-        <span class="admin-pulse-mod-note uc-temporal-meta">Last 30 days</span>
-    </footer>
-</section>
+        <footer class="admin-pulse-mod" aria-label="Moderation outcomes for the last 30 days">
+            <span class="admin-pulse-mod-item"><span class="admin-dot admin-dot--ok"></span><%= pulse.approved %> approved</span>
+            <span class="admin-pulse-mod-item"><span class="admin-dot admin-dot--bad"></span><%= pulse.rejected %> rejected</span>
+            <span class="admin-pulse-mod-note uc-temporal-meta">Last 30 days</span>
+        </footer>
+    </section>
+
+    <!-- Open Cases Queue -->
+    <section class="admin-dashboard-moderation" aria-labelledby="adminRecentCasesTitle">
+        <header class="admin-dashboard-moderation-head">
+            <div>
+                <h2 id="adminRecentCasesTitle">Open Cases</h2>
+                <p>Actionable reports, appeals, and support tickets.</p>
+            </div>
+            <a href="/admin/reports" class="board-link">View all</a>
+        </header>
+
+        <% if (openCases.length > 0) { %>
+            <div class="admin-queue">
+                <div class="list-group list-group-flush">
+                    <% openCases.forEach(c => { %>
+                        <% 
+                            let queueName = 'support';
+                            if (c.caseType === 'report') queueName = 'reports';
+                            else if (c.caseType === 'appeal') queueName = 'appeals';
+                            const caseUrl = `/admin/${queueName}/${c.id}`;
+                            const priority = c.finalPriority || c.suggestedPriority || 'normal';
+                        %>
+                        <div class="list-group-item d-flex align-items-center gap-3">
+                            <span class="listing-thumb--queue-wrap is-empty">
+                                <span class="listing-thumb--queue-fallback" aria-hidden="true">
+                                    <i class="bi <%= c.caseType === 'report' ? 'bi-flag' : (c.caseType === 'appeal' ? 'bi-shield-exclamation' : 'bi-life-preserver') %>" aria-hidden="true"></i>
+                                </span>
+                            </span>
+
+                            <div class="admin-queue-copy">
+                                <div class="admin-queue-item-head">
+                                    <h3 class="admin-queue-item-title">
+                                        <a href="<%= caseUrl %>" class="text-decoration-none text-reset"><%= c.subject || 'No Subject' %></a>
+                                    </h3>
+                                    <span class="status-chip text-capitalize
+                                        <%= priority === 'urgent' ? 'status-rejected' : '' %>
+                                        <%= priority === 'high' ? 'status-pending' : '' %>
+                                        <%= priority === 'normal' ? 'status-active' : '' %>
+                                        <%= priority === 'low' ? 'status-inactive' : '' %>">
+                                        <%= priority %>
+                                    </span>
+                                </div>
+                                <p class="text-muted small mb-0 text-truncate">
+                                    <span class="uc-temporal font-monospace text-uppercase small"><%= c.caseReference %></span>
+                                    <span class="mx-1">&bull;</span>
+                                    <span class="text-capitalize"><%= c.caseType.replace('_', ' ') %></span>
+                                </p>
+                            </div>
+
+                            <div class="dropdown flex-shrink-0">
+                                <button type="button" class="btn btn-sm btn-uc-subtle admin-action-toggle"
+                                        data-bs-toggle="dropdown" data-bs-boundary="viewport" aria-expanded="false"
+                                        aria-label="Actions for <%= c.caseReference %>">
+                                    <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end admin-action-menu uc-action-menu">
+                                    <li>
+                                        <a class="dropdown-item" href="<%= caseUrl %>">
+                                            <i class="bi bi-eye" aria-hidden="true"></i><span>Review Case</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    <% }) %>
+                </div>
+            </div>
+        <% } else { %>
+            <div class="admin-empty admin-dashboard-moderation-empty">
+                <div class="admin-empty-icon">
+                    <i class="bi bi-check2-circle" aria-hidden="true"></i>
+                </div>
+                <h2>All cases clear</h2>
+                <p>New reports, appeals, and support will land here for review.</p>
+                <a href="/dashboard" class="btn btn-uc-subtle px-4">
+                    <i class="bi bi-arrow-clockwise me-2" aria-hidden="true"></i>Refresh Queue
+                </a>
+            </div>
+        <% } %>
+
+
+        <footer class="admin-pulse-mod" aria-label="Cases resolved in the last 30 days">
+            <span class="admin-pulse-mod-item"><span class="admin-dot admin-dot--ok"></span><%= casesPulse.resolved %> resolved</span>
+            <span class="admin-pulse-mod-note uc-temporal-meta">Last 30 days</span>
+        </footer>
+    </section>
+</div>
 
 <!-- Recent activity: glanceable "what just happened" feeds. Deeper trends and
      health KPIs live on the Analytics page. -->

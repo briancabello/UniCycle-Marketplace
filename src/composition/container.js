@@ -99,7 +99,8 @@ export const createContainer = () => {
         userRepository,
         marketplaceReadRepository,
         favoriteRepository,
-        messagingRepository
+        messagingRepository,
+        caseRepository
     });
     const homeUseCases = createHomeUseCases({
         marketplaceReadRepository,

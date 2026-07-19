@@ -182,6 +182,7 @@ export const createDashboardUseCases = ({
     marketplaceReadRepository,
     favoriteRepository,
     messagingRepository,
+    caseRepository,
     clock = () => new Date()
 }) => ({
     async getDashboard(currentUser) {
@@ -189,13 +190,18 @@ export const createDashboardUseCases = ({
             // The dashboard leads with the moderation queue + task-led KPIs (queue
             // counts come from res.locals via authMiddleware). Reference/growth
             // metrics now live on Analytics, so we only fetch what this view renders:
-            // the pending queue, the 30-day moderation split, and the activity feeds.
+            // the pending queue, the 30-day moderation split, the activity feeds, and open cases.
             const pendingListings = await marketplaceReadRepository.getPendingListings();
-            const [moderation, recentListings, recentUsers] = await Promise.all([
+            const [moderation, recentListings, recentUsers, allCases] = await Promise.all([
                 marketplaceReadRepository.getModerationSummary(30),
                 marketplaceReadRepository.getRecentListings(5),
-                userRepository.getRecentUsers(5)
+                userRepository.getRecentUsers(5),
+                caseRepository ? caseRepository.listForAdmin({}) : []
             ]);
+
+            const openCases = allCases.filter(c =>
+                !['resolved', 'closed', 'withdrawn'].includes(c.internalStatus)
+            ).slice(0, 5);
 
             // Approvals inflow this week — derived from the already-loaded queue, so
             // no extra query. (Report/appeal/support inflow comes from res.locals.)
@@ -203,6 +209,13 @@ export const createDashboardUseCases = ({
             const newApprovalsThisWeek = pendingListings.filter(
                 (listing) => listing.createdAt && new Date(listing.createdAt) >= weekAgo
             ).length;
+
+            const thirtyDaysAgo = new Date(clock().getTime() - 30 * 24 * 60 * 60 * 1000);
+            const casesResolvedLast30Days = allCases.filter(c => {
+                if (!['resolved', 'closed', 'withdrawn'].includes(c.internalStatus)) return false;
+                const resolutionDate = c.resolvedAt || c.closedAt || c.updatedAt;
+                return resolutionDate && new Date(resolutionDate) >= thirtyDaysAgo;
+            }).length;
 
             return ok({
                 view: 'admin/dashboard',
@@ -212,9 +225,13 @@ export const createDashboardUseCases = ({
                     recentListings,
                     recentUsers,
                     newApprovalsThisWeek,
+                    openCases,
                     pulse: {
                         approved: moderation.approved,
                         rejected: moderation.rejected
+                    },
+                    casesPulse: {
+                        resolved: casesResolvedLast30Days
                     }
                 }
             });

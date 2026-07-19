@@ -267,8 +267,13 @@
     gap: 1rem;
 }
 
+.admin-metric-grid--trends {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
 @media (max-width: 991.98px) {
     .admin-metric-grid { grid-template-columns: 1fr; }
+    .admin-metric-grid--trends { grid-template-columns: 1fr; }
 }
 
 .admin-metric-card {

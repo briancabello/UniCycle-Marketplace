@@ -9,6 +9,9 @@
         const d = new Date(weekStart);
         return `${d.getMonth() + 1}/${d.getDate()}`;
     };
+
+    const latestWeeklySignups = trends.weeklySignups.length > 0 ? trends.weeklySignups[trends.weeklySignups.length - 1].total : 0;
+    const latestWeeklyListings = trends.weeklyNewListings.length > 0 ? trends.weeklyNewListings[trends.weeklyNewListings.length - 1].total : 0;
 %>
 
 <!-- Visible page title comes from the portal-header breadcrumb (title = "Analytics").
@@ -17,8 +20,46 @@
 
 <div class="admin-metrics-flow">
 
-    <!-- Headline KPIs: derived marketplace-health metrics (no raw counts here —
-         those live in the breakdown cards below and on the dashboard). -->
+    <!-- Volume KPIs: raw marketplace-health counts -->
+    <div class="stat-card-grid">
+        <%- include('../partials/admin-stat-card', { card: {
+            href: '/admin/users',
+            icon: 'bi-people',
+            value: num(stats.users.total),
+            label: 'Total Users',
+            variant: 'neutral',
+            delta: latestWeeklySignups > 0 ? `+${latestWeeklySignups} this week` : 'No new this week',
+            deltaTone: 'neutral'
+        } }) %>
+
+        <%- include('../partials/admin-stat-card', { card: {
+            href: '/listings',
+            icon: 'bi-grid',
+            value: num(stats.listings.active),
+            label: 'Active Listings',
+            variant: 'neutral'
+        } }) %>
+
+        <%- include('../partials/admin-stat-card', { card: {
+            href: '/admin/stats',
+            icon: 'bi-bag-check',
+            value: num(stats.listings.sold),
+            label: 'Items Sold',
+            variant: 'neutral'
+        } }) %>
+
+        <%- include('../partials/admin-stat-card', { card: {
+            href: '/admin/stats',
+            icon: 'bi-collection',
+            value: num(stats.listings.total),
+            label: 'Total Listings',
+            variant: 'neutral',
+            delta: latestWeeklyListings > 0 ? `+${latestWeeklyListings} this week` : 'No new this week',
+            deltaTone: 'neutral'
+        } }) %>
+    </div>
+
+    <!-- Headline KPIs: derived marketplace-health performance rates -->
     <div class="stat-card-grid">
         <%- include('../partials/admin-stat-card', { card: {
             icon: 'bi-graph-up-arrow',
@@ -104,40 +145,7 @@
         </article>
     </div>
 
-    <!-- Trust & Support operations -->
-    <section class="admin-metric-card" aria-labelledby="trust-operations-title">
-        <div class="admin-metric-card__head admin-metric-card__head--split">
-            <div>
-                <h3 id="trust-operations-title" class="admin-metric-card__title">Trust &amp; Support operations</h3>
-                <p class="admin-metric-card__subtitle">Privacy-safe service and workload signals. No public reliability scores.</p>
-            </div>
-            <a href="/admin/reports" class="board-link">Open reports queue</a>
-        </div>
-        <div class="admin-metric-card__stats admin-metric-card__stats--wide">
-            <div class="admin-metric-card__stat">
-                <span class="admin-metric-card__value"><%= stats.trustSupport.open %></span>
-                <span class="admin-metric-card__label">Open cases</span>
-            </div>
-            <div class="admin-metric-card__stat">
-                <span class="admin-metric-card__value"><%= stats.trustSupport.openReports %></span>
-                <span class="admin-metric-card__label">Reports</span>
-            </div>
-            <div class="admin-metric-card__stat">
-                <span class="admin-metric-card__value"><%= stats.trustSupport.openAppeals %></span>
-                <span class="admin-metric-card__label">Appeals</span>
-            </div>
-            <div class="admin-metric-card__stat">
-                <span class="admin-metric-card__value"><%= stats.trustSupport.overdue %></span>
-                <span class="admin-metric-card__label">Overdue</span>
-            </div>
-            <div class="admin-metric-card__stat">
-                <span class="admin-metric-card__value"><%= stats.trustSupport.reversals %></span>
-                <span class="admin-metric-card__label">Reversals</span>
-            </div>
-        </div>
-    </section>
-
-    <!-- Trends (last 8 weeks / 30 days) -->
+    <!-- Trends (last 8 weeks) -->
     <div class="admin-metric-grid admin-metric-grid--trends">
         <div class="admin-metric-card">
             <div class="admin-metric-card__head admin-metric-card__head--split">
@@ -170,26 +178,6 @@
                 } }) %>
             <% } else { %>
                 <p class="admin-metric-card__note mb-0">No new listings in the last 8 weeks.</p>
-            <% } %>
-        </div>
-
-        <div class="admin-metric-card">
-            <div class="admin-metric-card__head admin-metric-card__head--split">
-                <h3 class="admin-metric-card__title">Moderation</h3>
-                <span class="admin-metric-card__meta uc-temporal">30 days</span>
-            </div>
-            <% const totalModerated = trends.moderation.approved + trends.moderation.rejected; %>
-            <% if (totalModerated > 0) { %>
-                <%- include('../partials/admin-donut', { donut: {
-                    centerLabel: 'Decisions',
-                    ariaLabel: `Moderation decisions in the last 30 days: ${trends.moderation.approved} approved, ${trends.moderation.rejected} rejected.`,
-                    segments: [
-                        { label: 'Approved', value: trends.moderation.approved, color: 'var(--UC-SUCCESS)' },
-                        { label: 'Rejected', value: trends.moderation.rejected, color: 'var(--UC-DANGER)' }
-                    ]
-                } }) %>
-            <% } else { %>
-                <p class="admin-metric-card__note mb-0">No moderation decisions in the last 30 days.</p>
             <% } %>
         </div>
     </div>
