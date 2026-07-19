@@ -190,7 +190,7 @@ export const createAdminController = ({ adminUseCases }) => ({
         try {
             const result = await adminUseCases.getStats();
             res.render('admin/stats', {
-                title: 'System Statistics',
+                title: 'Analytics',
                 stats: result.value.stats,
                 trends: result.value.trends,
                 kpis: result.value.kpis,

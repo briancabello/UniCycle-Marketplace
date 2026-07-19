@@ -12,12 +12,9 @@
     const maxOf = (series) => Math.max(1, ...series.map(w => w.total));
 %>
 
-<div class="uc-page-header">
-    <div>
-        <h2 class="fw-bold mb-0">Analytics</h2>
-        <p class="text-muted small mb-0">Marketplace health, growth trends, and trust operations.</p>
-    </div>
-</div>
+<!-- Visible page title comes from the portal-header breadcrumb (title = "Analytics").
+     Match the other admin pages: a visually-hidden h1, no duplicate in-page header. -->
+<h1 class="visually-hidden">Analytics</h1>
 
 <div class="admin-metrics-flow">
 
@@ -106,7 +103,7 @@
             </div>
             <div class="admin-metric-card__foot admin-metric-card__foot--chips">
                 <span class="status-chip status-inactive">Drafts: <%= stats.listings.drafts %></span>
-                <span class="status-chip status-active">Total: <%= stats.listings.total %></span>
+                <span class="status-chip status-neutral">Total: <%= stats.listings.total %></span>
             </div>
         </article>
 
@@ -159,10 +156,6 @@
             <div class="admin-metric-card__stat">
                 <span class="admin-metric-card__value"><%= stats.trustSupport.overdue %></span>
                 <span class="admin-metric-card__label">Overdue</span>
-            </div>
-            <div class="admin-metric-card__stat">
-                <span class="admin-metric-card__value uc-temporal"><%= mins(stats.trustSupport.averageFirstResponseMinutes) %></span>
-                <span class="admin-metric-card__label">Avg first reply</span>
             </div>
             <div class="admin-metric-card__stat">
                 <span class="admin-metric-card__value"><%= stats.trustSupport.reversals %></span>
@@ -230,9 +223,6 @@
                         <span class="status-chip status-rejected">Rejected</span>
                     </div>
                 </div>
-                <p class="admin-metric-card__note mb-0">
-                    <%= Math.round((trends.moderation.approved / totalModerated) * 100) %>% approval rate this month.
-                </p>
             <% } else { %>
                 <p class="admin-metric-card__note mb-0">No moderation decisions in the last 30 days.</p>
             <% } %>
