@@ -268,7 +268,8 @@
 .tape-strip {
     position: absolute;
     top: -0.65rem;
-    left: 10%;
+    left: 50%;
+    transform: translateX(-50%);
     width: 4.6rem;
     height: 1.05rem;
     border-left: 1px dashed color-mix(in srgb, var(--UC-GRAPHITE) 35%, transparent);
@@ -463,10 +464,13 @@
     color: var(--UC-ACCENT);
 }
 
-.category-board,
 .listing-board {
     position: relative;
     min-height: 40rem;
+    margin-top: 3.2rem;
+}
+
+.category-board {
     margin-top: 3.2rem;
 }
 
@@ -498,54 +502,15 @@
 }
 
 .category-polaroid {
-    position: absolute;
-    padding: 0.85rem;
+    position: relative !important;
+    padding: 1.15rem;
+    width: 22rem;
+    max-width: 85vw;
+    flex-shrink: 0;
 }
 
 .category-polaroid .pattern-block {
-    height: 14rem;
-}
-
-.category-polaroid--1 {
-    top: 0;
-    left: 0;
-    width: 31%;
-    transform: rotate(-2.5deg);
-}
-
-.category-polaroid--2 {
-    top: -0.3rem;
-    left: 34%;
-    width: 24%;
-    transform: rotate(1.6deg);
-}
-
-.category-polaroid--3 {
-    top: -1.4rem;
-    right: 0;
-    width: 40%;
-    transform: rotate(3deg);
-}
-
-.category-polaroid--4 {
-    top: 19rem;
-    left: 1%;
-    width: 40%;
-    transform: rotate(-4deg);
-}
-
-.category-polaroid--5 {
-    top: 18rem;
-    left: 44%;
-    width: 24%;
-    transform: rotate(1.4deg);
-}
-
-.category-polaroid--6 {
-    top: 19rem;
-    right: 1%;
-    width: 31%;
-    transform: rotate(-2deg);
+    height: 17.5rem;
 }
 
 .polaroid-row {
@@ -877,4 +842,72 @@
     justify-content: center;
     gap: 0.9rem;
     margin: 0;
+}
+
+/* Category Marquee Animation Styles */
+.category-marquee-container {
+    display: flex;
+    flex-direction: column;
+    gap: var(--UC-SPACE-4);
+    overflow: hidden;
+    padding: var(--UC-SPACE-4) 0;
+    position: relative;
+    width: 100%;
+}
+
+.category-marquee-row {
+    display: flex;
+    width: 100%;
+    overflow: hidden;
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+}
+
+.category-marquee-track {
+    display: flex;
+    gap: 0;
+    width: max-content;
+    /* The row is display:flex; without this the track would be shrunk to the
+       row width, compressing the groups so their (non-shrinking) cards overlap
+       AND throwing off the -50% loop distance. Keep it at its content width. */
+    flex-shrink: 0;
+    will-change: transform;
+}
+
+.category-marquee-group {
+    display: flex;
+    gap: var(--UC-SPACE-5);
+    margin-right: var(--UC-SPACE-5);
+    flex-shrink: 0;
+}
+
+/* Slide marquee animation tracks */
+.category-marquee-row--left .category-marquee-track {
+    animation: marquee-left 45s linear infinite;
+}
+.category-marquee-row--right .category-marquee-track {
+    animation: marquee-right 45s linear infinite;
+}
+
+/* Pause animations on hover for usability */
+.category-marquee-row:hover .category-marquee-track {
+    animation-play-state: paused;
+}
+
+@keyframes marquee-left {
+    0% {
+        transform: translateX(0);
+    }
+    100% {
+        transform: translateX(-50%);
+    }
+}
+
+@keyframes marquee-right {
+    0% {
+        transform: translateX(-50%);
+    }
+    100% {
+        transform: translateX(0);
+    }
 }

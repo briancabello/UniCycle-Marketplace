@@ -36,7 +36,7 @@ test('landing page returns the real listing and category records supplied by the
     assert.equal(result.ok, true);
     assert.equal(result.value.categories, categories);
     assert.equal(result.value.featuredListings, featuredListings);
-    assert.deepEqual(requestedLimits, [['listings', 8], ['categories', 6]]);
+    assert.deepEqual(requestedLimits, [['listings', 8], ['categories', 24]]);
 });
 
 test('landing fallback does not fabricate listing or category records', () => {

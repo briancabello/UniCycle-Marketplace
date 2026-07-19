@@ -2,8 +2,8 @@
 @import url("support-pages.css");
 @import url("marketplace.css");
 @import url("legal-pages.css");
-@import url("landing.css");
+@import url("landing.css?v=2.0.1");
 @import url("landing-footer.css");
 @import url("admin.css");
 @import url("student-pages.css");
-@import url("responsive.css");
+@import url("responsive.css?v=2.0.1");

@@ -3,10 +3,10 @@
 @import url("components/index.css");
 @import url("utilities.css");
 @import url("layout/nav.css");
-@import url("pages/index.css");
+@import url("pages/index.css?v=2.0.1");
 @import url("layout/footer.css");
 @import url("components/forms.css");
 @import url("pages/messaging.css");
 @import url("pages/notifications.css");
 @import url("pages/cases.css");
-@import url("ux-rebuild.css");
+@import url("ux-rebuild.css?v=2.0.1");

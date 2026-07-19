@@ -1,6 +1,6 @@
 <%
     const boardCategories = typeof categories !== 'undefined' && Array.isArray(categories)
-        ? categories.slice(0, 6)
+        ? categories
         : [];
 
     const boardListings = typeof featuredListings !== 'undefined' && Array.isArray(featuredListings)
@@ -33,23 +33,102 @@
 
         <% if (boardCategories.length > 0) { %>
             <div class="category-board">
-                <% boardCategories.forEach((cat, index) => { %>
-                    <a href="/listings?category=<%= cat._id %>" class="paper-card category-polaroid category-polaroid--<%= index + 1 %>">
-                        <span class="tape-strip"></span>
-                        <div class="pattern-block pattern-<%= ['ash', 'blue', 'sun', 'ash', 'blue', 'sun'][index] %>"></div>
-                        <div class="polaroid-row">
-                            <span class="polaroid-icon"><%- lucideIcon(cat.icon || 'tag', '', 18) %></span>
-                            <div>
-                                <small>No. 0<%= index + 1 %></small>
-                                <strong><%= cat.name %></strong>
-                            </div>
-                            <div class="polaroid-count">
-                                <strong><%= cat.listingCount %></strong>
-                                <span><%= cat.listingCount === 1 ? 'Listing' : 'Listings' %></span>
+                <%
+                    const half = Math.ceil(boardCategories.length / 2);
+                    const row1 = boardCategories.slice(0, half);
+                    const row2 = boardCategories.slice(half);
+                %>
+                <div class="category-marquee-container">
+                    <% if (row1.length > 0) { %>
+                        <div class="category-marquee-row category-marquee-row--left">
+                            <div class="category-marquee-track">
+                                <div class="category-marquee-group">
+                                    <% row1.forEach((cat, index) => { %>
+                                        <a href="/listings?category=<%= cat._id %>" class="paper-card category-polaroid">
+                                            <span class="tape-strip"></span>
+                                            <div class="pattern-block pattern-<%= ['ash', 'blue', 'sun'][index % 3] %>"></div>
+                                            <div class="polaroid-row">
+                                                <span class="polaroid-icon"><%- lucideIcon(cat.icon || 'tag', '', 18) %></span>
+                                                <div>
+                                                    <small>No. 0<%= index + 1 %></small>
+                                                    <strong><%= cat.name %></strong>
+                                                </div>
+                                                <div class="polaroid-count">
+                                                    <strong><%= cat.listingCount %></strong>
+                                                    <span><%= cat.listingCount === 1 ? 'Listing' : 'Listings' %></span>
+                                                </div>
+                                            </div>
+                                        </a>
+                                    <% }) %>
+                                </div>
+                                <div class="category-marquee-group" aria-hidden="true">
+                                    <% row1.forEach((cat, index) => { %>
+                                        <a href="/listings?category=<%= cat._id %>" class="paper-card category-polaroid">
+                                            <span class="tape-strip"></span>
+                                            <div class="pattern-block pattern-<%= ['ash', 'blue', 'sun'][index % 3] %>"></div>
+                                            <div class="polaroid-row">
+                                                <span class="polaroid-icon"><%- lucideIcon(cat.icon || 'tag', '', 18) %></span>
+                                                <div>
+                                                    <small>No. 0<%= index + 1 %></small>
+                                                    <strong><%= cat.name %></strong>
+                                                </div>
+                                                <div class="polaroid-count">
+                                                    <strong><%= cat.listingCount %></strong>
+                                                    <span><%= cat.listingCount === 1 ? 'Listing' : 'Listings' %></span>
+                                                </div>
+                                            </div>
+                                        </a>
+                                    <% }) %>
+                                </div>
                             </div>
                         </div>
-                    </a>
-                <% }) %>
+                    <% } %>
+
+                    <% if (row2.length > 0) { %>
+                        <div class="category-marquee-row category-marquee-row--right">
+                            <div class="category-marquee-track">
+                                <div class="category-marquee-group">
+                                    <% row2.forEach((cat, index) => { %>
+                                        <a href="/listings?category=<%= cat._id %>" class="paper-card category-polaroid">
+                                            <span class="tape-strip"></span>
+                                            <div class="pattern-block pattern-<%= ['sun', 'ash', 'blue'][index % 3] %>"></div>
+                                            <div class="polaroid-row">
+                                                <span class="polaroid-icon"><%- lucideIcon(cat.icon || 'tag', '', 18) %></span>
+                                                <div>
+                                                    <small>No. 0<%= index + half + 1 %></small>
+                                                    <strong><%= cat.name %></strong>
+                                                </div>
+                                                <div class="polaroid-count">
+                                                    <strong><%= cat.listingCount %></strong>
+                                                    <span><%= cat.listingCount === 1 ? 'Listing' : 'Listings' %></span>
+                                                </div>
+                                            </div>
+                                        </a>
+                                    <% }) %>
+                                </div>
+                                <div class="category-marquee-group" aria-hidden="true">
+                                    <% row2.forEach((cat, index) => { %>
+                                        <a href="/listings?category=<%= cat._id %>" class="paper-card category-polaroid">
+                                            <span class="tape-strip"></span>
+                                            <div class="pattern-block pattern-<%= ['sun', 'ash', 'blue'][index % 3] %>"></div>
+                                            <div class="polaroid-row">
+                                                <span class="polaroid-icon"><%- lucideIcon(cat.icon || 'tag', '', 18) %></span>
+                                                <div>
+                                                    <small>No. 0<%= index + half + 1 %></small>
+                                                    <strong><%= cat.name %></strong>
+                                                </div>
+                                                <div class="polaroid-count">
+                                                    <strong><%= cat.listingCount %></strong>
+                                                    <span><%= cat.listingCount === 1 ? 'Listing' : 'Listings' %></span>
+                                                </div>
+                                            </div>
+                                        </a>
+                                    <% }) %>
+                                </div>
+                            </div>
+                        </div>
+                    <% } %>
+                </div>
             </div>
         <% } else { %>
             <div class="landing-category-empty" role="status">

@@ -1048,3 +1048,8 @@ small,
 .admin-empty .btn {
     margin-top: 0.25rem;
 }
+
+/* Category Polaroid layout safety override */
+.category-polaroid {
+    position: relative !important;
+}
