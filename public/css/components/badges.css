@@ -97,7 +97,7 @@
 /* Flash banners use the shared card surface with a quiet semantic border and
    icon. The full perimeter keeps status visible without a side-stripe accent. */
 .alert-custom-success,
-.alert-dismissible.alert-danger {
+.alert-custom-danger {
     display: flex;
     align-items: center;
     gap: 0.7rem;
@@ -114,12 +114,13 @@
     border-color: color-mix(in srgb, var(--UC-SUCCESS) 42%, var(--UC-BORDER)) !important;
 }
 
-.alert-dismissible.alert-danger {
+.alert-custom-danger {
     border-color: color-mix(in srgb, var(--UC-DANGER) 42%, var(--UC-BORDER)) !important;
+    background: color-mix(in srgb, var(--UC-DANGER) 12%, var(--UC-BG-CARD)) !important;
 }
 
 .alert-custom-success > .bi,
-.alert-dismissible.alert-danger > .bi {
+.alert-custom-danger > .bi {
     font-size: 1.2rem;
     margin: 0 !important;
     flex-shrink: 0;
@@ -129,7 +130,7 @@
     color: var(--UC-SUCCESS);
 }
 
-.alert-dismissible.alert-danger > .bi {
+.alert-custom-danger > .bi {
     color: var(--UC-DANGER);
 }
 
@@ -138,14 +139,14 @@
    top-right with large padding — making it appear to sit outside the banner. */
 .btn-close-compact,
 .alert-custom-success .btn-close,
-.alert-dismissible.alert-danger .btn-close {
-    position: absolute;
-    top: 50%;
-    right: 0.9rem;
-    bottom: auto;
-    transform: translateY(-50%);
-    padding: 0.5rem;
-    margin: 0;
+.alert-custom-danger .btn-close {
+    position: absolute !important;
+    top: 50% !important;
+    right: 0.9rem !important;
+    bottom: auto !important;
+    transform: translateY(-50%) !important;
+    padding: 0.5rem !important;
+    margin: 0 !important;
 }
 
 /* Replace Bootstrap's blue ring with the shared, visible keyboard focus ring. */
@@ -168,4 +169,22 @@
     background: #486fa8 !important;
     color: #ffffff !important;
     border: none !important;
+}
+
+/* Constrain flash alerts to the same width as the auth panel and center them on all auth pages. */
+.app-main:has(.auth-page) > .alert {
+    width: 100% !important;
+    max-width: 31rem;
+    margin-inline: auto;
+    margin-top: var(--UC-SPACE-4) !important;
+    margin-bottom: 0 !important;
+}
+
+.app-main:has(.auth-page--register) > .alert {
+    max-width: 46rem;
+}
+
+/* Adjust vertical spacing of the auth panel when a flash alert is present. */
+.app-main:has(.auth-page) > .alert ~ .auth-page {
+    padding-top: var(--UC-SPACE-4) !important;
 }

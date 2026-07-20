@@ -25,6 +25,10 @@ export const createCategoryController = ({ categoryUseCases }) => ({
                 title: 'Categories',
                 categories: withCategoryViewModels(result.value.categories),
                 canManageCategories: hasStaffPermission(currentUser, STAFF_PERMISSIONS.MANAGE_CATEGORIES),
+                // Treat the public directory as a landing/public page so it gets the
+                // full-width landing shell + the shared landing footer (admins still
+                // render in the portal layout regardless of this flag).
+                publicPage: true,
                 user: currentUser
             });
         } catch (error) {

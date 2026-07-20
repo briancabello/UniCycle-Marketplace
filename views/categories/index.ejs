@@ -1,62 +1,45 @@
 <% if (canManageCategories) { %>
     <h1 class="visually-hidden">Categories</h1>
-<% } else { %>
-    <div class="uc-page-header">
-        <div>
-            <h1 class="h2 fw-bold mb-0">Browse Categories</h1>
-            <p class="text-muted small mb-0">Explore active marketplace categories.</p>
-        </div>
-    </div>
 <% } %>
 
 <% if (!canManageCategories) { %>
-    
-    <% if (categories.length === 0) { %>
-        <div class="ux-card--empty">
-            <div class="empty-icon">
-                <i class="bi bi-tags" aria-hidden="true"></i>
-            </div>
-            <h5>No categories available yet</h5>
-            <p>Active categories will appear here when they become available.</p>
-            <a href="/listings" class="btn btn-uc-subtle px-4">
-                <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Browse Marketplace
-            </a>
-        </div>
-    <% } %>
+    <section class="category-directory landing-section">
+        <div class="landing-shell">
+            <header class="category-directory-head">
+                <span class="landing-kicker">Campus categories</span>
+                <h1>Browse categories</h1>
+                <p>Explore active marketplace categories and jump straight to what is listed.</p>
+            </header>
 
-    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
-        <% categories.forEach(cat => { %>
-            <div class="col">
-                <a href="/listings?category=<%= cat._id %>" class="text-decoration-none">
-                    <div class="card h-100 category-card hover-lift">
-                        <div class="card-body p-4 d-flex align-items-center">
-                            <div class="icon-box me-3">
-                                <%- lucideIcon(cat.icon || 'tag', '', 26) %>
-                            </div>
-
-                            <div class="flex-grow-1">
-                                <h5 class="fw-bold mb-1 text-dark"><%= cat.name %></h5>
-
-                                <div class="d-flex align-items-center flex-wrap gap-2">
-                                    <span class="badge-pill badge-soft-success">
-                                        <%= cat.listingCount || 0 %> <%= Number(cat.listingCount || 0) === 1 ? 'Listing' : 'Listings' %>
-                                    </span>
+            <% if (categories.length === 0) { %>
+                <div class="category-directory-empty">
+                    <i class="bi bi-tags" aria-hidden="true"></i>
+                    <strong>No categories available yet</strong>
+                    <p>Active categories will appear here when they become available.</p>
+                    <a href="/listings" class="btn btn-uc-subtle px-4">
+                        <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Browse Marketplace
+                    </a>
+                </div>
+            <% } else { %>
+                <div class="category-directory-grid">
+                    <% categories.forEach((cat, index) => { %>
+                        <a href="/listings?category=<%= cat._id %>" class="paper-card category-polaroid">
+                            <span class="tape-strip"></span>
+                            <div class="pattern-block pattern-<%= ['ash', 'blue', 'sun'][index % 3] %>"></div>
+                            <div class="polaroid-row">
+                                <span class="polaroid-icon"><%- lucideIcon(cat.icon || 'tag', '', 18) %></span>
+                                <div class="polaroid-title"><strong><%= cat.name %></strong></div>
+                                <div class="polaroid-count">
+                                    <strong><%= cat.listingCount || 0 %></strong>
+                                    <span><%= Number(cat.listingCount || 0) === 1 ? 'Listing' : 'Listings' %></span>
                                 </div>
                             </div>
-
-                            <div class="arrow-icon opacity-25">
-                                <i class="bi bi-chevron-right fs-4" aria-hidden="true"></i>
-                            </div>
-                        </div>
-
-                        <div class="card-footer bg-transparent border-top-0 pt-0 text-muted small">
-                            <%= cat.description ? cat.description.substring(0, 50) + (cat.description.length > 50 ? '...' : '') : 'Explore items...' %>
-                        </div>
-                    </div>
-                </a>
-            </div>
-        <% }) %>
-    </div>
+                        </a>
+                    <% }) %>
+                </div>
+            <% } %>
+        </div>
+    </section>
 
 <% } else { %>
 

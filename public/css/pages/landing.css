@@ -870,6 +870,66 @@
     margin: 0;
 }
 
+/* Public category directory (/categories) — landing polaroid cards in a grid. */
+.category-directory {
+    padding-block: var(--landing-section-y);
+}
+
+.category-directory-head {
+    margin-bottom: clamp(1.75rem, 3.5vw, 2.75rem);
+}
+
+.category-directory-head h1 {
+    margin: 0.6rem 0 0.5rem;
+    color: var(--UC-TEXT-MAIN);
+    font-family: var(--UC-FONT-DISPLAY);
+    font-size: clamp(2.4rem, 5vw, 4rem);
+    font-weight: 700;
+    line-height: 0.95;
+}
+
+.category-directory-head p {
+    max-width: 44rem;
+    margin: 0;
+    color: var(--UC-TEXT-MUTED);
+    font-size: clamp(1rem, 1.3vw, 1.15rem);
+    line-height: 1.6;
+}
+
+.category-directory-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    gap: var(--UC-SPACE-5);
+}
+
+/* Reuse the landing polaroid card; unlock its fixed marquee width for the grid. */
+.category-directory-grid .category-polaroid {
+    width: auto;
+    max-width: none;
+}
+
+.category-directory-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    padding: clamp(2.5rem, 6vw, 4rem);
+    border: 0.5px dashed var(--UC-BORDER-STRONG);
+    border-radius: var(--UC-RADIUS-SM);
+    color: var(--UC-TEXT-MUTED);
+    text-align: center;
+}
+
+.category-directory-empty i {
+    color: var(--UC-TEXT-SOFT);
+    font-size: 2rem;
+}
+
+.category-directory-empty strong {
+    color: var(--UC-TEXT-MAIN);
+    font-size: 1.2rem;
+}
+
 /* Category Marquee Animation Styles */
 .category-marquee-container {
     display: flex;
