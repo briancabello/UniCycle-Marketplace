@@ -112,9 +112,12 @@
 .auth-label-row a,
 .auth-switch a,
 .auth-terms a {
+    display: inline-flex;
+    align-items: center;
     color: var(--UC-GRAPHITE);
     font-weight: var(--UC-FONT-WEIGHT-SEMIBOLD);
     text-decoration: none;
+    padding-bottom: 3px;
     transition: color 0.18s ease, box-shadow 0.18s ease;
 }
 
