@@ -6,9 +6,9 @@
 
 .info-hero {
     overflow: hidden;
-    /* Compact top padding to bring the landing shell closer to the nav bar consistently. */
-    padding-block-start: clamp(1.25rem, 2.5vw, 2rem);
-    padding-block-end: var(--hero-section-y);
+    /* Match the landing hero exactly (56px top/bottom) so the public pages share
+       one rhythm instead of an oversized hero. */
+    padding-block: var(--hero-section-y);
 }
 
 .info-hero-shell {
