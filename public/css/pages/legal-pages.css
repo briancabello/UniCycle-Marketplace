@@ -6,7 +6,8 @@
 }
 
 .legal-hero {
-    padding-block: var(--hero-section-y);
+    padding-block-start: clamp(1.25rem, 2.5vw, 2rem);
+    padding-block-end: var(--hero-section-y);
 }
 
 .legal-hero .info-hero-copy p {

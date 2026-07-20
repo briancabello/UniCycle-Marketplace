@@ -91,18 +91,6 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .info-strip-inner {
-        grid-template-columns: 1fr;
-    }
-
-    .info-strip-inner div {
-        border-right: 0;
-        border-bottom: 0.5px solid color-mix(in srgb, var(--UC-GRAPHITE) 16%, transparent);
-    }
-
-    .info-strip-inner div:last-child {
-        border-bottom: 0;
-    }
 
     .info-checklist-inner {
         grid-template-columns: 1fr;

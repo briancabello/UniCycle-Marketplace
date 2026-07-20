@@ -1,4 +1,4 @@
-<section class="info-hero landing-section">
+<section class="info-hero legal-hero landing-section">
     <div class="landing-shell info-hero-shell">
         <div class="info-hero-copy">
             <span class="landing-kicker"><%= eyebrow %></span>
@@ -6,10 +6,10 @@
             <p><%= intro %></p>
             <div class="hero-action-row">
                 <a href="/listings" class="btn btn-uc-main hero-primary">Browse listings <i class="bi bi-arrow-right-short" aria-hidden="true"></i></a>
-                <a href="/register" class="hero-text-link"><span class="hero-text-link-label">Start selling <i class="bi bi-arrow-right" aria-hidden="true"></i></span></a>
+                <a href="/register" class="hero-text-link"><span class="hero-text-link-label">Start selling</span></a>
             </div>
         </div>
-        <aside class="info-note-card" aria-label="UniCycle flow">
+        <aside class="info-note-card legal-note-card" aria-label="UniCycle flow">
             <span class="info-note-pin" aria-hidden="true"></span>
             <strong>Dorm clutter &rarr; cash</strong>
             <p>Every workflow points toward one thing: make the exchange clear before anyone meets.</p>
@@ -23,7 +23,7 @@
             <span class="board-index">04</span>
             <div>
                 <span class="landing-kicker">The flow</span>
-                <h2>From post to handoff.</h2>
+                <h2 class="text-md-nowrap">From post to handoff.</h2>
             </div>
             <a href="/listings/create" class="board-link">List an item <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
         </div>
@@ -47,13 +47,5 @@
                 </article>
             <% }) %>
         </div>
-    </div>
-</section>
-
-<section class="info-strip landing-section" aria-label="UniCycle notes">
-    <div class="landing-shell info-strip-inner">
-        <% notes.forEach((note) => { %>
-            <div><i class="bi bi-check2" aria-hidden="true"></i><span><%= note %></span></div>
-        <% }) %>
     </div>
 </section>
