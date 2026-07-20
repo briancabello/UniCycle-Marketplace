@@ -222,14 +222,14 @@
 .support-section-heading h2,
 .support-handoff h2,
 .support-warning-layout h2 {
-    max-width: 15ch;
+    max-width: 40ch;
     margin: var(--UC-SPACE-3) 0 0;
     color: var(--UC-TEXT-MAIN);
     font-family: var(--UC-FONT-DISPLAY);
-    font-size: clamp(2.25rem, 4.8vw, 5rem);
+    font-size: clamp(1.85rem, 3.2vw, 2.75rem);
     font-weight: var(--UC-FONT-WEIGHT-DISPLAY-MAX);
-    letter-spacing: -0.045em;
-    line-height: 0.98;
+    letter-spacing: -0.035em;
+    line-height: 1.05;
 }
 
 .support-text-link {
@@ -255,6 +255,7 @@
     font-size: 0.82rem;
     font-weight: 800;
     letter-spacing: 0.2em;
+    margin-bottom: var(--UC-SPACE-4);
 }
 
 
@@ -384,7 +385,7 @@
     flex-wrap: wrap;
     gap: var(--UC-SPACE-2);
     align-items: center;
-    margin-bottom: clamp(2.5rem, 5vw, 4.5rem);
+    margin-bottom: clamp(1rem, 2vw, 1.5rem);
     color: var(--UC-TEXT-SOFT);
     font-size: var(--UC-TYPE-SUPPORT);
 }
@@ -585,30 +586,27 @@
 
 .support-safety-title-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.12fr) minmax(20rem, 0.46fr);
-    gap: clamp(3rem, 7vw, 7rem);
-    align-items: end;
-}
-
-.support-safety-hero h1 {
-    max-width: 13ch;
-    font-size: clamp(3.2rem, 7vw, 7rem);
+    grid-template-columns: minmax(0, 1.25fr) minmax(21rem, 0.75fr);
+    gap: clamp(2rem, 5vw, 5rem);
+    align-items: start;
 }
 
 .support-emergency-notice {
     display: grid;
-    grid-template-columns: 2rem minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 1fr);
     gap: var(--UC-SPACE-4);
-    border: 0.5px solid var(--UC-DANGER);
-    background: var(--UC-STATE-DANGER-BG);
-    color: var(--UC-TEXT-MAIN);
+    border: 0.5px solid color-mix(in srgb, var(--UC-DANGER) 42%, var(--UC-BORDER-STRONG));
+    border-radius: var(--UC-RADIUS-SM);
+    background: var(--UC-BG-CARD);
     padding: var(--UC-SPACE-5);
     line-height: 1.55;
+    font-size: var(--UC-FONT-SIZE-SM);
 }
 
 .support-emergency-notice > i {
     color: var(--UC-DANGER);
-    font-size: 1.4rem;
+    font-size: 1.25rem;
+    margin-top: 0.15rem;
 }
 
 .support-emergency-notice strong {
@@ -626,16 +624,17 @@
 .support-safety-route {
     display: flex;
     flex-direction: column;
-    min-height: 24rem;
+    min-height: 18rem;
     border-right: 0.5px solid var(--UC-BORDER-STRONG);
     border-bottom: 0.5px solid var(--UC-BORDER-STRONG);
     color: var(--UC-TEXT-MAIN);
     padding: clamp(1.25rem, 2.5vw, 2rem);
     text-decoration: none;
+    transition: background-color var(--UC-MOTION-FAST) var(--UC-EASE-OUT);
 }
 
 .support-safety-route > small {
-    margin: auto 0 var(--UC-SPACE-2);
+    margin: 0 0 var(--UC-SPACE-2);
     color: var(--UC-TEXT-MUTED);
     font-family: var(--UC-FONT-MONO);
     font-size: var(--UC-TYPE-CAPTION);
@@ -646,17 +645,33 @@
 .support-safety-route > strong {
     font-size: clamp(1.35rem, 2.1vw, 1.8rem);
     line-height: 1.15;
+    margin-bottom: var(--UC-SPACE-2);
 }
 
 .support-safety-route > p {
     color: var(--UC-TEXT-MUTED);
     line-height: 1.55;
+    margin-bottom: var(--UC-SPACE-4);
 }
 
 .support-safety-route:hover,
 .support-safety-route:focus-visible {
     background: var(--UC-SURFACE);
     color: var(--UC-TEXT-MAIN);
+}
+
+.support-safety-route .support-text-link {
+    margin-top: auto;
+}
+
+.support-safety-route .support-text-link i {
+    display: inline-block;
+    transition: transform var(--UC-MOTION-FAST) var(--UC-EASE-OUT);
+}
+
+.support-safety-route:hover .support-text-link i,
+.support-safety-route:focus-visible .support-text-link i {
+    transform: translateX(4px);
 }
 
 .support-warning-layout {
@@ -970,11 +985,11 @@
 }
 
 .support-campus-contact {
-    background: var(--UC-BG-CARD);
-    border: 1px solid currentColor;
-    color: inherit;
-    margin-top: var(--UC-SPACE-3);
-    padding: var(--UC-SPACE-3);
+    margin-top: var(--UC-SPACE-4);
+    padding-top: var(--UC-SPACE-3);
+    border-top: 0.5px solid var(--UC-BORDER-STRONG);
+    font-size: var(--UC-FONT-SIZE-XS);
+    color: var(--UC-TEXT-MUTED);
 }
 
 .support-campus-contact a {
