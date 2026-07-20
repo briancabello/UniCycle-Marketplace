@@ -82,8 +82,10 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .info-hero-shell {
+    .info-hero-shell,
+    .support-hero-shell {
         grid-template-columns: 1fr;
+        gap: clamp(2rem, 4vw, 3rem);
     }
 
     .info-step-grid,

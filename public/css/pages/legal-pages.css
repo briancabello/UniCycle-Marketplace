@@ -1,4 +1,5 @@
-.legal-hero .info-hero-copy h1 {
+.legal-hero .info-hero-copy h1,
+.legal-hero .support-hero-copy h1 {
     max-width: 18ch;
     margin: 0.75rem 0 0.85rem;
     font-size: clamp(2.25rem, 4.4vw, 4.25rem);
@@ -9,7 +10,8 @@
     padding-block: var(--hero-section-y);
 }
 
-.legal-hero .info-hero-copy p {
+.legal-hero .info-hero-copy p,
+.legal-hero .support-hero-copy p {
     max-width: 42rem;
     font-size: clamp(0.98rem, 1.05vw, 1.1rem);
     line-height: 1.55;

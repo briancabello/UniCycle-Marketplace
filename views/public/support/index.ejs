@@ -1,14 +1,7 @@
-<section class="support-hero" aria-labelledby="support-title">
-    <div class="support-shell">
+<section class="support-hero legal-hero" aria-labelledby="support-title">
+    <div class="landing-shell support-hero-shell">
         <div class="support-hero-copy">
-            <div class="d-flex justify-content-between align-items-baseline flex-wrap gap-2">
-                <span class="support-kicker">Campus help desk</span>
-                <% if (user) { %>
-                    <a href="/support/cases" class="support-text-link" style="font-size: 0.9rem;">
-                        <i class="bi bi-clock-history" aria-hidden="true"></i> View My Support Activity
-                    </a>
-                <% } %>
-            </div>
+            <span class="support-kicker">Campus help desk</span>
             <h1 id="support-title">How can we help?</h1>
             <p>Search help articles, review campus safety guidelines, or get in touch with the UniCycle support team.</p>
 
@@ -39,12 +32,17 @@
                 ></div>
             </form>
         </div>
+        <aside class="info-note-card legal-note-card" aria-label="Help desk status">
+            <span class="info-note-pin" aria-hidden="true"></span>
+            <strong>Tracked support queue</strong>
+            <p>Every inquiry is assigned to a campus administrator. Follow updates, reply to queries, and view details directly in your dashboard.</p>
+        </aside>
     </div>
 </section>
 
 <!-- Quick Action Cards Grid (6 cards) -->
-<section class="support-section" aria-labelledby="quick-actions-title">
-    <div class="support-shell">
+<section class="support-section pb-0" aria-labelledby="quick-actions-title">
+    <div class="landing-shell">
         <h2 id="quick-actions-title" class="visually-hidden">Quick Help Topics</h2>
         <div class="support-quick-grid">
             <!-- 1. Buying -->
@@ -111,7 +109,7 @@
 </section>
 
 <!-- Main Support Columns Layout (Left: Main info, Right: sidebar helpers) -->
-<div class="support-shell support-columns-layout">
+<div class="landing-shell support-columns-layout">
     <main class="support-main-col">
         <!-- Desk favourites (Popular with students) -->
         <section class="support-sub-section" aria-labelledby="support-popular-title">
@@ -146,35 +144,6 @@
     </main>
 
     <aside class="support-sidebar-col" aria-label="Support resources">
-        <!-- Safety Reminder Panel -->
-        <div class="support-sidebar-panel">
-            <h3>Handoff Safety</h3>
-            <ul class="support-sidebar-list">
-                <li>
-                    <i class="bi bi-geo-alt" aria-hidden="true"></i>
-                    <span>Meet on campus in a visible, public daytime spot.</span>
-                </li>
-                <li>
-                    <i class="bi bi-card-checklist" aria-hidden="true"></i>
-                    <span>Always inspect and test items before paying.</span>
-                </li>
-                <li>
-                    <i class="bi bi-chat-left-dots" aria-hidden="true"></i>
-                    <span>Keep early communications inside UniCycle.</span>
-                </li>
-                <li>
-                    <i class="bi bi-shield-exclamation" aria-hidden="true"></i>
-                    <span>Never share passwords, codes, or verification pins.</span>
-                </li>
-            </ul>
-            <div class="support-sidebar-actions mt-4">
-                <a href="/support/safety" class="btn btn-uc-subtle w-100 mb-2">Read Safety Guidance</a>
-                <a href="/support/report" class="btn btn-danger w-100">
-                    <i class="bi bi-flag me-2" aria-hidden="true"></i>Report a Safety Concern
-                </a>
-            </div>
-        </div>
-
         <!-- Contact Support Panel -->
         <div class="support-sidebar-panel">
             <h3>Still need help?</h3>
