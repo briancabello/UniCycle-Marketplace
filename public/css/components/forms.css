@@ -99,7 +99,7 @@
 }
 
 .auth-field-grid--address {
-    grid-template-columns: minmax(0, 1fr) 5.4rem 8rem;
+    grid-template-columns: minmax(0, 1fr) 6.4rem 8.5rem;
 }
 
 .auth-label-row {
@@ -257,16 +257,24 @@
     box-shadow: none !important;
 }
 
-.was-validated .form-control:valid,
-.was-validated .form-select:valid {
+.was-validated .form-control:valid {
     border-color: var(--UC-BORDER) !important;
     background-image: none !important;
 }
 
-.was-validated .form-control:invalid,
-.was-validated .form-select:invalid {
+.was-validated .form-select:valid {
+    border-color: var(--UC-BORDER) !important;
+    background-image: var(--bs-form-select-bg-img) !important;
+}
+
+.was-validated .form-control:invalid {
     border-color: var(--UC-DANGER) !important;
     background-image: none !important;
+}
+
+.was-validated .form-select:invalid {
+    border-color: var(--UC-DANGER) !important;
+    background-image: var(--bs-form-select-bg-img) !important;
 }
 
 .invalid-feedback {
