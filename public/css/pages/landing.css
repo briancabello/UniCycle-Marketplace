@@ -305,6 +305,19 @@
 
 .hero-mini .pattern-block {
     height: 11.4rem;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Real listing photo fills the mini card's block (falls back to the tint if it
+   fails to load). */
+.hero-mini-photo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
 }
 
 .hero-mini--back {
@@ -325,11 +338,25 @@
 
 .mini-card-row {
     display: flex;
+    align-items: baseline;
     justify-content: space-between;
     gap: 0.8rem;
     margin-top: 0.65rem;
     color: var(--UC-TEXT-MAIN);
     font-size: 0.78rem;
+}
+
+/* Real titles vary in length — keep them on one line inside the small card. */
+.mini-card-row strong {
+    min-width: 0;
+    overflow: hidden;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.mini-card-row span {
+    flex-shrink: 0;
 }
 
 .mini-card-row span,

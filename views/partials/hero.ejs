@@ -45,25 +45,56 @@
 
         <aside class="hero-board" aria-label="UniCycle marketplace highlights">
             <div class="hero-card-cluster" aria-hidden="true">
-                <article class="paper-card hero-mini hero-mini--back">
-                    <span class="tape-strip"></span>
-                    <div class="pattern-block pattern-sun"></div>
-                    <div class="mini-card-row">
-                        <strong>Mini fridge, 3.2 cu ft</strong>
-                        <span>Dorm</span>
-                    </div>
-                    <small>$60</small>
-                </article>
+                <%
+                    // Show the two newest real listings; fall back to sample cards
+                    // when there aren't two active listings yet.
+                    const heroPicks = (typeof featuredListings !== 'undefined' && Array.isArray(featuredListings))
+                        ? featuredListings.filter((listing) => listing && listing.title).slice(0, 2)
+                        : [];
+                    const heroTones = ['sun', 'blue'];
+                    const heroPositions = ['back', 'front'];
+                %>
+                <% if (heroPicks.length === 2) { %>
+                    <% heroPicks.forEach((listing, i) => {
+                        const heroImg = listing.images && listing.images[0] ? listing.images[0].path : null;
+                        const heroPrice = listing.price && listing.price.asking ? listing.price.asking : 0;
+                    %>
+                        <article class="paper-card hero-mini hero-mini--<%= heroPositions[i] %>">
+                            <span class="tape-strip"></span>
+                            <div class="pattern-block pattern-<%= heroTones[i] %>">
+                                <% if (heroImg) { %>
+                                    <img class="hero-mini-photo" src="<%= heroImg %>" alt="" loading="lazy"
+                                         onerror="this.style.display='none'">
+                                <% } %>
+                            </div>
+                            <div class="mini-card-row">
+                                <strong><%= listing.title %></strong>
+                                <span><%= listing.condition || 'Good' %></span>
+                            </div>
+                            <small>$<%= heroPrice %></small>
+                        </article>
+                    <% }) %>
+                <% } else { %>
+                    <article class="paper-card hero-mini hero-mini--back">
+                        <span class="tape-strip"></span>
+                        <div class="pattern-block pattern-sun"></div>
+                        <div class="mini-card-row">
+                            <strong>Mini fridge, 3.2 cu ft</strong>
+                            <span>Dorm</span>
+                        </div>
+                        <small>$60</small>
+                    </article>
 
-                <article class="paper-card hero-mini hero-mini--front">
-                    <span class="tape-strip"></span>
-                    <div class="pattern-block pattern-blue"></div>
-                    <div class="mini-card-row">
-                        <strong>Calc: Early Trans.</strong>
-                        <span>Good</span>
-                    </div>
-                    <small>$45</small>
-                </article>
+                    <article class="paper-card hero-mini hero-mini--front">
+                        <span class="tape-strip"></span>
+                        <div class="pattern-block pattern-blue"></div>
+                        <div class="mini-card-row">
+                            <strong>Calc: Early Trans.</strong>
+                            <span>Good</span>
+                        </div>
+                        <small>$45</small>
+                    </article>
+                <% } %>
 
                 <div class="savings-note">
                     <span>Save up to</span>
