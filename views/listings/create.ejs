@@ -1,31 +1,24 @@
-<div id="create-listing-app" class="sell-shell">
-    <div class="uc-page-header">
-        <div>
-            <h2 class="fw-bold mb-0">Sell an Item</h2>
-            <p class="text-muted small mb-0">Turn your unused items into cash. Campus-focused and moderated.</p>
-        </div>
-    </div>
+<div id="create-listing-app" class="profile-form-shell">
+    <h1 class="visually-hidden">Sell Item</h1>
 
-    <form action="/listings/create" method="POST" @submit="validateForm" class="sell-form ux-card">
-        <div class="alert alert-danger d-flex align-items-center gap-2" role="alert" v-if="validationError">
+    <form action="/listings/create" method="POST" @submit="validateForm" class="profile-detail-stack">
+        <input type="hidden" name="isFree" :value="form.isFree ? '1' : ''">
+
+        <div class="alert alert-danger d-flex align-items-center gap-2 mb-0" role="alert" v-if="validationError">
             <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
-            <span>Please fill in all required fields before continuing.</span>
+            <span>Please add a title, description, category, retail price, and an asking price (or mark it free).</span>
         </div>
 
         <!-- Step 1: Category -->
-        <section class="sell-step">
-            <div class="sell-step-head">
-                <span class="sell-step-num">01</span>
-                <div>
-                    <h3 class="sell-step-title">Choose a category</h3>
-                    <p class="sell-step-hint">Pick the closest match so buyers can find it.</p>
-                </div>
+        <section class="profile-panel">
+            <div class="profile-panel-head">
+                <h3>1. Choose a category</h3>
             </div>
 
             <% if (categories && categories.length > 0) { %>
-                <div class="sell-category-grid">
+                <div class="row g-3">
                     <% categories.forEach(cat => { %>
-                        <div>
+                        <div class="col-4 col-md-3">
                             <input type="radio" name="category" id="cat-<%= cat._id %>" value="<%= cat._id %>" class="btn-check" v-model="form.category" required>
                             <label for="cat-<%= cat._id %>" class="btn category-select-btn w-100 py-3 d-flex flex-column align-items-center gap-2 h-100">
                                 <span class="text-uc-primary"><%- lucideIcon(cat.icon || 'tag', '', 26) %></span>
@@ -35,7 +28,7 @@
                     <% }) %>
                 </div>
             <% } else { %>
-                <div class="alert alert-warning">
+                <div class="alert alert-warning mb-0">
                     <i class="bi bi-exclamation-triangle me-2" aria-hidden="true"></i>
                     No categories available. Please contact an admin.
                 </div>
@@ -43,100 +36,94 @@
         </section>
 
         <!-- Step 2: Details -->
-        <section class="sell-step">
-            <div class="sell-step-head">
-                <span class="sell-step-num">02</span>
-                <div>
-                    <h3 class="sell-step-title">Item details</h3>
-                    <p class="sell-step-hint">Be specific &mdash; condition, edition, and any flaws build buyer trust.</p>
-                </div>
+        <section class="profile-panel">
+            <div class="profile-panel-head">
+                <h3>2. Item details</h3>
             </div>
 
-            <div class="sell-fields">
-                <div>
-                    <label for="listingTitle" class="form-label fw-bold">Title</label>
-                    <input type="text" id="listingTitle" name="title" class="form-control"
-                           placeholder="What are you selling? (e.g., Calculus Textbook 8th Ed)"
-                           v-model="form.title" required maxlength="100">
-                </div>
+            <div>
+                <label for="listingTitle" class="form-label fw-bold">Title</label>
+                <input type="text" id="listingTitle" name="title" class="form-control"
+                       placeholder="What are you selling? (e.g., Calculus Textbook 8th Ed)"
+                       v-model="form.title" required maxlength="100">
+            </div>
 
-                <div>
-                    <label for="listingDescription" class="form-label fw-bold">Description</label>
-                    <textarea id="listingDescription" name="description" class="form-control" rows="4"
-                              placeholder="Describe the condition, edition, any defects, and why you're selling..."
-                              v-model="form.description" required maxlength="2000"></textarea>
-                </div>
+            <div>
+                <label for="listingDescription" class="form-label fw-bold">Description</label>
+                <textarea id="listingDescription" name="description" class="form-control" rows="4"
+                          placeholder="Describe the condition, edition, any defects, and why you're selling..."
+                          v-model="form.description" required maxlength="2000"></textarea>
+            </div>
 
-                <div class="row g-3">
-                    <div class="col-md-6">
-                        <label class="form-label fw-bold" for="listingCondition">Condition</label>
-                        <select id="listingCondition" name="condition" class="form-select" v-model="form.condition">
-                            <option value="New">New (sealed/unused)</option>
-                            <option value="Like New">Like New (minimal use)</option>
-                            <option value="Good" selected>Good (normal wear)</option>
-                            <option value="Fair">Fair (visible wear)</option>
-                            <option value="Poor">Poor (heavy use)</option>
-                        </select>
-                    </div>
-                    <div class="col-md-6">
-                        <label class="form-label fw-bold" for="listingMeetupLocation">Meetup Location <span class="text-muted fw-normal">(optional)</span></label>
-                        <input type="text" id="listingMeetupLocation" name="meetupLocation" class="form-control"
-                               placeholder="e.g., Student Union, Library"
-                               v-model="form.meetupLocation">
-                    </div>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label fw-bold" for="listingCondition">Condition</label>
+                    <select id="listingCondition" name="condition" class="form-select" v-model="form.condition">
+                        <option value="New">New (sealed/unused)</option>
+                        <option value="Like New">Like New (minimal use)</option>
+                        <option value="Good" selected>Good (normal wear)</option>
+                        <option value="Fair">Fair (visible wear)</option>
+                        <option value="Poor">Poor (heavy use)</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-bold" for="listingMeetupLocation">Meetup location <span class="text-muted fw-normal">(optional)</span></label>
+                    <input type="text" id="listingMeetupLocation" name="meetupLocation" class="form-control"
+                           placeholder="Defaults to Campus Center"
+                           v-model="form.meetupLocation">
                 </div>
             </div>
         </section>
 
         <!-- Step 3: Pricing -->
-        <section class="sell-step">
-            <div class="sell-step-head">
-                <span class="sell-step-num">03</span>
-                <div>
-                    <h3 class="sell-step-title">Set your price</h3>
-                    <p class="sell-step-hint">Add the retail price to show buyers the deal they&rsquo;re getting.</p>
-                </div>
+        <section class="profile-panel">
+            <div class="profile-panel-head">
+                <h3>3. Pricing</h3>
             </div>
 
-            <div class="sell-price-block">
-                <div class="sell-price-field">
-                    <label class="form-label fw-bold" for="listingRetailPrice">Retail price <span class="text-muted fw-normal">(new)</span></label>
+            <div class="form-check form-switch d-flex align-items-center gap-2 ps-0 mb-1">
+                <input class="form-check-input mt-0 ms-0" type="checkbox" role="switch" id="listingFree" v-model="form.isFree">
+                <label class="form-check-label fw-bold mb-0" for="listingFree">Give it away for free</label>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-6 col-md-4">
+                    <label class="form-label fw-bold" for="listingRetailPrice">Retail price</label>
                     <div class="input-group">
                         <span class="input-group-text">$</span>
                         <input type="number" id="listingRetailPrice" name="retailPrice" class="form-control"
-                               v-model.number="form.retail" placeholder="0.00" step="0.01" min="0" required>
+                               v-model.number="form.retail" placeholder="0.00" step="0.01" min="0" :required="!form.isFree">
                     </div>
                 </div>
 
-                <div class="sell-price-field">
-                    <label class="form-label fw-bold" for="listingAskingPrice">Your asking price</label>
+                <div class="col-6 col-md-4" v-if="!form.isFree">
+                    <label class="form-label fw-bold" for="listingAskingPrice">Asking price</label>
                     <div class="input-group">
                         <span class="input-group-text fw-bold text-uc-main">$</span>
                         <input type="number" id="listingAskingPrice" name="askingPrice" class="form-control fw-bold"
                                v-model.number="form.asking" placeholder="0.00" step="0.01" min="0" required>
                     </div>
                 </div>
-
-                <div class="sell-savings" v-if="savingsPercentage > 0" aria-live="polite">
-                    <strong>{{ savingsPercentage }}%</strong>
-                    <span>off retail</span>
+                <div class="col-6 col-md-4" v-else>
+                    <label class="form-label fw-bold" for="listingAskingFree">Asking price</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-gift" aria-hidden="true"></i></span>
+                        <input type="text" id="listingAskingFree" class="form-control fw-bold text-uc-main" value="Free" readonly tabindex="-1">
+                    </div>
+                    <input type="hidden" name="askingPrice" value="0">
                 </div>
             </div>
 
-            <p class="sell-price-cue" v-if="savingsPercentage > 30">
-                <i class="bi bi-star-fill" aria-hidden="true"></i>
-                Great deal &mdash; students love discounts over 30%.
-            </p>
+            <p class="form-text mb-0" v-if="savingsPercentage > 0 && !form.isFree">{{ savingsPercentage }}% below retail.</p>
         </section>
 
         <!-- Submit -->
-        <div class="sell-actions">
-            <button type="submit" class="btn btn-uc-main sell-submit" :disabled="!isValid">
+        <div class="d-grid gap-2">
+            <button type="submit" class="btn btn-uc-main btn-lg fw-bold" :disabled="!isValid">
                 <i class="bi bi-arrow-right-circle me-2" aria-hidden="true"></i>Create Draft &amp; Upload Photos
             </button>
-            <p class="sell-actions-note">
-                <i class="bi bi-info-circle me-1" aria-hidden="true"></i>
-                Saved as a <strong>Draft</strong> until you add photos on the next step.
+            <p class="text-center text-muted x-small mb-0">
+                Your item will be saved as a <strong>Draft</strong> until you upload images.
             </p>
         </div>
     </form>
@@ -152,7 +139,8 @@
         condition: "<%= (formData && formData.condition) ? formData.condition : 'Good' %>",
         meetupLocation: "<%= (formData && formData.meetupLocation) ? formData.meetupLocation.replace(/"/g, '&quot;') : '' %>",
         retail: "<%= (formData && formData.retailPrice) ? formData.retailPrice : '' %>",
-        asking: "<%= (formData && formData.askingPrice) ? formData.askingPrice : '' %>"
+        asking: "<%= (formData && formData.askingPrice) ? formData.askingPrice : '' %>",
+        isFree: "<%= (formData && formData.isFree) ? formData.isFree : '' %>"
     };
 
     const { createApp } = Vue;
@@ -167,21 +155,26 @@
                     condition: serverFormData.condition,
                     meetupLocation: serverFormData.meetupLocation,
                     retail: serverFormData.retail ? parseFloat(serverFormData.retail) : null,
-                    asking: serverFormData.asking ? parseFloat(serverFormData.asking) : null
+                    asking: serverFormData.asking ? parseFloat(serverFormData.asking) : null,
+                    isFree: serverFormData.isFree === '1'
                 },
                 validationError: false
             }
         },
         computed: {
             savingsPercentage() {
+                if (this.form.isFree) return 0;
                 if (!this.form.retail || !this.form.asking) return 0;
                 if (this.form.retail <= 0) return 0;
                 const savings = ((this.form.retail - this.form.asking) / this.form.retail) * 100;
                 return Math.round(savings);
             },
             isValid() {
-                return this.form.category && this.form.title && this.form.description &&
-                       this.form.asking !== null && this.form.asking >= 0;
+                // Free items don't need a price; priced items require both retail
+                // (powers the discount) and an asking price.
+                const hasAsking = this.form.isFree || (this.form.asking !== null && this.form.asking >= 0);
+                const hasRetail = this.form.isFree || (this.form.retail !== null && this.form.retail > 0);
+                return Boolean(this.form.category && this.form.title && this.form.description && hasRetail && hasAsking);
             }
         },
         methods: {

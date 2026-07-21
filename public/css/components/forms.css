@@ -318,6 +318,17 @@
     color: var(--UC-TEXT-MAIN) !important;
 }
 
+/* Checkboxes & switches use the brand accent, never Bootstrap's default blue. */
+.form-check-input:checked {
+    background-color: var(--UC-PRIMARY);
+    border-color: var(--UC-PRIMARY);
+}
+
+.form-check-input:focus {
+    border-color: var(--UC-PRIMARY);
+    box-shadow: 0 0 0 0.2rem var(--UC-FOCUS-RING);
+}
+
 .avatar-picker-btn {
     display: flex;
     align-items: center;
