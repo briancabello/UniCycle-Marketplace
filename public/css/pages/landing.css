@@ -519,6 +519,23 @@
 
 .category-polaroid .pattern-block {
     height: 17.5rem;
+    position: relative;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+}
+
+/* Faded category-icon watermark — gives each card identity without photos. */
+.category-watermark {
+    display: grid;
+    place-items: center;
+    color: var(--UC-GRAPHITE);
+    opacity: 0.14;
+}
+
+.category-watermark svg {
+    width: clamp(6rem, 45%, 9rem);
+    height: auto;
 }
 
 .polaroid-row {

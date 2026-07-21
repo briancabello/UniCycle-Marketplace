@@ -46,7 +46,7 @@
                                     <% row1.forEach((cat, index) => { %>
                                         <a href="/listings?category=<%= cat._id %>" class="paper-card category-polaroid">
                                             <span class="tape-strip"></span>
-                                            <div class="pattern-block pattern-<%= ['ash', 'blue', 'sun'][index % 3] %>"></div>
+                                            <div class="pattern-block pattern-<%= ['ash', 'blue', 'sun'][index % 3] %>"><span class="category-watermark" aria-hidden="true"><%- lucideIcon(cat.icon || 'tag', '', 96) %></span></div>
                                             <div class="polaroid-row">
                                                 <span class="polaroid-icon"><%- lucideIcon(cat.icon || 'tag', '', 18) %></span>
                                                 <div class="polaroid-title">
@@ -64,7 +64,7 @@
                                     <% row1.forEach((cat, index) => { %>
                                         <a href="/listings?category=<%= cat._id %>" class="paper-card category-polaroid">
                                             <span class="tape-strip"></span>
-                                            <div class="pattern-block pattern-<%= ['ash', 'blue', 'sun'][index % 3] %>"></div>
+                                            <div class="pattern-block pattern-<%= ['ash', 'blue', 'sun'][index % 3] %>"><span class="category-watermark" aria-hidden="true"><%- lucideIcon(cat.icon || 'tag', '', 96) %></span></div>
                                             <div class="polaroid-row">
                                                 <span class="polaroid-icon"><%- lucideIcon(cat.icon || 'tag', '', 18) %></span>
                                                 <div class="polaroid-title">
@@ -89,7 +89,7 @@
                                     <% row2.forEach((cat, index) => { %>
                                         <a href="/listings?category=<%= cat._id %>" class="paper-card category-polaroid">
                                             <span class="tape-strip"></span>
-                                            <div class="pattern-block pattern-<%= ['sun', 'ash', 'blue'][index % 3] %>"></div>
+                                            <div class="pattern-block pattern-<%= ['sun', 'ash', 'blue'][index % 3] %>"><span class="category-watermark" aria-hidden="true"><%- lucideIcon(cat.icon || 'tag', '', 96) %></span></div>
                                             <div class="polaroid-row">
                                                 <span class="polaroid-icon"><%- lucideIcon(cat.icon || 'tag', '', 18) %></span>
                                                 <div class="polaroid-title">
@@ -107,7 +107,7 @@
                                     <% row2.forEach((cat, index) => { %>
                                         <a href="/listings?category=<%= cat._id %>" class="paper-card category-polaroid">
                                             <span class="tape-strip"></span>
-                                            <div class="pattern-block pattern-<%= ['sun', 'ash', 'blue'][index % 3] %>"></div>
+                                            <div class="pattern-block pattern-<%= ['sun', 'ash', 'blue'][index % 3] %>"><span class="category-watermark" aria-hidden="true"><%- lucideIcon(cat.icon || 'tag', '', 96) %></span></div>
                                             <div class="polaroid-row">
                                                 <span class="polaroid-icon"><%- lucideIcon(cat.icon || 'tag', '', 18) %></span>
                                                 <div class="polaroid-title">
