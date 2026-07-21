@@ -152,7 +152,7 @@ export const createListingController = ({ listingUseCases, favoriteUseCases }) =
             const result = await listingUseCases.getCreateListingForm();
 
             res.render('listings/create', {
-                title: 'Sell Item',
+                title: 'List an Item',
                 categories: result.value.categories,
                 formData: req.flash('formData')[0] || {},
                 user: getCurrentUser(req)

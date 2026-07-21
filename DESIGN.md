@@ -378,7 +378,7 @@ Primary navigation:
 
 - Public: Browse Listings, Latest Listings, Budget Finds, Like New, auth actions.
 - Portal sidebar: Dashboard, Marketplace, My Listings, Messages, admin links, Profile Settings.
-- Student Dashboard and My Listings header action: Sell Item. Saved Items and Student Messages header action: Browse Marketplace. Student Support header action: New Request.
+- Student Dashboard and My Listings header action: List an Item. Saved Items and Student Messages header action: Browse Marketplace. Student Support header action: New Request.
 
 Secondary navigation:
 
@@ -875,7 +875,7 @@ Voice:
 
 Button labels:
 
-- Prefer specific actions: `Save profile`, `Create account`, `Sell item`, `Reject listing`.
+- Prefer specific actions: `Save profile`, `Create account`, `List an item`, `Reject listing`.
 - Avoid `Submit`, `Continue`, `Click here`, and `Yes` unless context is completely clear.
 
 Error messages:

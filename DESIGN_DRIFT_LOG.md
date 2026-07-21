@@ -2603,3 +2603,21 @@ The Admin Dashboard KPI row displays real-time operational queues rather than st
 
 Files affected:
 `views/admin/dashboard.ejs`, `src/application/dashboard/dashboardUseCases.js`, `test/application/dashboardUseCases.test.js`, `.interface-design/system.md`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
+
+## Student marketplace action renamed to List an Item (2026-07-21)
+
+Date: 2026-07-21
+Component/page: Student portal header action, navigation, create listing title, dashboard empty state, and category details empty state.
+
+Observed inconsistency:
+The primary student creation CTA used `Sell Item`, which could be confused with finalizing a sale or off-platform transactions.
+
+Correction:
+Updated all primary creation CTA references, page titles, navigation links, and empty states from `Sell Item` to `List an Item`.
+
+Rule updated:
+Student marketplace action button and creation page title use `List an Item`.
+
+Files affected:
+`views/partials/portal-header.ejs`, `views/partials/nav.ejs`, `src/interfaces/web/controllers/listingController.js`, `views/listings/create.ejs`, `views/student/dashboard.ejs`, `views/categories/details.ejs`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
+

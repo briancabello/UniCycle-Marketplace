@@ -1,137 +1,232 @@
-<div id="create-listing-app" class="profile-form-shell">
-    <h1 class="visually-hidden">Sell Item</h1>
+<div id="create-listing-app" class="profile-form-shell" style="max-width: 920px; margin: 0 auto;">
+    <h1 class="visually-hidden">List an Item</h1>
 
-    <form action="/listings/create" method="POST" @submit="validateForm" class="profile-detail-stack">
-        <input type="hidden" name="isFree" :value="form.isFree ? '1' : ''">
+    <div class="ux-card admin-user-form-surface p-0">
+        <!-- Integrated Surface Header -->
+        <header class="admin-user-form-head">
+            <h2 class="fw-bold mb-0 fs-5">Step {{ currentStep }} of 3: {{ currentStepTitle }}</h2>
+        </header>
 
-        <div class="alert alert-danger d-flex align-items-center gap-2 mb-0" role="alert" v-if="validationError">
-            <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
-            <span>Please add a title, description, category, retail price, and an asking price (or mark it free).</span>
-        </div>
+        <form action="/listings/create" method="POST" class="needs-validation" novalidate @submit="validateForm">
+            <input type="hidden" name="isFree" :value="form.isFree ? '1' : ''">
 
-        <!-- Step 1: Category -->
-        <section class="profile-panel">
-            <div class="profile-panel-head">
-                <h3>1. Choose a category</h3>
-            </div>
+            <div class="p-4">
+                <div class="alert alert-danger d-flex align-items-center gap-2 mb-4" role="alert" v-if="validationError">
+                    <i class="bi bi-exclamation-triangle-fill flex-shrink-0" aria-hidden="true"></i>
+                    <span>Please complete all required fields correctly before creating your listing draft.</span>
+                </div>
 
-            <% if (categories && categories.length > 0) { %>
-                <div class="row g-3">
-                    <% categories.forEach(cat => { %>
-                        <div class="col-4 col-md-3">
-                            <input type="radio" name="category" id="cat-<%= cat._id %>" value="<%= cat._id %>" class="btn-check" v-model="form.category" required>
-                            <label for="cat-<%= cat._id %>" class="btn category-select-btn w-100 py-3 d-flex flex-column align-items-center gap-2 h-100">
-                                <span class="text-uc-primary"><%- lucideIcon(cat.icon || 'tag', '', 26) %></span>
-                                <span class="small fw-bold"><%= cat.name %></span>
-                            </label>
+                <!-- STEP 1: CATEGORY SELECTION -->
+                <div v-show="currentStep === 1">
+                    <% if (categories && categories.length > 0) { %>
+                        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3">
+                            <% categories.forEach(cat => { %>
+                                <div class="col">
+                                    <input type="radio" name="category" id="cat-<%= cat._id %>" value="<%= cat._id %>" class="btn-check" v-model="form.category" @change="selectCategoryAndAdvance('<%= cat._id %>')" required>
+                                    <label for="cat-<%= cat._id %>"
+                                           class="btn w-100 h-100 p-3 text-start d-flex align-items-center gap-3 cursor-pointer shadow-none position-relative transition-all"
+                                           style="border-radius: var(--UC-RADIUS-SM); border: 0.5px solid var(--UC-BORDER); background-color: var(--UC-SURFACE-RAISED);"
+                                           :style="String(form.category) === '<%= cat._id %>' ? { borderColor: 'var(--UC-PRIMARY)', backgroundColor: 'var(--UC-SURFACE-2)' } : {}">
+                                        
+                                        <span class="polaroid-icon flex-shrink-0"
+                                              :style="String(form.category) === '<%= cat._id %>' ? { background: 'var(--UC-PRIMARY)', color: 'var(--UC-GRAPHITE)', borderColor: 'var(--UC-PRIMARY)' } : {}">
+                                            <%- lucideIcon(cat.icon || 'tag', '', 18) %>
+                                        </span>
+
+                                        <div class="polaroid-title flex-grow-1 min-w-0">
+                                            <strong class="text-wrap lh-sm" style="font-size: 0.95rem; color: var(--UC-TEXT-MAIN);"><%= cat.name %></strong>
+                                        </div>
+
+                                        <i class="bi bi-check-circle-fill text-warning fs-5 flex-shrink-0 ms-auto"
+                                           v-if="String(form.category) === '<%= cat._id %>'"
+                                           aria-hidden="true"></i>
+                                    </label>
+                                </div>
+                            <% }) %>
                         </div>
-                    <% }) %>
-                </div>
-            <% } else { %>
-                <div class="alert alert-warning mb-0">
-                    <i class="bi bi-exclamation-triangle me-2" aria-hidden="true"></i>
-                    No categories available. Please contact an admin.
-                </div>
-            <% } %>
-        </section>
+                    <% } else { %>
+                        <div class="alert alert-warning mb-0">
+                            <i class="bi bi-exclamation-triangle me-2" aria-hidden="true"></i>
+                            No active categories available. Please contact an administrator.
+                        </div>
+                    <% } %>
 
-        <!-- Step 2: Details -->
-        <section class="profile-panel">
-            <div class="profile-panel-head">
-                <h3>2. Item details</h3>
-            </div>
-
-            <div>
-                <label for="listingTitle" class="form-label fw-bold">Title</label>
-                <input type="text" id="listingTitle" name="title" class="form-control"
-                       placeholder="What are you selling? (e.g., Calculus Textbook 8th Ed)"
-                       v-model="form.title" required maxlength="100">
-            </div>
-
-            <div>
-                <label for="listingDescription" class="form-label fw-bold">Description</label>
-                <textarea id="listingDescription" name="description" class="form-control" rows="4"
-                          placeholder="Describe the condition, edition, any defects, and why you're selling..."
-                          v-model="form.description" required maxlength="2000"></textarea>
-            </div>
-
-            <div class="row g-3">
-                <div class="col-md-6">
-                    <label class="form-label fw-bold" for="listingCondition">Condition</label>
-                    <select id="listingCondition" name="condition" class="form-select" v-model="form.condition">
-                        <option value="New">New (sealed/unused)</option>
-                        <option value="Like New">Like New (minimal use)</option>
-                        <option value="Good" selected>Good (normal wear)</option>
-                        <option value="Fair">Fair (visible wear)</option>
-                        <option value="Poor">Poor (heavy use)</option>
-                    </select>
-                </div>
-                <div class="col-md-6">
-                    <label class="form-label fw-bold" for="listingMeetupLocation">Meetup location <span class="text-muted fw-normal">(optional)</span></label>
-                    <input type="text" id="listingMeetupLocation" name="meetupLocation" class="form-control"
-                           placeholder="Defaults to Campus Center"
-                           v-model="form.meetupLocation">
-                </div>
-            </div>
-        </section>
-
-        <!-- Step 3: Pricing -->
-        <section class="profile-panel">
-            <div class="profile-panel-head">
-                <h3>3. Pricing</h3>
-            </div>
-
-            <div class="form-check form-switch d-flex align-items-center gap-2 ps-0 mb-1">
-                <input class="form-check-input mt-0 ms-0" type="checkbox" role="switch" id="listingFree" v-model="form.isFree">
-                <label class="form-check-label fw-bold mb-0" for="listingFree">Give it away for free</label>
-            </div>
-
-            <div class="row g-3">
-                <div class="col-6 col-md-4">
-                    <label class="form-label fw-bold" for="listingRetailPrice">Retail price</label>
-                    <div class="input-group">
-                        <span class="input-group-text">$</span>
-                        <input type="number" id="listingRetailPrice" name="retailPrice" class="form-control"
-                               v-model.number="form.retail" placeholder="0.00" step="0.01" min="0" :required="!form.isFree">
+                    <div class="d-flex justify-content-end mt-4 pt-3 border-top">
+                        <button type="button" class="btn btn-uc-main px-4 py-2 fw-bold" :disabled="!form.category" @click="nextStep">
+                            Next: Item Details <i class="bi bi-arrow-right me-0 ms-2" aria-hidden="true"></i>
+                        </button>
                     </div>
                 </div>
 
-                <div class="col-6 col-md-4" v-if="!form.isFree">
-                    <label class="form-label fw-bold" for="listingAskingPrice">Asking price</label>
-                    <div class="input-group">
-                        <span class="input-group-text fw-bold text-uc-main">$</span>
-                        <input type="number" id="listingAskingPrice" name="askingPrice" class="form-control fw-bold"
-                               v-model.number="form.asking" placeholder="0.00" step="0.01" min="0" required>
+                <!-- STEP 2: ITEM DETAILS -->
+                <div v-show="currentStep === 2">
+                    <div class="mb-4">
+                        <label for="listingTitle" class="form-label fw-bold">
+                            Title <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" id="listingTitle" name="title" class="form-control"
+                               :class="{ 'is-invalid': touched.title && !isTitleValid }"
+                               placeholder="What are you selling? (e.g., Calculus Textbook 8th Ed)"
+                               v-model="form.title" @blur="touched.title = true" @keydown.enter.prevent="focusDescription"
+                               required minlength="5" maxlength="100">
+                        <div class="invalid-feedback" v-if="touched.title && !isTitleValid">
+                            Title must be between 5 and 100 characters.
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="listingDescription" class="form-label fw-bold">
+                            Description <span class="text-danger">*</span>
+                        </label>
+                        <textarea id="listingDescription" ref="descriptionInput" name="description" class="form-control" rows="5"
+                                  :class="{ 'is-invalid': touched.description && !isDescriptionValid }"
+                                  placeholder="Describe the condition, edition, reason for selling..."
+                                  v-model="form.description" @blur="touched.description = true"
+                                  required minlength="10" maxlength="2000"></textarea>
+                        <div class="invalid-feedback" v-if="touched.description && !isDescriptionValid">
+                            Description must be at least 10 characters long.
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-2">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold" for="listingCondition">
+                                Condition <span class="text-danger">*</span>
+                            </label>
+                            <select id="listingCondition" name="condition" class="form-select" v-model="form.condition">
+                                <option value="New">New (sealed/unused)</option>
+                                <option value="Like New">Like New (minimal use)</option>
+                                <option value="Good" selected>Good (normal wear)</option>
+                                <option value="Fair">Fair (visible wear)</option>
+                                <option value="Poor">Poor (heavy use)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold" for="listingMeetupLocation">
+                                Meetup Location <span class="text-muted fw-normal">(optional)</span>
+                            </label>
+                            <input type="text" id="listingMeetupLocation" name="meetupLocation" class="form-control"
+                                   placeholder="Defaults to Campus Center"
+                                   v-model="form.meetupLocation">
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
+                        <button type="button" class="btn btn-uc-subtle px-4 py-2 fw-bold" @click="prevStep">
+                            <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Back
+                        </button>
+                        <button type="button" class="btn btn-uc-main px-4 py-2 fw-bold" :disabled="!isDetailsFilled" @click="nextStep">
+                            Next: Pricing &amp; Preview <i class="bi bi-arrow-right me-0 ms-2" aria-hidden="true"></i>
+                        </button>
                     </div>
                 </div>
-                <div class="col-6 col-md-4" v-else>
-                    <label class="form-label fw-bold" for="listingAskingFree">Asking price</label>
-                    <div class="input-group">
-                        <span class="input-group-text"><i class="bi bi-gift" aria-hidden="true"></i></span>
-                        <input type="text" id="listingAskingFree" class="form-control fw-bold text-uc-main" value="Free" readonly tabindex="-1">
+
+                <!-- STEP 3: PRICING & CARD PREVIEW -->
+                <div v-show="currentStep === 3">
+                    <div class="row g-4 align-items-start">
+                        <!-- Left Column: Pricing Controls -->
+                        <div class="col-lg-7">
+                            <div class="p-4" style="border: 0.5px solid var(--UC-BORDER); background-color: var(--UC-SURFACE-RAISED); border-radius: var(--UC-RADIUS-SM);">
+                                <div class="form-check form-switch d-flex align-items-center gap-2 ps-0 mb-4 pb-3 border-bottom">
+                                    <input class="form-check-input mt-0 ms-0 cursor-pointer" type="checkbox" role="switch" id="listingFree" v-model="form.isFree">
+                                    <label class="form-check-label fw-bold mb-0 cursor-pointer" for="listingFree" style="color: var(--UC-TEXT-MAIN);">Give it away for free</label>
+                                </div>
+
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold" for="listingRetailPrice">
+                                            Retail Price <span class="text-danger" v-if="!form.isFree">*</span>
+                                        </label>
+                                        <div class="input-group">
+                                            <span class="input-group-text uc-font-mono">$</span>
+                                            <input type="number" id="listingRetailPrice" name="retailPrice" class="form-control uc-font-mono"
+                                                   v-model.number="form.retail" placeholder="0.00" step="0.01" min="0" :required="!form.isFree">
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-6" v-if="!form.isFree">
+                                        <label class="form-label fw-bold" for="listingAskingPrice">
+                                            Asking Price <span class="text-danger">*</span>
+                                        </label>
+                                        <div class="input-group">
+                                            <span class="input-group-text fw-bold text-uc-main uc-font-mono">$</span>
+                                            <input type="number" id="listingAskingPrice" name="askingPrice" class="form-control fw-bold text-uc-main uc-font-mono"
+                                                   v-model.number="form.asking" placeholder="0.00" step="0.01" min="0" required>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6" v-else>
+                                        <label class="form-label fw-bold" for="listingAskingFree">Asking Price</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text bg-success-subtle text-success"><i class="bi bi-gift-fill" aria-hidden="true"></i></span>
+                                            <input type="text" id="listingAskingFree" class="form-control fw-bold text-success" value="Free" readonly tabindex="-1">
+                                        </div>
+                                        <input type="hidden" name="askingPrice" value="0">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Column: Marketplace Card Component -->
+                        <div class="col-lg-5">
+                            <div class="market-listing-wrap landing-listing-card w-100">
+                                <div class="ux-card p-0 overflow-hidden d-flex flex-column" style="border: 0.5px solid var(--UC-BORDER); border-radius: var(--UC-RADIUS-SM);">
+                                    <div class="position-relative">
+                                        <div class="listing-thumb--card-wrap is-empty" style="height: 180px;">
+                                            <span class="listing-thumb--card-fallback d-flex flex-column align-items-center justify-content-center h-100" aria-hidden="true">
+                                                <i class="bi bi-image fs-1 opacity-50 mb-1" aria-hidden="true"></i>
+                                                <span class="small text-muted fw-normal" style="font-size: 0.78rem;">Photos added in next step</span>
+                                            </span>
+                                        </div>
+                                        <span class="status-chip position-absolute bottom-0 start-0 m-2 z-3 text-white bg-dark bg-opacity-75" v-if="selectedCategoryName">
+                                            {{ selectedCategoryName }}
+                                        </span>
+                                    </div>
+
+                                    <div class="p-3 flex-grow-1">
+                                        <h6 class="fw-bold text-truncate mb-2" style="color: var(--UC-TEXT-MAIN);" :title="form.title">
+                                            {{ form.title || 'Listing Title' }}
+                                        </h6>
+
+                                        <div class="d-flex justify-content-between align-items-center mb-0">
+                                            <div>
+                                                <span class="price-text price-mark" v-if="!form.isFree">${{ Number(form.asking || 0).toFixed(2) }}</span>
+                                                <span class="price-text price-mark text-success" v-else>Free</span>
+                                                <span class="text-muted small text-decoration-line-through ms-1" v-if="form.retail && form.retail > form.asking && !form.isFree">
+                                                    ${{ Number(form.retail).toFixed(2) }}
+                                                </span>
+                                            </div>
+                                            <span class="badge-pill badge-soft-success small flex-shrink-0" v-if="savingsPercentage > 0 && !form.isFree">
+                                                {{ savingsPercentage }}% off
+                                            </span>
+                                        </div>
+
+                                        <div class="d-flex justify-content-between align-items-center text-muted small mt-3 pt-2 border-top">
+                                            <span>{{ form.condition }}</span>
+                                            <span>By You</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                    <input type="hidden" name="askingPrice" value="0">
+
+                    <!-- Step 3 Action Navigation Buttons -->
+                    <div class="d-flex justify-content-between align-items-center pt-3 border-top mt-4">
+                        <button type="button" class="btn btn-uc-subtle px-4 py-2 fw-bold" @click="prevStep">
+                            <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Back
+                        </button>
+                        <button type="submit" class="btn btn-uc-main px-4 py-2 fw-bold" :disabled="!isValid">
+                            Save &amp; Add Photos <i class="bi bi-arrow-right me-0 ms-2" aria-hidden="true"></i>
+                        </button>
+                    </div>
                 </div>
             </div>
-
-            <p class="form-text mb-0" v-if="savingsPercentage > 0 && !form.isFree">{{ savingsPercentage }}% below retail.</p>
-        </section>
-
-        <!-- Submit -->
-        <div class="d-grid gap-2">
-            <button type="submit" class="btn btn-uc-main btn-lg fw-bold" :disabled="!isValid">
-                <i class="bi bi-arrow-right-circle me-2" aria-hidden="true"></i>Create Draft &amp; Upload Photos
-            </button>
-            <p class="text-center text-muted x-small mb-0">
-                Your item will be saved as a <strong>Draft</strong> until you upload images.
-            </p>
-        </div>
-    </form>
+        </form>
+    </div>
 </div>
 
 <script src="/vendor/vue/vue.global.prod.js"></script>
 <script>
-    // Server-side data passed to Vue
     const serverFormData = {
         category: "<%= (formData && formData.category) ? formData.category : '' %>",
         title: "<%= (formData && formData.title) ? formData.title.replace(/"/g, '&quot;') : '' %>",
@@ -143,45 +238,151 @@
         isFree: "<%= (formData && formData.isFree) ? formData.isFree : '' %>"
     };
 
+    const categoriesData = <%- JSON.stringify((categories || []).map(c => ({ id: c._id, name: c.name }))) %>;
+    const DRAFT_STORAGE_KEY = 'unicycle_create_listing_draft';
+
     const { createApp } = Vue;
 
     createApp({
         data() {
             return {
+                currentStep: 1,
                 form: {
                     category: serverFormData.category,
                     title: serverFormData.title,
                     description: serverFormData.description,
-                    condition: serverFormData.condition,
+                    condition: serverFormData.condition || 'Good',
                     meetupLocation: serverFormData.meetupLocation,
                     retail: serverFormData.retail ? parseFloat(serverFormData.retail) : null,
                     asking: serverFormData.asking ? parseFloat(serverFormData.asking) : null,
                     isFree: serverFormData.isFree === '1'
                 },
+                touched: {
+                    title: false,
+                    description: false
+                },
+                categories: categoriesData,
                 validationError: false
             }
         },
+        mounted() {
+            this.restoreDraft();
+        },
+        watch: {
+            form: {
+                handler() {
+                    this.saveDraft();
+                },
+                deep: true
+            },
+            currentStep() {
+                this.saveDraft();
+            }
+        },
         computed: {
+            selectedCategoryName() {
+                const cat = this.categories.find(c => String(c.id) === String(this.form.category));
+                return cat ? cat.name : '';
+            },
+            currentStepTitle() {
+                if (this.currentStep === 1) return 'Choose a Category';
+                if (this.currentStep === 2) return 'Item Details & Condition';
+                return 'Set Price & Preview';
+            },
+            isTitleValid() {
+                if (!this.form.title) return false;
+                const len = this.form.title.trim().length;
+                return len >= 5 && len <= 100;
+            },
+            isDescriptionValid() {
+                if (!this.form.description) return false;
+                return this.form.description.trim().length >= 10;
+            },
+            isDetailsFilled() {
+                return this.isTitleValid && this.isDescriptionValid;
+            },
             savingsPercentage() {
                 if (this.form.isFree) return 0;
                 if (!this.form.retail || !this.form.asking) return 0;
                 if (this.form.retail <= 0) return 0;
                 const savings = ((this.form.retail - this.form.asking) / this.form.retail) * 100;
-                return Math.round(savings);
+                return Math.max(0, Math.round(savings));
             },
             isValid() {
-                // Free items don't need a price; priced items require both retail
-                // (powers the discount) and an asking price.
                 const hasAsking = this.form.isFree || (this.form.asking !== null && this.form.asking >= 0);
                 const hasRetail = this.form.isFree || (this.form.retail !== null && this.form.retail > 0);
-                return Boolean(this.form.category && this.form.title && this.form.description && hasRetail && hasAsking);
+                return Boolean(this.form.category && this.isDetailsFilled && hasRetail && hasAsking);
             }
         },
         methods: {
+            saveDraft() {
+                try {
+                    const draftData = {
+                        currentStep: this.currentStep,
+                        form: this.form
+                    };
+                    sessionStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draftData));
+                } catch (e) {
+                    // Ignore quota errors
+                }
+            },
+            restoreDraft() {
+                try {
+                    const saved = sessionStorage.getItem(DRAFT_STORAGE_KEY);
+                    if (saved) {
+                        const parsed = JSON.parse(saved);
+                        if (parsed.form) {
+                            this.form = { ...this.form, ...parsed.form };
+                        }
+                        if (parsed.currentStep && parsed.currentStep >= 1 && parsed.currentStep <= 3) {
+                            this.currentStep = parsed.currentStep;
+                        }
+                    }
+                } catch (e) {
+                    // Ignore parse errors
+                }
+            },
+            clearDraft() {
+                try {
+                    sessionStorage.removeItem(DRAFT_STORAGE_KEY);
+                } catch (e) {}
+            },
+            selectCategoryAndAdvance(catId) {
+                this.form.category = catId;
+                this.nextStep();
+            },
+            focusDescription() {
+                this.$refs.descriptionInput?.focus();
+            },
+            nextStep() {
+                if (this.currentStep === 1 && this.form.category) {
+                    this.currentStep = 2;
+                } else if (this.currentStep === 2) {
+                    this.touched.title = true;
+                    this.touched.description = true;
+                    if (this.isDetailsFilled) {
+                        this.currentStep = 3;
+                    }
+                }
+            },
+            prevStep() {
+                if (this.currentStep > 1) {
+                    this.currentStep--;
+                }
+            },
             validateForm(e) {
                 if (!this.isValid) {
                     e.preventDefault();
                     this.validationError = true;
+                    if (!this.form.category) {
+                        this.currentStep = 1;
+                    } else if (!this.isDetailsFilled) {
+                        this.currentStep = 2;
+                        this.touched.title = true;
+                        this.touched.description = true;
+                    } else {
+                        this.currentStep = 3;
+                    }
                     this.$nextTick(() => {
                         document.querySelector('#create-listing-app .alert-danger')?.scrollIntoView({
                             behavior: 'smooth',
@@ -190,7 +391,7 @@
                     });
                     return;
                 }
-
+                this.clearDraft();
                 this.validationError = false;
             }
         }

@@ -267,12 +267,15 @@
     background-image: var(--bs-form-select-bg-img) !important;
 }
 
-.was-validated .form-control:invalid {
+.was-validated .form-control:invalid,
+.form-control.is-invalid {
     border-color: var(--UC-DANGER) !important;
     background-image: none !important;
+    padding-right: 0.75rem !important;
 }
 
-.was-validated .form-select:invalid {
+.was-validated .form-select:invalid,
+.form-select.is-invalid {
     border-color: var(--UC-DANGER) !important;
     background-image: var(--bs-form-select-bg-img) !important;
 }

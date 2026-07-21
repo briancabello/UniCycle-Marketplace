@@ -595,6 +595,12 @@
     border-radius: 50%;
     background: var(--UC-GRAPHITE);
     color: var(--UC-PRIMARY);
+    flex-shrink: 0;
+}
+
+[data-bs-theme="dark"] .polaroid-icon {
+    background: #1b1d24;
+    border: 0.5px solid var(--UC-BORDER);
 }
 
 .polaroid-row small,
