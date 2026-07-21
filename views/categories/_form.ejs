@@ -23,15 +23,16 @@
     <div class="category-form-fields">
         <div>
             <label for="name" class="form-label">Category Name</label>
+            <% const dupNameError = (typeof nameError !== 'undefined' && nameError) ? nameError : null; %>
             <input type="text"
-                   class="form-control"
+                   class="form-control <%= dupNameError ? 'is-invalid' : '' %>"
                    id="name"
                    name="name"
                    maxlength="50"
                    placeholder="e.g. Textbooks"
                    value="<%= category.name || '' %>"
                    required>
-            <div class="invalid-feedback">Please provide a unique category name.</div>
+            <div class="invalid-feedback"><%= dupNameError ? dupNameError : 'Please provide a unique category name.' %></div>
         </div>
 
         <div>

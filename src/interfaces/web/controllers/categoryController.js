@@ -74,7 +74,10 @@ export const createCategoryController = ({ categoryUseCases }) => ({
         res.render('categories/create', {
             title: 'Add Category',
             user: getCurrentUser(req),
-            category: req.flash('formData')[0] || {},
+            // formData is already read from flash by globalMiddleware into
+            // res.locals (connect-flash clears on read, so don't re-read it here).
+            category: res.locals.formData || {},
+            nameError: req.flash('nameError')[0] || null,
             canManageCategories: true,
             icons: prepareIconPickerItems(iconLibrary)
         });
@@ -88,7 +91,13 @@ export const createCategoryController = ({ categoryUseCases }) => ({
             );
 
             if (!result.ok) {
-                req.flash('error_msg', result.error.message);
+                // Duplicate name surfaces inline under the Name field; other
+                // errors use the page banner.
+                if (result.error.code === 'CATEGORY_ALREADY_EXISTS') {
+                    req.flash('nameError', result.error.message);
+                } else {
+                    req.flash('error_msg', result.error.message);
+                }
                 req.flash('formData', req.body);
                 return res.redirect('/categories/create');
             }
@@ -112,7 +121,11 @@ export const createCategoryController = ({ categoryUseCases }) => ({
                 return res.redirect('/categories');
             }
 
-            const flashedFormData = req.flash('formData')[0];
+            // Use the flash values already parsed into res.locals by globalMiddleware
+            // (re-reading req.flash here would return empty and wipe the fields).
+            const flashedFormData = res.locals.formData && Object.keys(res.locals.formData).length > 0
+                ? res.locals.formData
+                : null;
             const category = flashedFormData
                 ? { ...result.value.category, ...flashedFormData }
                 : result.value.category;
@@ -121,6 +134,7 @@ export const createCategoryController = ({ categoryUseCases }) => ({
                 title: 'Edit Category',
                 user: getCurrentUser(req),
                 category,
+                nameError: req.flash('nameError')[0] || null,
                 originalStatus: result.value.category.status,
                 canManageCategories: true,
                 icons: prepareIconPickerItems(iconLibrary)
@@ -140,7 +154,11 @@ export const createCategoryController = ({ categoryUseCases }) => ({
             );
 
             if (!result.ok) {
-                req.flash('error_msg', result.error.message);
+                if (result.error.code === 'CATEGORY_ALREADY_EXISTS') {
+                    req.flash('nameError', result.error.message);
+                } else {
+                    req.flash('error_msg', result.error.message);
+                }
                 req.flash('formData', req.body);
                 return res.redirect(`/categories/edit/${req.params.id}`);
             }

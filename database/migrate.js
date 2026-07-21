@@ -503,6 +503,16 @@ try {
     // Migration 009 — direct Administrator-managed category lifecycle.
     await runCategoryLifecycleMigration({ db, databaseName });
 
+    // Enforce unique category names at the data layer (backs the app-level
+    // duplicate check + closes the create race window). Relies on the column's
+    // case-insensitive collation, matching the LOWER(name) app check.
+    if (!(await indexExists('categories', 'uq_categories_name'))) {
+        await db.query('ALTER TABLE categories ADD CONSTRAINT uq_categories_name UNIQUE (name)');
+        console.log('Added uq_categories_name (unique category name).');
+    } else {
+        console.log('Skipped uq_categories_name. Constraint already exists.');
+    }
+
     console.log('Database migrations complete.');
 } catch (error) {
     console.error(`Database migration failed: ${error.message}`);

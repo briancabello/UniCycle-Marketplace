@@ -89,6 +89,17 @@ export const createExpressApp = () => {
     app.use(dateHelpers);
     app.use(enforceSameOriginWrites);
 
+    // Never let the browser cache dynamic HTML. Without this, after a
+    // POST->redirect->GET the browser can serve a stale cached form page and
+    // skip the flash-rendered response (validation + preserved input only appear
+    // on a hard refresh). Static assets above are already served and unaffected.
+    app.use((req, res, next) => {
+        res.set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+        res.set('Pragma', 'no-cache');
+        res.set('Expires', '0');
+        next();
+    });
+
     app.use('/', container.routes.homeRoutes);
     app.use('/', container.routes.authRoutes);
     app.use('/', container.routes.caseRoutes);
