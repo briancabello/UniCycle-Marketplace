@@ -1,5 +1,5 @@
 (() => {
-    const guardSelector = '[data-uc-image-guard]';
+    const guardSelector = '[data-uc-image-guard="preview"]';
     const extremePortraitRatio = 2;
     const previewMaxHeight = 500;
 
@@ -16,7 +16,7 @@
 
         guard.classList.toggle('is-extreme-portrait', isExtremePortrait);
 
-        if (isExtremePortrait && guard.dataset.ucImageGuard === 'preview') {
+        if (isExtremePortrait) {
             const boundedWidth = Math.min(image.naturalWidth, previewMaxHeight / ratio);
             guard.style.setProperty('--uc-extreme-portrait-preview-width', `${boundedWidth}px`);
         } else {

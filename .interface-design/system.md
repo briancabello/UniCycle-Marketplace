@@ -25,8 +25,9 @@ UniCycle v2 uses a flat campus-market workspace language: practical, student-foc
 
 ## Listing Image Aspect Guard
 
-- Existing card, gallery, and moderation image selectors remain the default and must not be rewritten to solve one unusual upload. Mark only supported listing surfaces with `data-uc-image-guard="card"` or `data-uc-image-guard="preview"`; the shared client classifier activates the exception only when the intrinsic height-to-width ratio is at least 2:1.
-- Extreme-portrait cards keep the existing square card-media footprint and use a centered cover crop, eliminating background rails while preserving alignment with neighboring cards. Detail and Administrator approval previews remain the full-image inspection surfaces under the established 500px ceiling and shrink their boundary to the rendered image. Normal photos never receive the modifier.
+- Every supported listing-card surface uses `data-uc-image-guard="card"` as one fixed `1 / 1` media window with a centered `object-fit: cover` crop. Uploaded image dimensions never set card height; card bodies and actions remain aligned across Marketplace, Dashboard, My Listings, Saved, Categories, and Similar Items. Missing-image fallbacks use the same square footprint.
+- Mark inspection surfaces with `data-uc-image-guard="preview"`. The client classifier applies the full-image exception only when the intrinsic height-to-width ratio is at least 2:1; listing detail and Administrator approval previews preserve the complete image under the established 500px ceiling and shrink their boundary to the rendered image.
+- Cards are scanning thumbnails; detail and moderation views are inspection surfaces. Do not add ratio bands, intrinsic-height card exceptions, or page-specific min/max-height patches.
 
 ## Authenticated Portal Cleanup Protocol
 

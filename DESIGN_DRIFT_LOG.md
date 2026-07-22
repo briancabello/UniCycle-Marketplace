@@ -2810,3 +2810,29 @@ Files affected:
 `public/css/components/image-aspect-guard.css`,
 `public/js/image-aspect-guard.js`, supported listing templates, and design
 documentation.
+
+## Intrinsic listing-card height drift (2026-07-22)
+
+Date: 2026-07-22
+Component/page: Shared listing cards across public and authenticated surfaces.
+
+Observed inconsistency:
+Ordinary portrait uploads below the extreme-portrait threshold still rendered at
+their intrinsic aspect ratio. A 1086 x 1448 image therefore expanded one card's
+media and displaced its title, price, and actions relative to neighboring cards.
+
+Correction:
+Established one square media window for every supported listing card through
+`data-uc-image-guard="card"`. Card photos use a centered cover crop and missing
+images retain the same footprint. The client-side ratio classifier now serves
+only extreme-portrait inspection previews, where the full image remains visible
+under the 500px ceiling.
+
+Rule updated:
+Card thumbnails are fixed scanning surfaces; detail and moderation previews are
+inspection surfaces. Do not let intrinsic image dimensions set card height, add
+ratio bands, or patch individual pages with min/max heights.
+
+Files affected:
+`public/css/components/image-aspect-guard.css`,
+`public/js/image-aspect-guard.js`, and design documentation.

@@ -190,13 +190,9 @@
                     <i class="bi bi-trash me-2" aria-hidden="true"></i>Delete listing
                 </button>
                 <div class="listing-form-save-group">
-                    <p class="listing-edit-change-status" id="listingChangeStatus" role="status" aria-live="polite">
-                        Change at least one listing field to enable Save changes.
-                    </p>
                     <div class="listing-form-actions-primary">
                         <a href="<%= listingUrl(listing) %>" class="btn btn-uc-subtle px-4">Cancel</a>
-                        <button type="submit" class="btn btn-uc-main px-4" id="saveListingChanges"
-                                aria-describedby="listingChangeStatus">
+                        <button type="submit" class="btn btn-uc-main px-4" id="saveListingChanges">
                             <i class="bi bi-check-lg me-2" aria-hidden="true"></i>Save changes
                         </button>
                     </div>
@@ -252,10 +248,8 @@
         const askingFreeGroup = document.getElementById('askingFreeGroup');
         const askingInput = document.getElementById('listingAskingPrice');
         const saveButton = document.getElementById('saveListingChanges');
-        const changeStatus = document.getElementById('listingChangeStatus');
 
         let lastUserAskingValue = (askingInput && askingInput.value !== '0') ? askingInput.value : '';
-        let lastHasChanges = null;
 
         const normalizePrice = (value) => {
             if (value === null || value === undefined || String(value).trim() === '') return 0;
@@ -284,18 +278,6 @@
             const hasChanges = JSON.stringify(captureListingState()) !== JSON.stringify(originalListingState);
             saveButton.disabled = !hasChanges;
             saveButton.setAttribute('aria-disabled', String(!hasChanges));
-            if (changeStatus && hasChanges !== lastHasChanges) {
-                changeStatus.textContent = hasChanges
-                    ? 'Save changes enabled.'
-                    : 'Change at least one listing field to enable Save changes.';
-                changeStatus.classList.toggle('visually-hidden', hasChanges);
-                if (hasChanges) {
-                    saveButton.removeAttribute('aria-describedby');
-                } else {
-                    saveButton.setAttribute('aria-describedby', 'listingChangeStatus');
-                }
-            }
-            lastHasChanges = hasChanges;
         };
 
         const syncFreeState = ({ focusAsking = false } = {}) => {

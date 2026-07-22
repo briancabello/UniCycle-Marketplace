@@ -30,14 +30,6 @@
     gap: var(--UC-SPACE-4);
 }
 
-.listing-edit-change-status {
-    margin: var(--UC-SPACE-3) 0 0;
-    color: var(--UC-TEXT-MUTED);
-    font-size: var(--UC-TYPE-LABEL);
-    line-height: 1.4;
-    text-align: right;
-}
-
 .my-listings-status-tabs {
     flex-wrap: nowrap;
     max-width: 100%;
@@ -101,12 +93,6 @@
 
     .my-listings-toolbar .dropdown {
         align-self: flex-end;
-    }
-}
-
-@media (max-width: 575.98px) {
-    .listing-edit-change-status {
-        text-align: left;
     }
 }
 
@@ -740,11 +726,6 @@
     justify-items: end;
 }
 
-.listing-form-save-group .listing-edit-change-status {
-    margin-top: 0;
-    margin-bottom: var(--UC-SPACE-2);
-}
-
 .draft-listing-card-actions {
     display: flex;
     gap: var(--UC-SPACE-2);
@@ -804,9 +785,6 @@
         justify-items: stretch;
     }
 
-    .listing-form-save-group .listing-edit-change-status {
-        text-align: left;
-    }
 }
 
 @media (max-width: 575.98px) {

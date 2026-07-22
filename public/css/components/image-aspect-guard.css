@@ -1,11 +1,12 @@
-/* Extreme-portrait exception layer.
-   Existing listing image rules remain authoritative for every normal photo. */
-[data-uc-image-guard="card"].is-extreme-portrait {
+/* Shared listing-card media contract. Card thumbnails are scanning surfaces,
+   so uploaded image dimensions must never determine the card height. */
+[data-uc-image-guard="card"] {
+    position: relative;
     aspect-ratio: 1 / 1;
     background: var(--UC-BG-CARD);
 }
 
-[data-uc-image-guard="card"].is-extreme-portrait > img {
+[data-uc-image-guard="card"] > img {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -14,6 +15,8 @@
     object-position: center;
 }
 
+/* Extreme portraits remain an inspection-only exception. Their full image is
+   preserved in details and moderation without expanding beyond the ceiling. */
 [data-uc-image-guard="preview"].is-extreme-portrait {
     width: min(100%, var(--uc-extreme-portrait-preview-width, 100%));
     max-width: 100%;
