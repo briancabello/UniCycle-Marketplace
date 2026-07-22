@@ -1,6 +1,6 @@
 <%
     const editRequestCount = pendingListings.filter((item) =>
-        item.pendingStatus === 'Pending Review' && item.status === 'Active'
+        item.pendingStatus === 'Pending Review' && ['Active', 'Sold'].includes(item.status)
     ).length;
     const newSubmissionCount = pendingListings.length - editRequestCount;
     const hasPendingValue = (value) => value !== null && value !== undefined;
@@ -155,7 +155,6 @@
                                 const requestedCategoryName = item.pendingCategory ? item.pendingCategory.name : currentCategoryName;
                                 const currentImageCount = item.images ? item.images.length : 0;
                                 const pendingImageCount = item.pendingImages ? item.pendingImages.length : 0;
-                                const requestedImageCount = currentImageCount + pendingImageCount;
                                 const currentAskingValue = Number(item.price?.asking || 0);
                                 const currentRetailValue = Number(item.price?.retail || 0);
                                 const requestedAskingValue = hasPendingValue(item.pendingPrice?.asking)
@@ -199,8 +198,10 @@
                                     pendingImageCount > 0
                                         ? {
                                             label: 'Photos',
-                                            previous: `${currentImageCount} public ${currentImageCount === 1 ? 'photo' : 'photos'}`,
-                                            updated: `${pendingImageCount} new; ${requestedImageCount} total after approval`,
+                                            previous: currentImageCount > 0
+                                                ? `${currentImageCount} public ${currentImageCount === 1 ? 'photo' : 'photos'}`
+                                                : 'No public photos',
+                                            updated: `${pendingImageCount} new ${pendingImageCount === 1 ? 'photo' : 'photos'}`,
                                             isPhoto: true
                                         } : null
                                 ].filter(Boolean) : [];
@@ -243,6 +244,7 @@
                                                 <input type="checkbox"
                                                        <%= approvalChanges.length > 0 ? 'checked' : 'disabled' %>
                                                        data-approval-changes-toggle
+                                                       aria-controls="approval-focused-<%= item._id %> approval-full-<%= item._id %>"
                                                        data-focused-target="approval-focused-<%= item._id %>"
                                                        data-full-target="approval-full-<%= item._id %>">
                                                 <span class="approval-change-switch-track" aria-hidden="true">
@@ -596,6 +598,17 @@
 
         const normalizeQueueValue = (value) => String(value || '').trim().toLowerCase();
 
+        const selectLinkedApproval = () => {
+            if (!window.location.hash.startsWith('#review-')) return;
+
+            const linkedItem = queueItems.find((item) => item.getAttribute('href') === window.location.hash);
+            if (!linkedItem) return;
+
+            bootstrap.Tab.getOrCreateInstance(linkedItem).show();
+            window.requestAnimationFrame(() => linkedItem.scrollIntoView({ block: 'nearest' }));
+            window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
+        };
+
         const applyQueueFilters = () => {
             const query = normalizeQueueValue(searchInput ? searchInput.value : '');
             const visibleItems = queueItems.filter((item) => {
@@ -653,12 +666,22 @@
         document.querySelectorAll('[data-approval-changes-toggle]').forEach((toggle) => {
             const focusedComparison = document.getElementById(toggle.dataset.focusedTarget);
             const fullComparison = document.getElementById(toggle.dataset.fullTarget);
-            const syncComparison = () => {
+            const requestedVersion = fullComparison?.querySelector('.diff-panel--updated');
+            const syncComparison = ({ reveal = false } = {}) => {
                 if (focusedComparison) focusedComparison.hidden = !toggle.checked;
                 if (fullComparison) fullComparison.hidden = toggle.checked;
+
+                if (reveal) {
+                    const visibleComparison = toggle.checked
+                        ? focusedComparison
+                        : (requestedVersion || fullComparison);
+                    window.requestAnimationFrame(() => {
+                        visibleComparison?.scrollIntoView({ block: 'start' });
+                    });
+                }
             };
 
-            toggle.addEventListener('change', syncComparison);
+            toggle.addEventListener('change', () => syncComparison({ reveal: true }));
             syncComparison();
         });
 
@@ -673,5 +696,10 @@
                 });
             });
         });
+
+        // Initialize the Dashboard handoff only after every workspace control is
+        // bound, so a deep-link activation can never interrupt the toggle or
+        // gallery listeners for the selected approval.
+        selectLinkedApproval();
     })();
 </script>

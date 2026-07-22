@@ -54,31 +54,35 @@
                                     ? item.pendingImages[0].path
                                     : (item.images && item.images[0] ? item.images[0].path : null);
                             %>
-                            <span class="listing-thumb--queue-wrap <%= adminQueueImg ? '' : 'is-empty' %>">
-                                <span class="listing-thumb--queue-fallback" aria-hidden="true"><i class="bi bi-image" aria-hidden="true"></i></span>
-                                <% if (adminQueueImg) { %>
-                                    <img src="<%= adminQueueImg %>"
-                                         class="listing-thumb listing-thumb--queue"
-                                         alt="<%= item.pendingTitle || item.title %>"
-                                         onerror="this.closest('.listing-thumb--queue-wrap').classList.add('is-empty');">
-                                <% } %>
-                            </span>
-
-                            <div class="admin-queue-copy">
-                                <div class="admin-queue-item-head">
-                                    <h3 class="admin-queue-item-title"><%= item.pendingTitle || item.title %></h3>
-                                    <% if (isEditRequest) { %>
-                                        <span class="status-chip badge-soft-info">Edit</span>
-                                    <% } else { %>
-                                        <span class="status-chip status-pending">New</span>
+                            <a href="/admin/approvals#review-<%= item._id %>"
+                               class="admin-queue-review-link"
+                               aria-label="Review <%= item.pendingTitle || item.title %>">
+                                <span class="listing-thumb--queue-wrap <%= adminQueueImg ? '' : 'is-empty' %>">
+                                    <span class="listing-thumb--queue-fallback" aria-hidden="true"><i class="bi bi-image" aria-hidden="true"></i></span>
+                                    <% if (adminQueueImg) { %>
+                                        <img src="<%= adminQueueImg %>"
+                                             class="listing-thumb listing-thumb--queue"
+                                             alt=""
+                                             onerror="this.closest('.listing-thumb--queue-wrap').classList.add('is-empty');">
                                     <% } %>
-                                </div>
-                                <p class="text-muted small mb-0 text-truncate">
-                                    <%= item.owner ? item.owner.firstName + ' ' + item.owner.lastName : 'Unknown' %>
-                                    <span class="mx-1">&bull;</span>
-                                    <span class="price-mark">$<%= item.pendingPrice && item.pendingPrice.asking ? item.pendingPrice.asking : item.price.asking %></span>
-                                </p>
-                            </div>
+                                </span>
+
+                                <span class="admin-queue-copy">
+                                    <span class="admin-queue-item-head">
+                                        <span class="admin-queue-item-title"><%= item.pendingTitle || item.title %></span>
+                                        <% if (isEditRequest) { %>
+                                            <span class="status-chip badge-soft-info">Edit</span>
+                                        <% } else { %>
+                                            <span class="status-chip status-pending">New</span>
+                                        <% } %>
+                                    </span>
+                                    <span class="text-muted small text-truncate">
+                                        <%= item.owner ? item.owner.firstName + ' ' + item.owner.lastName : 'Unknown' %>
+                                        <span class="mx-1">&bull;</span>
+                                        <span class="price-mark">$<%= item.pendingPrice && item.pendingPrice.asking ? item.pendingPrice.asking : item.price.asking %></span>
+                                    </span>
+                                </span>
+                            </a>
 
                             <div class="dropdown flex-shrink-0">
                                 <button type="button" class="btn btn-sm btn-uc-subtle admin-action-toggle"
