@@ -4,9 +4,10 @@
     ).length;
     const newSubmissionCount = pendingListings.length - editRequestCount;
     const hasPendingValue = (value) => value !== null && value !== undefined;
-    const formatApprovalMoney = (value) => `$${Number(value || 0).toFixed(2)}`;
+    const formatApprovalMoney = (value) => Number(value || 0) === 0 ? 'Free' : `$${Number(value || 0).toFixed(2)}`;
     const formatApprovalDisplayMoney = (value) => {
         const number = Number(value || 0);
+        if (number === 0) return 'Free';
         return `$${number.toLocaleString('en-US', {
             minimumFractionDigits: Number.isInteger(number) ? 0 : 2,
             maximumFractionDigits: 2
@@ -118,7 +119,15 @@
                                         <span class="approval-queue-item-meta">
                                             <%= item.owner ? item.owner.firstName + ' ' + item.owner.lastName : 'Unknown' %>
                                             <span class="mx-1">&bull;</span>
-                                            <span class="price-mark">$<%= item.pendingPrice && item.pendingPrice.asking ? item.pendingPrice.asking : item.price.asking %></span>
+                                            <%
+                                                const effectiveAsking = hasPendingValue(item.pendingPrice?.asking)
+                                                    ? Number(item.pendingPrice.asking)
+                                                    : Number(item.price?.asking || 0);
+                                                const isEffectiveFree = Boolean(item.isFree || effectiveAsking === 0);
+                                            %>
+                                            <span class="<%= isEffectiveFree ? 'price-mark text-success fw-bold' : 'price-mark' %>">
+                                                <%= isEffectiveFree ? 'Free' : '$' + effectiveAsking %>
+                                            </span>
                                         </span>
                                     </span>
                                 </a>
@@ -287,10 +296,14 @@
                                                     <div class="approval-version-content">
                                                         <h4 class="approval-version-item-title"><%= item.title %></h4>
                                                         <div class="approval-version-price-row">
-                                                            <span class="approval-version-price-now"><%= formatApprovalDisplayMoney(currentAskingValue) %></span>
-                                                            <% if (currentDiscount > 0) { %>
-                                                                <span class="approval-version-price-was"><%= formatApprovalDisplayMoney(currentRetailValue) %></span>
-                                                                <span class="approval-version-price-off"><%= currentDiscount %>% off</span>
+                                                            <% if (currentAskingValue === 0) { %>
+                                                                <span class="approval-version-price-now text-success fw-bold">Free</span>
+                                                            <% } else { %>
+                                                                <span class="approval-version-price-now"><%= formatApprovalDisplayMoney(currentAskingValue) %></span>
+                                                                <% if (currentDiscount > 0) { %>
+                                                                    <span class="approval-version-price-was"><%= formatApprovalDisplayMoney(currentRetailValue) %></span>
+                                                                    <span class="approval-version-price-off"><%= currentDiscount %>% off</span>
+                                                                <% } %>
                                                             <% } %>
                                                         </div>
                                                         <dl class="approval-version-facts">
@@ -318,7 +331,8 @@
                                                     </div>
                                                 </div>
                                             </details>
-                                            <details class="diff-panel diff-panel--pending approval-version-panel" open>
+
+                                            <details class="diff-panel diff-panel--updated approval-version-panel" open>
                                                 <summary class="approval-version-summary">
                                                     <span class="approval-version-summary-title">Requested Changes</span>
                                                     <i class="bi bi-chevron-down" aria-hidden="true"></i>
@@ -344,10 +358,14 @@
                                                             <% if (titleChanged) { %><i class="bi bi-pencil-fill approval-version-edit-icon" aria-hidden="true"></i><% } %>
                                                         </h4>
                                                         <div class="approval-version-price-row">
-                                                            <span class="approval-version-price-now <%= askingPriceChanged ? 'diff-changed' : '' %>"><%= formatApprovalDisplayMoney(requestedAskingValue) %></span>
-                                                            <% if (requestedDiscount > 0) { %>
-                                                                <span class="approval-version-price-was"><%= formatApprovalDisplayMoney(requestedRetailValue) %></span>
-                                                                <span class="approval-version-price-off"><%= requestedDiscount %>% off</span>
+                                                            <% if (requestedAskingValue === 0) { %>
+                                                                <span class="approval-version-price-now text-success fw-bold <%= askingPriceChanged ? 'diff-changed' : '' %>">Free</span>
+                                                            <% } else { %>
+                                                                <span class="approval-version-price-now <%= askingPriceChanged ? 'diff-changed' : '' %>"><%= formatApprovalDisplayMoney(requestedAskingValue) %></span>
+                                                                <% if (requestedDiscount > 0) { %>
+                                                                    <span class="approval-version-price-was"><%= formatApprovalDisplayMoney(requestedRetailValue) %></span>
+                                                                    <span class="approval-version-price-off"><%= requestedDiscount %>% off</span>
+                                                                <% } %>
                                                             <% } %>
                                                         </div>
                                                         <dl class="approval-version-facts">
@@ -402,10 +420,14 @@
 
                                             <div class="approval-info">
                                                 <div class="approval-price">
-                                                    <span class="approval-price-now">$<%= item.price.asking %></span>
-                                                    <% if (item.price.retail > item.price.asking) { %>
-                                                        <span class="approval-price-was">$<%= item.price.retail %></span>
-                                                        <span class="approval-price-off"><%= Math.round((1 - item.price.asking / item.price.retail) * 100) %>% off</span>
+                                                    <% if (item.isFree || Number(item.price.asking) === 0) { %>
+                                                        <span class="approval-price-now text-success fw-bold">Free</span>
+                                                    <% } else { %>
+                                                        <span class="approval-price-now">$<%= item.price.asking %></span>
+                                                        <% if (item.price.retail > item.price.asking) { %>
+                                                            <span class="approval-price-was">$<%= item.price.retail %></span>
+                                                            <span class="approval-price-off"><%= Math.round((1 - item.price.asking / item.price.retail) * 100) %>% off</span>
+                                                        <% } %>
                                                     <% } %>
                                                 </div>
 

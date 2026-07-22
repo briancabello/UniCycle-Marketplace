@@ -110,9 +110,17 @@
 
                 <div class="px-3 pb-3 pt-0 mt-auto border-0 bg-transparent">
                     <% if (item.status === 'Draft') { %>
-                        <a href="/listings/upload/<%= item._id %>" class="btn btn-sm btn-uc-main w-100">
-                            <i class="bi bi-camera me-2" aria-hidden="true"></i>Add Photos
-                        </a>
+                        <div class="seller-listing-card-actions draft-listing-card-actions">
+                            <button type="button" class="btn btn-sm btn-uc-subtle text-danger"
+                                    data-bs-toggle="modal" data-bs-target="#deleteDraftListingModal"
+                                    data-draft-delete-id="<%= item._id %>"
+                                    data-draft-delete-title="<%= item.title %>">
+                                <i class="bi bi-trash me-2" aria-hidden="true"></i>Delete
+                            </button>
+                            <a href="/listings/upload/<%= item._id %>" class="btn btn-sm btn-uc-main">
+                                <i class="bi bi-arrow-right me-2" aria-hidden="true"></i>Continue
+                            </a>
+                        </div>
                     <% } else if (item.status === 'Active') { %>
                         <div class="d-flex gap-2 seller-listing-card-actions">
                             <a href="/listings/edit/<%= item._id %>" class="btn btn-sm btn-uc-subtle flex-grow-1">
@@ -165,5 +173,57 @@
 
 <% if (listings.some(item => item.status === 'Active')) { %>
     <%- include('../partials/mark-sold-modal') %>
+<% } %>
+
+<% if (listings.some(item => item.status === 'Draft')) { %>
+    <div class="modal fade" id="deleteDraftListingModal" tabindex="-1"
+         aria-labelledby="deleteDraftListingModalLabel" aria-hidden="true"
+         data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header border-0 pb-3 d-flex align-items-center gap-3">
+                    <div class="modal-alert-icon flex-shrink-0">
+                        <i class="bi bi-exclamation-triangle fs-5" aria-hidden="true"></i>
+                    </div>
+                    <div>
+                        <h5 class="modal-title fw-bold" id="deleteDraftListingModalLabel">Delete listing draft?</h5>
+                        <p class="text-muted small mb-0">This listing and any uploaded photos cannot be restored.</p>
+                    </div>
+                </div>
+                <div class="modal-divider"></div>
+                <div class="modal-body py-4">
+                    <p class="mb-0">Delete <strong data-draft-delete-title>this listing draft</strong>?</p>
+                </div>
+                <div class="modal-divider"></div>
+                <div class="modal-footer border-0 pt-4 pb-3 d-flex justify-content-end align-items-center gap-2">
+                    <button type="button" class="btn btn-uc-subtle px-4" data-bs-dismiss="modal">Cancel</button>
+                    <form action="" method="POST" class="m-0" data-draft-delete-form>
+                        <input type="hidden" name="returnTo" value="/listings/my-listings?status=Draft">
+                        <button type="submit" class="btn btn-danger px-4">
+                            <i class="bi bi-trash me-2" aria-hidden="true"></i>Delete draft
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (() => {
+            const modal = document.getElementById('deleteDraftListingModal');
+            const form = modal?.querySelector('[data-draft-delete-form]');
+            const title = modal?.querySelector('[data-draft-delete-title]');
+            if (!modal || !form || !title) return;
+
+            modal.addEventListener('show.bs.modal', (event) => {
+                const trigger = event.relatedTarget;
+                const listingId = trigger?.dataset.draftDeleteId;
+                const listingTitle = trigger?.dataset.draftDeleteTitle;
+                if (!listingId) return;
+                form.action = `/listings/delete/${encodeURIComponent(listingId)}`;
+                title.textContent = listingTitle || 'this listing draft';
+            });
+        })();
+    </script>
 <% } %>
 </section>

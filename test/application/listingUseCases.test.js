@@ -11,6 +11,73 @@ const currentUser = {
     role: 'student'
 };
 
+const validListingCommand = (overrides = {}) => ({
+    title: 'Desk Lamp',
+    description: 'Warm LED desk lamp for a study space.',
+    category: 3,
+    price: { retail: 25, asking: 10 },
+    isFree: false,
+    condition: 'Good',
+    meetupLocation: 'Library',
+    ...overrides
+});
+
+test('createListing rejects a paid listing without a positive asking price before writing', async () => {
+    let categoryLookupCalled = false;
+    let createCalled = false;
+    const listingUseCases = createListingUseCases({
+        listingRepository: {
+            findActiveCategoryById: async () => {
+                categoryLookupCalled = true;
+            },
+            create: async () => {
+                createCalled = true;
+            }
+        },
+        marketplaceReadRepository: {},
+        messagingRepository: {},
+        listingImageStorage: {},
+        unitOfWork: {}
+    });
+
+    const result = await listingUseCases.createListing(validListingCommand({
+        price: { retail: 25, asking: null }
+    }));
+
+    assert.equal(result.ok, false);
+    assert.equal(result.error.code, 'INVALID_LISTING');
+    assert.equal(result.error.details.field, 'askingPrice');
+    assert.equal(categoryLookupCalled, false);
+    assert.equal(createCalled, false);
+});
+
+test('createListing accepts an explicitly free listing with a zero asking price', async () => {
+    let persistedCommand = null;
+    const listingUseCases = createListingUseCases({
+        listingRepository: {
+            findActiveCategoryById: async () => ({ id: 3 }),
+            create: async (command) => {
+                persistedCommand = command;
+                return { id: 10, ...command };
+            }
+        },
+        marketplaceReadRepository: {},
+        messagingRepository: {},
+        listingImageStorage: {},
+        unitOfWork: {}
+    });
+    const command = validListingCommand({
+        price: { retail: 0, asking: 0 },
+        isFree: true
+    });
+
+    const result = await listingUseCases.createListing(command);
+
+    assert.equal(result.ok, true);
+    assert.equal(result.value.listing.price.asking, 0);
+    assert.equal(persistedCommand, command);
+});
+
 test('updateListing submits active student edits for review and notifies admins', async () => {
     const events = [];
     const listing = {
@@ -29,7 +96,8 @@ test('updateListing submits active student edits for review and notifies admins'
     };
     const listingUseCases = createListingUseCases({
         listingRepository: {
-            findById: async () => listing
+            findById: async () => listing,
+            findActiveCategoryById: async () => ({ id: 3 })
         },
         marketplaceReadRepository: {},
         messagingRepository: {},
@@ -84,7 +152,8 @@ test('updateListing refuses an unchanged student edit before writing or notifyin
     };
     const listingUseCases = createListingUseCases({
         listingRepository: {
-            findById: async () => listing
+            findById: async () => listing,
+            findActiveCategoryById: async () => ({ id: 3 })
         },
         marketplaceReadRepository: {},
         messagingRepository: {},
@@ -107,6 +176,37 @@ test('updateListing refuses an unchanged student edit before writing or notifyin
 
     assert.equal(result.ok, false);
     assert.equal(result.error.code, 'NO_LISTING_CHANGES');
+    assert.equal(unitOfWorkCalled, false);
+});
+
+test('updateListing rejects a category that is no longer active before writing', async () => {
+    let unitOfWorkCalled = false;
+    const listingUseCases = createListingUseCases({
+        listingRepository: {
+            findById: async () => ({
+                id: 10,
+                ownerId: 7,
+                status: 'Active',
+                title: 'Desk Lamp'
+            }),
+            findActiveCategoryById: async () => null
+        },
+        marketplaceReadRepository: {},
+        messagingRepository: {},
+        listingImageStorage: {},
+        unitOfWork: {
+            run: async () => {
+                unitOfWorkCalled = true;
+            }
+        }
+    });
+
+    const result = await listingUseCases.updateListing(10, validListingCommand({
+        title: 'Desk Lamp with Bulb'
+    }), currentUser);
+
+    assert.equal(result.ok, false);
+    assert.equal(result.error.code, 'INVALID_CATEGORY');
     assert.equal(unitOfWorkCalled, false);
 });
 
@@ -155,6 +255,7 @@ test('uploadListingImages notifies admins when a draft enters review', async () 
     );
 
     assert.equal(result.ok, true);
+    assert.equal(result.value.submittedForReview, true);
     assert.deepEqual(events, [
         'images-added',
         'status-pending',

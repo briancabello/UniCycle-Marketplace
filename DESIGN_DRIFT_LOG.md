@@ -2621,3 +2621,143 @@ Student marketplace action button and creation page title use `List an Item`.
 Files affected:
 `views/partials/portal-header.ejs`, `views/partials/nav.ejs`, `src/interfaces/web/controllers/listingController.js`, `views/listings/create.ejs`, `views/student/dashboard.ejs`, `views/categories/details.ejs`, `DESIGN.md`, and `DESIGN_DRIFT_LOG.md`.
 
+## Student listing form and validation rebuild (2026-07-21)
+
+Date: 2026-07-21
+Component/page: Student List an Item and Edit Listing.
+
+Observed inconsistency:
+The listing forms borrowed Administrator form classes, relied on inline and
+undefined surface styles, mixed required price rules, inferred Free from zero or
+malformed input, and allowed client and server validation to disagree. Category
+selection also auto-advanced despite a visible Next action, while Edit did not
+reliably preserve invalid input or prevent no-op submissions.
+
+Correction:
+Created one shared Student listing-form surface. List an Item now uses three
+intentional steps with explicit progression and a Marketplace-card preview;
+Edit Listing uses scannable settings sections with a standard delete dialog and
+normalized dirty-state action. Centralized limits in the listing domain, made
+Free explicit, kept retail optional, required a positive paid asking price,
+verified active categories, and preserved submitted values on validation errors.
+
+Rule updated:
+Student listing creation and editing share flat tokenized form structure but not
+interaction shape: creation is guided, editing is direct. Client validation
+mirrors `listingRules.js`; the server remains authoritative and refuses no-op
+edits before they can enter Administrator review.
+
+Files affected:
+Listing domain, command mapper, use case, repository/controller flow, Student
+listing views and CSS, focused tests, and design documentation.
+
+## Unfinished listing recovery and draft ownership (2026-07-21)
+
+Date: 2026-07-21
+Component/page: Student List an Item, Dashboard, and My Listings.
+
+Observed inconsistency:
+An unfinished creation form used an unscoped same-tab session record and restored
+without a clear return decision. Persisted Draft listings were also duplicated in
+the Dashboard card filter, which blurred the difference between a local form and
+a real database listing waiting for photos.
+
+Correction:
+Moved meaningful form recovery to a user-scoped local browser record with a
+visible Continue/Discard decision and delayed cleanup until successful listing
+creation reaches photo upload. Replaced the Dashboard Drafts grid with one quiet
+reminder and made My Listings the canonical persisted-draft register with
+Continue and confirmation-backed Delete actions.
+
+Rule updated:
+Local recovery is one unfinished form per user and browser/device; it is not a
+listing, notification, or cross-device draft. Database Draft listings may be
+multiple, remain independently manageable, and never appear in Needs Attention.
+
+Files affected:
+`views/listings/create.ejs`, `views/listings/upload.ejs`,
+`views/listings/my-listings.ejs`, `views/student/dashboard.ejs`, listing
+controller redirect handling, Student page CSS, and design documentation.
+
+## Student listing price-group validation border (2026-07-21)
+
+Date: 2026-07-21
+Component/page: Student List an Item and Edit Listing pricing fields.
+
+Observed inconsistency:
+The invalid input and currency addon each drew their own validation edge while
+their shared join removed both borders. The result was a heavy outer edge and a
+missing currency-to-input separator.
+
+Correction:
+Made the price group wrapper own one 0.5px outline and small radius. Its inner
+addon and input are borderless, with one 0.5px separator retained after the
+currency addon. Normal, focus, Free, and invalid states now change the unified
+control boundary instead of stacking borders.
+
+Rule updated:
+Composite listing price controls have one owner for the outer boundary. Invalid
+state colors that boundary and its internal separator; it never removes the
+separator or gives the addon and input independent outlines.
+
+Files affected:
+`views/listings/create.ejs`, `views/listings/edit.ejs`,
+`public/css/pages/student-pages.css`, `DESIGN.md`, and
+`.interface-design/system.md`.
+
+## Edit Listing readiness copy and existing-photo source (2026-07-21)
+
+Date: 2026-07-21
+Component/page: Student Edit Listing.
+
+Observed inconsistency:
+The footer repeated a visible positive readiness sentence beside an already
+enabled primary action. Existing photos also read the unsupported `url` property
+instead of the repository's persisted `path`, producing broken thumbnails even
+when the listing had an image.
+
+Correction:
+The unchanged instruction remains visible only while Save changes is disabled.
+Once a real change exists, the button becomes the sole visible readiness signal
+and the live update is assistive-only. Existing photo thumbnails now use the
+repository image path contract.
+
+Rule updated:
+Do not duplicate an enabled primary action with visible readiness copy. Listing
+image views consume `image.path`, matching the repository and other listing
+templates.
+
+Files affected:
+`views/listings/edit.ejs`, `DESIGN.md`, and `.interface-design/system.md`.
+
+## Student photo-management workspace rebuild (2026-07-21)
+
+Date: 2026-07-21
+Component/page: Student Upload Images / Manage Photos.
+
+Observed inconsistency:
+The page remained a generic Bootstrap upload form with Administrator classes,
+inline styles, duplicate Back actions, a very large dashed drop target, a yellow
+tips wash, weak capacity hierarchy, and oversized destructive controls. Its
+photo-removal request also targeted a route that does not exist, while upload
+success copy claimed every listing entered review.
+
+Correction:
+Rebuilt the route as a shared Student listing settings surface. A responsive
+five-slot rail now makes current photos, primary position, and capacity visible;
+the compact solid-border picker, selected previews, checklist, and single footer
+carry the upload workflow. Removal uses the established DELETE endpoint and a
+primary-aware confirmation. File selection mirrors server constraints, Drafts
+can submit existing photos, and lifecycle-specific actions and flash copy remain
+truthful for Draft and non-Draft listings.
+
+Rule updated:
+Photo management is a listing workflow, not a generic uploader. Reuse the flat
+listing-form shell, one 0.5px boundary system, small radius, real image paths,
+standard confirmation, and lifecycle-aware action labels. The server remains
+authoritative for permissions, file signatures, storage, limits, and status.
+
+Files affected:
+`views/listings/upload.ejs`, `public/css/pages/student-pages.css`,
+`public/css/components/feedback.css`, listing upload use case/controller,
+focused tests, and design documentation.

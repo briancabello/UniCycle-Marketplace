@@ -89,7 +89,7 @@ sources of truth.
 - Keep status and priority capitalization consistent with product language. Use
   sentence case for menu commands and helper copy unless a documented label role
   requires Title Case.
-- Never expose Student actions such as Sell Item inside an Administrator state.
+- Never expose Student actions such as List an Item inside an Administrator state.
 
 ## 6. Verify and Record the Result
 

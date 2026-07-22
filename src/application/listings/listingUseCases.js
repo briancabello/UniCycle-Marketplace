@@ -2,6 +2,7 @@ import {
     canManageListing,
     canUploadListingImages,
     canViewListing,
+    getListingValidationError,
     hasListingDetailChanges,
     isValidCustomPaymentMethod,
     isValidSalePrice,
@@ -9,6 +10,7 @@ import {
     LISTING_STATUSES,
     remainingImageSlots,
     SALE_PAYMENT_METHODS,
+    VALID_LISTING_CONDITIONS,
     VALID_SALE_PAYMENT_METHODS,
     VALID_SALE_PAYMENT_STATUSES,
     VALID_LISTING_STATUS_UPDATES
@@ -99,17 +101,18 @@ export const createListingUseCases = ({
 
     async getCreateListingForm() {
         const categories = await marketplaceReadRepository.getAllActiveCategories();
-        return ok({ categories });
+        return ok({ categories, conditions: VALID_LISTING_CONDITIONS });
     },
 
     async createListing(command) {
-        if (!command.title || !command.description || !command.category) {
-            return fail('Please fill in all required fields.', 'INVALID_LISTING');
+        const validationError = getListingValidationError(command);
+        if (validationError) {
+            return fail(validationError.message, 'INVALID_LISTING', { field: validationError.field });
         }
 
         const categoryExists = await listingRepository.findActiveCategoryById(command.category);
         if (!categoryExists) {
-            return fail('Invalid category selected.', 'INVALID_CATEGORY');
+            return fail('Choose an active category.', 'INVALID_CATEGORY');
         }
 
         const listing = await listingRepository.create(command);
@@ -127,7 +130,7 @@ export const createListingUseCases = ({
         }
 
         const categories = await marketplaceReadRepository.getAllActiveCategories();
-        return ok({ listing, categories });
+        return ok({ listing, categories, conditions: VALID_LISTING_CONDITIONS });
     },
 
     async updateListing(id, command, currentUser) {
@@ -140,7 +143,17 @@ export const createListingUseCases = ({
             return fail('You do not have permission to edit this listing.', 'LISTING_FORBIDDEN');
         }
 
-        if (currentUser.role !== 'admin' && !hasListingDetailChanges(listing, command)) {
+        const validationError = getListingValidationError(command);
+        if (validationError) {
+            return fail(validationError.message, 'INVALID_LISTING', { field: validationError.field });
+        }
+
+        const categoryExists = await listingRepository.findActiveCategoryById(command.category);
+        if (!categoryExists) {
+            return fail('Choose an active category.', 'INVALID_CATEGORY');
+        }
+
+        if (!hasListingDetailChanges(listing, command)) {
             return fail('Make at least one change before saving.', 'NO_LISTING_CHANGES');
         }
 
@@ -283,7 +296,10 @@ export const createListingUseCases = ({
                 }
             });
 
-            return ok({ uploadedCount: images.length });
+            return ok({
+                uploadedCount: images.length,
+                submittedForReview: listing.status === LISTING_STATUSES.DRAFT
+            });
         } catch (error) {
             listingImageStorage.removeUploadedFiles(files);
             throw error;

@@ -1,29 +1,43 @@
 import { LISTING_STATUSES } from '../../../domain/listings/listingRules.js';
 
+const isChecked = (value) => value === true || value === '1' || value === 'on';
+
+const optionalPrice = (value) => {
+    if (value === undefined || value === null || String(value).trim() === '') return 0;
+    return Number(value);
+};
+
+const requiredPrice = (value) => {
+    if (value === undefined || value === null || String(value).trim() === '') return null;
+    return Number(value);
+};
+
+const toListingDetails = (body) => {
+    const isFree = isChecked(body.isFree);
+
+    return {
+        title: body.title ? body.title.trim() : null,
+        description: body.description ? body.description.trim() : null,
+        category: body.category || null,
+        price: {
+            retail: optionalPrice(body.retailPrice),
+            asking: isFree ? 0 : requiredPrice(body.askingPrice)
+        },
+        isFree,
+        condition: body.condition || null,
+        meetupLocation: body.meetupLocation?.trim() || 'Campus Center'
+    };
+};
+
 export const toCreateListingCommand = (body, ownerId) => ({
-    title: body.title ? body.title.trim() : null,
-    description: body.description ? body.description.trim() : null,
-    category: body.category || null,
-    price: {
-        retail: parseFloat(body.retailPrice) || 0,
-        asking: parseFloat(body.askingPrice) || 0
-    },
+    ...toListingDetails(body),
     condition: body.condition || 'Good',
-    meetupLocation: body.meetupLocation ? body.meetupLocation.trim() : 'Campus Center',
     owner: ownerId,
     status: LISTING_STATUSES.DRAFT
 });
 
 export const toUpdateListingCommand = (body) => ({
-    title: body.title ? body.title.trim() : null,
-    description: body.description ? body.description.trim() : null,
-    category: body.category || null,
-    price: {
-        retail: parseFloat(body.retailPrice) || 0,
-        asking: parseFloat(body.askingPrice) || 0
-    },
-    condition: body.condition || null,
-    meetupLocation: body.meetupLocation ? body.meetupLocation.trim() : null,
+    ...toListingDetails(body),
     status: body.status || null
 });
 

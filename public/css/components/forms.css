@@ -274,6 +274,17 @@
     padding-right: 0.75rem !important;
 }
 
+.was-validated .input-group:has(.form-control:invalid) .input-group-text,
+.input-group:has(.form-control.is-invalid) .input-group-text {
+    border-color: var(--UC-DANGER) !important;
+    border-right: 0 !important;
+}
+
+.was-validated .input-group:has(.form-control:invalid) .form-control,
+.input-group:has(.form-control.is-invalid) .form-control {
+    border-left: 0 !important;
+}
+
 .was-validated .form-select:invalid,
 .form-select.is-invalid {
     border-color: var(--UC-DANGER) !important;

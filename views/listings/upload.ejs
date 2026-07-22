@@ -1,151 +1,213 @@
-<div class="row justify-content-center">
-    <div class="col-lg-8">
-        
-        <div class="uc-page-header">
-            <div>
-                <h2 class="fw-bold mb-0">Upload Photos</h2>
-                <p class="text-muted small mb-0">Add images to make your listing stand out. Good photos sell faster.</p>
-            </div>
-            <a href="/listings/my-listings" class="btn btn-uc-subtle px-4">Back</a>
-        </div>
+<%
+    const existingImages = Array.isArray(listing.images) ? listing.images : [];
+    const existingImageCount = existingImages.length;
+    const remainingSlots = Math.max(0, maxListingImages - existingImageCount);
+    const isDraftListing = listing.status === 'Draft';
+    const canSubmitExistingPhotos = isDraftListing && existingImageCount > 0;
+    const photoBackHref = createdFromListingForm
+        ? '/listings/my-listings?status=Draft'
+        : '/listings/edit/' + listing._id;
+    const photoBackLabel = createdFromListingForm ? 'Finish later' : 'Back to listing';
+    const localDraftStorageKey = JSON.stringify(
+        'unicycle_create_listing_draft:' +
+        (user?.id || user?._id || (typeof userId !== 'undefined' ? userId : 'unknown'))
+    ).replace(/</g, '\\u003c');
+%>
 
-        <!-- Listing Preview -->
-        <div class="ux-card mb-4">
-            <div class="d-flex align-items-center">
-                <div class="icon-box me-3">
-                    <i class="bi bi-box-seam" aria-hidden="true"></i>
-                </div>
-                <div class="flex-grow-1">
-                    <h5 class="fw-bold mb-1"><%= listing.title %></h5>
-                    <div class="d-flex align-items-center gap-3">
-                        <span class="status-chip <%= listing.status === 'Draft' ? 'status-inactive' : listing.status === 'Pending' ? 'status-pending' : 'status-active' %>">
-                            <%= listing.status %>
-                        </span>
-                        <span class="price-mark">$<%= listing.price.asking %></span>
+<div class="listing-form-shell listing-photo-workspace">
+    <h1 class="visually-hidden">Manage listing photos</h1>
+
+    <div class="ux-card listing-form-surface p-0">
+        <header class="listing-form-head">
+            <span class="listing-form-step"><%= existingImageCount %> of <%= maxListingImages %> photos</span>
+            <h2>Manage photos</h2>
+            <p>
+                <strong><%= listing.title %></strong>
+                <span aria-hidden="true"> · </span>
+                <%= isDraftListing
+                    ? 'Add clear photos, then submit the listing for review.'
+                    : 'Update the photos buyers see on this listing.' %>
+            </p>
+        </header>
+
+        <form action="/listings/upload/<%= listing._id %>"
+              method="POST"
+              enctype="multipart/form-data"
+              id="photoUploadForm">
+            <input type="hidden"
+                   name="submitOnly"
+                   id="submitOnly"
+                   value="<%= canSubmitExistingPhotos ? 'true' : 'false' %>">
+
+            <div class="listing-form-body listing-form-settings-body listing-photo-workspace-body">
+                <div id="uploadFeedback"
+                     class="alert d-none listing-upload-feedback"
+                     role="alert"
+                     aria-live="assertive"></div>
+
+                <section class="listing-form-section listing-photo-section"
+                         aria-labelledby="currentPhotosHeading">
+                    <div class="listing-form-section-intro">
+                        <h3 id="currentPhotosHeading">Current photos</h3>
+                        <p>
+                            <%= existingImageCount === 0
+                                ? 'No photos uploaded yet.'
+                                : existingImageCount + ' of ' + maxListingImages + ' uploaded. The first photo is the Marketplace thumbnail.' %>
+                        </p>
                     </div>
-                </div>
-            </div>
-        </div>
 
-        <div id="uploadFeedback" class="alert d-none mb-4" role="alert"></div>
+                    <div class="listing-form-fields">
+                        <div class="listing-photo-gallery"
+                             aria-label="<%= existingImageCount %> current photos and <%= remainingSlots %> available slots">
+                            <% existingImages.forEach((image, index) => { %>
+                                <article class="listing-photo-card"
+                                         id="listing-photo-<%= image._id %>"
+                                         data-existing-photo>
+                                    <span class="listing-photo-card-fallback" aria-hidden="true">
+                                        <i class="bi bi-image" aria-hidden="true"></i>
+                                    </span>
+                                    <img src="<%= image.path %>"
+                                         alt="<%= listing.title %> photo <%= index + 1 %>"
+                                         loading="<%= index === 0 ? 'eager' : 'lazy' %>"
+                                         onerror="this.closest('.listing-photo-card').classList.add('is-broken');">
 
-        <!-- Existing Images -->
-        <% if (listing.images && listing.images.length > 0) { %>
-            <div class="mb-4">
-                <h6 class="fw-bold text-muted mb-3">Current Images (<%= listing.images.length %>/<%= maxListingImages %>)</h6>
-                <div class="row g-3">
-                    <% listing.images.forEach((img, idx) => { %>
-                        <div class="col-4 col-md-3" id="image-<%= img._id %>">
-                            <div class="position-relative">
-                                <img src="<%= img.path %>"
-                                     class="listing-thumb listing-thumb--grid"
-                                     alt="Image <%= idx + 1 %>">
-                                <button type="button"
-                                        class="btn btn-danger btn-sm position-absolute top-0 end-0 m-1 rounded-circle thumb-remove-btn"
-                                        onclick="openDeleteImageModal('<%= listing._id %>', '<%= img._id %>')"
-                                        title="Delete image" aria-label="Delete image <%= idx + 1 %>">
-                                    <i class="bi bi-x" aria-hidden="true"></i>
-                                </button>
-                                <% if (idx === 0) { %>
-                                    <span class="status-chip status-active position-absolute bottom-0 start-0 m-1">Primary</span>
-                                <% } %>
+                                    <% if (index === 0) { %>
+                                        <span class="status-chip listing-photo-primary-chip">Primary</span>
+                                    <% } %>
+
+                                    <button type="button"
+                                            class="listing-photo-remove"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#deleteImageModal"
+                                            data-image-id="<%= image._id %>"
+                                            data-image-index="<%= index %>"
+                                            aria-label="Remove <%= index === 0 ? 'primary ' : '' %>photo <%= index + 1 %>"
+                                            title="Remove photo">
+                                        <i class="bi bi-trash" aria-hidden="true"></i>
+                                    </button>
+                                </article>
+                            <% }) %>
+
+                            <% for (let slot = 0; slot < remainingSlots; slot += 1) { %>
+                                <div class="listing-photo-slot" aria-hidden="true">
+                                    <i class="bi bi-image" aria-hidden="true"></i>
+                                    <span>Available</span>
+                                </div>
+                            <% } %>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="listing-form-section listing-photo-section"
+                         aria-labelledby="addPhotosHeading">
+                    <div class="listing-form-section-intro">
+                        <h3 id="addPhotosHeading"><%= remainingSlots > 0 ? 'Add photos' : 'Photo capacity' %></h3>
+                        <p>
+                            <% if (remainingSlots > 0) { %>
+                                Add up to <%= remainingSlots %> more <%= remainingSlots === 1 ? 'photo' : 'photos' %>.
+                                JPG, JPEG, PNG, or WebP; 5MB maximum each.
+                            <% } else { %>
+                                This listing already uses all <%= maxListingImages %> photo slots.
+                            <% } %>
+                        </p>
+                    </div>
+
+                    <div class="listing-form-fields">
+                        <% if (remainingSlots > 0) { %>
+                            <div class="listing-upload-zone"
+                                 id="dropZone"
+                                 role="button"
+                                 tabindex="0"
+                                 aria-labelledby="imageInputLabel"
+                                 aria-describedby="imageInputHelp">
+                                <span class="listing-upload-zone-icon" aria-hidden="true">
+                                    <i class="bi bi-cloud-arrow-up" aria-hidden="true"></i>
+                                </span>
+                                <div class="listing-upload-zone-copy">
+                                    <h4 id="imageInputLabel">Drag photos here</h4>
+                                    <p id="imageInputHelp">Or choose files from this device.</p>
+                                </div>
+                                <label for="imageInput" class="btn btn-uc-subtle px-4">
+                                    <i class="bi bi-folder2-open me-2" aria-hidden="true"></i>Browse photos
+                                </label>
                             </div>
-                        </div>
-                    <% }) %>
-                </div>
+
+                            <input type="file"
+                                   name="images"
+                                   id="imageInput"
+                                   class="visually-hidden"
+                                   accept="image/jpeg,image/jpg,image/png,image/webp"
+                                   multiple
+                                   <%= canSubmitExistingPhotos ? '' : 'required' %>>
+
+                            <section class="listing-selected-photos d-none"
+                                     id="previewContainer"
+                                     aria-labelledby="selectedPhotosHeading">
+                                <div class="listing-selected-photos-head">
+                                    <h4 id="selectedPhotosHeading">Selected photos</h4>
+                                    <span class="listing-selected-count">
+                                        <span id="fileCount">0</span> selected
+                                    </span>
+                                </div>
+                                <div class="listing-selected-grid" id="previewGrid"></div>
+                            </section>
+
+                            <aside class="listing-photo-guidance" aria-labelledby="photoGuidanceHeading">
+                                <h4 id="photoGuidanceHeading">Photo checklist</h4>
+                                <ul>
+                                    <li>Lead with the clearest overall view.</li>
+                                    <li>Use natural light and multiple angles.</li>
+                                    <li>Show visible wear or defects honestly.</li>
+                                </ul>
+                            </aside>
+                        <% } else { %>
+                            <div class="listing-photo-limit" role="status">
+                                <span class="listing-photo-limit-icon" aria-hidden="true">
+                                    <i class="bi bi-images" aria-hidden="true"></i>
+                                </span>
+                                <div>
+                                    <h4>Photo limit reached</h4>
+                                    <p>Remove an existing photo before adding another.</p>
+                                </div>
+                            </div>
+                        <% } %>
+                    </div>
+                </section>
             </div>
-        <% } %>
 
-        <% const remainingSlots = maxListingImages - (listing.images ? listing.images.length : 0); %>
+            <footer class="listing-form-actions">
+                <a href="<%= photoBackHref %>" class="btn btn-uc-subtle px-4">
+                    <i class="bi bi-arrow-left me-2" aria-hidden="true"></i><%= photoBackLabel %>
+                </a>
 
-        <% if (remainingSlots > 0) { %>
-            <!-- Upload Form -->
-            <div class="ux-card">
-                <form action="/listings/upload/<%= listing._id %>" method="POST" enctype="multipart/form-data" id="uploadForm">
-                    
-                    <div class="mb-4">
-                        <span class="form-label fw-bold d-block" id="imageInputLabel">Add New Images</span>
-                        
-                        <!-- Drop Zone -->
-                        <div class="upload-zone border border-2 border-dashed rounded-3 p-5 text-center" 
-                             id="dropZone">
-                            <i class="bi bi-cloud-upload display-4 text-muted mb-3 d-block" aria-hidden="true"></i>
-                            <p class="mb-1 fw-medium">Click to select or drag images here</p>
-                            <p class="small text-muted mb-3">
-                                JPG, PNG, or WebP • Max 5MB each • Up to <%= remainingSlots %> more image<%= remainingSlots > 1 ? 's' : '' %>
-                            </p>
-                            <label for="imageInput" class="btn btn-uc-subtle btn-sm">
-                                <i class="bi bi-folder2-open me-1" aria-hidden="true"></i>Browse Files
-                            </label>
-                        </div>
-
-                        <input type="file" 
-                               name="images" 
-                               id="imageInput" 
-                               class="d-none" 
-                               aria-labelledby="imageInputLabel"
-                               accept="image/jpeg,image/jpg,image/png,image/webp"
-                               multiple
-                               required>
-                    </div>
-
-                    <!-- Preview -->
-                    <div id="previewContainer" class="mb-4 d-none">
-                        <h6 class="fw-bold text-muted mb-3">Preview (<span id="fileCount">0</span> selected)</h6>
-                        <div class="row g-3" id="previewGrid"></div>
-                    </div>
-
-                    <!-- Tips -->
-                    <div class="alert alert-info border-0 mb-4">
-                        <h6 class="fw-bold mb-2">Photo Tips</h6>
-                        <ul class="small mb-0 ps-3">
-                            <li>Use good lighting (natural light works best)</li>
-                            <li>Show the item from multiple angles</li>
-                            <li>Include close-ups of any defects or wear</li>
-                            <li>First image will be your main thumbnail</li>
-                        </ul>
-                    </div>
-
-                    <!-- Submit -->
-                    <div class="d-flex gap-2 flex-wrap">
-                        <a href="/listings/my-listings" class="btn btn-uc-subtle px-4">Back</a>
-                        <button type="submit" class="btn btn-uc-main flex-grow-1" id="submitBtn">
-                            <i class="bi bi-upload me-2" aria-hidden="true"></i>Upload & Submit for Review
-                        </button>
-                    </div>
-                </form>
-            </div>
-        <% } else { %>
-            <!-- Max images reached -->
-            <div class="ux-card text-center py-4">
-                <h5 class="fw-bold">Maximum Images Reached</h5>
-                <p class="text-muted mb-3">You've uploaded the maximum of <%= maxListingImages %> images for this listing.</p>
-                
-                <% if (listing.status === 'Draft') { %>
-                    <form action="/listings/upload/<%= listing._id %>" method="POST" enctype="multipart/form-data">
-                        <input type="hidden" name="submitOnly" value="true">
-                        <button type="submit" class="btn btn-uc-main">
-                            <i class="bi bi-send me-2" aria-hidden="true"></i>Submit for Review
-                        </button>
-                    </form>
+                <% if (isDraftListing || remainingSlots > 0) { %>
+                    <button type="submit"
+                            class="btn btn-uc-main px-4"
+                            id="submitBtn"
+                            <%= !canSubmitExistingPhotos ? 'disabled' : '' %>>
+                        <i class="bi <%= canSubmitExistingPhotos ? 'bi-send' : 'bi-images' %> me-2"
+                           aria-hidden="true"></i>
+                        <span id="submitBtnLabel">
+                            <%= canSubmitExistingPhotos ? 'Submit for review' : 'Select photos to continue' %>
+                        </span>
+                    </button>
                 <% } else { %>
-                    <a href="<%= listingUrl(listing) %>" class="btn btn-uc-subtle">
-                        <i class="bi bi-eye me-2" aria-hidden="true"></i>View Listing
+                    <a href="/listings/edit/<%= listing._id %>" class="btn btn-uc-main px-4">
+                        <i class="bi bi-check-lg me-2" aria-hidden="true"></i>Done
                     </a>
                 <% } %>
-            </div>
-        <% } %>
-
-        <p class="text-center text-muted small mt-3">
-            <i class="bi bi-info-circle me-1" aria-hidden="true"></i>
-            After uploading, your listing will be reviewed by our team before going live.
-        </p>
+            </footer>
+        </form>
     </div>
 </div>
 
-<div class="modal fade" id="deleteImageModal" tabindex="-1"
-     aria-labelledby="deleteImageModalLabel" aria-hidden="true"
-     data-bs-backdrop="static" data-bs-keyboard="false">
+<div class="modal fade"
+     id="deleteImageModal"
+     tabindex="-1"
+     aria-labelledby="deleteImageModalLabel"
+     aria-hidden="true"
+     data-bs-backdrop="static"
+     data-bs-keyboard="false">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header border-0 pb-3 d-flex align-items-center gap-3">
@@ -153,21 +215,21 @@
                     <i class="bi bi-exclamation-triangle fs-5" aria-hidden="true"></i>
                 </div>
                 <div>
-                    <h5 class="modal-title fw-bold" id="deleteImageModalLabel">Delete Image</h5>
-                    <p class="text-muted small mb-0">This action cannot be undone.</p>
+                    <h5 class="modal-title fw-bold" id="deleteImageModalLabel">Remove photo?</h5>
+                    <p class="text-muted small mb-0">This photo cannot be restored afterward.</p>
                 </div>
             </div>
             <div class="modal-divider"></div>
             <div class="modal-body py-4">
-                <p class="mb-0">Are you sure you want to delete this image?</p>
+                <p class="mb-0" data-delete-image-copy>Remove this photo from the listing?</p>
             </div>
             <div class="modal-divider"></div>
             <div class="modal-footer border-0 pt-4 pb-3 d-flex justify-content-end align-items-center gap-2">
                 <button type="button" class="btn btn-uc-subtle px-4" data-bs-dismiss="modal">
-                    Cancel
+                    Keep photo
                 </button>
                 <button type="button" class="btn btn-danger px-4" id="confirmDeleteImageBtn">
-                    <i class="bi bi-trash me-2" aria-hidden="true"></i>Delete
+                    <i class="bi bi-trash me-2" aria-hidden="true"></i>Remove photo
                 </button>
             </div>
         </div>
@@ -175,176 +237,311 @@
 </div>
 
 <script>
-    const dropZone = document.getElementById('dropZone');
-    const imageInput = document.getElementById('imageInput');
-    const previewContainer = document.getElementById('previewContainer');
-    const previewGrid = document.getElementById('previewGrid');
-    const fileCountSpan = document.getElementById('fileCount');
-    const submitBtn = document.getElementById('submitBtn');
-    const uploadForm = document.getElementById('uploadForm');
-    const deleteImageModalElement = document.getElementById('deleteImageModal');
-    const confirmDeleteImageBtn = document.getElementById('confirmDeleteImageBtn');
-    const maxImages = <%= remainingSlots %>;
-    let pendingDeleteImage = null;
-
-    // Click on drop zone opens file picker
-    if (dropZone) {
-        dropZone.addEventListener('click', (e) => {
-            if (e.target.tagName !== 'LABEL' && e.target.tagName !== 'INPUT') {
-                imageInput.click();
-            }
-        });
-
-        // Drag & Drop events
-        ['dragenter', 'dragover'].forEach(eventName => {
-            dropZone.addEventListener(eventName, (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                dropZone.classList.add('dragover');
-            });
-        });
-
-        ['dragleave', 'drop'].forEach(eventName => {
-            dropZone.addEventListener(eventName, (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                dropZone.classList.remove('dragover');
-            });
-        });
-
-        dropZone.addEventListener('drop', (e) => {
-            const dt = e.dataTransfer;
-            const files = dt.files;
-            
-            // Create a new FileList-like object
-            const dataTransfer = new DataTransfer();
-            Array.from(files).slice(0, maxImages).forEach(file => {
-                if (file.type.startsWith('image/')) {
-                    dataTransfer.items.add(file);
-                }
-            });
-            imageInput.files = dataTransfer.files;
-            handleFiles();
-        });
-    }
-
-    // File input change
-    if (imageInput) {
-        imageInput.addEventListener('change', handleFiles);
-    }
-
-    function handleFiles() {
-        if (!previewGrid) return;
-        previewGrid.innerHTML = '';
-        
-        if (!imageInput.files || imageInput.files.length === 0) {
-            previewContainer.classList.add('d-none');
-            return;
-        }
-
-        const files = Array.from(imageInput.files);
-        
-        if (files.length > maxImages) {
-            showUploadFeedback(`You can only upload ${maxImages} more image(s). Only the first ${maxImages} will be used.`, 'warning');
-            // Trim to max allowed
-            const dataTransfer = new DataTransfer();
-            files.slice(0, maxImages).forEach(file => dataTransfer.items.add(file));
-            imageInput.files = dataTransfer.files;
-        }
-
-        const filesToPreview = Array.from(imageInput.files);
-        fileCountSpan.textContent = filesToPreview.length;
-        previewContainer.classList.remove('d-none');
-
-        filesToPreview.forEach((file, idx) => {
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                const col = document.createElement('div');
-                col.className = 'col-4 col-md-3';
-                col.innerHTML = `
-                    <div class="position-relative">
-                        <img src="${e.target.result}" class="listing-thumb listing-thumb--grid" alt="Preview">
-                        ${idx === 0 && <%= listing.images ? listing.images.length : 0 %> === 0 ? '<span class="status-chip status-active position-absolute bottom-0 start-0 m-1">Primary</span>' : ''}
-                    </div>
-                    <p class="small text-muted text-truncate mt-1 mb-0">${file.name}</p>
-                `;
-                previewGrid.appendChild(col);
-            };
-            reader.readAsDataURL(file);
-        });
-    }
-
-    // Form validation
-    if (uploadForm) {
-        uploadForm.addEventListener('submit', function(e) {
-            if (!imageInput.files || imageInput.files.length === 0) {
-                e.preventDefault();
-                showUploadFeedback('Please select at least one image to upload.', 'danger');
-                return false;
-            }
-            
-            // Disable button to prevent double submit
-            submitBtn.disabled = true;
-            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Uploading...';
-        });
-    }
-
-    function openDeleteImageModal(listingId, imageId) {
-        pendingDeleteImage = { listingId, imageId };
-        const modal = bootstrap.Modal.getOrCreateInstance(deleteImageModalElement);
-        modal.show();
-    }
-
-    // Delete existing image
-    async function deleteImage(listingId, imageId) {
+    <% if (createdFromListingForm) { %>
         try {
-            const res = await fetch(`/listings/${listingId}/images/${imageId}`, {
-                method: 'DELETE',
-                headers: {
-                    'Content-Type': 'application/json'
+            localStorage.removeItem(<%- localDraftStorageKey %>);
+            const uploadUrl = new URL(window.location.href);
+            uploadUrl.searchParams.delete('created');
+            window.history.replaceState({}, '', uploadUrl.pathname + uploadUrl.search + uploadUrl.hash);
+        } catch (error) {
+            // Local recovery is best-effort and must never block photo management.
+        }
+    <% } %>
+
+    (() => {
+        const dropZone = document.getElementById('dropZone');
+        const imageInput = document.getElementById('imageInput');
+        const previewContainer = document.getElementById('previewContainer');
+        const previewGrid = document.getElementById('previewGrid');
+        const fileCount = document.getElementById('fileCount');
+        const uploadForm = document.getElementById('photoUploadForm');
+        const submitOnly = document.getElementById('submitOnly');
+        const submitBtn = document.getElementById('submitBtn');
+        const submitBtnLabel = document.getElementById('submitBtnLabel');
+        const feedback = document.getElementById('uploadFeedback');
+        const deleteModal = document.getElementById('deleteImageModal');
+        const deleteCopy = deleteModal?.querySelector('[data-delete-image-copy]');
+        const confirmDeleteBtn = document.getElementById('confirmDeleteImageBtn');
+        const remainingSlots = <%= remainingSlots %>;
+        const existingImageCount = <%= existingImageCount %>;
+        const isDraft = <%= isDraftListing ? 'true' : 'false' %>;
+        const canSubmitExisting = <%= canSubmitExistingPhotos ? 'true' : 'false' %>;
+        const allowedTypes = new Set(['image/jpeg', 'image/jpg', 'image/png', 'image/webp']);
+        const allowedExtension = /\.(jpe?g|png|webp)$/i;
+        const maximumFileSize = 5 * 1024 * 1024;
+        let pendingDeleteImage = null;
+        let previewUrls = [];
+
+        const setSubmitContent = (iconName, label) => {
+            if (!submitBtn || !submitBtnLabel) return;
+            const icon = submitBtn.querySelector('.bi');
+            if (icon) {
+                icon.className = 'bi ' + iconName + ' me-2';
+                icon.setAttribute('aria-hidden', 'true');
+            }
+            submitBtnLabel.textContent = label;
+        };
+
+        const updateSubmitState = () => {
+            if (!submitBtn) return;
+            const selectedCount = imageInput?.files?.length || 0;
+
+            if (selectedCount > 0) {
+                submitBtn.disabled = false;
+                if (submitOnly) submitOnly.value = 'false';
+                const noun = selectedCount === 1 ? 'photo' : 'photos';
+                setSubmitContent(
+                    isDraft ? 'bi-send' : 'bi-upload',
+                    isDraft
+                        ? 'Upload ' + selectedCount + ' ' + noun + ' & submit'
+                        : 'Upload ' + selectedCount + ' ' + noun
+                );
+                return;
+            }
+
+            if (canSubmitExisting) {
+                submitBtn.disabled = false;
+                if (submitOnly) submitOnly.value = 'true';
+                setSubmitContent('bi-send', 'Submit for review');
+                return;
+            }
+
+            submitBtn.disabled = true;
+            if (submitOnly) submitOnly.value = 'false';
+            setSubmitContent(
+                'bi-images',
+                isDraft ? 'Select photos to continue' : 'Select photos to upload'
+            );
+        };
+
+        const hideFeedback = () => {
+            if (!feedback) return;
+            feedback.className = 'alert d-none listing-upload-feedback';
+            feedback.textContent = '';
+        };
+
+        const showFeedback = (message, type = 'danger') => {
+            if (!feedback) return;
+            feedback.className = 'alert alert-' + type + ' listing-upload-feedback';
+            feedback.textContent = message;
+            feedback.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        };
+
+        const revokePreviewUrls = () => {
+            previewUrls.forEach(url => URL.revokeObjectURL(url));
+            previewUrls = [];
+        };
+
+        const renderPreviews = () => {
+            if (!previewGrid || !previewContainer || !fileCount) return;
+            previewGrid.replaceChildren();
+            revokePreviewUrls();
+
+            const files = Array.from(imageInput?.files || []);
+            fileCount.textContent = String(files.length);
+            previewContainer.classList.toggle('d-none', files.length === 0);
+
+            files.forEach((file, index) => {
+                const card = document.createElement('article');
+                card.className = 'listing-photo-card listing-photo-card--selected';
+
+                const image = document.createElement('img');
+                const previewUrl = URL.createObjectURL(file);
+                previewUrls.push(previewUrl);
+                image.src = previewUrl;
+                image.alt = 'Selected photo ' + (index + 1);
+
+                const chip = document.createElement('span');
+                chip.className = 'status-chip listing-photo-selection-chip';
+                chip.textContent = existingImageCount === 0 && index === 0 ? 'Primary' : 'New';
+
+                const removeButton = document.createElement('button');
+                removeButton.type = 'button';
+                removeButton.className = 'listing-photo-remove';
+                removeButton.setAttribute('aria-label', 'Remove selected photo ' + (index + 1));
+                removeButton.title = 'Remove selected photo';
+
+                const removeIcon = document.createElement('i');
+                removeIcon.className = 'bi bi-x-lg';
+                removeIcon.setAttribute('aria-hidden', 'true');
+                removeButton.appendChild(removeIcon);
+
+                removeButton.addEventListener('click', () => {
+                    const nextFiles = Array.from(imageInput.files)
+                        .filter((unusedFile, fileIndex) => fileIndex !== index);
+                    commitFiles(nextFiles);
+                });
+
+                card.append(image, chip, removeButton);
+                previewGrid.appendChild(card);
+            });
+
+            updateSubmitState();
+        };
+
+        const commitFiles = (files) => {
+            if (!imageInput) return;
+            const dataTransfer = new DataTransfer();
+            files.forEach(file => dataTransfer.items.add(file));
+            imageInput.files = dataTransfer.files;
+            renderPreviews();
+        };
+
+        const applyFiles = (files) => {
+            const accepted = [];
+            let rejectedType = false;
+            let rejectedSize = false;
+            let exceededSlots = false;
+
+            files.forEach(file => {
+                if (!allowedTypes.has(file.type.toLowerCase()) || !allowedExtension.test(file.name)) {
+                    rejectedType = true;
+                    return;
+                }
+                if (file.size > maximumFileSize) {
+                    rejectedSize = true;
+                    return;
+                }
+                if (accepted.length >= remainingSlots) {
+                    exceededSlots = true;
+                    return;
+                }
+                accepted.push(file);
+            });
+
+            commitFiles(accepted);
+
+            const issues = [];
+            if (rejectedType) issues.push('Use JPG, JPEG, PNG, or WebP files only.');
+            if (rejectedSize) issues.push('Each photo must be 5MB or smaller.');
+            if (exceededSlots) {
+                issues.push(
+                    'Only ' + remainingSlots + ' more ' +
+                    (remainingSlots === 1 ? 'photo' : 'photos') + ' can be added.'
+                );
+            }
+
+            if (issues.length > 0) {
+                showFeedback(issues.join(' '), 'warning');
+            } else {
+                hideFeedback();
+            }
+        };
+
+        if (dropZone && imageInput) {
+            dropZone.addEventListener('click', event => {
+                if (!event.target.closest('label')) imageInput.click();
+            });
+
+            dropZone.addEventListener('keydown', event => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    imageInput.click();
                 }
             });
-            
-            const data = await res.json();
-            
-            if (res.ok && data.success) {
-                // Remove the image element from DOM
-                const imgElement = document.getElementById(`image-${imageId}`);
-                if (imgElement) {
-                    imgElement.remove();
-                }
-                // Reload to update counts
-                location.reload();
-            } else {
-                showUploadFeedback(data.error || 'Failed to delete image.', 'danger');
-            }
-        } catch (err) {
-            console.error('Delete error:', err);
-            showUploadFeedback('Error deleting image. Please try again.', 'danger');
+
+            ['dragenter', 'dragover'].forEach(eventName => {
+                dropZone.addEventListener(eventName, event => {
+                    event.preventDefault();
+                    dropZone.classList.add('is-dragover');
+                });
+            });
+
+            ['dragleave', 'drop'].forEach(eventName => {
+                dropZone.addEventListener(eventName, event => {
+                    event.preventDefault();
+                    dropZone.classList.remove('is-dragover');
+                });
+            });
+
+            dropZone.addEventListener('drop', event => {
+                applyFiles(Array.from(event.dataTransfer?.files || []));
+            });
+
+            imageInput.addEventListener('change', () => {
+                applyFiles(Array.from(imageInput.files || []));
+            });
         }
-    }
 
-    function showUploadFeedback(message, type = 'info') {
-        const uploadFeedback = document.getElementById('uploadFeedback');
-        if (!uploadFeedback) return;
+        deleteModal?.addEventListener('show.bs.modal', event => {
+            const trigger = event.relatedTarget;
+            const imageId = trigger?.dataset.imageId;
+            const imageIndex = Number(trigger?.dataset.imageIndex || 0);
+            if (!imageId) return;
 
-        uploadFeedback.className = `alert alert-${type} mb-4`;
-        uploadFeedback.textContent = message;
-        uploadFeedback.classList.remove('d-none');
-        uploadFeedback.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
+            pendingDeleteImage = {
+                listingId: '<%= listing._id %>',
+                imageId
+            };
 
-    if (confirmDeleteImageBtn) {
-        confirmDeleteImageBtn.addEventListener('click', async () => {
+            if (deleteCopy) {
+                deleteCopy.textContent = imageIndex === 0
+                    ? 'This is the primary photo. The next photo will become the Marketplace thumbnail.'
+                    : 'Remove this photo from the listing?';
+            }
+        });
+
+        deleteModal?.addEventListener('hidden.bs.modal', () => {
+            pendingDeleteImage = null;
+            if (deleteCopy) deleteCopy.textContent = 'Remove this photo from the listing?';
+        });
+
+        confirmDeleteBtn?.addEventListener('click', async () => {
             if (!pendingDeleteImage) return;
 
-            confirmDeleteImageBtn.disabled = true;
-            confirmDeleteImageBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Deleting...';
+            const originalContent = confirmDeleteBtn.innerHTML;
+            confirmDeleteBtn.disabled = true;
+            confirmDeleteBtn.innerHTML =
+                '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Removing...';
 
-            await deleteImage(pendingDeleteImage.listingId, pendingDeleteImage.imageId);
+            try {
+                const response = await fetch(
+                    '/listings/' + encodeURIComponent(pendingDeleteImage.listingId) +
+                    '/images/' + encodeURIComponent(pendingDeleteImage.imageId),
+                    {
+                        method: 'DELETE',
+                        headers: {
+                            Accept: 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest'
+                        }
+                    }
+                );
+                const data = await response.json();
 
-            confirmDeleteImageBtn.disabled = false;
-            confirmDeleteImageBtn.innerHTML = '<i class="bi bi-trash me-2" aria-hidden="true"></i>Delete Image';
+                if (!response.ok || !data.success) {
+                    throw new Error(data.error || 'The photo could not be removed.');
+                }
+
+                bootstrap.Modal.getInstance(deleteModal)?.hide();
+                showFeedback('Photo removed.', 'success');
+                window.setTimeout(() => window.location.reload(), 500);
+            } catch (error) {
+                bootstrap.Modal.getInstance(deleteModal)?.hide();
+                showFeedback(error.message || 'The photo could not be removed. Please try again.', 'danger');
+            } finally {
+                confirmDeleteBtn.disabled = false;
+                confirmDeleteBtn.innerHTML = originalContent;
+            }
         });
-    }
+
+        uploadForm?.addEventListener('submit', event => {
+            const selectedCount = imageInput?.files?.length || 0;
+            if (selectedCount === 0 && !canSubmitExisting) {
+                event.preventDefault();
+                showFeedback('Select at least one photo to continue.', 'danger');
+                return;
+            }
+
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                setSubmitContent(
+                    'bi-arrow-repeat',
+                    selectedCount > 0 ? 'Uploading photos...' : 'Submitting for review...'
+                );
+            }
+        });
+
+        updateSubmitState();
+        window.addEventListener('beforeunload', revokePreviewUrls);
+    })();
 </script>

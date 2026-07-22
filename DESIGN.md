@@ -343,7 +343,7 @@ Dashboard layouts:
 
 - Metrics first only when they inform immediate work.
 - Moderation queues and listings should favor scanable rows/lists.
-- On the Student Dashboard, the portal breadcrumb is the page locator; do not repeat it with a large `My Dashboard` title and subtitle. Keep the single icon-and-label Sell Item action in the portal header and omit the nearby duplicate from the student sidebar.
+- On the Student Dashboard, the portal breadcrumb is the page locator; do not repeat it with a large `My Dashboard` title and subtitle. Keep the single icon-and-label List an Item action in the portal header and omit the nearby duplicate from the student sidebar.
 - Student Dashboard KPI and content rows share the same outer content boundary. KPI tracks use `minmax(0, 1fr)` so their content cannot force that row wider than Sales Overview, Seller Activity, Recent Transactions, or Recent Listings.
 - At desktop widths, every `.portal-main-inner` begins `--UC-SPACE-6` (2rem) below the portal header so every authenticated page follows one fixed content ceiling aligned with the top of the Dashboard text label. The ceiling does not align to the Dashboard control wrapper and never moves to follow the active sidebar link. When a flash alert exists, the alert takes that aligned first-surface position. Left, right, and bottom padding remain 2.5rem.
 - Admin Trust & Support navigation reserves sidebar space for actionable queues only: Support, Reports, and Appeals, subject to the existing role permissions. Use the short Support label, keep positive open-count badges, and expose Moderation History from the Reports page as a secondary action instead of a permanent sidebar row. The Admin Support route uses the portal breadcrumb instead of a repeated visible title, subtitle, or queue label. Begin the route with one compact segmented attention ledger for Needs Review, Urgent, and Unassigned, followed by the filter toolbar and request workspace at the shared `--UC-SPACE-4` rhythm. Those attention counts represent active work only and must exclude resolved, closed, and withdrawn cases.
@@ -409,7 +409,7 @@ Tabs — segmented control (updated 2026-07-10):
 
 Filters and sort controls (My Listings pattern):
 
-- The workspace breadcrumb is the My Listings page locator. Do not repeat it with a large title, a `Managing N listings` subtitle, or a second page-level Sell Item button. Show the single icon-and-label Sell Item action in the portal header and keep totals in the status-tab badges. The route starts on the global portal content ceiling and keeps one `--UC-SPACE-4` gap between its toolbar and listing grid. Its status-tab frame removes only the inherited top inset so the visible active tab, rather than the invisible frame edge, sits on that ceiling.
+- The workspace breadcrumb is the My Listings page locator. Do not repeat it with a large title, a `Managing N listings` subtitle, or a second page-level List an Item button. Show the single icon-and-label List an Item action in the portal header and keep totals in the status-tab badges. The route starts on the global portal content ceiling and keeps one `--UC-SPACE-4` gap between its toolbar and listing grid. Its status-tab frame removes only the inherited top inset so the visible active tab, rather than the invisible frame edge, sits on that ceiling.
 - A management list uses a single toolbar row: **filter tabs on the left**
   (status segmented control with count badges) + **sort on the right**. No
   separate filter form, no "Apply" button.
@@ -471,7 +471,7 @@ Admin register variant (Manage Users and Categories pattern, updated 2026-07-11)
   for efficient pointer navigation, while the category identity remains a real
   link and the action cell stops row navigation. Do not restore Proposed records, review
   flags, proposal counts, or Approve/Reject category actions. Administrator
-  category empty states never expose Sell Item; an inactive category may expose
+  category empty states never expose List an Item; an inactive category may expose
   Activate Category instead.
 - Category activation and deactivation are reversible but marketplace-impacting
   commands, so every explicit status action opens the shared centered static
@@ -645,17 +645,13 @@ Dashboard stat cards / KPIs (added 2026-07-10):
   Legacy unknowns are labelled
   as not recorded. Never infer the buyer, present a listing ID as an order ID, or
   call the listing page a receipt/invoice.
-- The Student Dashboard listing area uses a compact **Recent Listings / Drafts**
-  count filter over one shared card grid. Recent Listings excludes drafts, and a
-  zero-result state stays inline using the shared `.ux-card--empty` structure:
-  icon tile, title, explanatory copy, and one contextual icon-and-text action.
-  Drafts links to Sell Item; empty Recent Listings links to the seller's drafts.
-  Keep the rendered grid height stable while the visible empty card remains
-  content-height and aligned to the start of that reserved space; never stretch
-  its dashed border around the invisible height reservation. Switching filters
-  must not shift the viewport upward.
-  Drafts do not also appear in Needs Attention; rejected listings remain there
-  because they require corrective action.
+- The Student Dashboard listing area shows **Recent listings** only and excludes
+  Drafts. A quiet unfinished-listing reminder above analytics handles both a
+  locally saved form and persisted listing drafts without duplicating the My
+  Listings register. A zero-result Recent listings state stays inline using the
+  shared `.ux-card--empty` structure and may link to the seller's drafts. Drafts
+  do not appear in Needs Attention or the notification bell; rejected listings
+  remain in Needs Attention because they require corrective action.
 - Seller performance belongs on the Student Dashboard. Profile Settings stays
   focused on identity, contact information, photo management, and account
   controls; do not duplicate dashboard KPI cards there.
@@ -768,7 +764,16 @@ Moderation diff panels:
 Student listing edits:
 
 - A student's Edit Listing form keeps Save Changes disabled until at least one normalized listing field differs from the rendered listing. Whitespace-only text edits and numerically equivalent price formatting do not count as changes.
-- Keep one quiet, inline status beside the action explaining how to enable Save Changes; do not use a modal for the unchanged state. The application use case must enforce the same rule with `NO_LISTING_CHANGES`, and the controller returns that fallback to the edit route rather than creating an Admin approval item.
+- Keep one quiet, inline instruction beside the action explaining how to enable Save Changes while the normalized form is unchanged; hide it once changes exist because the enabled primary button is the visible readiness signal. An assistive live announcement may remain visually hidden. Do not use a modal for the unchanged state. The application use case must enforce the same rule with `NO_LISTING_CHANGES`, and the controller returns that fallback to the edit route rather than creating an Admin approval item.
+- List an Item and Edit Listing share one centered, flat, border-defined student form surface with a compact header, `--UC-SPACE-5` desktop inset, 0.5px semantic separators, `--UC-RADIUS-SM`, and no shadows or borrowed Administrator form classes.
+- List an Item is a deliberate three-step flow: Category, Item details, then Pricing and preview. Choosing a category selects it but never auto-advances; the labelled Next action owns progression. Preserve the Marketplace-card preview in the final step and save the listing as a draft before the existing photo workflow.
+- A meaningful, unsubmitted List an Item form is recoverable from one user-scoped local record on that browser/device. Returning to the form requires an explicit Continue or Discard decision; never silently restore another account's data. Keep recovery through validation or network failure and clear it only after the listing is persisted and the photo step opens successfully.
+- A persisted `Draft` is a real listing waiting for photos, not the same object as the local unfinished form. My Listings is its management home and provides Continue and confirmation-backed Delete actions. Students may keep multiple persisted drafts and start another item at any time.
+- Listing price input groups render as one control: the group owns the 0.5px outer border and small radius, the currency addon and input do not draw competing outer borders, and one 0.5px separator remains between them. Validation moves the danger color to that single outline and separator; it must not create doubled edges or an open join.
+- Manage Photos reuses the same Student listing-form surface and settings-section rhythm. Show one five-slot current-photo rail so capacity and the primary Marketplace thumbnail are immediately clear; pair it with a compact solid-border drop target, selected-photo previews, and quiet checklist guidance. Do not use a giant dashed drop zone, warning-wash tips card, inline style attributes, or duplicate top and footer Back actions.
+- Drafts with existing photos may submit those photos without selecting another file. Selecting new photos changes the primary action to an explicit upload-and-submit label. Non-Draft photo updates say Upload photos and never claim the listing entered review. Photo removal uses the existing DELETE route and a standard confirmation that explains when the primary thumbnail will change.
+- Edit Listing is a direct settings layout, not a wizard. Keep Listing information, Pricing, and Photos visible as vertically separated sections, explain the active-listing review behavior inline, and keep Delete listing inside the standard confirmation modal. A student's current Active listing remains public until an Administrator approves real submitted changes.
+- Free is an explicit switch, never an inference from a blank or malformed price. Original retail price is optional comparison context; a paid asking price must be at least $0.01. The client mirrors the domain limits for title, description, active category, condition, meetup length, and price range, while `src/domain/listings/listingRules.js` remains authoritative server-side.
 
 Drawers:
 

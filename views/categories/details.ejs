@@ -61,9 +61,10 @@
 <% } else { %>
     <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-xl-4 g-3 mt-2">
         <% listings.forEach((item, index) => {
-            const retail = item.price && item.price.retail ? item.price.retail : 0;
-            const asking = item.price && item.price.asking ? item.price.asking : 0;
-            const savings = retail > asking ? Math.round(((retail - asking) / retail) * 100) : 0;
+            const isItemFree = Boolean(item.isFree || (item.price && Number(item.price.asking) === 0));
+            const retail = item.price && item.price.retail ? Number(item.price.retail) : 0;
+            const asking = item.price && item.price.asking ? Number(item.price.asking) : 0;
+            const savings = (!isItemFree && retail > asking) ? Math.round(((retail - asking) / retail) * 100) : 0;
             const cardImgPath = item.images && item.images[0] ? item.images[0].path : null;
         %>
             <div class="col">
@@ -104,17 +105,23 @@
                         <div class="p-3 flex-grow-1">
                             <h6 class="fw-bold text-truncate mb-2"><%= item.title %></h6>
                             <div class="d-flex justify-content-between align-items-center mb-0">
-                                <div>
-                                    <span class="price-text price-mark">$<%= asking %></span>
-                                    <% if (retail > asking) { %>
-                                        <span class="text-muted small text-decoration-line-through ms-1">$<%= retail %></span>
-                                    <% } %>
-                                </div>
+                                <% if (isItemFree) { %>
+                                    <div>
+                                        <span class="price-text text-success fw-bold">Free</span>
+                                    </div>
+                                <% } else { %>
+                                    <div>
+                                        <span class="price-text price-mark">$<%= asking %></span>
+                                        <% if (retail > asking) { %>
+                                            <span class="text-muted small text-decoration-line-through ms-1">$<%= retail %></span>
+                                        <% } %>
+                                    </div>
 
-                                <% if (savings > 0) { %>
-                                    <span class="badge-pill badge-soft-success small">
-                                        <%= savings %>% off
-                                    </span>
+                                    <% if (savings > 0) { %>
+                                        <span class="badge-pill badge-soft-success small">
+                                            <%= savings %>% off
+                                        </span>
+                                    <% } %>
                                 <% } %>
                             </div>
 

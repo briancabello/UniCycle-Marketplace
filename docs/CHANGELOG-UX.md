@@ -3,6 +3,36 @@
 Running log of the portal/admin UX rebuild. Newest first.
 Companion docs: `docs/UX-REBUILD-PLAN.md`, `docs/ADMIN-FINALIZATION-PLAN.md`, `DESIGN_DRIFT_LOG.md`.
 
+## 2026-07-21 — Student listing form and validation rebuild
+
+- Rebuilt Upload/Manage Photos as the third Student listing workspace: one
+  five-slot current-photo rail, explicit Primary thumbnail, compact solid-border
+  drop target, selected-file previews, quiet checklist, and one action footer.
+- Corrected photo removal to use the existing DELETE route, added primary-photo
+  impact copy, mirrored server file type/size/capacity limits in selection, and
+  made upload/submit labels and success feedback reflect the actual lifecycle.
+- Added user-scoped, same-browser recovery for meaningful unfinished List an
+  Item forms with an explicit Continue/Discard return state. Recovery survives
+  navigation and browser restarts, remains through validation/network errors,
+  and clears only after successful persistence reaches photo upload.
+- Added one quiet Dashboard reminder for local unfinished forms and persisted
+  Draft listings. Removed the duplicate Dashboard Drafts tab; My Listings is the
+  canonical register with Continue and confirmation-backed Delete actions.
+- Rebuilt List an Item as a deliberate Category, Item details, and Pricing and
+  preview flow without category auto-advance; preserved the existing draft and
+  photo-upload route sequence.
+- Rebuilt Edit Listing as a direct settings surface with Listing information,
+  Pricing, and Photos sections, an inline active-listing review explanation,
+  standard delete confirmation, and normalized no-change Save behavior.
+- Added one shared Student listing-form CSS contract with token spacing, 0.5px
+  semantic borders, small radius, responsive actions, no shadows, and no reuse
+  of Administrator form classes.
+- Made Free an explicit submitted choice, retail price optional, and paid asking
+  price positive. Centralized title, description, condition, meetup, category,
+  and price validation in the listing domain and preserved invalid form values.
+- Added focused use-case and command-mapper coverage for paid/Free prices,
+  inactive categories, and unchanged edits.
+
 ## 2026-07-18 — Manage Users cleanup
 
 - Removed the repeated Manage Users heading/count block and moved Add User into

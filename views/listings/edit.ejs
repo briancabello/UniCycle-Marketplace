@@ -1,128 +1,207 @@
-<div class="profile-form-shell" style="max-width: 920px; margin: 0 auto;">
+<%
+    const hasEditFormData = Boolean(formData && Object.keys(formData).length);
+    const fieldValue = (name, fallback = '') => hasEditFormData && Object.prototype.hasOwnProperty.call(formData, name)
+        ? formData[name]
+        : fallback;
+    const originalCategoryId = String(listing.category?._id || listing.category?.id || listing.category || '');
+    const activeCategoryIds = new Set((categories || []).map(category => String(category._id)));
+    const selectedCategoryId = String(fieldValue('category', originalCategoryId));
+    const selectedCategoryIsActive = activeCategoryIds.has(selectedCategoryId);
+    const selectedCondition = fieldValue('condition', listing.condition || 'Good');
+    const retailPriceValue = fieldValue('retailPrice', listing.price?.retail ?? '');
+    const askingPriceValue = fieldValue('askingPrice', listing.price?.asking ?? '');
+    const isFreeListing = hasEditFormData
+        ? formData.isFree === '1' || formData.isFree === 'on'
+        : Number(listing.price?.asking || 0) === 0;
+    const serializedOriginalListing = JSON.stringify({
+        category: activeCategoryIds.has(originalCategoryId) ? originalCategoryId : '',
+        title: String(listing.title || '').trim(),
+        description: String(listing.description || '').trim(),
+        condition: listing.condition || 'Good',
+        meetupLocation: String(listing.meetupLocation || 'Campus Center').trim() || 'Campus Center',
+        retailPrice: Number(listing.price?.retail || 0),
+        askingPrice: Number(listing.price?.asking || 0),
+        isFree: Number(listing.price?.asking || 0) === 0
+    }).replace(/</g, '\\u003c');
+%>
+
+<div class="listing-form-shell">
     <h1 class="visually-hidden">Edit Listing</h1>
 
-    <div class="ux-card admin-user-form-surface p-0">
-        <header class="admin-user-form-head">
-            <h2 class="fw-bold mb-0 fs-5">Listing Information</h2>
+    <div class="ux-card listing-form-surface p-0">
+        <header class="listing-form-head">
+            <h2>Listing settings</h2>
+            <p>Update marketplace information, pricing, and photos from one place.</p>
         </header>
 
-        <form action="/listings/edit/<%= listing._id %>" method="POST" class="needs-validation" novalidate>
-            <div class="p-4">
-                <!-- Row 1: Category & Title -->
-                <div class="row g-3 mb-4">
-                    <div class="col-md-5">
-                        <label class="form-label fw-bold" for="listingCategory">
-                            Category <span class="text-danger">*</span>
-                        </label>
-                        <select id="listingCategory" name="category" class="form-select" required>
-                            <% categories.forEach(cat => { %>
-                                <option value="<%= cat._id %>" <%= listing.category && listing.category._id.toString() === cat._id.toString() ? 'selected' : '' %>>
-                                    <%= cat.name %>
-                                </option>
-                            <% }) %>
-                        </select>
-                    </div>
-
-                    <div class="col-md-7">
-                        <label class="form-label fw-bold" for="listingTitle">
-                            Title <span class="text-danger">*</span>
-                        </label>
-                        <input type="text" id="listingTitle" name="title" class="form-control"
-                               value="<%= listing.title %>" required minlength="5" maxlength="100">
-                    </div>
-                </div>
-
-                <!-- Description -->
-                <div class="mb-4">
-                    <label class="form-label fw-bold" for="listingDescription">
-                        Description <span class="text-danger">*</span>
-                    </label>
-                    <textarea id="listingDescription" name="description" class="form-control" rows="5"
-                              required minlength="10" maxlength="2000"><%= listing.description %></textarea>
-                </div>
-
-                <!-- Row 2: Condition & Meetup Location -->
-                <div class="row g-3 mb-4">
-                    <div class="col-md-6">
-                        <label class="form-label fw-bold" for="listingCondition">
-                            Condition <span class="text-danger">*</span>
-                        </label>
-                        <select id="listingCondition" name="condition" class="form-select">
-                            <% ['New', 'Like New', 'Good', 'Fair', 'Poor'].forEach(c => { %>
-                                <option value="<%= c %>" <%= listing.condition === c ? 'selected' : '' %>><%= c %></option>
-                            <% }) %>
-                        </select>
-                    </div>
-                    <div class="col-md-6">
-                        <label class="form-label fw-bold" for="listingMeetupLocation">
-                            Meetup Location <span class="text-muted fw-normal">(optional)</span>
-                        </label>
-                        <input type="text" id="listingMeetupLocation" name="meetupLocation" class="form-control"
-                               value="<%= listing.meetupLocation || '' %>" placeholder="Defaults to Campus Center">
-                    </div>
-                </div>
-
-                <!-- Pricing Section -->
-                <div class="p-3 mb-4" style="border: 0.5px solid var(--UC-BORDER); background-color: var(--UC-SURFACE-RAISED); border-radius: var(--UC-RADIUS-SM);">
-                    <h3 class="fs-6 fw-bold mb-3" style="color: var(--UC-TEXT-MAIN);">Pricing &amp; Value</h3>
-                    <div class="row g-3">
-                        <div class="col-md-6">
-                            <label class="form-label fw-bold" for="listingRetailPrice">Retail Price</label>
-                            <div class="input-group">
-                                <span class="input-group-text uc-font-mono">$</span>
-                                <input type="number" id="listingRetailPrice" name="retailPrice" class="form-control uc-font-mono"
-                                       value="<%= listing.price ? listing.price.retail : '' %>" step="0.01" min="0" required>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label fw-bold" for="listingAskingPrice">Asking Price</label>
-                            <div class="input-group">
-                                <span class="input-group-text fw-bold text-uc-main uc-font-mono">$</span>
-                                <input type="number" id="listingAskingPrice" name="askingPrice" class="form-control fw-bold text-uc-main uc-font-mono"
-                                       value="<%= listing.price ? listing.price.asking : '' %>" step="0.01" min="0" required>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Photos Section Header -->
-                <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
-                    <div>
-                        <h3 class="fs-6 fw-bold mb-0" style="color: var(--UC-TEXT-MAIN);">Listing Photos</h3>
-                        <small class="text-muted"><%= listing.images ? listing.images.length : 0 %> of 5 photos uploaded</small>
-                    </div>
-                    <a href="/listings/upload/<%= listing._id %>" class="btn btn-uc-subtle btn-sm fw-bold">
-                        <i class="bi bi-images me-1" aria-hidden="true"></i>Manage Photos
-                    </a>
-                </div>
-
-                <% if (listing.images && listing.images.length > 0) { %>
-                    <div class="d-flex gap-2 overflow-x-auto py-2 mb-4 uc-scrollbar">
-                        <% listing.images.forEach(img => { %>
-                            <div class="position-relative flex-shrink-0 p-1 bg-body-tertiary" style="width: 80px; height: 80px; border: 0.5px solid var(--UC-BORDER); border-radius: var(--UC-RADIUS-SM);">
-                                <img src="<%= img.url %>" alt="Thumbnail" class="w-100 h-100 object-fit-cover" style="border-radius: var(--UC-RADIUS-SM);">
-                            </div>
-                        <% }) %>
-                    </div>
-                <% } else { %>
-                    <div class="p-3 text-center bg-body-tertiary mb-4" style="border: 0.5px dashed var(--UC-BORDER); border-radius: var(--UC-RADIUS-SM);">
-                        <p class="text-muted small mb-0">No photos uploaded yet. Click <strong>Manage Photos</strong> to add images.</p>
+        <form action="/listings/edit/<%= listing._id %>" method="POST" class="needs-validation" id="editListingForm" novalidate>
+            <div class="listing-form-body listing-form-settings-body">
+                <% if (listing.status === 'Active' && user?.role === 'student') { %>
+                    <div class="listing-review-note" role="note">
+                        <i class="bi bi-shield-check" aria-hidden="true"></i>
+                        <p><strong>Changes require review.</strong> Your current listing stays public until an Administrator approves the updated information.</p>
                     </div>
                 <% } %>
 
-                <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-3 pt-3 border-top mt-4">
-                    <button type="button" class="btn btn-uc-subtle text-danger px-4 py-2 fw-bold"
-                            data-bs-toggle="modal" data-bs-target="#deleteListingModal">
-                        <i class="bi bi-trash me-2" aria-hidden="true"></i>Delete Listing
-                    </button>
-                    <div class="d-flex align-items-center gap-2">
-                        <a href="<%= listingUrl(listing) %>" class="btn btn-uc-subtle px-4 py-2 fw-bold">Cancel</a>
-                        <button type="submit" class="btn btn-uc-main px-4 py-2 fw-bold">
-                            <i class="bi bi-check-lg me-1" aria-hidden="true"></i>Save Changes
+                <section class="listing-form-section" aria-labelledby="listing-information-heading">
+                    <div class="listing-form-section-intro">
+                        <h3 id="listing-information-heading">Listing information</h3>
+                        <p>Help buyers understand what the item is, its condition, and where you can meet.</p>
+                    </div>
+                    <div class="listing-form-fields">
+                        <div class="row g-3">
+                            <div class="col-md-5">
+                                <label class="form-label fw-bold" for="listingCategory">Category <span class="text-danger">*</span></label>
+                                <select id="listingCategory" name="category" class="form-select" required>
+                                    <% if (!selectedCategoryIsActive) { %>
+                                        <option value="" selected disabled>Choose an active category</option>
+                                    <% } %>
+                                    <% categories.forEach(cat => { %>
+                                        <option value="<%= cat._id %>" <%= selectedCategoryId === String(cat._id) ? 'selected' : '' %>><%= cat.name %></option>
+                                    <% }) %>
+                                </select>
+                                <div class="invalid-feedback">Choose an active category.</div>
+                            </div>
+                            <div class="col-md-7">
+                                <label class="form-label fw-bold" for="listingTitle">Title <span class="text-danger">*</span></label>
+                                <input type="text" id="listingTitle" name="title" class="form-control"
+                                       value="<%= fieldValue('title', listing.title) %>" required minlength="5" maxlength="100"
+                                       aria-describedby="listingTitleError">
+                                <div class="invalid-feedback" id="listingTitleError">Title must be between 5 and 100 characters.</div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="form-label fw-bold" for="listingDescription">Description <span class="text-danger">*</span></label>
+                            <textarea id="listingDescription" name="description" class="form-control" rows="5"
+                                      required minlength="10" maxlength="2000"
+                                      aria-describedby="listingDescriptionError"><%= fieldValue('description', listing.description) %></textarea>
+                            <div class="invalid-feedback" id="listingDescriptionError">Description must be between 10 and 2,000 characters.</div>
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold" for="listingCondition">Condition <span class="text-danger">*</span></label>
+                                <select id="listingCondition" name="condition" class="form-select" required>
+                                    <% conditions.forEach(condition => { %>
+                                        <option value="<%= condition %>" <%= selectedCondition === condition ? 'selected' : '' %>><%= condition %></option>
+                                    <% }) %>
+                                </select>
+                                <div class="invalid-feedback">Choose a valid condition.</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold" for="listingMeetupLocation">Meetup location <span class="text-muted fw-normal">(optional)</span></label>
+                                <input type="text" id="listingMeetupLocation" name="meetupLocation" class="form-control"
+                                       value="<%= fieldValue('meetupLocation', listing.meetupLocation || '') %>"
+                                       placeholder="Defaults to Campus Center" maxlength="200"
+                                       aria-describedby="listingMeetupHelp">
+                                <div class="form-text" id="listingMeetupHelp">Leave blank to use Campus Center.</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="listing-form-section" aria-labelledby="listing-pricing-heading">
+                    <div class="listing-form-section-intro">
+                        <h3 id="listing-pricing-heading">Pricing</h3>
+                        <p>Choose Free or set the amount buyers will see. Retail price is optional comparison context.</p>
+                    </div>
+                    <div class="listing-form-fields">
+                        <div class="listing-pricing-panel">
+                            <div class="listing-free-toggle form-check form-switch d-flex align-items-center gap-2 ps-0">
+                                <input class="form-check-input mt-0 ms-0 cursor-pointer" type="checkbox" role="switch"
+                                       id="listingFree" name="isFree" value="1" <%= isFreeListing ? 'checked' : '' %>>
+                                <label class="form-check-label fw-bold mb-0 cursor-pointer" for="listingFree">Give it away for free</label>
+                            </div>
+
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold" for="listingRetailPrice">Original retail price <span class="text-muted fw-normal">(optional)</span></label>
+                                    <div class="listing-price-field has-validation">
+                                        <div class="input-group listing-price-control">
+                                            <span class="input-group-text uc-font-mono">$</span>
+                                            <input type="number" id="listingRetailPrice" name="retailPrice" class="form-control uc-font-mono"
+                                                   value="<%= retailPriceValue %>" step="0.01" min="0" max="99999999.99" placeholder="0.00">
+                                        </div>
+                                        <div class="invalid-feedback">Enter a price between $0 and $99,999,999.99.</div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6" id="askingPriceGroup">
+                                    <label class="form-label fw-bold" for="listingAskingPrice">Asking price <span class="text-danger">*</span></label>
+                                    <div class="listing-price-field has-validation">
+                                        <div class="input-group listing-price-control">
+                                            <span class="input-group-text fw-bold text-uc-main uc-font-mono">$</span>
+                                            <input type="number" id="listingAskingPrice" name="askingPrice" class="form-control fw-bold text-uc-main uc-font-mono"
+                                                   value="<%= askingPriceValue %>" step="0.01" min="0.01" max="99999999.99" placeholder="0.00" required>
+                                        </div>
+                                        <div class="invalid-feedback">Enter at least $0.01, or mark the listing as free.</div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6 d-none" id="askingFreeGroup">
+                                    <label class="form-label fw-bold" for="listingAskingFree">Asking price</label>
+                                    <div class="input-group listing-price-control">
+                                        <span class="input-group-text listing-free-display"><i class="bi bi-gift-fill" aria-hidden="true"></i></span>
+                                        <input type="text" id="listingAskingFree" class="form-control fw-bold listing-free-display" value="Free" readonly tabindex="-1">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="listing-form-section" aria-labelledby="listing-photos-heading">
+                    <div class="listing-form-section-intro">
+                        <h3 id="listing-photos-heading">Photos</h3>
+                        <p><%= listing.images ? listing.images.length : 0 %> of 5 uploaded. The first photo is the Marketplace thumbnail.</p>
+                    </div>
+                    <div class="listing-form-fields">
+                        <div class="listing-photo-toolbar">
+                            <span>Show the item clearly from multiple angles.</span>
+                            <a href="/listings/upload/<%= listing._id %>" class="btn btn-uc-subtle px-3">
+                                <i class="bi bi-images me-2" aria-hidden="true"></i>Manage photos
+                            </a>
+                        </div>
+
+                        <% if (listing.images && listing.images.length > 0) { %>
+                            <div class="listing-photo-strip uc-scrollbar" aria-label="Current listing photos">
+                                <% listing.images.forEach((img, index) => { %>
+                                    <div class="listing-photo-thumb">
+                                        <img src="<%= img.path %>"
+                                             alt="<%= listing.title %> photo <%= index + 1 %>"
+                                             loading="lazy">
+                                    </div>
+                                <% }) %>
+                            </div>
+                        <% } else { %>
+                            <div class="listing-photo-empty">
+                                <i class="bi bi-image" aria-hidden="true"></i>
+                                <span>No photos uploaded yet.</span>
+                            </div>
+                        <% } %>
+                    </div>
+                </section>
+            </div>
+
+            <footer class="listing-form-actions">
+                <button type="button" class="btn btn-uc-subtle text-danger px-4"
+                        data-bs-toggle="modal" data-bs-target="#deleteListingModal">
+                    <i class="bi bi-trash me-2" aria-hidden="true"></i>Delete listing
+                </button>
+                <div class="listing-form-save-group">
+                    <p class="listing-edit-change-status" id="listingChangeStatus" role="status" aria-live="polite">
+                        Change at least one listing field to enable Save changes.
+                    </p>
+                    <div class="listing-form-actions-primary">
+                        <a href="<%= listingUrl(listing) %>" class="btn btn-uc-subtle px-4">Cancel</a>
+                        <button type="submit" class="btn btn-uc-main px-4" id="saveListingChanges"
+                                aria-describedby="listingChangeStatus">
+                            <i class="bi bi-check-lg me-2" aria-hidden="true"></i>Save changes
                         </button>
                     </div>
                 </div>
-            </div>
+            </footer>
         </form>
     </div>
 </div>
@@ -131,13 +210,13 @@
      aria-labelledby="deleteListingModalLabel" aria-hidden="true"
      data-bs-backdrop="static" data-bs-keyboard="false">
     <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border-0">
+        <div class="modal-content">
             <div class="modal-header border-0 pb-3 d-flex align-items-center gap-3">
-                <div class="modal-alert-icon flex-shrink-0 bg-danger-subtle text-danger p-2 rounded-circle">
+                <div class="modal-alert-icon flex-shrink-0">
                     <i class="bi bi-exclamation-triangle fs-5" aria-hidden="true"></i>
                 </div>
                 <div>
-                    <h5 class="modal-title fw-bold" id="deleteListingModalLabel">Delete Listing</h5>
+                    <h5 class="modal-title fw-bold" id="deleteListingModalLabel">Delete listing</h5>
                     <p class="text-muted small mb-0">This action cannot be undone.</p>
                 </div>
             </div>
@@ -149,15 +228,126 @@
             </div>
             <div class="modal-divider"></div>
             <div class="modal-footer border-0 pt-4 pb-3 d-flex justify-content-end align-items-center gap-2">
-                <button type="button" class="btn btn-uc-subtle px-4 py-2 fw-bold" data-bs-dismiss="modal">
+                <button type="button" class="btn btn-uc-subtle px-4" data-bs-dismiss="modal">
                     Cancel
                 </button>
                 <form action="/listings/delete/<%= listing._id %>" method="POST" class="m-0">
-                    <button type="submit" class="btn btn-danger px-4 py-2 fw-bold">
-                        <i class="bi bi-trash me-2" aria-hidden="true"></i>Delete
+                    <button type="submit" class="btn btn-danger px-4">
+                        <i class="bi bi-trash me-2" aria-hidden="true"></i>Delete listing
                     </button>
                 </form>
             </div>
         </div>
     </div>
 </div>
+
+<script>
+    (() => {
+        const form = document.querySelector('form.needs-validation');
+        if (!form) return;
+
+        const originalListingState = <%- serializedOriginalListing %>;
+        const freeToggle = document.getElementById('listingFree');
+        const askingGroup = document.getElementById('askingPriceGroup');
+        const askingFreeGroup = document.getElementById('askingFreeGroup');
+        const askingInput = document.getElementById('listingAskingPrice');
+        const saveButton = document.getElementById('saveListingChanges');
+        const changeStatus = document.getElementById('listingChangeStatus');
+
+        let lastUserAskingValue = (askingInput && askingInput.value !== '0') ? askingInput.value : '';
+        let lastHasChanges = null;
+
+        const normalizePrice = (value) => {
+            if (value === null || value === undefined || String(value).trim() === '') return 0;
+            const normalized = Number(value);
+            return Number.isFinite(normalized) ? normalized : null;
+        };
+
+        const captureListingState = () => {
+            const data = new FormData(form);
+            const isFree = freeToggle?.checked === true;
+
+            return {
+                category: String(data.get('category') || ''),
+                title: String(data.get('title') || '').trim(),
+                description: String(data.get('description') || '').trim(),
+                condition: String(data.get('condition') || ''),
+                meetupLocation: String(data.get('meetupLocation') || '').trim() || 'Campus Center',
+                retailPrice: normalizePrice(data.get('retailPrice')),
+                askingPrice: isFree ? 0 : normalizePrice(data.get('askingPrice')),
+                isFree
+            };
+        };
+
+        const updateSaveState = () => {
+            if (!saveButton) return;
+            const hasChanges = JSON.stringify(captureListingState()) !== JSON.stringify(originalListingState);
+            saveButton.disabled = !hasChanges;
+            saveButton.setAttribute('aria-disabled', String(!hasChanges));
+            if (changeStatus && hasChanges !== lastHasChanges) {
+                changeStatus.textContent = hasChanges
+                    ? 'Save changes enabled.'
+                    : 'Change at least one listing field to enable Save changes.';
+                changeStatus.classList.toggle('visually-hidden', hasChanges);
+                if (hasChanges) {
+                    saveButton.removeAttribute('aria-describedby');
+                } else {
+                    saveButton.setAttribute('aria-describedby', 'listingChangeStatus');
+                }
+            }
+            lastHasChanges = hasChanges;
+        };
+
+        const syncFreeState = ({ focusAsking = false } = {}) => {
+            if (!freeToggle) return;
+            if (freeToggle.checked) {
+                if (askingInput && askingInput.value !== '0' && askingInput.value !== '') {
+                    lastUserAskingValue = askingInput.value;
+                }
+                askingGroup?.classList.add('d-none');
+                askingFreeGroup?.classList.remove('d-none');
+                if (askingInput) {
+                    askingInput.required = false;
+                    askingInput.min = '0';
+                    askingInput.value = '0';
+                    askingInput.classList.remove('is-invalid');
+                }
+            } else {
+                askingGroup?.classList.remove('d-none');
+                askingFreeGroup?.classList.add('d-none');
+                if (askingInput) {
+                    askingInput.required = true;
+                    askingInput.min = '0.01';
+                    if (askingInput.value === '0' || askingInput.value === 0 || askingInput.value === '') {
+                        askingInput.value = lastUserAskingValue;
+                    }
+                }
+            }
+            updateSaveState();
+
+            if (focusAsking && !freeToggle.checked && askingInput) {
+                askingInput.focus();
+            }
+        };
+
+        if (freeToggle) {
+            freeToggle.addEventListener('change', () => {
+                syncFreeState({ focusAsking: true });
+            });
+            syncFreeState();
+        }
+
+        form.addEventListener('input', updateSaveState);
+        form.addEventListener('change', updateSaveState);
+        updateSaveState();
+
+        form.addEventListener('submit', (event) => {
+            updateSaveState();
+            if (saveButton?.disabled || !form.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            form.classList.add('was-validated');
+        }, false);
+    })();
+</script>

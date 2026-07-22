@@ -154,7 +154,9 @@ export const createListingController = ({ listingUseCases, favoriteUseCases }) =
             res.render('listings/create', {
                 title: 'List an Item',
                 categories: result.value.categories,
+                conditions: result.value.conditions,
                 formData: req.flash('formData')[0] || {},
+                formErrorField: req.flash('formErrorField')[0] || '',
                 user: getCurrentUser(req)
             });
         } catch (error) {
@@ -170,11 +172,15 @@ export const createListingController = ({ listingUseCases, favoriteUseCases }) =
             if (!result.ok) {
                 req.flash('error_msg', result.error.message);
                 req.flash('formData', req.body);
+                req.flash(
+                    'formErrorField',
+                    result.error.details?.field || (result.error.code === 'INVALID_CATEGORY' ? 'category' : '')
+                );
                 return res.redirect('/listings/create');
             }
 
             req.flash('success_msg', 'Item draft created. Now upload your images.');
-            res.redirect(`/listings/upload/${result.value.listing._id}`);
+            res.redirect(`/listings/upload/${result.value.listing._id}?created=1`);
         } catch (error) {
             console.error('Create Listing Error:', error);
             req.flash('error_msg', 'Error creating listing. Please try again.');
@@ -192,10 +198,14 @@ export const createListingController = ({ listingUseCases, favoriteUseCases }) =
                 return res.redirect('/dashboard');
             }
 
+            const formData = req.flash('formData')[0] || null;
+
             res.render('listings/edit', {
                 title: 'Edit Listing',
                 listing: result.value.listing,
                 categories: result.value.categories,
+                conditions: result.value.conditions,
+                formData,
                 user: getCurrentUser(req)
             });
         } catch (error) {
@@ -214,7 +224,8 @@ export const createListingController = ({ listingUseCases, favoriteUseCases }) =
 
             if (!result.ok) {
                 req.flash('error_msg', result.error.message);
-                if (result.error.code === 'NO_LISTING_CHANGES') {
+                if (['INVALID_LISTING', 'INVALID_CATEGORY', 'NO_LISTING_CHANGES'].includes(result.error.code)) {
+                    req.flash('formData', req.body);
                     return res.redirect(`/listings/edit/${req.params.id}`);
                 }
                 return res.redirect('/dashboard');
@@ -235,20 +246,24 @@ export const createListingController = ({ listingUseCases, favoriteUseCases }) =
     },
 
     async deleteListing(req, res) {
+        const returnTo = req.body.returnTo === '/listings/my-listings?status=Draft'
+            ? req.body.returnTo
+            : '/dashboard';
+
         try {
             const result = await listingUseCases.deleteListing(req.params.id, getCurrentUser(req));
 
             if (!result.ok) {
                 req.flash('error_msg', result.error.message);
-                return res.redirect('/dashboard');
+                return res.redirect(returnTo);
             }
 
             req.flash('success_msg', 'Listing deleted successfully.');
-            res.redirect('/dashboard');
+            res.redirect(returnTo);
         } catch (error) {
             console.error('Delete Listing Error:', error);
             req.flash('error_msg', 'Error deleting listing.');
-            res.redirect('/dashboard');
+            res.redirect(returnTo);
         }
     },
 
@@ -265,7 +280,8 @@ export const createListingController = ({ listingUseCases, favoriteUseCases }) =
                 title: 'Upload Images',
                 listing: result.value.listing,
                 user: getCurrentUser(req),
-                maxListingImages: MAX_LISTING_IMAGES
+                maxListingImages: MAX_LISTING_IMAGES,
+                createdFromListingForm: req.query.created === '1'
             });
         } catch (error) {
             console.error('Upload Page Error:', error);
@@ -289,9 +305,12 @@ export const createListingController = ({ listingUseCases, favoriteUseCases }) =
                     : '/dashboard');
             }
 
+            const uploadedPhotoLabel = result.value.uploadedCount === 1 ? 'photo' : 'photos';
             req.flash('success_msg', result.value.submittedOnly
-                ? 'Listing submitted for review!'
-                : `${result.value.uploadedCount} image(s) uploaded! Your listing is now pending review.`);
+                ? 'Listing submitted for review.'
+                : result.value.submittedForReview
+                    ? `${result.value.uploadedCount} ${uploadedPhotoLabel} uploaded. Your listing is now pending review.`
+                    : `${result.value.uploadedCount} ${uploadedPhotoLabel} uploaded.`);
             res.redirect('/listings/my-listings');
         } catch (error) {
             console.error('Upload Error:', error);

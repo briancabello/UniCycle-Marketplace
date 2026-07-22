@@ -26,20 +26,3 @@
     width: 100%;
 }
 
-.upload-zone {
-    cursor: pointer;
-    border-color: var(--UC-BORDER-STRONG) !important;
-    background: var(--UC-BG-ELEVATED);
-    transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.18s ease;
-}
-
-.upload-zone:hover,
-.upload-zone.dragover {
-    border-color: var(--UC-PRIMARY) !important;
-    background: color-mix(in srgb, var(--UC-TUSCAN-SUN) 13%, transparent);
-}
-
-.upload-zone.dragover {
-    transform: scale(1.01);
-}
-
