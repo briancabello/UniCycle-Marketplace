@@ -2761,3 +2761,24 @@ Files affected:
 `views/listings/upload.ejs`, `public/css/pages/student-pages.css`,
 `public/css/components/feedback.css`, listing upload use case/controller,
 focused tests, and design documentation.
+
+## Free listing review presentation drift (2026-07-21)
+
+Date: 2026-07-21
+Component/page: Student listing cards and Administrator Listing Approvals.
+
+Observed inconsistency:
+Asking-price zero and optional retail-price zero were presented as the same `$0`
+value in some review contexts, obscuring the difference between a Free listing
+and an omitted comparison price.
+
+Correction:
+Asking zero now displays as Free, while missing optional retail comparison data
+reads Not provided.
+
+Rule updated:
+Never treat an absent retail comparison as a Free asking price. Asking price and
+optional retail price are separate semantic roles.
+
+Files affected:
+`views/admin/approvals.ejs` and design documentation.

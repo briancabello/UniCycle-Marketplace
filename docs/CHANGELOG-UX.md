@@ -5,6 +5,9 @@ Companion docs: `docs/UX-REBUILD-PLAN.md`, `docs/ADMIN-FINALIZATION-PLAN.md`, `D
 
 ## 2026-07-21 — Student listing form and validation rebuild
 
+- Normalized Free presentation across seller cards and approval review. Asking
+  price zero displays as Free, while an omitted optional retail comparison says
+  Not provided rather than `$0` or Free.
 - Rebuilt Upload/Manage Photos as the third Student listing workspace: one
   five-slot current-photo rail, explicit Primary thumbnail, compact solid-border
   drop target, selected-file previews, quiet checklist, and one action footer.

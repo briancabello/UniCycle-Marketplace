@@ -13,6 +13,14 @@
             maximumFractionDigits: 2
         })}`;
     };
+    const formatApprovalRetailMoney = (value) => {
+        const number = Number(value || 0);
+        if (number <= 0) return 'Not provided';
+        return `$${number.toLocaleString('en-US', {
+            minimumFractionDigits: Number.isInteger(number) ? 0 : 2,
+            maximumFractionDigits: 2
+        })}`;
+    };
 %>
 <section class="listing-approvals-page" aria-labelledby="listing-approvals-title">
     <h1 id="listing-approvals-title" class="visually-hidden">Listing Approvals</h1>
@@ -182,7 +190,7 @@
                                     askingPriceChanged
                                         ? { label: 'Asking Price', previous: formatApprovalMoney(item.price.asking), updated: formatApprovalMoney(item.pendingPrice.asking) } : null,
                                     retailPriceChanged
-                                        ? { label: 'Retail Price', previous: formatApprovalMoney(item.price.retail), updated: formatApprovalMoney(item.pendingPrice.retail) } : null,
+                                        ? { label: 'Retail Price', previous: formatApprovalRetailMoney(item.price.retail), updated: formatApprovalRetailMoney(item.pendingPrice.retail) } : null,
                                     meetupLocationChanged
                                         ? { label: 'Meetup Location', previous: item.meetupLocation, updated: item.pendingMeetupLocation } : null,
                                     descriptionChanged
@@ -321,7 +329,7 @@
                                                             </div>
                                                             <div>
                                                                 <span class="approval-version-fact-icon"><i class="bi bi-cash" aria-hidden="true"></i></span>
-                                                                <div class="approval-version-fact-copy"><dt>Retail</dt><dd><%= formatApprovalDisplayMoney(currentRetailValue) %></dd></div>
+                                                                <div class="approval-version-fact-copy"><dt>Retail</dt><dd><%= formatApprovalRetailMoney(currentRetailValue) %></dd></div>
                                                             </div>
                                                         </dl>
                                                         <div class="approval-version-description-block">
@@ -383,7 +391,7 @@
                                                             </div>
                                                             <div>
                                                                 <span class="approval-version-fact-icon"><i class="bi bi-cash" aria-hidden="true"></i></span>
-                                                                <div class="approval-version-fact-copy"><dt>Retail</dt><dd class="<%= retailPriceChanged ? 'diff-changed' : '' %>"><%= formatApprovalDisplayMoney(requestedRetailValue) %></dd></div>
+                                                                <div class="approval-version-fact-copy"><dt>Retail</dt><dd class="<%= retailPriceChanged ? 'diff-changed' : '' %>"><%= formatApprovalRetailMoney(requestedRetailValue) %></dd></div>
                                                             </div>
                                                         </dl>
                                                         <div class="approval-version-description-block">
@@ -457,7 +465,7 @@
                                                         <span class="approval-spec-ic"><i class="bi bi-cash" aria-hidden="true"></i></span>
                                                         <div class="approval-spec-body">
                                                             <dt>Retail</dt>
-                                                            <dd>$<%= item.price.retail %></dd>
+                                                            <dd><%= formatApprovalRetailMoney(item.price.retail) %></dd>
                                                         </div>
                                                     </div>
                                                 </dl>
