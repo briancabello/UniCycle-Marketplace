@@ -173,7 +173,7 @@ Illustration style:
 Photography and image treatment:
 
 - Listing images use fixed aspect ratios and object-fit cover.
-- Preserve that default for ordinary photos. Only images with an intrinsic portrait ratio of at least 2:1 use the opt-in extreme-portrait guard: cards keep the existing square media footprint with the complete image contained, while detail and moderation previews keep the complete image within a 500px inspection height and shrink the visible boundary to the photo.
+- Preserve that default for ordinary photos. Only images with an intrinsic portrait ratio of at least 2:1 use the opt-in extreme-portrait guard: cards keep the existing square media footprint with a centered cover crop, while detail and moderation previews preserve the complete image within a 500px inspection height and shrink the visible boundary to the photo.
 - Public placeholder imagery may use pattern blocks when real item images are unavailable.
 - Do not crop product/listing imagery so severely that item inspection is impossible.
 

@@ -2795,11 +2795,11 @@ or exposed a full-width letterbox canvas in inspection previews.
 
 Correction:
 Added one opt-in aspect guard that classifies only intrinsic portrait ratios of
-at least 2:1. Extreme-portrait cards contain the complete photo inside the
-existing square card-media footprint so neighboring card bodies and actions stay
-aligned. Detail and approval previews retain the complete photo and 500px height
-ceiling while sizing their visible boundary to the rendered image. Every normal
-photo continues through the existing rules unchanged.
+at least 2:1. Extreme-portrait cards use a centered cover crop inside the
+existing square card-media footprint, eliminating background rails while keeping
+neighboring card bodies and actions aligned. Detail and approval previews remain
+the complete-photo inspection surfaces under the 500px height ceiling. Every
+normal photo continues through the existing rules unchanged.
 
 Rule updated:
 Handle pathological image ratios through the shared additive guard, never by
