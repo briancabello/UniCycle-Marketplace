@@ -59,6 +59,8 @@ export const createFavoriteRepository = (dbClient) => ({
                 f.created_at AS favorited_at,
                 (SELECT li.path FROM listing_images li
                   WHERE li.listing_id = l.id
+                    AND li.is_approved = TRUE
+                    AND li.is_pending = FALSE
                   ORDER BY li.id ASC LIMIT 1) AS image_path
              FROM listing_favorites f
              JOIN listings l ON l.id = f.listing_id

@@ -47,7 +47,7 @@
             <div class="admin-queue">
                 <div class="list-group list-group-flush">
                     <% queue.forEach(item => { %>
-                        <% const isEditRequest = item.pendingStatus === 'Pending Review' && item.status === 'Active'; %>
+                        <% const isEditRequest = item.pendingStatus === 'Pending Review' && ['Active', 'Sold'].includes(item.status); %>
                         <div class="list-group-item d-flex align-items-center gap-3">
                             <%
                                 const adminQueueImg = isEditRequest && item.pendingImages && item.pendingImages[0]
@@ -112,7 +112,7 @@
                 </div>
             </div>
             <% queue.forEach(item => { %>
-                <% const isEditRequest = item.pendingStatus === 'Pending Review' && item.status === 'Active'; %>
+                <% const isEditRequest = item.pendingStatus === 'Pending Review' && ['Active', 'Sold'].includes(item.status); %>
                 <%- include('../partials/reject-modal', {
                     modalId: item._id,
                     action: '/admin/reject/' + item._id,

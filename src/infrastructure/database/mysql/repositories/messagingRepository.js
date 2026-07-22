@@ -143,6 +143,8 @@ const inquiryJoins = `
     LEFT JOIN listing_images limg ON limg.id = (
         SELECT li.id FROM listing_images li
         WHERE li.listing_id = l.id
+          AND li.is_pending = FALSE
+          AND (li.is_approved = TRUE OR l.status NOT IN ('Active', 'Sold'))
         ORDER BY li.uploaded_at ASC
         LIMIT 1
     )
@@ -173,6 +175,8 @@ const threadJoins = `
     LEFT JOIN listing_images img ON img.id = (
         SELECT li.id FROM listing_images li
         WHERE li.listing_id = l.id
+          AND li.is_pending = FALSE
+          AND (li.is_approved = TRUE OR l.status NOT IN ('Active', 'Sold'))
         ORDER BY li.uploaded_at ASC
         LIMIT 1
     )

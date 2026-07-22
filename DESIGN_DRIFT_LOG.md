@@ -2836,3 +2836,35 @@ ratio bands, or patch individual pages with min/max heights.
 Files affected:
 `public/css/components/image-aspect-guard.css`,
 `public/js/image-aspect-guard.js`, and design documentation.
+
+## Published listing photo moderation bypass (2026-07-22)
+
+Date: 2026-07-22
+Component/page: Student Manage Photos, public listing imagery, and Administrator Listing Approvals.
+
+Observed inconsistency:
+Photos added after a listing became public were inserted without a pending-review
+transition. Shared Marketplace, Saved Items, Messages, and case-context queries
+selected the first image without checking approval flags, so an unreviewed photo
+could replace the public thumbnail immediately. Listing Approvals contained
+pending-photo presentation code, but the repository never supplied that state.
+
+Correction:
+Separated approved photos from pending additions in the listing repository and
+staged every Active or Sold upload as an image review request. Public read paths
+now select approved, non-pending photos only. Manage Photos exposes Awaiting
+review state without changing the buyer-facing gallery. Listing Approvals shows
+the complete pending set; approval promotes it atomically, while rejection
+deletes pending records and removes their files only after commit. The final
+approved public photo is protected until a replacement has been approved.
+
+Rule updated:
+Published listing photos are moderated content. Pending additions count toward
+the five-photo limit but never enter a public card, detail, message, saved-item,
+or support-context image before Administrator approval. Rejection preserves the
+current approved gallery.
+
+Files affected:
+listing application/admin use cases, listing and read repositories, Manage
+Photos and Listing Approvals templates/styles, focused tests, and design and
+architecture documentation.

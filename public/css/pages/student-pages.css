@@ -537,6 +537,7 @@
 }
 
 .listing-photo-primary-chip,
+.listing-photo-pending-chip,
 .listing-photo-selection-chip {
     position: absolute;
     z-index: 2;
@@ -549,6 +550,11 @@
 .listing-photo-selection-chip {
     background: var(--UC-STATE-INFO-BG) !important;
     color: var(--UC-INFO) !important;
+}
+
+.listing-photo-pending-chip {
+    background: var(--UC-STATE-WARNING-BG) !important;
+    color: var(--UC-PRIMARY-DARK) !important;
 }
 
 .listing-photo-remove {
@@ -567,11 +573,16 @@
     color: var(--UC-DANGER);
 }
 
-.listing-photo-remove:hover,
-.listing-photo-remove:focus-visible {
+.listing-photo-remove:not(:disabled):hover,
+.listing-photo-remove:not(:disabled):focus-visible {
     border-color: var(--UC-DANGER);
     background: var(--UC-STATE-DANGER-BG);
     color: var(--UC-DANGER);
+}
+
+.listing-photo-remove:disabled {
+    cursor: not-allowed;
+    opacity: 0.62;
 }
 
 .listing-photo-remove:focus-visible,

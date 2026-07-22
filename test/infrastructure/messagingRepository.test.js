@@ -19,6 +19,8 @@ test('empty threads remain hidden from sellers until a message exists', async ()
     assert.match(capturedQuery, /mt\.seller_id = \? AND last_msg\.id IS NOT NULL/);
     assert.match(capturedQuery, /hidden\.user_id IS NULL/);
     assert.match(capturedQuery, /message_thread_pins/);
+    assert.match(capturedQuery, /li\.is_approved = TRUE/);
+    assert.match(capturedQuery, /li\.is_pending = FALSE/);
     assert.match(capturedQuery, /ORDER BY is_pinned DESC/);
     assert.deepEqual(capturedParams, [9, 9, 9, 9, 9]);
 });

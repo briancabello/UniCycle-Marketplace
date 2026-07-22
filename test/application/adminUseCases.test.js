@@ -18,6 +18,7 @@ const buildUseCases = (overrides = {}) => createAdminUseCases({
         })
     },
     marketplaceReadRepository: {},
+    listingImageStorage: { removeListingImages: () => {} },
     passwordHasher: {},
     unitOfWork: {
         run: async (work) => work({
@@ -222,4 +223,80 @@ test('rejectListing refuses an edit request with no actual changes', async () =>
     assert.equal(result.ok, false);
     assert.equal(result.error.code, 'NO_PENDING_CHANGES');
     assert.equal(unitOfWorkCalled, false);
+});
+
+test('approveListing accepts an image-only review request', async () => {
+    const events = [];
+    const adminUseCases = buildUseCases({
+        listingRepository: {
+            findById: async () => ({
+                id: 10,
+                ownerId: 7,
+                title: 'Desk Lamp',
+                status: 'Active',
+                pendingStatus: 'Pending Review',
+                pendingImages: [{ id: 8, path: '/uploads/listings/angle.png' }]
+            })
+        },
+        unitOfWork: {
+            run: (work) => work({
+                listingRepository: {
+                    approve: async () => events.push('approved')
+                },
+                notificationRepository: {
+                    createForUsers: async () => events.push('notified')
+                }
+            })
+        }
+    });
+
+    const result = await adminUseCases.approveListing(10, 1);
+
+    assert.equal(result.ok, true);
+    assert.deepEqual(events, ['approved', 'notified']);
+});
+
+test('rejectListing removes rejected pending photo files only after commit', async () => {
+    const events = [];
+    const pendingImages = [{ id: 8, path: '/uploads/listings/angle.png' }];
+    const adminUseCases = buildUseCases({
+        listingRepository: {
+            findById: async () => ({
+                id: 10,
+                ownerId: 7,
+                title: 'Desk Lamp',
+                status: 'Active',
+                pendingStatus: 'Pending Review',
+                pendingImages
+            })
+        },
+        listingImageStorage: {
+            removeListingImages: (images) => events.push(['files-removed', images])
+        },
+        unitOfWork: {
+            run: async (work) => {
+                events.push('transaction-start');
+                await work({
+                    listingRepository: {
+                        reject: async () => events.push('rejected')
+                    },
+                    notificationRepository: {
+                        createForUsers: async () => events.push('notified')
+                    }
+                });
+                events.push('transaction-commit');
+            }
+        }
+    });
+
+    const result = await adminUseCases.rejectListing(10, 1, 'The new photo is not clear.');
+
+    assert.equal(result.ok, true);
+    assert.deepEqual(events, [
+        'transaction-start',
+        'rejected',
+        'notified',
+        'transaction-commit',
+        ['files-removed', pendingImages]
+    ]);
 });

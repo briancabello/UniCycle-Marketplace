@@ -165,5 +165,7 @@ export const canUploadListingImages = (listing, currentUser) => {
 };
 
 export const remainingImageSlots = (listing) => {
-    return MAX_LISTING_IMAGES - (listing.images?.length || 0);
+    const approvedOrSubmittedCount = listing.images?.length || 0;
+    const pendingCount = listing.pendingImages?.length || 0;
+    return MAX_LISTING_IMAGES - approvedOrSubmittedCount - pendingCount;
 };

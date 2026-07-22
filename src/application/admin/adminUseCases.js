@@ -38,17 +38,20 @@ const listingRejectionMessage = (listing, reason) => {
     return `${reviewLabel} Reason: ${reason}`.slice(0, NOTIFICATION_MESSAGE_MAX_LENGTH);
 };
 
-const hasPendingListingChanges = (listing) => hasListingDetailChanges(listing, {
-    title: listing.pendingTitle ?? listing.title,
-    description: listing.pendingDescription ?? listing.description,
-    category: listing.pendingCategory ?? listing.category,
-    price: {
-        retail: listing.pendingPrice?.retail ?? listing.price?.retail,
-        asking: listing.pendingPrice?.asking ?? listing.price?.asking
-    },
-    condition: listing.pendingCondition ?? listing.condition,
-    meetupLocation: listing.pendingMeetupLocation ?? listing.meetupLocation
-});
+const hasPendingListingChanges = (listing) => (
+    (listing.pendingImages?.length || 0) > 0 ||
+    hasListingDetailChanges(listing, {
+        title: listing.pendingTitle ?? listing.title,
+        description: listing.pendingDescription ?? listing.description,
+        category: listing.pendingCategory ?? listing.category,
+        price: {
+            retail: listing.pendingPrice?.retail ?? listing.price?.retail,
+            asking: listing.pendingPrice?.asking ?? listing.price?.asking
+        },
+        condition: listing.pendingCondition ?? listing.condition,
+        meetupLocation: listing.pendingMeetupLocation ?? listing.meetupLocation
+    })
+);
 
 const formatDateInputValue = (date) => {
     if (!date) return '';
@@ -141,6 +144,7 @@ export const createAdminUseCases = ({
     listingRepository,
     marketplaceReadRepository,
     caseRepository = { getOperationalMetrics: async () => emptyTrustSupportMetrics },
+    listingImageStorage = { removeListingImages: () => {} },
     passwordHasher,
     unitOfWork
 }) => ({
@@ -203,6 +207,7 @@ export const createAdminUseCases = ({
 
         const trimmedReason = reason.trim();
         const isUpdateRequest = listing.pendingStatus === 'Pending Review';
+        const rejectedPendingImages = isUpdateRequest ? (listing.pendingImages || []) : [];
         if (isUpdateRequest && !hasPendingListingChanges(listing)) {
             return fail('No listing changes are available to review.', 'NO_PENDING_CHANGES');
         }
@@ -229,6 +234,7 @@ export const createAdminUseCases = ({
                 message: listingRejectionMessage(listing, trimmedReason)
             });
         });
+        listingImageStorage.removeListingImages(rejectedPendingImages);
         return ok({
             message: isUpdateRequest
                 ? 'Listing modification rejected. Original listing unchanged.'

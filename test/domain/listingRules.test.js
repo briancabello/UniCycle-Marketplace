@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
     getListingValidationError,
-    hasListingDetailChanges
+    hasListingDetailChanges,
+    remainingImageSlots
 } from '../../src/domain/listings/listingRules.js';
 
 const validListing = (overrides = {}) => ({
@@ -60,4 +61,11 @@ test('hasListingDetailChanges normalizes whitespace, prices, ids, and the defaul
     });
 
     assert.equal(hasListingDetailChanges(listing, candidate), false);
+});
+
+test('remainingImageSlots reserves capacity for photos awaiting approval', () => {
+    assert.equal(remainingImageSlots({
+        images: [{ id: 1 }, { id: 2 }],
+        pendingImages: [{ id: 3 }, { id: 4 }]
+    }), 1);
 });

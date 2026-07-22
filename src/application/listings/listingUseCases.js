@@ -34,6 +34,11 @@ const sortOwnedListings = (listings, sort) => {
     return listings;
 };
 
+const requiresImageReview = (listing) => [
+    LISTING_STATUSES.ACTIVE,
+    LISTING_STATUSES.SOLD
+].includes(listing.status);
+
 export const createListingUseCases = ({
     listingRepository,
     marketplaceReadRepository,
@@ -197,7 +202,10 @@ export const createListingUseCases = ({
             await transactionalListingRepository.deleteById(id);
         });
 
-        listingImageStorage.removeListingImages(listing.images);
+        listingImageStorage.removeListingImages([
+            ...(listing.images || []),
+            ...(listing.pendingImages || [])
+        ]);
         return ok();
     },
 
@@ -267,7 +275,11 @@ export const createListingUseCases = ({
         }
 
         try {
-            const images = listingImageStorage.toListingImages(files);
+            const imageReviewRequired = requiresImageReview(listing);
+            const images = listingImageStorage.toListingImages(files).map((image) => ({
+                ...image,
+                isPending: imageReviewRequired
+            }));
 
             await unitOfWork.run(async ({
                 listingRepository: transactionalListingRepository,
@@ -293,12 +305,24 @@ export const createListingUseCases = ({
                         targetId: listing.id,
                         message: `New listing "${listing.title}" is awaiting review.`
                     });
+                } else if (imageReviewRequired) {
+                    await transactionalListingRepository.markPendingImageReview(listing.id);
+                    const adminIds = await transactionalUserRepository.listActiveAdminIds();
+                    await transactionalNotificationRepository.createForUsers({
+                        userIds: adminIds,
+                        type: NOTIFICATION_TYPES.LISTING_UPDATE,
+                        actorId: currentUser.id,
+                        targetType: NOTIFICATION_TARGET_TYPES.LISTING,
+                        targetId: listing.id,
+                        message: `New photos for "${listing.title}" need review.`
+                    });
                 }
             });
 
             return ok({
                 uploadedCount: images.length,
-                submittedForReview: listing.status === LISTING_STATUSES.DRAFT
+                submittedForReview: listing.status === LISTING_STATUSES.DRAFT,
+                pendingReview: imageReviewRequired
             });
         } catch (error) {
             listingImageStorage.removeUploadedFiles(files);
@@ -321,8 +345,25 @@ export const createListingUseCases = ({
             return fail('Image not found.', 'IMAGE_NOT_FOUND');
         }
 
+        if (requiresImageReview(listing) && image.isApproved && !image.isPending && listing.images.length <= 1) {
+            return fail(
+                'Upload and receive approval for a replacement photo before removing the final public photo.',
+                'LAST_APPROVED_IMAGE_REQUIRED'
+            );
+        }
+
+        if (listing.status === LISTING_STATUSES.PENDING && !image.isPending && listing.images.length <= 1) {
+            return fail(
+                'A listing under review must keep at least one photo.',
+                'LAST_SUBMITTED_IMAGE_REQUIRED'
+            );
+        }
+
         await unitOfWork.run(async ({ listingRepository: transactionalListingRepository }) => {
             await transactionalListingRepository.deleteImage(listingId, imageId);
+            if (requiresImageReview(listing)) {
+                await transactionalListingRepository.clearPendingImageReviewIfEmpty(listingId);
+            }
         });
 
         listingImageStorage.removeStoredImage(image);

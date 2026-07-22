@@ -276,6 +276,71 @@ test('uploadListingImages notifies admins when a draft enters review', async () 
     ]);
 });
 
+test('uploadListingImages stages photos from an active listing and notifies admins', async () => {
+    const events = [];
+    const listingUseCases = createListingUseCases({
+        listingRepository: {
+            findById: async () => ({
+                id: 10,
+                ownerId: 7,
+                status: 'Active',
+                title: 'Desk Lamp',
+                images: [{ id: 1, isApproved: true }],
+                pendingImages: []
+            })
+        },
+        marketplaceReadRepository: {},
+        messagingRepository: {},
+        listingImageStorage: {
+            toListingImages: (files) => files.map((file) => ({
+                path: `/uploads/listings/${file.filename}`,
+                filename: file.filename
+            })),
+            removeUploadedFiles: () => {}
+        },
+        unitOfWork: {
+            run: (work) => work({
+                listingRepository: {
+                    addImages: async (id, images) => events.push(['images-added', id, images]),
+                    markPendingImageReview: async (id) => events.push(['review-opened', id])
+                },
+                userRepository: {
+                    listActiveAdminIds: async () => [1, 2]
+                },
+                notificationRepository: {
+                    createForUsers: async (data) => events.push(['notification', data])
+                }
+            })
+        }
+    });
+
+    const result = await listingUseCases.uploadListingImages(
+        10,
+        [{ filename: 'angle.png' }],
+        {},
+        currentUser
+    );
+
+    assert.equal(result.ok, true);
+    assert.equal(result.value.pendingReview, true);
+    assert.deepEqual(events, [
+        ['images-added', 10, [{
+            path: '/uploads/listings/angle.png',
+            filename: 'angle.png',
+            isPending: true
+        }]],
+        ['review-opened', 10],
+        ['notification', {
+            userIds: [1, 2],
+            type: NOTIFICATION_TYPES.LISTING_UPDATE,
+            actorId: 7,
+            targetType: NOTIFICATION_TARGET_TYPES.LISTING,
+            targetId: 10,
+            message: 'New photos for "Desk Lamp" need review.'
+        }]
+    ]);
+});
+
 test('updateListingStatus records the actual sale price and status event atomically', async () => {
     const events = [];
     const listingUseCases = createListingUseCases({
@@ -484,5 +549,85 @@ test('deleteListing deletes from the database before removing stored files', asy
         'db-deleted',
         'transaction-commit',
         'files-removed'
+    ]);
+});
+
+test('deleteListingImage protects the final approved photo on a public listing', async () => {
+    let transactionCalled = false;
+    const listingUseCases = createListingUseCases({
+        listingRepository: {
+            findById: async () => ({
+                id: 10,
+                ownerId: 7,
+                status: 'Active',
+                images: [{ id: 4, isApproved: true, isPending: false }],
+                pendingImages: [{ id: 5, isApproved: false, isPending: true }]
+            }),
+            findImageById: async () => ({ id: 4, isApproved: true, isPending: false })
+        },
+        marketplaceReadRepository: {},
+        messagingRepository: {},
+        listingImageStorage: {},
+        unitOfWork: {
+            run: async () => {
+                transactionCalled = true;
+            }
+        }
+    });
+
+    const result = await listingUseCases.deleteListingImage(10, 4, currentUser);
+
+    assert.equal(result.ok, false);
+    assert.equal(result.error.code, 'LAST_APPROVED_IMAGE_REQUIRED');
+    assert.equal(transactionCalled, false);
+});
+
+test('deleteListingImage removes a pending photo after the database transaction commits', async () => {
+    const events = [];
+    const pendingImage = {
+        id: 5,
+        path: '/uploads/listings/angle.png',
+        isApproved: false,
+        isPending: true
+    };
+    const listingUseCases = createListingUseCases({
+        listingRepository: {
+            findById: async () => ({
+                id: 10,
+                ownerId: 7,
+                status: 'Active',
+                images: [{ id: 4, isApproved: true, isPending: false }],
+                pendingImages: [pendingImage]
+            }),
+            findImageById: async () => pendingImage
+        },
+        marketplaceReadRepository: {},
+        messagingRepository: {},
+        listingImageStorage: {
+            removeStoredImage: () => events.push('file-removed')
+        },
+        unitOfWork: {
+            run: async (work) => {
+                events.push('transaction-start');
+                await work({
+                    listingRepository: {
+                        deleteImage: async () => events.push('image-deleted'),
+                        clearPendingImageReviewIfEmpty: async () => events.push('review-cleared')
+                    }
+                });
+                events.push('transaction-commit');
+            }
+        }
+    });
+
+    const result = await listingUseCases.deleteListingImage(10, 5, currentUser);
+
+    assert.equal(result.ok, true);
+    assert.deepEqual(events, [
+        'transaction-start',
+        'image-deleted',
+        'review-cleared',
+        'transaction-commit',
+        'file-removed'
     ]);
 });

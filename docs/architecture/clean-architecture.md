@@ -86,3 +86,13 @@ This is the only place where repositories, use cases, controllers, middleware, a
     `listing_status_events`, and `listing_activity_events`. Do not infer a sale
     time from `listings.updated_at`, and do not backfill unknown historical sale
     prices with asking prices.
+13. Photos added to an Active or Sold listing are staged through the existing
+    `listing_images.is_pending` / `is_approved` lifecycle. The application use
+    case opens the listing review request and notifies Administrators inside the
+    same unit of work as the image records. Public read repositories select only
+    approved, non-pending photos for published listings.
+14. Administrator approval promotes all pending photos in the listing review
+    transaction. Rejection deletes the pending database records in that
+    transaction and removes their stored files only after commit. Approved
+    photos remain unchanged on rejection, and the final approved public photo
+    cannot be removed without an approved replacement.

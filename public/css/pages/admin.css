@@ -1849,6 +1849,21 @@
     content: "";
 }
 
+.approval-change-photo--gallery {
+    align-items: flex-start;
+    flex-direction: column;
+}
+
+.approval-change-photo-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--UC-SPACE-1);
+}
+
+.approval-version-gallery {
+    min-width: 0;
+}
+
 .approval-full-comparison {
     display: flex;
     flex-direction: column;

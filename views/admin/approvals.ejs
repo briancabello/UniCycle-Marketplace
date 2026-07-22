@@ -90,7 +90,7 @@
                              aria-orientation="vertical"
                              aria-label="Pending listings queue">
                             <% pendingListings.forEach((item, idx) => { %>
-                                <% const isEditRequest = item.pendingStatus === 'Pending Review' && item.status === 'Active'; %>
+                                <% const isEditRequest = item.pendingStatus === 'Pending Review' && ['Active', 'Sold'].includes(item.status); %>
                                 <a class="list-group-item-action <%= idx === 0 ? 'active' : '' %>"
                                    id="queue-item-<%= item._id %>"
                                    data-approval-type="<%= isEditRequest ? 'edit' : 'new' %>"
@@ -149,12 +149,13 @@
                 <div class="approval-detail-pane">
                     <div class="tab-content">
                         <% pendingListings.forEach((item, idx) => { %>
-                            <% const isEditRequest = item.pendingStatus === 'Pending Review' && item.status === 'Active'; %>
+                            <% const isEditRequest = item.pendingStatus === 'Pending Review' && ['Active', 'Sold'].includes(item.status); %>
                             <%
                                 const currentCategoryName = item.category ? item.category.name : 'No category';
                                 const requestedCategoryName = item.pendingCategory ? item.pendingCategory.name : currentCategoryName;
                                 const currentImageCount = item.images ? item.images.length : 0;
-                                const requestedImageCount = item.pendingImages ? item.pendingImages.length : 0;
+                                const pendingImageCount = item.pendingImages ? item.pendingImages.length : 0;
+                                const requestedImageCount = currentImageCount + pendingImageCount;
                                 const currentAskingValue = Number(item.price?.asking || 0);
                                 const currentRetailValue = Number(item.price?.retail || 0);
                                 const requestedAskingValue = hasPendingValue(item.pendingPrice?.asking)
@@ -195,8 +196,13 @@
                                         ? { label: 'Meetup Location', previous: item.meetupLocation, updated: item.pendingMeetupLocation } : null,
                                     descriptionChanged
                                         ? { label: 'Description', previous: item.description, updated: item.pendingDescription, isLong: true } : null,
-                                    requestedImageCount > 0
-                                        ? { label: 'Photos', previous: `${currentImageCount} ${currentImageCount === 1 ? 'photo' : 'photos'}`, updated: `${requestedImageCount} ${requestedImageCount === 1 ? 'photo' : 'photos'}`, isPhoto: true } : null
+                                    pendingImageCount > 0
+                                        ? {
+                                            label: 'Photos',
+                                            previous: `${currentImageCount} public ${currentImageCount === 1 ? 'photo' : 'photos'}`,
+                                            updated: `${pendingImageCount} new; ${requestedImageCount} total after approval`,
+                                            isPhoto: true
+                                        } : null
                                 ].filter(Boolean) : [];
                             %>
                             <div class="tab-pane fade <%= idx === 0 ? 'show active' : '' %>"
@@ -273,8 +279,14 @@
                                                         </span>
                                                         <span class="approval-change-value approval-change-value--updated" role="cell">
                                                             <% if (change.isPhoto) { %>
-                                                                <span class="approval-change-photo <%= item.pendingImages && item.pendingImages[0] ? '' : 'is-empty' %>">
-                                                                    <% if (item.pendingImages && item.pendingImages[0]) { %><img src="<%= item.pendingImages[0].path %>" alt=""><% } %>
+                                                                <span class="approval-change-photo approval-change-photo--gallery <%= pendingImageCount > 0 ? '' : 'is-empty' %>">
+                                                                    <% if (pendingImageCount > 0) { %>
+                                                                        <span class="approval-change-photo-list" aria-label="<%= pendingImageCount %> new photos awaiting review">
+                                                                            <% item.pendingImages.slice(0, 5).forEach((image, imageIndex) => { %>
+                                                                                <img src="<%= image.path %>" alt="New photo <%= imageIndex + 1 %>">
+                                                                            <% }) %>
+                                                                        </span>
+                                                                    <% } %>
                                                                     <span><%= change.updated %></span>
                                                                 </span>
                                                             <% } else { %>
@@ -352,12 +364,31 @@
                                                             ? item.pendingImages[0].path
                                                             : (item.images && item.images[0] ? item.images[0].path : null);
                                                     %>
-                                                    <div class="review-thumb-wrap approval-version-media <%= requestedPhotoPath ? '' : 'is-empty' %>" data-uc-image-guard="preview">
-                                                        <span class="review-thumb-fallback" aria-hidden="true"><i class="bi bi-image" aria-hidden="true"></i></span>
-                                                        <% if (requestedPhotoPath) { %>
-                                                            <img src="<%= requestedPhotoPath %>"
-                                                                 alt="<%= hasRequestedPhoto ? 'Requested listing photo' : 'Current listing photo' %>"
-                                                                 onerror="this.closest('.review-thumb-wrap').classList.add('is-empty');">
+                                                    <div class="approval-gallery approval-version-gallery">
+                                                        <div class="review-thumb-wrap approval-version-media approval-gallery-main <%= requestedPhotoPath ? '' : 'is-empty' %>" data-uc-image-guard="preview">
+                                                            <span class="review-thumb-fallback" aria-hidden="true"><i class="bi bi-image" aria-hidden="true"></i></span>
+                                                            <% if (requestedPhotoPath) { %>
+                                                                <img src="<%= requestedPhotoPath %>"
+                                                                     alt="<%= hasRequestedPhoto ? 'New listing photo 1' : 'Current listing photo' %>"
+                                                                     onerror="this.closest('.review-thumb-wrap').classList.add('is-empty');">
+                                                            <% } %>
+                                                            <% if (hasRequestedPhoto) { %>
+                                                                <span class="approval-photocount">
+                                                                    <i class="bi bi-images" aria-hidden="true"></i>
+                                                                    <%= pendingImageCount %> new
+                                                                </span>
+                                                            <% } %>
+                                                        </div>
+                                                        <% if (hasRequestedPhoto && pendingImageCount > 1) { %>
+                                                            <div class="approval-thumbs">
+                                                                <% item.pendingImages.slice(0, 5).forEach((image, imageIndex) => { %>
+                                                                    <button type="button"
+                                                                            class="approval-thumb <%= imageIndex === 0 ? 'is-active' : '' %>"
+                                                                            data-full="<%= image.path %>"
+                                                                            style="background-image: url('<%= image.path %>')"
+                                                                            aria-label="View new photo <%= imageIndex + 1 %>"></button>
+                                                                <% }) %>
+                                                            </div>
                                                         <% } %>
                                                     </div>
                                                     <div class="approval-version-content">

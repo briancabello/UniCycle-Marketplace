@@ -621,6 +621,8 @@ export const createCaseRepository = (dbClient) => ({
              LEFT JOIN listing_images image ON image.id = (
                 SELECT li.id FROM listing_images li
                 WHERE li.listing_id = l.id
+                  AND li.is_pending = FALSE
+                  AND (li.is_approved = TRUE OR l.status NOT IN ('Active', 'Sold'))
                 ORDER BY li.uploaded_at ASC
                 LIMIT 1
              )

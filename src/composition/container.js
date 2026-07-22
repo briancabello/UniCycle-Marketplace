@@ -92,11 +92,13 @@ export const createContainer = () => {
         userRepository,
         listingRepository,
         marketplaceReadRepository,
+        listingImageStorage: localListingImageStorage,
         passwordHasher: bcryptPasswordHasher,
         unitOfWork: mysqlUnitOfWork
     });
     const dashboardUseCases = createDashboardUseCases({
         userRepository,
+        listingRepository,
         marketplaceReadRepository,
         favoriteRepository,
         messagingRepository,

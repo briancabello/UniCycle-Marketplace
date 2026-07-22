@@ -179,6 +179,7 @@ const buildRecentTransactions = (listings) => listings
 
 export const createDashboardUseCases = ({
     userRepository,
+    listingRepository,
     marketplaceReadRepository,
     favoriteRepository,
     messagingRepository,
@@ -198,7 +199,7 @@ export const createDashboardUseCases = ({
                 recentUsers,
                 allCases
             ] = await Promise.all([
-                marketplaceReadRepository.getPendingListings(),
+                listingRepository.getPendingListings(),
                 marketplaceReadRepository.getModerationSummary(30),
                 marketplaceReadRepository.getRecentListings(5),
                 userRepository.getRecentUsers(5),

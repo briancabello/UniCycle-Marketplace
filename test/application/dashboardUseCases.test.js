@@ -15,8 +15,10 @@ test('admin dashboard returns the moderation queue, recent activity, open cases,
                 { id: 102, caseReference: 'UC-2026-000102', caseType: 'support', internalStatus: 'resolved', suggestedPriority: 'normal', subject: 'Forgot password', createdAt: new Date(), resolvedAt: new Date() }
             ]
         },
+        listingRepository: {
+            getPendingListings: async () => [{ id: 8, status: 'Pending', createdAt: new Date() }]
+        },
         marketplaceReadRepository: {
-            getPendingListings: async () => [{ id: 8, status: 'Pending', createdAt: new Date() }],
             getModerationSummary: async () => ({ approved: 25, rejected: 1 }),
             getRecentListings: async (limit) => [{ id: 10, title: 'Item 10', price: { asking: 100 }, status: 'Active' }]
         }

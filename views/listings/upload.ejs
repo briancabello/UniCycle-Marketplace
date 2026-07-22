@@ -1,9 +1,12 @@
 <%
-    const existingImages = Array.isArray(listing.images) ? listing.images : [];
+    const approvedImages = Array.isArray(listing.images) ? listing.images : [];
+    const pendingImages = Array.isArray(listing.pendingImages) ? listing.pendingImages : [];
+    const existingImages = [...approvedImages, ...pendingImages];
     const existingImageCount = existingImages.length;
     const remainingSlots = Math.max(0, maxListingImages - existingImageCount);
     const isDraftListing = listing.status === 'Draft';
-    const canSubmitExistingPhotos = isDraftListing && existingImageCount > 0;
+    const isPublicListing = ['Active', 'Sold'].includes(listing.status);
+    const canSubmitExistingPhotos = isDraftListing && approvedImages.length > 0;
     const photoBackHref = createdFromListingForm
         ? '/listings/my-listings?status=Draft'
         : '/listings/edit/' + listing._id;
@@ -26,7 +29,9 @@
                 <span aria-hidden="true"> · </span>
                 <%= isDraftListing
                     ? 'Add clear photos, then submit the listing for review.'
-                    : 'Update the photos buyers see on this listing.' %>
+                    : isPublicListing
+                        ? 'New photos stay private until an Administrator approves them.'
+                        : 'Update the photos attached to this listing.' %>
             </p>
         </header>
 
@@ -48,11 +53,13 @@
                 <section class="listing-form-section listing-photo-section"
                          aria-labelledby="currentPhotosHeading">
                     <div class="listing-form-section-intro">
-                        <h3 id="currentPhotosHeading">Current photos</h3>
+                        <h3 id="currentPhotosHeading">Listing photos</h3>
                         <p>
                             <%= existingImageCount === 0
                                 ? 'No photos uploaded yet.'
-                                : existingImageCount + ' of ' + maxListingImages + ' uploaded. The first photo is the Marketplace thumbnail.' %>
+                                : isPublicListing && pendingImages.length > 0
+                                    ? approvedImages.length + ' public and ' + pendingImages.length + ' awaiting review. Pending photos are not visible to buyers.'
+                                    : existingImageCount + ' of ' + maxListingImages + ' uploaded. The first photo is the Marketplace thumbnail.' %>
                         </p>
                     </div>
 
@@ -60,6 +67,8 @@
                         <div class="listing-photo-gallery"
                              aria-label="<%= existingImageCount %> current photos and <%= remainingSlots %> available slots">
                             <% existingImages.forEach((image, index) => { %>
+                                <% const isPendingPhoto = image.isPending === true || (isPublicListing && image.isApproved !== true); %>
+                                <% const isFinalPublicPhoto = isPublicListing && !isPendingPhoto && approvedImages.length === 1; %>
                                 <article class="listing-photo-card"
                                          id="listing-photo-<%= image._id %>"
                                          data-existing-photo>
@@ -71,8 +80,10 @@
                                          loading="<%= index === 0 ? 'eager' : 'lazy' %>"
                                          onerror="this.closest('.listing-photo-card').classList.add('is-broken');">
 
-                                    <% if (index === 0) { %>
+                                    <% if (!isPendingPhoto && index === 0) { %>
                                         <span class="status-chip listing-photo-primary-chip">Primary</span>
+                                    <% } else if (isPendingPhoto) { %>
+                                        <span class="status-chip listing-photo-pending-chip">Awaiting review</span>
                                     <% } %>
 
                                     <button type="button"
@@ -81,8 +92,10 @@
                                             data-bs-target="#deleteImageModal"
                                             data-image-id="<%= image._id %>"
                                             data-image-index="<%= index %>"
-                                            aria-label="Remove <%= index === 0 ? 'primary ' : '' %>photo <%= index + 1 %>"
-                                            title="Remove photo">
+                                            data-image-pending="<%= isPendingPhoto ? 'true' : 'false' %>"
+                                            aria-label="<%= isFinalPublicPhoto ? 'Final public photo cannot be removed' : 'Remove ' + (index === 0 ? 'primary ' : '') + 'photo ' + (index + 1) %>"
+                                            title="<%= isFinalPublicPhoto ? 'Add and receive approval for a replacement before removing this photo' : 'Remove photo' %>"
+                                            <%= isFinalPublicPhoto ? 'disabled aria-disabled="true"' : '' %>>
                                         <i class="bi bi-trash" aria-hidden="true"></i>
                                     </button>
                                 </article>
@@ -265,6 +278,7 @@
         const remainingSlots = <%= remainingSlots %>;
         const existingImageCount = <%= existingImageCount %>;
         const isDraft = <%= isDraftListing ? 'true' : 'false' %>;
+        const isPublicListing = <%= isPublicListing ? 'true' : 'false' %>;
         const canSubmitExisting = <%= canSubmitExistingPhotos ? 'true' : 'false' %>;
         const allowedTypes = new Set(['image/jpeg', 'image/jpg', 'image/png', 'image/webp']);
         const allowedExtension = /\.(jpe?g|png|webp)$/i;
@@ -294,7 +308,9 @@
                     isDraft ? 'bi-send' : 'bi-upload',
                     isDraft
                         ? 'Upload ' + selectedCount + ' ' + noun + ' & submit'
-                        : 'Upload ' + selectedCount + ' ' + noun
+                        : isPublicListing
+                            ? 'Submit ' + selectedCount + ' ' + noun + ' for review'
+                            : 'Upload ' + selectedCount + ' ' + noun
                 );
                 return;
             }
@@ -353,7 +369,9 @@
 
                 const chip = document.createElement('span');
                 chip.className = 'status-chip listing-photo-selection-chip';
-                chip.textContent = existingImageCount === 0 && index === 0 ? 'Primary' : 'New';
+                chip.textContent = isPublicListing
+                    ? 'Needs review'
+                    : existingImageCount === 0 && index === 0 ? 'Primary' : 'New';
 
                 const removeButton = document.createElement('button');
                 removeButton.type = 'button';
@@ -467,6 +485,7 @@
             const trigger = event.relatedTarget;
             const imageId = trigger?.dataset.imageId;
             const imageIndex = Number(trigger?.dataset.imageIndex || 0);
+            const imageIsPending = trigger?.dataset.imagePending === 'true';
             if (!imageId) return;
 
             pendingDeleteImage = {
@@ -475,7 +494,9 @@
             };
 
             if (deleteCopy) {
-                deleteCopy.textContent = imageIndex === 0
+                deleteCopy.textContent = imageIsPending
+                    ? 'Remove this pending photo? It will no longer be reviewed.'
+                    : imageIndex === 0
                     ? 'This is the primary photo. The next photo will become the Marketplace thumbnail.'
                     : 'Remove this photo from the listing?';
             }

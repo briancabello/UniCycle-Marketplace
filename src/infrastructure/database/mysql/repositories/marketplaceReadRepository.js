@@ -112,6 +112,8 @@ const listingJoins = `
     LEFT JOIN listing_images img ON img.id = (
         SELECT li.id FROM listing_images li
         WHERE li.listing_id = l.id
+          AND li.is_pending = FALSE
+          AND (li.is_approved = TRUE OR l.status NOT IN ('Active', 'Sold'))
         ORDER BY li.uploaded_at ASC
         LIMIT 1
     )
@@ -339,7 +341,17 @@ export const createMarketplaceReadRepository = (dbClient) => ({
             `SELECT ${listingSelect}
              FROM listings l
              ${listingJoins}
-             WHERE l.status = 'Pending' OR l.pending_status = 'Pending Review'
+             WHERE l.status = 'Pending'
+                OR l.pending_status = 'Pending Review'
+                OR (
+                    l.status IN ('Active', 'Sold')
+                    AND EXISTS (
+                        SELECT 1
+                        FROM listing_images pending_image
+                        WHERE pending_image.listing_id = l.id
+                          AND (pending_image.is_pending = TRUE OR pending_image.is_approved = FALSE)
+                    )
+                )
              ORDER BY l.created_at ASC`
         );
         return rows.map(mapListing);
@@ -368,8 +380,19 @@ export const createMarketplaceReadRepository = (dbClient) => ({
     // Lightweight count for the listing approvals badge.
     async countPendingListings() {
         const [rows] = await dbClient.query(
-            `SELECT COUNT(*) AS total FROM listings
-             WHERE status = 'Pending' OR pending_status = 'Pending Review'`
+            `SELECT COUNT(*) AS total
+             FROM listings listing_record
+             WHERE listing_record.status = 'Pending'
+                OR listing_record.pending_status = 'Pending Review'
+                OR (
+                    listing_record.status IN ('Active', 'Sold')
+                    AND EXISTS (
+                        SELECT 1
+                        FROM listing_images pending_image
+                        WHERE pending_image.listing_id = listing_record.id
+                          AND (pending_image.is_pending = TRUE OR pending_image.is_approved = FALSE)
+                    )
+                )`
         );
         return Number(rows[0].total || 0);
     },

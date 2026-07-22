@@ -310,7 +310,9 @@ export const createListingController = ({ listingUseCases, favoriteUseCases }) =
                 ? 'Listing submitted for review.'
                 : result.value.submittedForReview
                     ? `${result.value.uploadedCount} ${uploadedPhotoLabel} uploaded. Your listing is now pending review.`
-                    : `${result.value.uploadedCount} ${uploadedPhotoLabel} uploaded.`);
+                    : result.value.pendingReview
+                        ? `${result.value.uploadedCount} ${uploadedPhotoLabel} uploaded and sent for review. Your approved photos remain public until review is complete.`
+                        : `${result.value.uploadedCount} ${uploadedPhotoLabel} uploaded.`);
             res.redirect('/listings/my-listings');
         } catch (error) {
             console.error('Upload Error:', error);
@@ -328,7 +330,11 @@ export const createListingController = ({ listingUseCases, favoriteUseCases }) =
             );
 
             if (!result.ok) {
-                const status = result.error.code === 'LISTING_FORBIDDEN' ? 403 : 404;
+                const status = result.error.code === 'LISTING_FORBIDDEN'
+                    ? 403
+                    : ['LAST_APPROVED_IMAGE_REQUIRED', 'LAST_SUBMITTED_IMAGE_REQUIRED'].includes(result.error.code)
+                        ? 409
+                        : 404;
                 return res.status(status).json({ error: result.error.message });
             }
 
