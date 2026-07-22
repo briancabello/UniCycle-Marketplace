@@ -23,6 +23,11 @@ UniCycle v2 uses a flat campus-market workspace language: practical, student-foc
 - Do not introduce new box shadows, text shadows, glow rings, or floating card treatments.
 - Use `--UC-BG-BODY` for page base, `--UC-BG-CARD` for panels, `--UC-BG-ELEVATED` for inset controls or message surfaces, and `--UC-BORDER` / `--UC-BORDER-STRONG` for hierarchy.
 
+## Listing Image Aspect Guard
+
+- Existing card, gallery, and moderation image selectors remain the default and must not be rewritten to solve one unusual upload. Mark only supported listing surfaces with `data-uc-image-guard="card"` or `data-uc-image-guard="preview"`; the shared client classifier activates the exception only when the intrinsic height-to-width ratio is at least 2:1.
+- Extreme-portrait cards keep the existing square card-media footprint and contain the complete photo against `--UC-BG-CARD`, preserving alignment with neighboring cards. Detail and Administrator approval previews preserve the complete photo under the established 500px ceiling and shrink their boundary to the rendered image, avoiding a full-width letterbox panel. Normal photos never receive the modifier.
+
 ## Authenticated Portal Cleanup Protocol
 
 - Use `docs/PORTAL-UI-CLEANUP.md` as the repeatable audit and implementation sequence. A cleanup starts by inspecting the target route, its controller/render contract, its page CSS, and the exact reference panel named by the user.

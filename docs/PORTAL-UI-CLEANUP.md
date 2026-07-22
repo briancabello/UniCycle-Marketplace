@@ -55,7 +55,10 @@ sources of truth.
   is smaller.
 - Images: reuse the established image role. Moderation previews use proportional
   `width: 100%`, `height: auto`, `object-fit: contain`, and their documented
-  maximum height; compact rows use the existing thumbnail class.
+  maximum height; compact rows use the existing thumbnail class. Do not alter
+  those base selectors for an unusually tall upload. Opt supported card or
+  inspection surfaces into the shared extreme-portrait guard instead; it
+  activates only at an intrinsic height-to-width ratio of at least 2:1.
 - Typography: use DM Sans for interface content, Space Grotesk for approved
   route/display roles, and monospace only for identifiers and temporal metadata.
   Do not use Bootstrap font-size/weight utilities to approximate a documented

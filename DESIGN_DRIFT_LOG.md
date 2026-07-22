@@ -2782,3 +2782,31 @@ optional retail price are separate semantic roles.
 
 Files affected:
 `views/admin/approvals.ejs` and design documentation.
+
+## Extreme-portrait listing image overflow (2026-07-22)
+
+Date: 2026-07-22
+Component/page: Shared listing cards, listing detail gallery, and Administrator Listing Approvals.
+
+Observed inconsistency:
+Very tall uploads expanded card media far beyond the normal grid rhythm. Applying
+fixed sizing directly to the shared image selectors then cropped ordinary cards
+or exposed a full-width letterbox canvas in inspection previews.
+
+Correction:
+Added one opt-in aspect guard that classifies only intrinsic portrait ratios of
+at least 2:1. Extreme-portrait cards contain the complete photo inside the
+existing square card-media footprint so neighboring card bodies and actions stay
+aligned. Detail and approval previews retain the complete photo and 500px height
+ceiling while sizing their visible boundary to the rendered image. Every normal
+photo continues through the existing rules unchanged.
+
+Rule updated:
+Handle pathological image ratios through the shared additive guard, never by
+rewriting the base card, gallery, or moderation selectors. Card stability and
+inspection fidelity remain separate image roles.
+
+Files affected:
+`public/css/components/image-aspect-guard.css`,
+`public/js/image-aspect-guard.js`, supported listing templates, and design
+documentation.

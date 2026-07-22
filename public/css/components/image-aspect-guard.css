@@ -1,0 +1,31 @@
+/* Extreme-portrait exception layer.
+   Existing listing image rules remain authoritative for every normal photo. */
+[data-uc-image-guard="card"].is-extreme-portrait {
+    aspect-ratio: 1 / 1;
+    background: var(--UC-BG-CARD);
+}
+
+[data-uc-image-guard="card"].is-extreme-portrait > img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+}
+
+[data-uc-image-guard="preview"].is-extreme-portrait {
+    width: min(100%, var(--uc-extreme-portrait-preview-width, 100%));
+    max-width: 100%;
+    margin-inline: auto;
+    background: transparent;
+}
+
+[data-uc-image-guard="preview"].is-extreme-portrait > img {
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    max-height: 500px;
+    object-fit: contain;
+    object-position: center;
+}
