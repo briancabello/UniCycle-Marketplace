@@ -31,42 +31,15 @@
     const hasFacetChips = ['search', 'category', 'condition', 'minPrice', 'maxPrice'].some(isFilterActive);
 %>
 
-<section class="market-hero landing-section">
-    <div class="landing-shell market-hero-shell">
-        <div class="market-hero-copy">
-            <span class="landing-kicker"><%= pageMeta.eyebrow %></span>
-            <h1><%= pageMeta.title %></h1>
-            <p><%= pageMeta.description %></p>
-        </div>
-
-        <aside class="market-note-card" id="marketNoteCard" aria-label="Current board view">
-            <span class="info-note-pin" aria-hidden="true"></span>
-            <strong><%= pagination.total %></strong>
-            <p><%= pageMeta.resultLabel %></p>
-            <% if (activeFilterCount > 0) { %>
-                <small><%= activeFilterCount %> filter<%= activeFilterCount !== 1 ? 's' : '' %> active</small>
-            <% } else { %>
-                <small>campus board open</small>
-            <% } %>
-        </aside>
-    </div>
-</section>
-
 <section class="market-board-section landing-section">
     <div class="landing-shell">
-        <div class="market-search-board">
-            <div class="market-search-board__header">
-                <div>
-                    <span class="landing-kicker">Find something useful</span>
-                    <p>Search by item, then narrow the board.</p>
-                </div>
-                <a href="<%= pageMeta.path %>"
-                   class="market-clear-filters"
-                   data-market-nav
-                   <%= activeFilterCount > 0 ? '' : 'hidden' %>>Clear filters</a>
-            </div>
+        <h1 class="visually-hidden"><%= pageMeta.title %></h1>
 
-            <form id="marketFilterForm" action="<%= pageMeta.path %>" method="GET">
+        <div class="market-search-board">
+            <form id="marketFilterForm"
+                  action="<%= pageMeta.path %>"
+                  method="GET"
+                  aria-label="Search and filter listings">
                 <% if (filters.minPrice) { %>
                     <input type="hidden" name="minPrice" value="<%= filters.minPrice %>">
                 <% } %>
@@ -127,51 +100,49 @@
         <p class="visually-hidden" aria-live="polite">
             <%= pagination.total %> listing<%= pagination.total !== 1 ? 's' : '' %> found.
         </p>
-        <div class="market-results-header">
-            <div>
-                <span class="landing-kicker"><%= pageMeta.resultLabel %></span>
-                <h2><%= pagination.total %> campus find<%= pagination.total !== 1 ? 's' : '' %>.</h2>
-            </div>
-            <% if (hasFacetChips) { %>
-                <div class="market-filter-tags" aria-label="Active filters">
-                    <% if (isFilterActive('search')) { %>
-                        <a class="market-filter-chip" data-market-nav href="<%= buildFilterUrl('search') %>">
-                            <span class="market-filter-chip__key">Search</span>
-                            <span class="market-filter-chip__val">"<%= filters.search %>"</span>
-                            <span class="market-filter-chip__x" aria-hidden="true">×</span>
-                            <span class="visually-hidden">Remove search filter</span>
-                        </a>
-                    <% } %>
-                    <% if (isFilterActive('category') && categoryName(filters.category)) { %>
-                        <a class="market-filter-chip" data-market-nav href="<%= buildFilterUrl('category') %>">
-                            <span class="market-filter-chip__key">Category</span>
-                            <span class="market-filter-chip__val"><%= categoryName(filters.category) %></span>
-                            <span class="market-filter-chip__x" aria-hidden="true">×</span>
-                            <span class="visually-hidden">Remove category filter</span>
-                        </a>
-                    <% } %>
-                    <% if (isFilterActive('condition')) { %>
-                        <a class="market-filter-chip" data-market-nav href="<%= buildFilterUrl('condition') %>">
-                            <span class="market-filter-chip__key">Condition</span>
-                            <span class="market-filter-chip__val"><%= filters.condition %></span>
-                            <span class="market-filter-chip__x" aria-hidden="true">×</span>
-                            <span class="visually-hidden">Remove condition filter</span>
-                        </a>
-                    <% } %>
-                    <% if ((isFilterActive('minPrice') || isFilterActive('maxPrice')) && priceChipLabel()) { %>
-                        <a class="market-filter-chip" data-market-nav href="<%= buildFilterUrl(['minPrice', 'maxPrice']) %>">
-                            <span class="market-filter-chip__key">Price</span>
-                            <span class="market-filter-chip__val"><%= priceChipLabel() %></span>
-                            <span class="market-filter-chip__x" aria-hidden="true">×</span>
-                            <span class="visually-hidden">Remove price filter</span>
-                        </a>
-                    <% } %>
-                    <a class="market-filter-chip market-filter-chip--clear" data-market-nav href="<%= pageMeta.path %>">Clear all</a>
-                </div>
-            <% } %>
-        </div>
 
         <% if (listings.length > 0) { %>
+            <div class="market-results-header">
+                <h2><%= pagination.total %> <%= pageMeta.resultNoun %><%= pagination.total !== 1 ? 's' : '' %></h2>
+                <% if (hasFacetChips) { %>
+                    <div class="market-filter-tags" aria-label="Active filters">
+                        <% if (isFilterActive('search')) { %>
+                            <a class="market-filter-chip" data-market-nav href="<%= buildFilterUrl('search') %>">
+                                <span class="market-filter-chip__key">Search</span>
+                                <span class="market-filter-chip__val">"<%= filters.search %>"</span>
+                                <span class="market-filter-chip__x" aria-hidden="true">×</span>
+                                <span class="visually-hidden">Remove search filter</span>
+                            </a>
+                        <% } %>
+                        <% if (isFilterActive('category') && categoryName(filters.category)) { %>
+                            <a class="market-filter-chip" data-market-nav href="<%= buildFilterUrl('category') %>">
+                                <span class="market-filter-chip__key">Category</span>
+                                <span class="market-filter-chip__val"><%= categoryName(filters.category) %></span>
+                                <span class="market-filter-chip__x" aria-hidden="true">×</span>
+                                <span class="visually-hidden">Remove category filter</span>
+                            </a>
+                        <% } %>
+                        <% if (isFilterActive('condition')) { %>
+                            <a class="market-filter-chip" data-market-nav href="<%= buildFilterUrl('condition') %>">
+                                <span class="market-filter-chip__key">Condition</span>
+                                <span class="market-filter-chip__val"><%= filters.condition %></span>
+                                <span class="market-filter-chip__x" aria-hidden="true">×</span>
+                                <span class="visually-hidden">Remove condition filter</span>
+                            </a>
+                        <% } %>
+                        <% if ((isFilterActive('minPrice') || isFilterActive('maxPrice')) && priceChipLabel()) { %>
+                            <a class="market-filter-chip" data-market-nav href="<%= buildFilterUrl(['minPrice', 'maxPrice']) %>">
+                                <span class="market-filter-chip__key">Price</span>
+                                <span class="market-filter-chip__val"><%= priceChipLabel() %></span>
+                                <span class="market-filter-chip__x" aria-hidden="true">×</span>
+                                <span class="visually-hidden">Remove price filter</span>
+                            </a>
+                        <% } %>
+                        <a class="market-filter-chip market-filter-chip--clear" data-market-nav href="<%= pageMeta.path %>">Clear all</a>
+                    </div>
+                <% } %>
+            </div>
+
             <div class="market-listing-board">
                 <% listings.forEach((listing, index) => {
                     const retail = listing.price && listing.price.retail ? listing.price.retail : 0;
@@ -254,15 +225,21 @@
             </div>
         <% } else { %>
             <div class="market-empty-board">
-                <span class="landing-kicker">Keep browsing</span>
                 <h2><%= pageMeta.emptyTitle %></h2>
                 <p><%= pageMeta.emptyDescription %></p>
-                <div class="hero-action-row">
-                    <a href="/listings" class="btn btn-uc-main hero-primary">Browse all <i class="bi bi-arrow-right-short" aria-hidden="true"></i></a>
-                    <% if (userId && userRole === 'student') { %>
-                        <a href="/listings/create" class="hero-text-link">Sell an item <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
-                    <% } %>
-                </div>
+                <% if (activeFilterCount > 0) { %>
+                    <a href="<%= pageMeta.path %>" class="btn btn-uc-main hero-primary" data-market-nav>
+                        <i class="bi bi-x-circle" aria-hidden="true"></i> Clear filters
+                    </a>
+                <% } else if (userId && userRole === 'student') { %>
+                    <a href="/listings/create" class="btn btn-uc-main hero-primary">
+                        <i class="bi bi-plus-circle" aria-hidden="true"></i> List an item
+                    </a>
+                <% } else { %>
+                    <a href="/" class="btn btn-uc-main hero-primary">
+                        <i class="bi bi-arrow-left" aria-hidden="true"></i> Return home
+                    </a>
+                <% } %>
             </div>
         <% } %>
         </div>
@@ -273,7 +250,6 @@
 (() => {
     'use strict';
     const path = <%- JSON.stringify(pageMeta.path) %>;
-    const presetFilters = <%- JSON.stringify(pageMeta.presetFilters || {}) %>;
 
     // --- Save (favorite) toggle — delegated on document so it keeps working
     //     after the results grid is swapped in by the live filter. ---
@@ -314,14 +290,6 @@
         const qs = params.toString();
         return qs ? path + '?' + qs : path;
     };
-    const syncClearAction = (url = cleanUrlFromForm()) => {
-        const clearAction = document.querySelector('.market-clear-filters');
-        if (!clearAction) return;
-        const query = url.includes('?') ? url.split('?')[1] : '';
-        const hasActiveFilters = Array.from(new URLSearchParams(query).entries())
-            .some(([key, value]) => value !== String(presetFilters[key] || ''));
-        clearAction.hidden = !hasActiveFilters;
-    };
     const swap = (doc, selector) => {
         const next = doc.querySelector(selector);
         const current = document.querySelector(selector);
@@ -333,7 +301,6 @@
             if (!res.ok) throw new Error('request failed');
             const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
             swap(doc, '#marketBoardResults'); // results header (chips) + grid + pagination
-            swap(doc, '#marketNoteCard');     // hero count
             if (swapForm) swap(doc, '.market-search-board'); // controls reflect state
             window.history.replaceState(null, '', url);
         } catch (err) {
@@ -346,7 +313,6 @@
         if (!e.target || e.target.id !== 'listing-search') return;
         clearTimeout(searchTimer);
         const url = cleanUrlFromForm();
-        syncClearAction(url);
         searchTimer = setTimeout(() => load(url, { swapForm: false }), 350);
     });
     // Dropdowns: apply immediately; swap the form so labels track state.

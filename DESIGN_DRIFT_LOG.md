@@ -2876,20 +2876,28 @@ Component/page: Public Campus Board listing index.
 
 Observed inconsistency:
 The page repeated the same Browse, Latest, Budget, and Like New destinations
-already present in the public navbar. Its filter row also required a visible
-Search action even though keyword input and select changes already refreshed
-the results live, making the main discovery surface read like a dense form.
+already present in the public navbar. The editorial Campus Board label, page
+title and description, live-count card, search introduction, and result kicker
+then restated the same route and inventory context before users reached the
+listings. Its filter row also required a visible Search action even though
+keyword input and select changes already refreshed the results live.
 
 Correction:
-Removed the duplicate in-page view rail and rebuilt the discovery controls as
-one bordered, softly rectangular search-and-filter card. Search now has a clear
-icon-led field, native filters retain immediate application, Enter remains the
-non-JavaScript submit path, and Clear filters appears only when useful. Result
-updates expose a polite live count while retaining removable active facets.
+Removed the duplicate in-page view rail, editorial hero, count card, search
+introduction, and result kicker. The route identity remains available through
+the document title and a visually hidden `h1`, while the visible page begins
+with one bordered, softly rectangular search-and-filter card. Search now has a
+clear icon-led field, native filters retain immediate application, and Enter
+remains the non-JavaScript submit path. Populated results use one direct count
+with removable active facets. Zero results omit the count and let the empty
+state carry the message with one relevant recovery action. Result refreshes
+remain available through a polite live region.
 
 Rule updated:
-The public navbar owns listing-view navigation. Campus Board discovery uses one
-live search-and-filter surface without a redundant visible Search button, while
+The public navbar owns listing-view navigation. The listing index starts with
+one live search-and-filter surface and avoids explanatory or inventory layers
+that repeat what the controls and results already communicate. Keep one direct
+count for populated results and one empty-state message for zero results while
 preserving the existing GET routes, query names, presets, and pagination.
 
 Files affected:
