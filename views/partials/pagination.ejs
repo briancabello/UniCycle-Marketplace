@@ -10,6 +10,7 @@
     const buildPageUrl = (targetPage) => {
         const params = new URLSearchParams();
         for (const [key, value] of Object.entries(activeFilters)) {
+            if (activeFilters.priceRange && (key === 'minPrice' || key === 'maxPrice')) continue;
             if (value) params.set(key, value);
         }
         params.set('page', targetPage);

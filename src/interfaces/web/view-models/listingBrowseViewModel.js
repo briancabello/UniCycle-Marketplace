@@ -1,5 +1,19 @@
+const LISTING_PRICE_RANGES = Object.freeze([
+    { value: 'any', label: 'Any price' },
+    { value: 'free', label: 'Free', maxPrice: '0' },
+    { value: 'under-25', label: 'Under $25', maxPrice: '25' },
+    { value: '25-50', label: '$25–$50', minPrice: '25', maxPrice: '50' },
+    { value: '50-100', label: '$50–$100', minPrice: '50', maxPrice: '100' },
+    { value: '100-plus', label: '$100+', minPrice: '100' }
+]);
+
+const withSharedBrowseOptions = (definition) => ({
+    ...definition,
+    priceRanges: LISTING_PRICE_RANGES
+});
+
 const LISTING_VIEW_DEFINITIONS = {
-    browse: {
+    browse: withSharedBrowseOptions({
         key: 'browse',
         path: '/listings',
         navLabel: 'Browse Listings',
@@ -8,8 +22,8 @@ const LISTING_VIEW_DEFINITIONS = {
         emptyTitle: 'Nothing matched your search',
         emptyDescription: 'Adjust the keyword, category, or condition to keep browsing.',
         icon: 'bi-grid'
-    },
-    latest: {
+    }),
+    latest: withSharedBrowseOptions({
         key: 'latest',
         path: '/listings/latest',
         navLabel: 'Latest Listings',
@@ -19,8 +33,8 @@ const LISTING_VIEW_DEFINITIONS = {
         emptyDescription: 'New campus listings appear here after they are approved.',
         icon: 'bi-clock-history',
         presetFilters: {}
-    },
-    budget: {
+    }),
+    budget: withSharedBrowseOptions({
         key: 'budget',
         path: '/listings/budget',
         navLabel: 'Budget Finds',
@@ -33,8 +47,8 @@ const LISTING_VIEW_DEFINITIONS = {
             maxPrice: '25',
             sort: 'price_asc'
         }
-    },
-    likeNew: {
+    }),
+    likeNew: withSharedBrowseOptions({
         key: 'likeNew',
         path: '/listings/like-new',
         navLabel: 'Like New',
@@ -46,7 +60,7 @@ const LISTING_VIEW_DEFINITIONS = {
         presetFilters: {
             condition: 'Like New'
         }
-    }
+    })
 };
 
 const LISTING_VIEW_ORDER = ['browse', 'latest', 'budget', 'likeNew'];
@@ -78,8 +92,20 @@ export const toListingViewFilters = (query = {}, viewKey = 'browse') => {
     const view = getListingView(viewKey);
     const filters = { ...(view.presetFilters || {}) };
     const allowedKeys = ['category', 'search', 'sort', 'condition', 'minPrice', 'maxPrice'];
+    const requestedPriceRange = normalizeQueryValue(query.priceRange);
+    const priceRange = LISTING_PRICE_RANGES.find(({ value }) => value === requestedPriceRange);
+
+    if (priceRange) {
+        delete filters.minPrice;
+        delete filters.maxPrice;
+        filters.priceRange = priceRange.value;
+
+        if (priceRange.minPrice !== undefined) filters.minPrice = priceRange.minPrice;
+        if (priceRange.maxPrice !== undefined) filters.maxPrice = priceRange.maxPrice;
+    }
 
     allowedKeys.forEach((key) => {
+        if (priceRange && (key === 'minPrice' || key === 'maxPrice')) return;
         if (Object.prototype.hasOwnProperty.call(query, key)) {
             filters[key] = normalizeQueryValue(query[key]);
         }

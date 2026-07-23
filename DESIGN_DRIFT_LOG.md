@@ -2887,20 +2887,28 @@ Removed the duplicate in-page view rail, editorial hero, count card, search
 introduction, and result kicker. The route identity remains available through
 the document title and a visually hidden `h1`, while the visible page begins
 with one bordered, softly rectangular search-and-filter card. Search now has a
-clear icon-led field, native filters retain immediate application, and Enter
-remains the non-JavaScript submit path. Populated results use one direct count
-with removable active facets. Zero results omit the count and let the empty
-state carry the message with one relevant recovery action. Result refreshes
-remain available through a polite live region.
+clear icon-led field; Category, Condition, Price, and Sort by retain immediate
+application; and Enter remains the non-JavaScript submit path. Price presets
+map to the existing minimum/maximum-price filtering path. Mobile keeps Search
+visible and moves the remaining controls into an inline Filters disclosure with
+an active count. Live filtering cancels stale requests, marks results busy, and
+uses a quiet progress line inside the filter boundary. Populated results use
+one direct count with removable active facets. Zero results omit the count and
+let the empty state carry the message with one relevant recovery action.
+Result refreshes remain available through a polite live region.
 
 Rule updated:
 The public navbar owns listing-view navigation. The listing index starts with
 one live search-and-filter surface and avoids explanatory or inventory layers
 that repeat what the controls and results already communicate. Keep one direct
-count for populated results and one empty-state message for zero results while
-preserving the existing GET routes, query names, presets, and pagination.
+count for populated results and one empty-state message for zero results. Keep
+Search exposed on mobile, collapse only the secondary filters inline, and use
+quiet cancellable refresh feedback while preserving the existing GET routes,
+legacy price queries, presets, and pagination.
 
 Files affected:
-`views/listings/index.ejs`, `public/css/pages/marketplace.css`,
-`public/css/pages/responsive.css`, `public/css/ux-rebuild.css`, `DESIGN.md`,
-`.interface-design/system.md`, and `DESIGN_DRIFT_LOG.md`.
+`views/listings/index.ejs`, `views/partials/pagination.ejs`,
+`src/interfaces/web/view-models/listingBrowseViewModel.js`,
+`public/css/pages/marketplace.css`, `public/css/pages/responsive.css`,
+`public/css/ux-rebuild.css`, `test/interfaces/listingBrowseViewModel.test.js`,
+`DESIGN.md`, `.interface-design/system.md`, and `DESIGN_DRIFT_LOG.md`.

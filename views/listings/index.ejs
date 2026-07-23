@@ -1,18 +1,43 @@
 <%
-    const activeFilterKeys = ['search', 'category', 'condition', 'sort', 'minPrice', 'maxPrice'];
+    const standardFilterKeys = ['search', 'category', 'condition', 'sort'];
+    const urlFilterKeys = [...standardFilterKeys, 'priceRange', 'minPrice', 'maxPrice'];
     const presetFilters = pageMeta.presetFilters || {};
     const isFilterActive = (key) => Boolean(filters && filters[key])
         && String(filters[key]) !== String(presetFilters[key] || '');
-    const activeFilterCount = activeFilterKeys.filter(isFilterActive).length;
+    const priceRanges = pageMeta.priceRanges || [];
+    const priceRangeFor = (source = {}) => {
+        const explicitRange = priceRanges.find(({ value }) => value === source.priceRange);
+        if (explicitRange) return explicitRange.value;
+
+        const minPrice = String(source.minPrice ?? '');
+        const maxPrice = String(source.maxPrice ?? '');
+        const matchingRange = priceRanges.find((range) => (
+            String(range.minPrice ?? '') === minPrice
+            && String(range.maxPrice ?? '') === maxPrice
+        ));
+
+        if (matchingRange) return matchingRange.value;
+        return minPrice !== '' || maxPrice !== '' ? 'custom' : 'any';
+    };
+    const selectedPriceRange = priceRangeFor(filters);
+    const presetPriceRange = priceRangeFor(presetFilters);
+    const isPriceFilterActive = selectedPriceRange !== presetPriceRange;
+    const activeFilterCount = standardFilterKeys.filter(isFilterActive).length
+        + (isPriceFilterActive ? 1 : 0);
+    const activeToolbarFilterCount = ['category', 'condition', 'sort'].filter(isFilterActive).length
+        + (isPriceFilterActive ? 1 : 0);
 
     // Build a browse URL from the current filters, omitting one or more facet
     // keys — powers the removable chips + Clear all. Stays on the current view.
     const buildFilterUrl = (omit = []) => {
         const omitSet = new Set(Array.isArray(omit) ? omit : [omit]);
         const params = new URLSearchParams();
-        activeFilterKeys.forEach((key) => {
+        urlFilterKeys.forEach((key) => {
             if (omitSet.has(key)) return;
-            if (filters && filters[key]) params.set(key, filters[key]);
+            if (filters && filters.priceRange && (key === 'minPrice' || key === 'maxPrice')) return;
+            if (filters && filters[key] !== undefined && filters[key] !== null && filters[key] !== '') {
+                params.set(key, filters[key]);
+            }
         });
         const qs = params.toString();
         return qs ? `${pageMeta.path}?${qs}` : pageMeta.path;
@@ -23,12 +48,15 @@
         return match ? match.name : null;
     };
     const priceChipLabel = () => {
+        const selectedRange = priceRanges.find(({ value }) => value === selectedPriceRange);
+        if (selectedRange) return selectedRange.label;
         if (filters.minPrice && filters.maxPrice) return `$${filters.minPrice}–$${filters.maxPrice}`;
         if (filters.maxPrice) return `Up to $${filters.maxPrice}`;
         if (filters.minPrice) return `From $${filters.minPrice}`;
         return null;
     };
-    const hasFacetChips = ['search', 'category', 'condition', 'minPrice', 'maxPrice'].some(isFilterActive);
+    const hasFacetChips = ['search', 'category', 'condition'].some(isFilterActive)
+        || isPriceFilterActive;
 %>
 
 <section class="market-board-section landing-section">
@@ -36,60 +64,92 @@
         <h1 class="visually-hidden"><%= pageMeta.title %></h1>
 
         <div class="market-search-board">
+            <span class="market-refresh-indicator" aria-hidden="true"></span>
             <form id="marketFilterForm"
                   action="<%= pageMeta.path %>"
                   method="GET"
                   aria-label="Search and filter listings">
-                <% if (filters.minPrice) { %>
-                    <input type="hidden" name="minPrice" value="<%= filters.minPrice %>">
-                <% } %>
-                <% if (filters.maxPrice) { %>
-                    <input type="hidden" name="maxPrice" value="<%= filters.maxPrice %>">
+                <% if (selectedPriceRange === 'custom') { %>
+                    <% if (filters.minPrice !== undefined && filters.minPrice !== '') { %>
+                        <input type="hidden" name="minPrice" value="<%= filters.minPrice %>">
+                    <% } %>
+                    <% if (filters.maxPrice !== undefined && filters.maxPrice !== '') { %>
+                        <input type="hidden" name="maxPrice" value="<%= filters.maxPrice %>">
+                    <% } %>
                 <% } %>
 
-                <div class="market-search-main">
-                    <label for="listing-search">Search listings</label>
-                    <div class="market-search-control">
-                        <i class="bi bi-search" aria-hidden="true"></i>
-                        <input id="listing-search"
-                               type="search"
-                               name="search"
-                               placeholder="Mini fridge, desk lamp, chem kit"
-                               value="<%= filters.search || '' %>"
-                               autocomplete="off">
+                <div class="market-search-row">
+                    <div class="market-search-main">
+                        <label for="listing-search">Search listings</label>
+                        <div class="market-search-control">
+                            <i class="bi bi-search" aria-hidden="true"></i>
+                            <input id="listing-search"
+                                   type="search"
+                                   name="search"
+                                   placeholder="Mini fridge, desk lamp, chem kit"
+                                   value="<%= filters.search || '' %>"
+                                   autocomplete="off">
+                        </div>
                     </div>
+
+                    <button type="button"
+                            class="market-filter-toggle"
+                            data-market-filter-toggle
+                            aria-controls="marketFilterOptions"
+                            aria-expanded="false"
+                            aria-label="Show filters<%= activeToolbarFilterCount ? `, ${activeToolbarFilterCount} active` : '' %>">
+                        <i class="bi bi-sliders" aria-hidden="true"></i>
+                        <span>Filters</span>
+                        <% if (activeToolbarFilterCount > 0) { %>
+                            <span class="market-filter-toggle__count"><%= activeToolbarFilterCount %></span>
+                        <% } %>
+                    </button>
                 </div>
 
-                <div class="market-filter-field">
-                    <label for="listing-category">Category</label>
-                    <select id="listing-category" name="category">
-                        <option value="">All Categories</option>
-                        <% categories.forEach(cat => { %>
-                            <option value="<%= cat._id %>" <%= String(filters.category || '') === String(cat._id) ? 'selected' : '' %>>
-                                <%= cat.name %>
-                            </option>
-                        <% }) %>
-                    </select>
-                </div>
+                <div class="market-filter-options" id="marketFilterOptions">
+                    <div class="market-filter-field">
+                        <label for="listing-category">Category</label>
+                        <select id="listing-category" name="category">
+                            <option value="">All Categories</option>
+                            <% categories.forEach(cat => { %>
+                                <option value="<%= cat._id %>" <%= String(filters.category || '') === String(cat._id) ? 'selected' : '' %>>
+                                    <%= cat.name %>
+                                </option>
+                            <% }) %>
+                        </select>
+                    </div>
 
-                <div class="market-filter-field">
-                    <label for="listing-condition">Condition</label>
-                    <select id="listing-condition" name="condition">
-                        <option value="">Any Condition</option>
-                        <% ['New', 'Like New', 'Good', 'Fair', 'Poor'].forEach(c => { %>
-                            <option value="<%= c %>" <%= filters.condition === c ? 'selected' : '' %>><%= c %></option>
-                        <% }) %>
-                    </select>
-                </div>
+                    <div class="market-filter-field">
+                        <label for="listing-condition">Condition</label>
+                        <select id="listing-condition" name="condition">
+                            <option value="">Any Condition</option>
+                            <% ['New', 'Like New', 'Good', 'Fair', 'Poor'].forEach(c => { %>
+                                <option value="<%= c %>" <%= filters.condition === c ? 'selected' : '' %>><%= c %></option>
+                            <% }) %>
+                        </select>
+                    </div>
 
-                <div class="market-filter-field">
-                    <label for="listing-sort">Sort by</label>
-                    <select id="listing-sort" name="sort">
-                        <option value="">Newest</option>
-                        <option value="oldest" <%= filters.sort === 'oldest' ? 'selected' : '' %>>Oldest</option>
-                        <option value="price_asc" <%= filters.sort === 'price_asc' ? 'selected' : '' %>>Price: Low to High</option>
-                        <option value="price_desc" <%= filters.sort === 'price_desc' ? 'selected' : '' %>>Price: High to Low</option>
-                    </select>
+                    <div class="market-filter-field">
+                        <label for="listing-price">Price</label>
+                        <select id="listing-price" name="priceRange">
+                            <% if (selectedPriceRange === 'custom') { %>
+                                <option value="custom" selected disabled>Custom range</option>
+                            <% } %>
+                            <% priceRanges.forEach((range) => { %>
+                                <option value="<%= range.value %>" <%= selectedPriceRange === range.value ? 'selected' : '' %>><%= range.label %></option>
+                            <% }) %>
+                        </select>
+                    </div>
+
+                    <div class="market-filter-field">
+                        <label for="listing-sort">Sort by</label>
+                        <select id="listing-sort" name="sort">
+                            <option value="">Newest</option>
+                            <option value="oldest" <%= filters.sort === 'oldest' ? 'selected' : '' %>>Oldest</option>
+                            <option value="price_asc" <%= filters.sort === 'price_asc' ? 'selected' : '' %>>Price: Low to High</option>
+                            <option value="price_desc" <%= filters.sort === 'price_desc' ? 'selected' : '' %>>Price: High to Low</option>
+                        </select>
+                    </div>
                 </div>
 
                 <button type="submit" class="visually-hidden">Search listings</button>
@@ -130,8 +190,8 @@
                                 <span class="visually-hidden">Remove condition filter</span>
                             </a>
                         <% } %>
-                        <% if ((isFilterActive('minPrice') || isFilterActive('maxPrice')) && priceChipLabel()) { %>
-                            <a class="market-filter-chip" data-market-nav href="<%= buildFilterUrl(['minPrice', 'maxPrice']) %>">
+                        <% if (isPriceFilterActive && priceChipLabel()) { %>
+                            <a class="market-filter-chip" data-market-nav href="<%= buildFilterUrl(['priceRange', 'minPrice', 'maxPrice']) %>">
                                 <span class="market-filter-chip__key">Price</span>
                                 <span class="market-filter-chip__val"><%= priceChipLabel() %></span>
                                 <span class="market-filter-chip__x" aria-hidden="true">×</span>
@@ -250,6 +310,9 @@
 (() => {
     'use strict';
     const path = <%- JSON.stringify(pageMeta.path) %>;
+    const hasPresetPrice = <%- JSON.stringify(
+        presetFilters.minPrice !== undefined || presetFilters.maxPrice !== undefined
+    ) %>;
 
     // --- Save (favorite) toggle — delegated on document so it keeps working
     //     after the results grid is swapped in by the live filter. ---
@@ -280,12 +343,41 @@
 
     // --- Live (no-reload) filtering: fetch the same URL, swap results in place ---
     let searchTimer;
+    let activeRequestController = null;
+    let requestSequence = 0;
+    const isFiltersOpen = () => document.querySelector('.market-search-board')
+        ?.classList.contains('is-filters-open') || false;
+    const setFiltersOpen = (open) => {
+        const board = document.querySelector('.market-search-board');
+        const toggle = board?.querySelector('[data-market-filter-toggle]');
+        if (!board || !toggle) return;
+
+        board.classList.toggle('is-filters-open', open);
+        toggle.setAttribute('aria-expanded', String(open));
+        const activeCount = toggle.querySelector('.market-filter-toggle__count')?.textContent?.trim();
+        toggle.setAttribute('aria-label', `${open ? 'Hide' : 'Show'} filters${activeCount ? `, ${activeCount} active` : ''}`);
+    };
+    const setLoading = (loading) => {
+        const board = document.querySelector('.market-search-board');
+        const results = document.getElementById('marketBoardResults');
+        board?.classList.toggle('is-loading', loading);
+        if (results) results.setAttribute('aria-busy', String(loading));
+    };
+    const cancelActiveLoad = () => {
+        if (!activeRequestController) return;
+        activeRequestController.abort();
+        activeRequestController = null;
+        requestSequence += 1;
+        setLoading(false);
+    };
     const cleanUrlFromForm = () => {
         const form = document.getElementById('marketFilterForm');
         if (!form) return path;
         const params = new URLSearchParams();
         new FormData(form).forEach((value, key) => {
-            if (typeof value === 'string' && value.trim() !== '') params.set(key, value.trim());
+            if (typeof value !== 'string' || value.trim() === '') return;
+            if (key === 'priceRange' && value === 'any' && !hasPresetPrice) return;
+            params.set(key, value.trim());
         });
         const qs = params.toString();
         return qs ? path + '?' + qs : path;
@@ -295,16 +387,33 @@
         const current = document.querySelector(selector);
         if (next && current) current.replaceWith(next);
     };
-    const load = async (url, { swapForm }) => {
+    const load = async (url, { swapForm, preserveFiltersOpen = false }) => {
+        const requestId = ++requestSequence;
+        const shouldRestoreFilters = preserveFiltersOpen && isFiltersOpen();
+        activeRequestController?.abort();
+        activeRequestController = new AbortController();
+        setLoading(true);
+
         try {
-            const res = await fetch(url, { headers: { 'X-Requested-With': 'fetch' } });
+            const res = await fetch(url, {
+                headers: { 'X-Requested-With': 'fetch' },
+                signal: activeRequestController.signal
+            });
             if (!res.ok) throw new Error('request failed');
             const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+            if (requestId !== requestSequence) return;
             swap(doc, '#marketBoardResults'); // results header (chips) + grid + pagination
             if (swapForm) swap(doc, '.market-search-board'); // controls reflect state
+            if (shouldRestoreFilters) setFiltersOpen(true);
             window.history.replaceState(null, '', url);
         } catch (err) {
+            if (err.name === 'AbortError') return;
             window.location.href = url; // graceful fallback to a full navigation
+        } finally {
+            if (requestId === requestSequence) {
+                activeRequestController = null;
+                setLoading(false);
+            }
         }
     };
 
@@ -312,13 +421,14 @@
     document.addEventListener('input', (e) => {
         if (!e.target || e.target.id !== 'listing-search') return;
         clearTimeout(searchTimer);
+        cancelActiveLoad();
         const url = cleanUrlFromForm();
         searchTimer = setTimeout(() => load(url, { swapForm: false }), 350);
     });
-    // Dropdowns: apply immediately; swap the form so labels track state.
+    // Dropdowns: apply immediately and keep mobile filters open while refining.
     document.addEventListener('change', (e) => {
-        if (!e.target || !e.target.matches('#listing-category, #listing-condition, #listing-sort')) return;
-        load(cleanUrlFromForm(), { swapForm: true });
+        if (!e.target || !e.target.matches('#listing-category, #listing-condition, #listing-price, #listing-sort')) return;
+        load(cleanUrlFromForm(), { swapForm: true, preserveFiltersOpen: true });
     });
     // Explicit Search submit (also the no-JS fallback path).
     document.addEventListener('submit', (e) => {
@@ -328,6 +438,12 @@
     });
     // Chip removals, Clear all, and pagination links.
     document.addEventListener('click', (e) => {
+        const filterToggle = e.target.closest('[data-market-filter-toggle]');
+        if (filterToggle) {
+            setFiltersOpen(!isFiltersOpen());
+            return;
+        }
+
         const link = e.target.closest('[data-market-nav], [data-market-pagination] a');
         if (!link || !link.getAttribute('href')) return;
         e.preventDefault();
