@@ -33,7 +33,7 @@ The dark theme uses **four** distinct surface steps so the page, sidebar, header
 cards and elevated surfaces read apart from each other.
 
 ### Dark Theme (`[data-bs-theme="dark"]`)
-* **Chrome (Sidebar + Header)**: `--UC-BG-SIDEBAR: #20222a;` (Darkest — frames the workspace; `.portal-sidebar`/`.portal-header`).
+* **Chrome (Sidebar + Header)**: `--UC-BG-SIDEBAR: #20222a;` (Darkest — frames the workspace; `.portal-sidebar`, `.portal-header`, and the public header through `--UC-NAV-BG`).
 * **Level 0 (Body Background)**: `--UC-BG-BODY: #252730;` (Workspace / page canvas).
 * **Level 1 (Card Background)**: `--UC-BG-CARD: #30333e;` (Cards & panels — clearly lighter than the body).
 * **Level 2 (Elevated Background)**: `--UC-BG-ELEVATED: #3a3e4a;` (Modals, dropdowns, selected nav fill).
@@ -114,10 +114,11 @@ All tokens are defined inside `public/css/tokens.css`. Make sure to query them u
 
 ---
 
-*Last updated 2026-07-16 — dark surface hierarchy deepened to four steps
+*Last updated 2026-07-22 — dark surface hierarchy deepened to four steps
 (added `--UC-BG-SIDEBAR`), success separated from glaucous into a dedicated green
 (`--UC-SUCCESS`), soft status fills moved to `color-mix()` off the semantic tokens,
 the selected nav item changed from a bright white pill to a transparent row with
-a gold accent bar, and internal scrollbars were centralized under theme-aware
-tokens with an explicit active native color scheme. Verified against
+a gold accent bar, public navigation chrome was aligned to the darkest header
+surface, and internal scrollbars were centralized under theme-aware tokens with
+an explicit active native color scheme. Verified against
 `public/css/tokens.css`.*

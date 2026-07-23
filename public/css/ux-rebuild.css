@@ -241,9 +241,7 @@ body {
 
 [data-bs-theme="dark"] .auth-label-row a,
 [data-bs-theme="dark"] .auth-switch a,
-[data-bs-theme="dark"] .auth-terms a,
-[data-bs-theme="dark"] .landing-footer a,
-[data-bs-theme="dark"] .footer-contact a {
+[data-bs-theme="dark"] .auth-terms a {
     color: var(--UC-TEXT-MAIN) !important;
 }
 

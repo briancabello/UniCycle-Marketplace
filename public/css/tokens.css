@@ -210,7 +210,7 @@
     --UC-CONTROL-DISABLED-TEXT: var(--UC-TEXT-SOFT);
     /* State fills inherit the :root color-mix definitions, which resolve against
        this theme's SUCCESS/INFO/WARNING/DANGER — no per-theme overrides needed. */
-    --UC-NAV-BG: rgba(48, 50, 61, 0.96);
+    --UC-NAV-BG: var(--UC-BG-SIDEBAR);
     --UC-ACTION-BG: var(--UC-PRIMARY);
     --UC-ACTION-TEXT: var(--UC-GRAPHITE);
     --UC-BAND-BG: #23252d;

@@ -109,7 +109,7 @@
                 <div class="market-filter-options" id="marketFilterOptions">
                     <div class="market-filter-field">
                         <label for="listing-category">Category</label>
-                        <select id="listing-category" name="category">
+                        <select class="form-select" id="listing-category" name="category">
                             <option value="">All Categories</option>
                             <% categories.forEach(cat => { %>
                                 <option value="<%= cat._id %>" <%= String(filters.category || '') === String(cat._id) ? 'selected' : '' %>>
@@ -121,7 +121,7 @@
 
                     <div class="market-filter-field">
                         <label for="listing-condition">Condition</label>
-                        <select id="listing-condition" name="condition">
+                        <select class="form-select" id="listing-condition" name="condition">
                             <option value="">Any Condition</option>
                             <% ['New', 'Like New', 'Good', 'Fair', 'Poor'].forEach(c => { %>
                                 <option value="<%= c %>" <%= filters.condition === c ? 'selected' : '' %>><%= c %></option>
@@ -131,7 +131,7 @@
 
                     <div class="market-filter-field">
                         <label for="listing-price">Price</label>
-                        <select id="listing-price" name="priceRange">
+                        <select class="form-select" id="listing-price" name="priceRange">
                             <% if (selectedPriceRange === 'custom') { %>
                                 <option value="custom" selected disabled>Custom range</option>
                             <% } %>
@@ -143,7 +143,7 @@
 
                     <div class="market-filter-field">
                         <label for="listing-sort">Sort by</label>
-                        <select id="listing-sort" name="sort">
+                        <select class="form-select" id="listing-sort" name="sort">
                             <option value="">Newest</option>
                             <option value="oldest" <%= filters.sort === 'oldest' ? 'selected' : '' %>>Oldest</option>
                             <option value="price_asc" <%= filters.sort === 'price_asc' ? 'selected' : '' %>>Price: Low to High</option>

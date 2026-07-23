@@ -5,7 +5,7 @@
 .market-search-board {
     position: relative;
     overflow: hidden;
-    border: 0.5px solid color-mix(in srgb, var(--UC-GRAPHITE) 16%, transparent);
+    border: 0.5px solid var(--UC-BORDER);
     border-radius: var(--UC-RADIUS-SM);
     background: var(--UC-BG-CARD);
     padding: var(--UC-SPACE-4);
@@ -69,7 +69,7 @@
 
 .market-search-board label {
     margin-bottom: var(--UC-SPACE-2);
-    color: color-mix(in srgb, var(--UC-GRAPHITE) 65%, transparent);
+    color: var(--UC-TEXT-MUTED);
     font-size: 0.56rem;
     font-weight: 800;
     letter-spacing: 0.2em;
@@ -81,8 +81,10 @@
     min-height: var(--UC-CONTROL-HEIGHT);
     border: 0.5px solid var(--UC-CONTROL-BORDER);
     border-radius: var(--UC-RADIUS-SM);
-    background: var(--UC-CONTROL-BG);
-    color: var(--UC-GRAPHITE);
+    background-color: var(--UC-CONTROL-BG);
+    background-position: right var(--UC-SPACE-3) center;
+    background-size: 1rem 0.75rem;
+    color: var(--UC-TEXT-MAIN);
     font: inherit;
     font-size: 0.88rem;
     font-weight: var(--UC-FONT-WEIGHT-SEMIBOLD);
@@ -200,7 +202,7 @@
 .market-results-header h2 {
     max-width: 22ch;
     margin: 0;
-    color: var(--UC-GRAPHITE);
+    color: var(--UC-TEXT-MAIN);
     font-family: var(--UC-FONT-DISPLAY);
     font-size: 1.1rem;
     font-weight: 700;
@@ -221,10 +223,10 @@
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
-    border: 0.5px solid color-mix(in srgb, var(--UC-GRAPHITE) 18%, transparent);
+    border: 0.5px solid var(--UC-BORDER);
     border-radius: var(--UC-RADIUS-SM);
-    background: rgba(255, 255, 255, 0.35);
-    color: var(--UC-GRAPHITE);
+    background: var(--UC-BG-ELEVATED);
+    color: var(--UC-TEXT-MAIN);
     padding: 0.34rem 0.5rem 0.34rem 0.6rem;
     font-size: 0.68rem;
     text-decoration: none;
@@ -234,11 +236,11 @@
 .market-filter-chip:hover,
 .market-filter-chip:focus-visible {
     border-color: var(--UC-PRIMARY-DARK);
-    background: rgba(255, 255, 255, 0.7);
+    background: color-mix(in srgb, var(--UC-PRIMARY) 8%, var(--UC-BG-ELEVATED));
 }
 
 .market-filter-chip__key {
-    color: color-mix(in srgb, var(--UC-GRAPHITE) 55%, transparent);
+    color: var(--UC-TEXT-MUTED);
     font-size: 0.56rem;
     font-weight: 800;
     letter-spacing: 0.16em;
@@ -256,8 +258,8 @@
     width: 0.95rem;
     height: 0.95rem;
     border-radius: 50%;
-    background: color-mix(in srgb, var(--UC-GRAPHITE) 10%, transparent);
-    color: color-mix(in srgb, var(--UC-GRAPHITE) 60%, transparent);
+    background: var(--UC-SURFACE-2);
+    color: var(--UC-TEXT-MUTED);
     font-size: 0.9rem;
     line-height: 1;
 }
@@ -287,9 +289,9 @@
     position: relative;
     display: grid;
     min-height: 100%;
-    border: 0.5px solid color-mix(in srgb, var(--UC-GRAPHITE) 18%, transparent);
-    background: #fcfcf7;
-    color: var(--UC-GRAPHITE);
+    border: 0.5px solid var(--UC-BORDER);
+    background: var(--UC-BG-CARD);
+    color: var(--UC-TEXT-MAIN);
     text-decoration: none;
     transform: rotate(var(--tilt, 0deg));
     transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease;
@@ -313,9 +315,9 @@
 
 .market-listing-card:hover,
 .market-listing-card:focus {
-    border-color: color-mix(in srgb, var(--UC-GRAPHITE) 32%, transparent);
+    border-color: var(--UC-BORDER-STRONG);
     box-shadow: none;
-    color: var(--UC-GRAPHITE);
+    color: var(--UC-TEXT-MAIN);
     transform: rotate(0deg) translateY(-3px);
 }
 
@@ -367,7 +369,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    color: color-mix(in srgb, var(--UC-GRAPHITE) 30%, transparent);
+    color: var(--UC-TEXT-SOFT);
     font-size: 1.9rem;
 }
 
@@ -376,8 +378,8 @@
     z-index: 2;
     left: 0.5rem;
     bottom: 0.5rem;
-    background: var(--UC-GRAPHITE);
-    color: var(--UC-PAPER);
+    background: var(--UC-BAND-BG);
+    color: var(--UC-TEXT-INVERSE);
     padding: 0.28rem 0.42rem;
     font-size: 0.58rem;
     font-weight: 800;
@@ -407,7 +409,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.6rem;
-    color: color-mix(in srgb, var(--UC-GRAPHITE) 58%, transparent);
+    color: var(--UC-TEXT-MUTED);
     font-size: 0.56rem;
     font-weight: 800;
     letter-spacing: 0.16em;
@@ -417,7 +419,7 @@
 .market-listing-body h3 {
     min-height: 1.95em;
     margin: 0;
-    color: var(--UC-GRAPHITE);
+    color: var(--UC-TEXT-MAIN);
     font-size: clamp(0.95rem, 1vw, 1.08rem);
     line-height: 1.08;
     text-wrap: balance;
@@ -436,12 +438,12 @@
 }
 
 .market-listing-price s {
-    color: color-mix(in srgb, var(--UC-GRAPHITE) 48%, transparent);
+    color: var(--UC-TEXT-SOFT);
     font-weight: var(--UC-FONT-WEIGHT-EXTRABOLD);
 }
 
 .market-listing-meta {
-    border-top: 0.5px solid color-mix(in srgb, var(--UC-GRAPHITE) 13%, transparent);
+    border-top: 0.5px solid var(--UC-BORDER);
     padding-top: 0.5rem;
     letter-spacing: 0;
     text-transform: none;
@@ -450,9 +452,9 @@
 .market-empty-board {
     display: grid;
     justify-items: center;
-    border: 0.5px solid color-mix(in srgb, var(--UC-GRAPHITE) 16%, transparent);
+    border: 0.5px solid var(--UC-BORDER);
     border-radius: var(--UC-RADIUS-SM);
-    background: rgba(255, 255, 255, 0.28);
+    background: var(--UC-BG-CARD);
     padding: clamp(1.5rem, 3vw, 2.35rem) 1rem;
     text-align: center;
 }
@@ -460,7 +462,7 @@
 .market-empty-board h2 {
     max-width: 22ch;
     margin: 0 0 0.55rem;
-    color: var(--UC-GRAPHITE);
+    color: var(--UC-TEXT-MAIN);
     font-family: var(--UC-FONT-DISPLAY);
     font-size: clamp(1.55rem, 2.4vw, 2.45rem);
     line-height: 1;
@@ -469,7 +471,7 @@
 .market-empty-board p {
     max-width: 40rem;
     margin: 0;
-    color: color-mix(in srgb, var(--UC-GRAPHITE) 72%, transparent);
+    color: var(--UC-TEXT-MUTED);
     font-size: 0.95rem;
     line-height: 1.5;
 }

@@ -37,7 +37,7 @@ const LISTING_VIEW_DEFINITIONS = {
     budget: withSharedBrowseOptions({
         key: 'budget',
         path: '/listings/budget',
-        navLabel: 'Budget Finds',
+        navLabel: 'Up to $25',
         title: 'Budget Finds',
         resultNoun: 'budget find',
         emptyTitle: 'Budget finds will show here',

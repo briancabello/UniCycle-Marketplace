@@ -202,6 +202,25 @@
         color: var(--UC-GRAPHITE) !important;
         box-shadow: inset 0 -2px 0 var(--UC-PRIMARY);
     }
+
+    .navbar--public .nav-public-actions {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: 100%;
+        gap: var(--UC-SPACE-2) !important;
+        margin-top: var(--UC-SPACE-2);
+        margin-left: 0 !important;
+    }
+
+    .navbar--public .nav-public-actions .nav-link-login,
+    .navbar--public .nav-public-actions .nav-join-campus {
+        display: inline-flex;
+        align-items: center;
+        width: 100%;
+        min-height: var(--UC-TOUCH-TARGET) !important;
+        justify-content: center;
+        white-space: nowrap;
+    }
 }
 
 @media (min-width: 992px) {

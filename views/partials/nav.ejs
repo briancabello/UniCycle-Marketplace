@@ -78,24 +78,32 @@
 
                 </ul>
             <% } else { %>
-                <!-- Public Nav Links (Centered) -->
+                <%
+                    const publicNavPath = typeof currentPath === 'string' ? currentPath : '';
+                    const isListingNav = typeof listingView !== 'undefined';
+                    const isHowItWorksNav = publicNavPath === '/how-it-works';
+                    const isSafetyNav = publicNavPath === '/support/safety';
+                    const isSupportNav = !isSafetyNav
+                        && (publicNavPath === '/support' || publicNavPath.startsWith('/support/'));
+                %>
+                <!-- Public primary navigation. Listing-view presets live in the footer. -->
                 <ul class="navbar-nav mx-auto align-items-center gap-lg-3">
                     <li class="nav-item nav-public-item">
-                        <a class="nav-link <%= typeof listingView !== 'undefined' && listingView === 'browse' ? 'active' : '' %>" href="/listings">Browse Listings</a>
+                        <a class="nav-link <%= isListingNav ? 'active' : '' %>" href="/listings" <%- isListingNav ? 'aria-current="page"' : '' %>>Browse Listings</a>
                     </li>
                     <li class="nav-item nav-public-item">
-                        <a class="nav-link <%= typeof listingView !== 'undefined' && listingView === 'latest' ? 'active' : '' %>" href="/listings/latest">Latest Listings</a>
+                        <a class="nav-link <%= isHowItWorksNav ? 'active' : '' %>" href="/how-it-works" <%- isHowItWorksNav ? 'aria-current="page"' : '' %>>How It Works</a>
                     </li>
                     <li class="nav-item nav-public-item">
-                        <a class="nav-link <%= typeof listingView !== 'undefined' && listingView === 'budget' ? 'active' : '' %>" href="/listings/budget">Budget Finds</a>
+                        <a class="nav-link <%= isSafetyNav ? 'active' : '' %>" href="/support/safety" <%- isSafetyNav ? 'aria-current="page"' : '' %>>Safety</a>
                     </li>
                     <li class="nav-item nav-public-item">
-                        <a class="nav-link <%= typeof listingView !== 'undefined' && listingView === 'likeNew' ? 'active' : '' %>" href="/listings/like-new">Like New</a>
+                        <a class="nav-link <%= isSupportNav ? 'active' : '' %>" href="/support" <%- isSupportNav ? 'aria-current="page"' : '' %>>Support</a>
                     </li>
                 </ul>
 
                 <!-- Public Actions (Far Right) -->
-                <div class="d-flex align-items-center gap-3 ms-auto">
+                <div class="nav-public-actions d-flex align-items-center gap-3 ms-auto">
                     <a class="nav-link nav-link-login p-0" href="/login">Log In</a>
                     <a class="btn btn-uc-main nav-join-campus px-4 py-2 fw-bold" href="/register">Start Selling</a>
                 </div>

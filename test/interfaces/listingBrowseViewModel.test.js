@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
     getListingView,
+    getListingViewLinks,
     toListingViewFilters
 } from '../../src/interfaces/web/view-models/listingBrowseViewModel.js';
 
@@ -11,6 +12,13 @@ test('listing browse view exposes the shared price presets', () => {
     assert.deepEqual(
         browseView.priceRanges.map(({ value }) => value),
         ['any', 'free', 'under-25', '25-50', '50-100', '100-plus']
+    );
+});
+
+test('public listing discovery links expose descriptive labels', () => {
+    assert.deepEqual(
+        getListingViewLinks().map(({ label }) => label),
+        ['Browse Listings', 'Latest Listings', 'Up to $25', 'Like New']
     );
 });
 

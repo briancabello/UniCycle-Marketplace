@@ -2895,20 +2895,37 @@ an active count. Live filtering cancels stale requests, marks results busy, and
 uses a quiet progress line inside the filter boundary. Populated results use
 one direct count with removable active facets. Zero results omit the count and
 let the empty state carry the message with one relevant recovery action.
-Result refreshes remain available through a polite live region.
+Result refreshes remain available through a polite live region. The public
+header now carries stable site destinations—Browse Listings, How It Works,
+Safety, and Support—while the footer Board group owns Latest Listings, Up to
+$25, Like New, and Start Selling as secondary discovery shortcuts.
+The four filter selects reuse the shared Bootstrap `form-select` chevron at the
+standard trailing inset; marketplace page CSS no longer replaces that icon with
+an immovable browser-native arrow. Removed the page's light-only Graphite text,
+Graphite-mixed borders, and translucent-white surfaces in favour of the semantic
+dark-theme surface, text, control, and border tokens. Dark public chrome now
+uses the documented darkest header surface and footer links retain muted
+hierarchy instead of turning every link into primary text.
 
 Rule updated:
-The public navbar owns listing-view navigation. The listing index starts with
-one live search-and-filter surface and avoids explanatory or inventory layers
-that repeat what the controls and results already communicate. Keep one direct
-count for populated results and one empty-state message for zero results. Keep
-Search exposed on mobile, collapse only the secondary filters inline, and use
-quiet cancellable refresh feedback while preserving the existing GET routes,
-legacy price queries, presets, and pagination.
+The public header owns stable site-level navigation; the footer Board group owns
+secondary listing-view presets. The listing index starts with one live
+search-and-filter surface and avoids explanatory or inventory layers that repeat
+what the controls and results already communicate. Keep one direct count for
+populated results and one empty-state message for zero results. Keep Search
+exposed on mobile, collapse only the secondary filters inline, and use quiet
+cancellable refresh feedback while preserving the existing GET routes, legacy
+price queries, presets, and pagination. Native selects inherit the shared
+form-control chevron instead of recreating or suppressing it locally. Every
+public dark-theme surface and text role must resolve through the semantic token
+ladder rather than light-only fixed palette values.
 
 Files affected:
 `views/listings/index.ejs`, `views/partials/pagination.ejs`,
 `src/interfaces/web/view-models/listingBrowseViewModel.js`,
 `public/css/pages/marketplace.css`, `public/css/pages/responsive.css`,
-`public/css/ux-rebuild.css`, `test/interfaces/listingBrowseViewModel.test.js`,
-`DESIGN.md`, `.interface-design/system.md`, and `DESIGN_DRIFT_LOG.md`.
+`public/css/tokens.css`, `public/css/layout/nav.css`,
+`public/css/ux-rebuild.css`, `docs/THEME-SYSTEM.md`,
+`views/partials/nav.ejs`, `views/partials/landing-footer.ejs`,
+`test/interfaces/listingBrowseViewModel.test.js`, `DESIGN.md`,
+`.interface-design/system.md`, and `DESIGN_DRIFT_LOG.md`.
