@@ -1,6 +1,9 @@
 <%
     const activeFilterKeys = ['search', 'category', 'condition', 'sort', 'minPrice', 'maxPrice'];
-    const activeFilterCount = activeFilterKeys.filter((key) => filters && filters[key]).length;
+    const presetFilters = pageMeta.presetFilters || {};
+    const isFilterActive = (key) => Boolean(filters && filters[key])
+        && String(filters[key]) !== String(presetFilters[key] || '');
+    const activeFilterCount = activeFilterKeys.filter(isFilterActive).length;
 
     // Build a browse URL from the current filters, omitting one or more facet
     // keys — powers the removable chips + Clear all. Stays on the current view.
@@ -25,7 +28,7 @@
         if (filters.minPrice) return `From $${filters.minPrice}`;
         return null;
     };
-    const hasFacetChips = Boolean(filters.search || filters.category || filters.condition || filters.minPrice || filters.maxPrice);
+    const hasFacetChips = ['search', 'category', 'condition', 'minPrice', 'maxPrice'].some(isFilterActive);
 %>
 
 <section class="market-hero landing-section">
@@ -51,17 +54,18 @@
 
 <section class="market-board-section landing-section">
     <div class="landing-shell">
-        <nav class="market-view-rail" aria-label="Listing views">
-            <% listingViewLinks.forEach((link, index) => { %>
-                <a class="<%= listingView === link.key ? 'is-active' : '' %>" href="<%= link.href %>">
-                    <span>0<%= index + 1 %></span>
-                    <strong><%= link.label %></strong>
-                    <i class="bi bi-arrow-right" aria-hidden="true"></i>
-                </a>
-            <% }) %>
-        </nav>
-
         <div class="market-search-board">
+            <div class="market-search-board__header">
+                <div>
+                    <span class="landing-kicker">Find something useful</span>
+                    <p>Search by item, then narrow the board.</p>
+                </div>
+                <a href="<%= pageMeta.path %>"
+                   class="market-clear-filters"
+                   data-market-nav
+                   <%= activeFilterCount > 0 ? '' : 'hidden' %>>Clear filters</a>
+            </div>
+
             <form id="marketFilterForm" action="<%= pageMeta.path %>" method="GET">
                 <% if (filters.minPrice) { %>
                     <input type="hidden" name="minPrice" value="<%= filters.minPrice %>">
@@ -71,15 +75,19 @@
                 <% } %>
 
                 <div class="market-search-main">
-                    <label for="listing-search">Search the board</label>
-                    <input id="listing-search"
-                           type="text"
-                           name="search"
-                           placeholder="e.g. mini fridge, desk lamp, chem kit"
-                           value="<%= filters.search || '' %>">
+                    <label for="listing-search">Search listings</label>
+                    <div class="market-search-control">
+                        <i class="bi bi-search" aria-hidden="true"></i>
+                        <input id="listing-search"
+                               type="search"
+                               name="search"
+                               placeholder="Mini fridge, desk lamp, chem kit"
+                               value="<%= filters.search || '' %>"
+                               autocomplete="off">
+                    </div>
                 </div>
 
-                <div>
+                <div class="market-filter-field">
                     <label for="listing-category">Category</label>
                     <select id="listing-category" name="category">
                         <option value="">All Categories</option>
@@ -91,7 +99,7 @@
                     </select>
                 </div>
 
-                <div>
+                <div class="market-filter-field">
                     <label for="listing-condition">Condition</label>
                     <select id="listing-condition" name="condition">
                         <option value="">Any Condition</option>
@@ -101,8 +109,8 @@
                     </select>
                 </div>
 
-                <div>
-                    <label for="listing-sort">Sort</label>
+                <div class="market-filter-field">
+                    <label for="listing-sort">Sort by</label>
                     <select id="listing-sort" name="sort">
                         <option value="">Newest</option>
                         <option value="oldest" <%= filters.sort === 'oldest' ? 'selected' : '' %>>Oldest</option>
@@ -111,14 +119,14 @@
                     </select>
                 </div>
 
-                <div class="market-search-actions">
-                    <button type="submit" class="btn btn-uc-main hero-primary">Search</button>
-                    <a href="/listings" class="board-link">Clear</a>
-                </div>
+                <button type="submit" class="visually-hidden">Search listings</button>
             </form>
         </div>
 
         <div class="market-board-results" id="marketBoardResults">
+        <p class="visually-hidden" aria-live="polite">
+            <%= pagination.total %> listing<%= pagination.total !== 1 ? 's' : '' %> found.
+        </p>
         <div class="market-results-header">
             <div>
                 <span class="landing-kicker"><%= pageMeta.resultLabel %></span>
@@ -126,7 +134,7 @@
             </div>
             <% if (hasFacetChips) { %>
                 <div class="market-filter-tags" aria-label="Active filters">
-                    <% if (filters.search) { %>
+                    <% if (isFilterActive('search')) { %>
                         <a class="market-filter-chip" data-market-nav href="<%= buildFilterUrl('search') %>">
                             <span class="market-filter-chip__key">Search</span>
                             <span class="market-filter-chip__val">"<%= filters.search %>"</span>
@@ -134,7 +142,7 @@
                             <span class="visually-hidden">Remove search filter</span>
                         </a>
                     <% } %>
-                    <% if (filters.category && categoryName(filters.category)) { %>
+                    <% if (isFilterActive('category') && categoryName(filters.category)) { %>
                         <a class="market-filter-chip" data-market-nav href="<%= buildFilterUrl('category') %>">
                             <span class="market-filter-chip__key">Category</span>
                             <span class="market-filter-chip__val"><%= categoryName(filters.category) %></span>
@@ -142,7 +150,7 @@
                             <span class="visually-hidden">Remove category filter</span>
                         </a>
                     <% } %>
-                    <% if (filters.condition) { %>
+                    <% if (isFilterActive('condition')) { %>
                         <a class="market-filter-chip" data-market-nav href="<%= buildFilterUrl('condition') %>">
                             <span class="market-filter-chip__key">Condition</span>
                             <span class="market-filter-chip__val"><%= filters.condition %></span>
@@ -150,7 +158,7 @@
                             <span class="visually-hidden">Remove condition filter</span>
                         </a>
                     <% } %>
-                    <% if (priceChipLabel()) { %>
+                    <% if ((isFilterActive('minPrice') || isFilterActive('maxPrice')) && priceChipLabel()) { %>
                         <a class="market-filter-chip" data-market-nav href="<%= buildFilterUrl(['minPrice', 'maxPrice']) %>">
                             <span class="market-filter-chip__key">Price</span>
                             <span class="market-filter-chip__val"><%= priceChipLabel() %></span>
@@ -265,6 +273,7 @@
 (() => {
     'use strict';
     const path = <%- JSON.stringify(pageMeta.path) %>;
+    const presetFilters = <%- JSON.stringify(pageMeta.presetFilters || {}) %>;
 
     // --- Save (favorite) toggle — delegated on document so it keeps working
     //     after the results grid is swapped in by the live filter. ---
@@ -305,6 +314,14 @@
         const qs = params.toString();
         return qs ? path + '?' + qs : path;
     };
+    const syncClearAction = (url = cleanUrlFromForm()) => {
+        const clearAction = document.querySelector('.market-clear-filters');
+        if (!clearAction) return;
+        const query = url.includes('?') ? url.split('?')[1] : '';
+        const hasActiveFilters = Array.from(new URLSearchParams(query).entries())
+            .some(([key, value]) => value !== String(presetFilters[key] || ''));
+        clearAction.hidden = !hasActiveFilters;
+    };
     const swap = (doc, selector) => {
         const next = doc.querySelector(selector);
         const current = document.querySelector(selector);
@@ -328,7 +345,9 @@
     document.addEventListener('input', (e) => {
         if (!e.target || e.target.id !== 'listing-search') return;
         clearTimeout(searchTimer);
-        searchTimer = setTimeout(() => load(cleanUrlFromForm(), { swapForm: false }), 350);
+        const url = cleanUrlFromForm();
+        syncClearAction(url);
+        searchTimer = setTimeout(() => load(url, { swapForm: false }), 350);
     });
     // Dropdowns: apply immediately; swap the form so labels track state.
     document.addEventListener('change', (e) => {

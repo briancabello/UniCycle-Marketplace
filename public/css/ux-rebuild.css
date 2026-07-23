@@ -67,7 +67,6 @@ body {
 .board-header h2,
 .polaroid-row strong,
 .market-hero-copy h1,
-.market-view-rail a,
 .market-listing-card,
 .market-listing-body h3,
 .market-empty-board h2,
@@ -84,7 +83,6 @@ body {
 .board-header h2 em,
 .cta-board h2 em,
 .section-number,
-.market-view-rail a > span,
 .info-step-card span,
 .safety-tip-card span,
 .auth-form-section > span,
@@ -122,7 +120,6 @@ body {
 
 .hero-primary,
 .navbar--public .nav-join-campus,
-.market-search-actions .hero-primary,
 .market-empty-board .hero-primary {
     background: var(--UC-ACTION-BG) !important;
     color: var(--UC-ACTION-TEXT) !important;
@@ -132,8 +129,6 @@ body {
 .hero-primary:focus,
 .navbar--public .nav-join-campus:hover,
 .navbar--public .nav-join-campus:focus,
-.market-search-actions .hero-primary:hover,
-.market-search-actions .hero-primary:focus,
 .market-empty-board .hero-primary:hover,
 .market-empty-board .hero-primary:focus {
     background: var(--UC-ACTION-BG) !important;
@@ -187,20 +182,16 @@ body {
     color: var(--UC-TEXT-MUTED) !important;
 }
 
-.market-search-board input,
 .market-search-board select {
     min-height: 2.75rem;
     color: var(--UC-TEXT-MAIN);
 }
 
-.market-search-board input::placeholder {
+.market-search-board .market-search-control input::placeholder {
     color: var(--UC-TEXT-MUTED);
 }
 
-.market-view-rail,
-.market-view-rail a,
 .market-search-board,
-.market-search-board form > div,
 .board-header,
 .info-step-grid,
 .safety-tip-grid,
@@ -349,12 +340,6 @@ input[type="reset"] {
 
 .navbar--public .nav-link-login,
 .navbar--public .nav-join-campus {
-    min-height: 2.75rem;
-}
-
-.market-search-actions .hero-primary,
-.market-search-actions .board-link {
-    min-width: 2.75rem;
     min-height: 2.75rem;
 }
 

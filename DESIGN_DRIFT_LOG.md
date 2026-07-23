@@ -2868,3 +2868,31 @@ Files affected:
 listing application/admin use cases, listing and read repositories, Manage
 Photos and Listing Approvals templates/styles, focused tests, and design and
 architecture documentation.
+
+## Public listing discovery duplication and filter friction (2026-07-22)
+
+Date: 2026-07-22
+Component/page: Public Campus Board listing index.
+
+Observed inconsistency:
+The page repeated the same Browse, Latest, Budget, and Like New destinations
+already present in the public navbar. Its filter row also required a visible
+Search action even though keyword input and select changes already refreshed
+the results live, making the main discovery surface read like a dense form.
+
+Correction:
+Removed the duplicate in-page view rail and rebuilt the discovery controls as
+one bordered, softly rectangular search-and-filter card. Search now has a clear
+icon-led field, native filters retain immediate application, Enter remains the
+non-JavaScript submit path, and Clear filters appears only when useful. Result
+updates expose a polite live count while retaining removable active facets.
+
+Rule updated:
+The public navbar owns listing-view navigation. Campus Board discovery uses one
+live search-and-filter surface without a redundant visible Search button, while
+preserving the existing GET routes, query names, presets, and pagination.
+
+Files affected:
+`views/listings/index.ejs`, `public/css/pages/marketplace.css`,
+`public/css/pages/responsive.css`, `public/css/ux-rebuild.css`, `DESIGN.md`,
+`.interface-design/system.md`, and `DESIGN_DRIFT_LOG.md`.
